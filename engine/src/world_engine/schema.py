@@ -74,7 +74,7 @@ BASE_FIELDS = [
     Field("life_expectancy", C, "years", "Period life expectancy at birth (UN WPP 2024)"),
     Field("schooling", C, "years", "Average years of education, population aged 15-64"),
     Field("extreme_poverty", C, "share of population", "Share below $3.00 a day, 2021 PPP (World Bank PIP)"),
-    Field("gini", C, "index 0-100", "Gini index of income or consumption (World Bank PIP)"),
+    Field("gini", C, "0-1", "Gini index of income or consumption (World Bank PIP)"),
     Field("life_satisfaction", C, "0-10", "Cantril ladder (World Happiness Report)"),
     Field("hdi", C, "0-1", "Human Development Index (UNDP)"),
     Field("civil_liberties", C, "0-1", "V-Dem civil liberties index"),
