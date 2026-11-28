@@ -66,6 +66,7 @@ class Engine:
                 params={n: world.params[n] for n in m.parameter_names},
                 rng=stream(world.seed, f"module:{m.name}", year),
                 inputs=inputs if m.slot is Slot.POLICIES else {},
+                seed=world.seed,
                 _log=world.log,
                 _module=m,
             )

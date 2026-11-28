@@ -1,0 +1,135 @@
+"""Conflict v0: civil wars, wars between countries, nuclear strikes, homicide.
+
+Civil war starts and ends by the logistic models estimated in
+science/estimate/conflict.py (1950-2006; out-of-sample AUC in the validation
+report): income, population, democracy and its square, fertility, time since
+the last war, wars next door, recent coups, plus policy pushes on the odds.
+
+Wars between countries start only when a government declares one; they end
+when both sides accept a ceasefire, or by a yearly chance. Their deaths, and
+everything about nuclear strikes, are design choices sized from the historical
+record and published scenario studies: there is little data, and the ranges
+are wide on purpose.
+
+One uniform draw per country and year decides each event, so two worlds that
+differ only in one policy face the same luck (common random numbers): the
+difference between them is the policy's effect.
+"""
+from __future__ import annotations
+
+import numpy as np
+
+from ..module import Module, Slot
+from ..params import Grade
+from ..science import Science
+from .common import design, sigmoid
+
+
+class Conflict(Module):
+    name = "conflict"
+    slot = Slot.CONFLICT
+    reads = frozenset({"income_2011", "population", "polyarchy", "fertility", "land_border", "coup_recent_start",
+                       "homicide_start", "channel:conflict_onset", "channel:conflict_end", "channel:homicide",
+                       "link:declare_war", "link:ceasefire", "link:nuclear_strike", "since_link:declare_war"})
+    writes = frozenset({"civil_war", "war_years", "years_since_war", "war_intensity", "conflict_death_rate",
+                        "homicide_rate", "interstate_war", "interstate_wars", "war_damage", "nuclear_deaths_share"})
+    event_types = frozenset({"conflict", "shock"})
+
+    def __init__(self, science: Science):
+        self.parameters = (
+            *science.prefixed("conflict."),
+            design("conflict.war_intensity_spread", "log points", 0.2, 0.4, 0.7,
+                   "Year-to-year variation of deaths within a war. Design range.", "Yearly variation of war deaths"),
+            design("conflict.interstate_end", "probability per year", 0.2, 0.35, 0.5,
+                   "Most wars between states since 1816 lasted under two years (Correlates of War, general "
+                   "knowledge).", "Chance a war between countries ends in a year without a ceasefire",
+                   grade=Grade.MODERATE),
+            design("conflict.interstate_deaths", "log deaths per side per year", 7.6, 9.2, 11.5,
+                   "Battle deaths per side per year range from about 2,000 to 100,000 in recent wars between states "
+                   "(UCDP, general knowledge). Design range.", "Deaths on each side of a war between countries"),
+            design("conflict.nuclear_deaths_share", "share of population", 0.005, 0.03, 0.15,
+                   "Scenario studies of nuclear exchanges range from hundreds of thousands to tens of millions "
+                   "killed (Toon et al. 2007; Xia et al. 2022). Design range.", "People killed in the country struck"),
+            design("conflict.nuclear_income_loss", "log points", 0.1, 0.3, 0.7,
+                   "Destruction of cities and infrastructure. Design range.", "Income destroyed in the country struck"),
+            design("conflict.nuclear_world_loss", "log points", 0.005, 0.03, 0.1,
+                   "Trade, finance and climate effects of any nuclear use (Xia et al. 2022 for larger exchanges). "
+                   "Design range.", "Income lost by every country after a nuclear strike"),
+        )
+
+    def step(self, ctx):
+        st, p, rng, year = ctx.state, ctx.params, ctx.rng, ctx.year
+        n = len(st.countries)
+        u = rng.random(n)
+        civil = st["civil_war"].copy()
+        war_years, since = st["war_years"].copy(), st["years_since_war"].copy()
+        inter = st["interstate_war"].astype(np.float64)
+        border = st["land_border"] > 0
+        neighbour = ((border & ((civil > 0)[None, :] | (inter.sum(axis=0) > 0)[None, :])).any(axis=1)).astype(float)
+
+        lny, lnpop, dem = np.log(st["income_2011"]), np.log(np.maximum(st["population"], 1.0)), st["polyarchy"]
+        coup = st["coup_recent_start"] if year < 2028 else np.zeros(n)
+        onset = sigmoid(p["conflict.onset_const"] + p["conflict.onset_lny"] * lny + p["conflict.onset_lnpop"] * lnpop
+                        + p["conflict.onset_polyarchy"] * dem + p["conflict.onset_polyarchy2"] * dem ** 2
+                        + p["conflict.onset_fertility"] * st["fertility"]
+                        + p["conflict.onset_peace_decay"] * 2.0 ** (-since / 4.0)
+                        + p["conflict.onset_neighbour_war"] * neighbour + p["conflict.onset_coup_recent"] * coup
+                        + st["channel:conflict_onset"])
+        ending = sigmoid(p["conflict.end_const"] + p["conflict.end_lny"] * lny + p["conflict.end_lnpop"] * lnpop
+                         + p["conflict.end_polyarchy"] * dem + p["conflict.end_duration_log"] * np.log1p(war_years)
+                         + st["channel:conflict_end"])
+        starts = (civil == 0) & (u < onset)
+        ends = (civil > 0) & (u < ending)
+        intensity = st["war_intensity"].copy()
+        new = (p["conflict.deaths_log_median"] + p["conflict.deaths_pop_slope"] * (lnpop - np.log(1e7))
+               + rng.normal(0.0, p["conflict.deaths_log_sd"], n))
+        intensity = np.where(starts, np.exp(np.minimum(new, np.log(500.0))), intensity)
+        civil = np.where(starts, 1.0, np.where(ends, 0.0, civil))
+        war_years = np.where(civil > 0, war_years + 1, 0.0)
+        since = np.where(civil > 0, 0.0, since + 1)
+        for i in np.flatnonzero(starts):
+            ctx.emit("conflict", country=st.countries[i], magnitude=float(onset[i]),
+                     data={"kind": "civil_war_start", "chance": round(float(onset[i]), 4)})
+        for i in np.flatnonzero(ends):
+            ctx.emit("conflict", country=st.countries[i], magnitude=float(st["war_years"][i]),
+                     data={"kind": "civil_war_end", "years": int(st["war_years"][i])})
+        spread = np.exp(rng.normal(0.0, p["conflict.war_intensity_spread"], n))
+        deaths = np.where(civil > 0, intensity * spread, 0.0)
+
+        # wars between countries
+        declared = (st["link:declare_war"] > 0) & (st["since_link:declare_war"] == year)
+        nuclear = st["link:nuclear_strike"] > 0
+        new_war = (declared | nuclear) & (inter == 0)
+        inter = np.where(new_war | new_war.T, 1.0, inter)
+        offers = st["link:ceasefire"] > 0
+        u_pair = rng.random((n, n))
+        u_pair = np.triu(u_pair, 1) + np.triu(u_pair, 1).T
+        ended = (inter > 0) & ~(new_war | new_war.T) & ((offers & offers.T) | (u_pair < p["conflict.interstate_end"]))
+        for i, j in zip(*np.nonzero(np.triu(new_war | new_war.T))):
+            ctx.emit("conflict", country=st.countries[i], data={"kind": "interstate_war_start",
+                                                                 "between": [st.countries[i], st.countries[j]]})
+        for i, j in zip(*np.nonzero(np.triu(ended))):
+            ctx.emit("conflict", country=st.countries[i], data={
+                "kind": "interstate_war_end", "between": [st.countries[i], st.countries[j]],
+                "by": "ceasefire" if offers[i, j] and offers[j, i] else "exhaustion or settlement"})
+        inter = np.where(ended, 0.0, inter)
+        wars = inter.sum(axis=1)
+        side_deaths = np.exp(rng.normal(p["conflict.interstate_deaths"], 0.8, n)) * wars
+        deaths = deaths + side_deaths / np.maximum(st["population"], 1.0) * 1e5
+
+        struck = nuclear.any(axis=0)
+        strikes = nuclear.sum(axis=0)
+        damage = np.where(struck, p["conflict.nuclear_income_loss"], 0.0)
+        if nuclear.any():
+            damage = damage + p["conflict.nuclear_world_loss"] * float(nuclear.sum())
+            for i, j in zip(*np.nonzero(nuclear)):
+                ctx.emit("shock", country=st.countries[j], magnitude=float(p["conflict.nuclear_deaths_share"]),
+                         data={"kind": "nuclear_strike", "by": st.countries[i], "on": st.countries[j]})
+        st["nuclear_deaths_share"] = np.minimum(strikes * p["conflict.nuclear_deaths_share"], 0.9)
+        st["war_damage"] = damage
+        st["civil_war"], st["war_years"], st["years_since_war"] = civil, war_years, since
+        st["war_intensity"] = intensity
+        st["conflict_death_rate"] = deaths
+        st["interstate_war"] = inter
+        st["interstate_wars"] = wars
+        st["homicide_rate"] = st["homicide_start"] * np.exp(st["channel:homicide"])

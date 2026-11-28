@@ -1,86 +1,227 @@
+"""The full engine: science modules, policy language and the 2025 world."""
 import numpy as np
 import pytest
 
-from fakes import Grow, Policy, Shocks
-from world_engine import Engine, VersionMismatch, World
+from world_engine import World
+from world_engine.build import build_engine, build_library, build_world
+from world_engine.policy import Catalogue, interpret
+from world_engine.policy.catalogue import CHANNELS
+from world_engine.policy.ideas import idea_effects, match_block, reference_classes
 
 
-def test_same_seed_same_world(make_world):
-    a = make_world([Policy(), Shocks(), Grow()], seed=11).run(30)
-    b = make_world([Policy(), Shocks(), Grow()], seed=11).run(30)
+@pytest.fixture(scope="module")
+def engine():
+    return build_engine()
+
+
+@pytest.fixture(scope="module")
+def century(engine):
+    w = build_world(seed=11, params="central", engine=engine, keep_snapshots=False)
+    return w.run(100)
+
+
+def twins(engine, turns, years=12, seed=5, country="FRA"):
+    """Two worlds with the same seed and parameters: one with the turn, one without."""
+    base = build_world(seed=seed, params="central", engine=engine, keep_snapshots=False)
+    pol = build_world(seed=seed, params="central", engine=engine, keep_snapshots=False)
+    for c, t in turns.items():
+        pol.submit(c, t)
+    return base.run(years), pol.run(years)
+
+
+# ---------------------------------------------------------------- engine ----
+
+def test_full_engine_keeps_its_contract(engine):
+    strict = build_engine(strict=True)
+    build_world(seed=1, engine=strict).run(3)  # raises if any module touches an undeclared field
+
+
+def test_every_channel_has_a_reader(engine):
+    reads = set().union(*(m.reads for m in engine.modules))
+    unread = [ch for ch in CHANNELS if f"channel:{ch}" not in reads]
+    assert not unread, f"channels nobody reads: {unread}"
+
+
+def test_library_draws_whole_rows_of_joint_estimates(engine):
+    lib = build_library(engine)
+    assert lib.joint, "jointly estimated coefficients should travel together"
+    group = lib.joint["conflict.onset"]
+    values = lib.draw(3)
+    row = np.array([values[n] for n in group.names])
+    assert np.isclose(group.rows, row).all(axis=1).any()
+
+
+def test_same_seed_same_world(engine):
+    a = build_world(seed=3, engine=engine, keep_snapshots=False).run(10)
+    b = build_world(seed=3, engine=engine, keep_snapshots=False).run(10)
     assert a.checksum() == b.checksum()
-    assert list(a.log) == list(b.log)
+    c = build_world(seed=4, engine=engine, keep_snapshots=False).run(10)
+    assert a.checksum() != c.checksum()
 
 
-def test_different_seed_different_world(make_world):
-    a = make_world([Grow()], seed=11).run(10)
-    b = make_world([Grow()], seed=12).run(10)
-    assert a.checksum() != b.checksum()
+def test_replay_from_a_snapshot_is_exact(engine):
+    w = build_world(seed=8, engine=engine)
+    w.submit("EGY", {"policies": [{"block": "health", "setting": 2}],
+                     "ideas": [{"text": "Every village elects a water council", "category": "institutions"}]})
+    w.run(10)
+    again = w.replay_to(w.year)
+    assert again.checksum() == w.checksum()
 
 
-def test_adding_a_module_does_not_change_another_modules_luck(make_world):
-    alone = make_world([Grow()], seed=5).run(20)
-    with_shocks = make_world([Shocks(), Grow()], seed=5).run(20)
-    assert np.array_equal(alone.state["gdp_pc"], with_shocks.state["gdp_pc"])
-    assert alone.params["grow.rate"] == with_shocks.params["grow.rate"]
+def test_save_and_load(engine, tmp_path):
+    w = build_world(seed=9, engine=engine).run(5)
+    w.save(tmp_path / "w")
+    back = World.load(tmp_path / "w", engine, build_library(engine))
+    assert back.checksum() == w.checksum()
+    back.run(4)
+    w.run(4)
+    assert back.checksum() == w.checksum()
 
 
-def test_decisions_are_logged_and_linked_to_their_effects(make_world):
-    world = make_world([Policy()])
-    world.run(2)
-    world.submit("ITA", {"military_spending": 0.03})
-    world.step()
-    change = world.log.of_type("policy_change")[0]
-    decision = world.log.causes_of(change.id)[0]
-    assert decision.type == "decision" and decision.country == "ITA"
-    assert decision.data["turn"] == {"military_spending": 0.03}
-    assert world.state["military_spending"][world.state.index["ITA"]] == pytest.approx(0.03)
+# --------------------------------------------------------------- century ----
+
+def test_a_century_stays_finite(century):
+    for name, arr in century.state.arrays.items():
+        if name in ("growth_residual", "survey_link", "satisfaction_residual", "hdi_ratio", "migration_rate",
+                    "frontier_income", "group_population"):  # group_population waits for its data
+            continue
+        assert np.isfinite(arr).all(), f"{name} has non-finite values"
 
 
-def test_turns_must_be_plain_data_for_a_known_country(make_world):
-    world = make_world([Policy()])
-    with pytest.raises(KeyError):
-        world.submit("ATL", {"x": 1})
-    with pytest.raises(TypeError):
-        world.submit("ITA", {"x": object()})
+def test_a_century_is_plausible(century):
+    ind = {e.year: e.data for e in century.log.of_type("indicator")}
+    first, mid, last = ind[2025], ind[2075], ind[2124]
+    assert 7.5 < mid["population_bn"] < 12.0
+    assert 4.0 < last["population_bn"] < 13.0
+    assert last["income_pc"] > first["income_pc"]
+    assert 1.8 < ind[2100]["warming_c"] < 5.0
+    assert 70 < last["life_expectancy"] < 95
+    assert 0 <= last["extreme_poverty_bn"] < first["extreme_poverty_bn"]
+    st = century.state
+    assert ((st["extreme_poverty"] >= 0) & (st["extreme_poverty"] <= 1)).all()
+    assert ((st["polyarchy"] > 0) & (st["polyarchy"] < 1)).all()
 
 
-def _scripted(make_world, seed=3):
-    world = make_world([Policy(), Shocks(), Grow()], seed=seed)
-    for year, country, value in [(2026, "ESP", 0.02), (2031, "EGY", 0.05), (2037, "TUR", 0.01)]:
-        world.run_until(year)
-        world.submit(country, {"military_spending": value})
-    return world
+def test_a_century_runs_fast(engine):
+    import time
+    w = build_world(seed=2, engine=engine, keep_snapshots=False)
+    t = time.perf_counter()
+    w.run(100)
+    assert time.perf_counter() - t < 15.0
 
 
-def test_replay_from_a_snapshot_is_exact(make_world):
-    straight = _scripted(make_world).run_until(2043)
-    full = _scripted(make_world).run_until(2050)
-    replayed = full.replay_to(2043)
-    assert replayed.checksum() == straight.checksum()
-    assert list(replayed.log) == list(straight.log)
+# --------------------------------------------------------------- policies ---
+
+def test_carbon_price_cuts_emissions(engine):
+    base, pol = twins(engine, {"FRA": {"policies": [{"block": "carbon_price", "setting": 100}]}})
+    i = base.state.index["FRA"]
+    assert pol.state["co2_pc"][i] < 0.95 * base.state["co2_pc"][i]
+    j = base.state.index["DEU"]
+    assert pol.state["co2_pc"][j] == pytest.approx(base.state["co2_pc"][j], rel=1e-3)  # same luck; linked only via climate
 
 
-def test_snapshots_are_taken_at_the_start_of_every_term(make_world):
-    world = make_world([Grow()]).run(12)
-    assert sorted(world.snapshots) == [2025, 2029, 2033, 2037]
+def test_health_spending_raises_life_expectancy(engine):
+    base, pol = twins(engine, {"NER": {"policies": [{"block": "health", "setting": 3}]}})
+    i = base.state.index["NER"]
+    assert pol.state["life_expectancy"][i] > base.state["life_expectancy"][i] + 0.5
+    assert pol.state["extra_debt"][i] > base.state["extra_debt"][i] + 10  # and it is paid for
 
 
-def test_save_and_load_continue_exactly(make_world, tmp_path):
-    straight = _scripted(make_world).run_until(2045)
-    half = _scripted(make_world).run_until(2040)
-    half.save(tmp_path / "w")
-    loaded = World.load(tmp_path / "w", half.engine, half.library)
-    loaded.run_until(2045)
-    assert loaded.checksum() == straight.checksum()
-    assert list(loaded.log) == list(straight.log)
+def test_cancelling_elections_lowers_democracy(engine):
+    base, pol = twins(engine, {"FRA": {"policies": [{"block": "elections", "setting": -1}]}})
+    i = base.state.index["FRA"]
+    assert pol.state["polyarchy"][i] < base.state["polyarchy"][i] - 0.1
 
 
-def test_a_world_refuses_a_different_engine(make_world, tmp_path):
-    world = make_world([Grow()]).run(2)
-    world.save(tmp_path / "w")
-    class GrowV2(Grow):
-        variant = "v2"
-    other = Engine([GrowV2()])
-    with pytest.raises(VersionMismatch):
-        World.load(tmp_path / "w", other, other.library("test"))
+def test_sanctions_hurt_the_target(engine):
+    base, pol = twins(engine, {"USA": {"policies": [{"block": "sanctions", "setting": 1, "target": "IRN"}]}})
+    i = base.state.index["IRN"]
+    assert pol.state["gdp_pc"][i] < 0.97 * base.state["gdp_pc"][i]
+
+
+def test_war_and_its_end(engine):
+    w = build_world(seed=6, params="central", engine=engine, keep_snapshots=False)
+    w.submit("GRC", {"policies": [{"block": "declare_war", "target": "TUR"}]})
+    w.run(1)
+    i, j = w.state.index["GRC"], w.state.index["TUR"]
+    assert w.state["interstate_war"][i, j] == 1 and w.state["interstate_war"][j, i] == 1
+    w.submit("GRC", {"policies": [{"block": "ceasefire", "setting": 1, "target": "TUR"}]})
+    w.submit("TUR", {"policies": [{"block": "ceasefire", "setting": 1, "target": "GRC"}]})
+    w.run(1)
+    assert w.state["interstate_war"][i, j] == 0
+    kinds = [e.data.get("kind") for e in w.log.of_type("conflict")]
+    assert "interstate_war_start" in kinds and "interstate_war_end" in kinds
+
+
+def test_nuclear_strike_needs_weapons(engine):
+    w = build_world(seed=6, params="central", engine=engine, keep_snapshots=False)
+    w.submit("ITA", {"policies": [{"block": "nuclear_strike", "target": "FRA"}]})
+    w.run(1)
+    assert not [e for e in w.log.of_type("shock") if e.data.get("kind") == "nuclear_strike"]
+    receipts = [e for e in w.log.of_type("warning") if e.country == "ITA"]
+    assert receipts and "not available" in receipts[0].data["refused"][0]["reason"]
+
+
+# ------------------------------------------------------------ interpreter ---
+
+@pytest.fixture(scope="module")
+def cat():
+    return Catalogue.load()
+
+
+COUNTRIES = ("FRA", "ITA", "EGY", "TUR")
+
+
+def test_interpreter_fixes_what_it_safely_can(cat):
+    plan = interpret({"policies": [{"block": "carbon tax", "setting": 500},
+                                   {"block": "health", "setting": "2%"},
+                                   {"block": "teleportation", "setting": 1},
+                                   {"block": "sanctions", "setting": 1},
+                                   {"block": "sanctions", "setting": 1, "target": "FRA"}]},
+                     "FRA", cat, COUNTRIES)
+    got = {(c.block, c.setting) for c in plan.changes}
+    assert ("carbon_price", 300.0) in got and ("health", 2.0) in got
+    reasons = " ".join(r["reason"] for r in plan.receipt.refused)
+    assert "teleportation" in reasons and "needs a target" in reasons and "cannot target itself" in reasons
+
+
+def test_ideas_become_blocks_or_new_ideas(cat):
+    plan = interpret({"ideas": [{"text": "Introduce a carbon tax on all fuels", "strength": 0.5},
+                                {"text": "Citizens chosen by lot review every new law", "category": "institutions"}]},
+                     "ITA", cat, COUNTRIES)
+    assert [c.block for c in plan.changes] == ["carbon_price"]
+    assert len(plan.ideas) == 1 and plan.ideas[0].category == "institutions"
+    assert match_block("raise the minimum wage", cat)[0] == "minimum_wage"
+
+
+def test_new_ideas_are_neutral_and_replayable(cat):
+    ref = reference_classes(cat)["institutions"]
+    a = idea_effects(1, 12345, ref)
+    assert a == idea_effects(1, 12345, ref)
+    assert a != idea_effects(2, 12345, ref)
+    draws = np.array([list(idea_effects(s, 777, ref).values()) for s in range(400)])
+    # centred on zero: a new idea is presumed neither good nor bad
+    assert abs(draws.mean()) < 0.1 * np.abs(draws).mean() * np.sqrt(draws.shape[1])
+
+
+def test_turns_never_carry_text_into_the_world(engine):
+    """Only the policy module sees turns; all other modules see numbers only."""
+    for m in engine.modules:
+        if m.name != "policy":
+            assert not any("idea" in f or "statement" in f for f in m.reads)
+
+
+def test_every_block_carries_costs_and_benefits(cat):
+    """Neutral by construction: a block whose effects all point one way must say where the other side comes from."""
+    silent = [b for b in cat.one_sided() if not cat[b].tradeoff]
+    assert not silent, f"one-sided blocks without a tradeoff note: {silent}"
+
+
+def test_ais_are_never_told_the_effects(cat):
+    def keys(x):
+        if isinstance(x, dict):
+            return set(x) | set().union(*(keys(v) for v in x.values()))
+        if isinstance(x, list):
+            return set().union(*(keys(v) for v in x)) if x else set()
+        return set()
+    assert not keys(cat.briefing()) & {"effects", "effect", "channel", "low", "central", "high", "evidence", "grade"}

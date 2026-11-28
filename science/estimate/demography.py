@@ -6,7 +6,8 @@ is modelled without ages:
   1960-2019: the typical pace at its level (the 'hump': slow at very high and at
   low fertility, fastest around 4-5 children) and the country's own recent trend,
   which captures stalls and fast transitions. Below 2 children the future is contested: the UN assumes a slow
-  recovery towards about 1.75, while recent history shows continued decline.
+  recovery towards about 1.75, while recent history shows continued decline. The engine
+  treats the long-run level as contested and lets fertility drift towards it.
 - Life expectancy gains depend on its level (the pattern behind the UN's
   projections): about 0.4 years per year at 50-65, about 0.2 above 75.
 - Population growth follows fertility now and 25 years ago (population momentum)
@@ -139,9 +140,12 @@ def run():
              "demography.growth_ln_life_expectancy"]
     est = [Estimate.from_draws(n, "per year", float(b), draws[:, i], "moderate", ev,
                                "Population growth equation") for i, (n, b) in enumerate(zip(names, beta))]
-    est.append(Estimate("demography.low_fertility_drift", "children per woman per year", 0.0, -0.02, 0.01,
-                        "contested", "UN WPP 2024 assumptions (recovery towards about 1.75) versus recent decline "
-                                     "in East Asia and Europe", "Change of fertility once it is below 1.5"))
+    low = p[(p.year >= 2015) & (p.year <= 2024) & (p.fertility < 1.5)]
+    est.append(Estimate("demography.low_fertility_target", "children per woman", 1.45, 1.0, 1.85,
+                        "contested", "UN WPP 2024 assumes slow recovery towards about 1.75; recent history shows "
+                                     f"continued decline ({low.code.nunique()} countries below 1.5 in 2015-2024, "
+                                     "this panel). Range spans both.",
+                        "Level that fertility below 1.5 drifts towards over the following decades"))
     tables = {"fertility_edges": FERT_EDGES.tolist(), "fertility_change": np.nan_to_num(fert_mean).round(4).tolist(),
               "fertility_change_sd": np.nan_to_num(fert_sd).round(4).tolist(),
               "fertility_weights": w.round(4).tolist(),

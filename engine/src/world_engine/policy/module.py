@@ -1,0 +1,268 @@
+"""The policy module: first step of every year.
+
+It reads the turns submitted for the year, passes each through the interpreter,
+updates every country's settings, and turns all settings in force into channel
+values for the other modules. It also books each policy's direct fiscal cost.
+
+How a setting becomes an effect:
+- after the effect's delay, the realised share moves towards the setting with a
+  first-order lag that reaches 95% after `ramp` years (slower in weak states);
+- each effect is the realised setting times its size in this world (drawn from
+  the block's evidence range), times state capacity and the effect's scale;
+- effects with a duration stop pulling after that many years and fade out.
+"""
+from __future__ import annotations
+
+import math
+
+import numpy as np
+
+from ..module import Module, Slot, StepContext
+from ..params import Grade, Parameter
+from ..schema import Field, Level
+from .catalogue import CHANNELS, INSTITUTION_INDICES, Catalogue
+from .ideas import ReferenceClass, idea_effects, reference_classes
+from .interpreter import interpret
+
+IDEA_SLOTS = 6
+C, L = Level.COUNTRY, Level.LINK
+
+
+def setting_field(b) -> str:
+    return f"setting:{b.id}"
+
+
+def link_field(b) -> str:
+    return f"link:{b.id}"
+
+
+class PolicyModule(Module):
+    name = "policy"
+    slot = Slot.POLICIES
+    event_types = frozenset({"policy_change", "warning", "effect"})
+
+    def __init__(self, catalogue: Catalogue | None = None):
+        self.catalogue = catalogue or Catalogue.load()
+        self.refs: dict[str, ReferenceClass] = reference_classes(self.catalogue)
+        self._idea_cache: dict[tuple[int, int, str], dict[str, float]] = {}
+        cat = self.catalogue
+        # blocks set per country, and blocks set per country and target (a ceasefire is both: offered to rebels
+        # at home when no country is named, to an enemy state when one is)
+        self.country_blocks = [b for b in cat.blocks.values() if b.target != "country" or b.link == "ceasefire"]
+        self.pair_blocks = [b for b in cat.blocks.values() if b.target == "country"]
+        self.fields = self._fields()
+        self.writes = frozenset({*(f.name for f in self.fields), "military_spending"})
+        self.reads = frozenset({"rule_of_law", "political_corruption", "gdp_pc", "fertility", "resource_share",
+                                "co2_pc", "trade_openness", "nuclear_warheads", "interstate_war",
+                                "military_spending_start", *[f"anchor:{i}" for i in INSTITUTION_INDICES]})
+        self.parameters = (*cat.parameters(),
+                           Parameter("policy.weak_state_penalty", "multiplier", 0.5, 1.0, 1.5, Grade.DESIGN,
+                                     "How strongly weak state capacity shrinks effects. Leakage studies range from "
+                                     "small to most of the money (Reinikka and Svensson 2004; Olken 2007).",
+                                     "Scales every block's dependence on state capacity"),
+                           Parameter("policy.idea_cost", "% of GDP per unit of strength", 0.05, 0.1, 0.3, Grade.DESIGN,
+                                     "Running a new programme costs money; size set by design.",
+                                     "Yearly cost of putting a new idea into practice"))
+
+    # ------------------------------------------------------------------ fields
+    def _fields(self) -> list[Field]:
+        f = []
+        for b in self.country_blocks:
+            f.append(Field(setting_field(b), C, b.unit, f"Setting of '{b.name}', change from 2025"))
+            f.append(Field(f"since:{b.id}", C, "year", f"Year '{b.name}' last changed", default=-1.0))
+            for e in b.effects:
+                if e.on == "self":
+                    f.append(Field(f"realised:{e.key}", C, b.unit, f"Realised setting behind effect {e.key}"))
+        for b in self.pair_blocks:
+            f.append(Field(link_field(b), L, b.unit, f"Setting of '{b.name}', by country and target"))
+            f.append(Field(f"since_link:{b.id}", L, "year", f"Year '{b.name}' last changed", default=-1.0))
+            for e in b.effects:
+                if e.on == "target" or b.link != "ceasefire":
+                    f.append(Field(f"realised_link:{e.key}", L, b.unit, f"Realised setting behind effect {e.key}"))
+        for ch, (unit, owner, meaning) in CHANNELS.items():
+            f.append(Field(f"channel:{ch}", C, unit, f"Policy push on: {meaning} (read by {owner})"))
+        f.append(Field("policy_spending", C, "% of GDP", "Extra yearly spending from policies, against 2025"))
+        f.append(Field("policy_revenue", C, "% of GDP", "Extra yearly revenue from policies, against 2025"))
+        for s in range(IDEA_SLOTS):
+            f.append(Field(f"idea_key:{s}", C, "fingerprint", f"New idea in slot {s} (0 = empty)"))
+            f.append(Field(f"idea_category:{s}", C, "index", f"Category of the idea in slot {s}"))
+            f.append(Field(f"idea_strength:{s}", C, "0-1", f"Strength the government chose for slot {s}"))
+            f.append(Field(f"idea_realised:{s}", C, "0-1", f"Realised strength of slot {s}"))
+        return f
+
+    # -------------------------------------------------------------------- step
+    def step(self, ctx: StepContext) -> None:
+        st, p, year = ctx.state, ctx.params, ctx.year
+        cat = self.catalogue
+        countries = st.countries
+        war = st["interstate_war"]
+        # a nuclear strike is a one-off; offers and declarations lapse when no war remains
+        if "nuclear_strike" in cat:
+            st["link:nuclear_strike"] = 0.0
+        for bid in ("declare_war", "ceasefire"):
+            if bid in cat:
+                lf = st[f"link:{bid}"]
+                active = (war > 0) | (war.T > 0)
+                st[f"link:{bid}"] = np.where(active | (st[f"since_link:{bid}"] == year), lf, 0.0)
+
+        facts = {"nuclear_warheads": st["nuclear_warheads"]}
+        for country, turn in ctx.inputs.items():
+            i = st.index[country]
+            plan = interpret(turn.payload, country, cat, countries,
+                             facts={k: float(v[i]) for k, v in facts.items()},
+                             groups=st.groups.identity_names[i])
+            self._apply(ctx, i, country, plan, turn.event_id)
+
+        cap = np.clip(0.5 * st["rule_of_law"] + 0.5 * (1.0 - st["political_corruption"]), 0.0, 1.0)
+        scales = self._scales(st, cap)
+        penalty = p["policy.weak_state_penalty"]
+        channels = {ch: np.zeros(len(countries)) for ch in CHANNELS}
+
+        for b in self.country_blocks:
+            setting = st[setting_field(b)]
+            since = st[f"since:{b.id}"]
+            age = np.where(since >= 0, year - since, 1e9)
+            need = b.capacity
+            mult = np.clip(1.0 - need * penalty * (1.0 - cap), 0.1, 1.0)
+            for e in b.effects:
+                if e.on != "self":
+                    continue
+                r = st[f"realised:{e.key}"]
+                target = np.where(age >= e.delay, setting, r)
+                if e.duration:
+                    target = np.where(age >= e.delay + e.duration, 0.0, target)
+                ramp = e.ramp * (1.0 + need * (1.0 - cap))
+                rate = 1.0 - np.exp(-3.0 / np.maximum(ramp, 1e-9)) if e.ramp > 0 else np.ones_like(cap)
+                r = r + (target - r) * rate  # during the delay the target is the current value: no movement
+                st[f"realised:{e.key}"] = r
+                push = r * p[e.parameter_name]
+                channels[e.channel] += push * mult * scales[e.scale] * self._room(st, e.channel, push)
+
+        for b in self.pair_blocks:
+            lf = st[link_field(b)]
+            for e in b.effects:
+                if b.link == "ceasefire" and e.on == "self":
+                    continue
+                r = st[f"realised_link:{e.key}"].astype(np.float64)
+                rate = 1.0 - math.exp(-3.0 / e.ramp) if e.ramp > 0 else 1.0
+                r = r + (lf - r) * rate
+                st[f"realised_link:{e.key}"] = r
+                v = p[e.parameter_name]
+                push = (r.sum(axis=0) if e.on == "target" else r.sum(axis=1)) * v
+                channels[e.channel] += push * scales[e.scale] * self._room(st, e.channel, push)
+
+        self._ideas(ctx, cap, penalty, channels)
+        for ch, v in channels.items():
+            st[f"channel:{ch}"] = v
+        self._fiscal(st, p, cap)
+        if year % 4 == 1:
+            self._report(ctx, channels)
+
+    # ----------------------------------------------------------------- helpers
+    def _apply(self, ctx, i, country, plan, decision_id) -> None:
+        st, year, cat = ctx.state, ctx.year, self.catalogue
+        for ch in plan.changes:
+            b = cat[ch.block]
+            if b.target == "country" and ch.target is not None:
+                j = st.index[ch.target]
+                lf = st[link_field(b)]
+                before = float(lf[i, j])
+                lf[i, j] = ch.setting
+                st[f"since_link:{b.id}"][i, j] = year
+            else:
+                before = float(st[setting_field(b)][i])
+                st[setting_field(b)][i] = ch.setting
+                st[f"since:{b.id}"][i] = year
+            ctx.emit("policy_change", country=country, magnitude=ch.setting - before, causes=[decision_id],
+                     data={"block": b.id, "setting": ch.setting, "before": before, "target": ch.target,
+                           **({"from_idea": ch.via_idea} if ch.via_idea else {})})
+        for idea in plan.ideas:
+            keys = [st[f"idea_key:{s}"] for s in range(IDEA_SLOTS)]
+            slot = next((s for s in range(IDEA_SLOTS) if keys[s][i] == idea.key), None)
+            replaced = None
+            if slot is None:
+                slot = next((s for s in range(IDEA_SLOTS) if keys[s][i] == 0), None)
+            if slot is None:  # all slots full: the weakest idea makes way
+                slot = int(np.argmin([st[f"idea_strength:{s}"][i] for s in range(IDEA_SLOTS)]))
+                replaced = int(keys[slot][i])
+                st[f"idea_realised:{slot}"][i] = 0.0
+            st[f"idea_key:{slot}"][i] = float(idea.key)
+            st[f"idea_category:{slot}"][i] = float(list(self.refs).index(idea.category)) if idea.category in self.refs else 0.0
+            st[f"idea_strength:{slot}"][i] = idea.strength
+            ctx.emit("policy_change", country=country, magnitude=idea.strength, causes=[decision_id],
+                     data={"idea": idea.text, "key": idea.key, "category": idea.category, "strength": idea.strength,
+                           "slot": slot, **({"replaced": replaced} if replaced else {})})
+        rec = plan.receipt
+        if rec.refused or rec.adjusted:
+            ctx.emit("warning", country=country, causes=[decision_id],
+                     data={"kind": "turn_receipt", "refused": rec.refused, "adjusted": rec.adjusted})
+
+    @staticmethod
+    def _room(st, channel: str, push: np.ndarray) -> np.ndarray | float:
+        """Institutional pushes scale with the room a country had in 2025: opening an open country, or closing a
+        closed one, does little. 1 at the middle of the scale, up to 1.5 at the far end, 0 at the near end."""
+        if not channel.startswith("institution:"):
+            return 1.0
+        x0 = 1.0 / (1.0 + np.exp(-st[f"anchor:{channel.split(':', 1)[1]}"]))
+        return np.where(push > 0, np.clip((1.0 - x0) / 0.5, 0.0, 1.5), np.clip(x0 / 0.5, 0.0, 1.5))
+
+    def _scales(self, st, cap) -> dict[str, np.ndarray]:
+        lny = np.log(np.maximum(st["gdp_pc"], 100.0))
+        return {
+            "none": np.ones_like(cap),
+            "poorer": np.clip(1.0 + 0.5 * (math.log(20000.0) - lny), 0.3, 2.5),
+            "high_fertility": np.clip((st["fertility"] - 1.8) / 1.5, 0.0, 2.0),
+            "resource_rich": np.clip(st["resource_share"] / 0.1, 0.0, 3.0),
+            "weak_state": np.clip(2.0 * (1.0 - cap), 0.0, 2.0),
+        }
+
+    def _ideas(self, ctx, cap, penalty, channels) -> None:
+        st = ctx.state
+        cats = list(self.refs)
+        for s in range(IDEA_SLOTS):
+            keys = st[f"idea_key:{s}"]
+            if not keys.any():
+                continue
+            strength, realised = st[f"idea_strength:{s}"], st[f"idea_realised:{s}"]
+            for i in np.flatnonzero(keys):
+                ref = self.refs[cats[int(st[f"idea_category:{s}"][i])]]
+                ck = (ctx.seed, int(keys[i]), ref.category)
+                if ck not in self._idea_cache:
+                    self._idea_cache[ck] = idea_effects(ctx.seed, int(keys[i]), ref)
+                ramp = ref.ramp * (1.0 + ref.capacity * (1.0 - cap[i]))
+                rate = 1.0 - math.exp(-3.0 / ramp) if ramp > 0 else 1.0
+                realised[i] = realised[i] + (strength[i] - realised[i]) * rate
+                mult = max(0.1, 1.0 - ref.capacity * penalty * (1.0 - cap[i]))
+                for ch, v in self._idea_cache[ck].items():
+                    channels[ch][i] += realised[i] * v * mult
+            st[f"idea_realised:{s}"] = realised
+
+    def _fiscal(self, st, p, cap) -> None:
+        spend = np.zeros(len(st.countries))
+        rev = np.zeros(len(st.countries))
+        for b in self.country_blocks:
+            s = st[setting_field(b)]
+            if b.fiscal == "spending":
+                spend += s
+            elif b.fiscal == "revenue":
+                rev += s
+            elif b.fiscal == "cost":
+                spend += b.cost * s
+            elif b.fiscal == "carbon":
+                rev += s * st["co2_pc"] / np.maximum(st["gdp_pc"], 100.0) * 100.0
+            elif b.fiscal == "tariff":
+                rev += np.clip(s * st["trade_openness"] * 0.35, -1.5, 5.0)
+        for s in range(IDEA_SLOTS):
+            spend += np.where(st[f"idea_key:{s}"] != 0, st[f"idea_strength:{s}"] * p["policy.idea_cost"], 0.0)
+        st["policy_spending"] = spend
+        st["policy_revenue"] = rev
+        if "military" in self.catalogue:
+            st["military_spending"] = np.maximum(st["military_spending_start"] + st["setting:military"] / 100.0, 0.0)
+
+    def _report(self, ctx, channels) -> None:
+        """Every four years, each country's policy effects by channel, for the broadcast and researchers."""
+        st = ctx.state
+        for i, c in enumerate(st.countries):
+            pushed = {ch: round(float(v[i]), 5) for ch, v in channels.items() if abs(v[i]) > 1e-6}
+            if pushed:
+                ctx.emit("effect", country=c, data={"kind": "policy_channels", "channels": pushed})

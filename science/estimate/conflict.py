@@ -111,10 +111,22 @@ def run():
 
     # war intensity today: deaths per 100,000 per year in countries with deadly conflict (UCDP, via the prototype data)
     cur = json.loads((PROTOTYPE / "site" / "countries.json").read_text())["countries"]
-    cdr = np.array([c["cdr"] for c in cur if c.get("cdr", 0) >= 0.5 and "cdr" not in c.get("est", [])])
-    mu, sd = float(np.mean(np.log(cdr))), float(np.std(np.log(cdr)))
+    rng = np.random.default_rng(3)
+    hot = [c for c in cur if c.get("cdr", 0) >= 0.5 and "cdr" not in c.get("est", [])]
+    cdr = np.array([c["cdr"] for c in hot])
+    lnpop = np.log([c["pop"] for c in hot])
+    ref_lnpop = float(np.log(1e7))
+    slope, mu = np.polyfit(lnpop - ref_lnpop, np.log(cdr), 1)
+    resid = np.log(cdr) - (mu + slope * (lnpop - ref_lnpop))
+    sd = float(np.std(resid))
+    boot = []
+    for _ in range(500):
+        i = rng.integers(0, len(cdr), len(cdr))
+        boot.append(np.polyfit(lnpop[i] - ref_lnpop, np.log(cdr[i]), 1)[0])
     rep.add("", f"Intensity: among {len(cdr)} countries with at least 0.5 conflict deaths per 100,000 in the latest year, "
-                f"deaths are lognormal with median {np.exp(mu):.1f} per 100,000 and log-spread {sd:.2f}.")
+                f"log deaths per 100,000 = {mu:.2f} {slope:+.2f} x (log population - log 10 million), spread {sd:.2f}: "
+                f"a country of 10 million at war loses a median {np.exp(mu):.1f} per 100,000 a year, and larger "
+                "countries lose fewer per person, because their wars are usually regional.")
 
     ev = ("This panel: V-Dem v16 civil war indicator, Maddison income, V-Dem polyarchy, 1950-2006; "
           "predictors from Collier and Hoeffler (2004), Fearon and Laitin (2003), Hegre et al. (2001)")
@@ -127,11 +139,14 @@ def run():
     for x in ["const", *END_X]:
         est.append(Estimate(f"conflict.end_{x}", "log-odds", float(end.params[x]), float(eci.loc[x, 0]),
                             float(eci.loc[x, 1]), "moderate", ev, f"Civil war ending model: {x}"))
-    est.append(Estimate("conflict.deaths_log_median", "log deaths per 100,000 per year", mu, mu - 0.5, mu + 0.5,
-                        "moderate", "UCDP via Our World in Data, latest year", "Median war intensity, in logs"))
+    est.append(Estimate("conflict.deaths_log_median", "log deaths per 100,000 per year", float(mu), float(mu) - 0.5,
+                        float(mu) + 0.5, "moderate", "UCDP via Our World in Data, latest year",
+                        "Median war intensity in a country of 10 million, in logs"))
+    est.append(Estimate.from_draws("conflict.deaths_pop_slope", "log points per log point of population", float(slope),
+                                   np.array(boot), "moderate", "UCDP via Our World in Data, latest year",
+                                   "How war deaths per person change with population"))
     est.append(Estimate("conflict.deaths_log_sd", "log points", sd, sd * 0.8, sd * 1.2, "moderate",
                         "UCDP via Our World in Data, latest year", "Spread of war intensity, in logs"))
-    rng = np.random.default_rng(3)
     on_names = ["const", *ONSET_X]
     end_names = ["const", *END_X]
     on_draws = rng.multivariate_normal(on_c.params[on_names], on_c.cov_params().loc[on_names, on_names], 300)
