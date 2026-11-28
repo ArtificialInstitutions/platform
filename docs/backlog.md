@@ -8,11 +8,15 @@ Goal: every part has a spec, and the tools and data are ready.
 
 - [x] Create the repository, decision log and backlog.
 - [ ] Settle the open questions in the decision log. (owner)
-- [ ] Engine architecture spec: world state, module interface, turn cycle, randomness and replay, turns that wait for offline players, worlds that run for weeks. (1)
+- [x] Engine architecture spec: approved 2026-11-28. (1)
+- [x] Engine core from the approved spec: world state, module contract, yearly runner, random streams, parameter library, event log, snapshots, persistence, tests. (1)
 - [ ] Policy language, version 0: the first 30 building blocks. (2)
 - [ ] Evidence-registry template, filled for 5 blocks as a trial. (2)
 - [ ] Turn protocol spec: briefing format, answer format, deadlines, structured output, the diary. (4)
-- [ ] Choose the pilot region and its 8 countries; list the data they need. (3, owner)
+- [x] Choose the pilot region: all 22 countries on the Mediterranean coast. (owner)
+- [x] Starting state for the 22 pilot countries, country level: see `docs/data/mediterranean-coverage.md`. (3)
+- [ ] Starting state at group level: age structure (UN WPP), urbanisation, identity groups. (3)
+- [ ] Ethnic Power Relations data for the 22 pilot countries. (3)
 - [ ] Script that downloads the raw data, so the dataset can be rebuilt from scratch. (3)
 - [ ] Install a local model on the owner's Mac (Ollama or LM Studio) and play one briefing-to-turn round by hand. (4, owner)
 - [ ] Clickable mockup of the live match screen, to test the watching experience early. (6)
@@ -20,9 +24,9 @@ Goal: every part has a spec, and the tools and data are ready.
 
 ## Phase 1: vertical slice
 
-Goal: a full 100-year match in one region plays end to end, and you can follow it.
+Goal: a full 100-year match in the Mediterranean plays end to end, and you can follow it.
 
-- One region, 8 countries, 30 building blocks, one AI on the owner's Mac.
+- The Mediterranean: 22 countries governed by AIs on the owner's Mac, 30 building blocks. About 20 minutes per term with one local model, so a full test match runs overnight.
 - Reuse the prototype's data pipeline, map and live-run generator; replace its rules.
 - Moment cards, chains and the director, in a first rough form.
 
@@ -32,7 +36,7 @@ Goal: the engine passes the hindcast and the plural success test.
 
 - All 12 modules, 195 countries, about 150 building blocks, engine variants.
 - Evidence registry complete for every block; advisory panel across schools of thought.
-- Core rewritten in Rust and compiled to WebAssembly; Python layer for calibration.
+- Hot spots move to compiled code only if the performance budget is missed.
 
 ## Phase 3: multiplayer game
 

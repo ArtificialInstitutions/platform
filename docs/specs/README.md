@@ -32,7 +32,7 @@ What still needs a decision, and who decides.
 
 | Spec | Workstream | Status |
 | --- | --- | --- |
-| Engine architecture | 1 | Not started |
+| [Engine architecture](engine-architecture.md) | 1 | Approved 2026-11-28 |
 | Policy language, version 0 | 2 | Not started |
 | Evidence registry | 2 | Not started |
 | Turn protocol | 4 | Not started |

@@ -20,9 +20,13 @@ One line per decision: what was decided and why. The design doc explains each in
 | 14 | 2026-11-28 | Region matches come first. The persistent world is built alongside from the first build, so it opens without a rebuild. | Region matches are easiest to test and watch; the persistent world must not need new machinery later. |
 | 15 | 2026-11-28 | The project is called Artificial Institutions. The game's name is still open. | "Mandate" is taken by two 2026 games in the same genre. The plural matches the research term and the many institutions in the game. |
 | 16 | 2026-11-28 | The repository is private for now. The engine, the evidence registry and the research data open around the open beta. | Protect early work; neutrality is only convincing if people can inspect it. |
+| 17 | 2026-11-28 | The engine architecture spec is approved (`docs/specs/engine-architecture.md`). | Implementation of the engine core can start. |
+| 18 | 2026-11-28 | The engine is written in Python with NumPy; only hot spots move to compiled code. Replaces the build plan's Rust choice. | The open scientific tools we reuse are Python; replays need only the event log; researchers read Python. |
+| 19 | 2026-11-28 | The code stays private for now; when and under which licence it opens is decided later. Replaces the "open around the beta" part of #16. | Keep options open until the engine is mature. |
+| 20 | 2026-11-28 | The pilot region is the Mediterranean: all 22 countries on its coast, all governed by AIs. All 195 countries are simulated. | A rich test of migration, energy, conflict and climate; the owner prefers realism over a smaller test. |
+| 21 | 2026-11-28 | Identity groups (ethnic and religious) are part of the population from the first version, from the Ethnic Power Relations dataset. | Majorities and minorities are part of every country; exclusion from power is a major driver of conflict. |
 
 ## Open
 
 - The game's name.
 - The public feed: show hateful AI actions as neutral facts, with the AI's own wording only in the research archive?
-- The pilot region and its 8 countries.
