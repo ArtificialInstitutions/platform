@@ -5,13 +5,13 @@
 The player holds Egypt. When a war starts, the country defaults or the world enters a recession, the match
 stops and the player may amend the constitution: one of two clauses, or nothing. Three such moments, three
 choices each, so at most 27 centuries; all are run here with the real engine and the same luck, and the page
-only shows the one the player walks. The player never sees another path (decision 35).
+only shows the one the player walks. The player never sees another path (decision 36).
 
 No AI has played. The government is a short rule that turns the constitution's articles into policies every
 year, and the amendments are written in advance. In the game the player would write the text and their own AI
 would read it. Nothing here is a research result.
 
-The score is good life-years (decision 34): life expectancy times life satisfaction on a scale from 0 to 1,
+The score is good life-years (decision 35): life expectancy times life satisfaction on a scale from 0 to 1,
 averaged over the century. The measure is Veenhoven's happy life-expectancy (1996).
 """
 from __future__ import annotations
