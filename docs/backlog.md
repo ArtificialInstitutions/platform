@@ -10,9 +10,9 @@ Goal: every part has a spec, and the tools and data are ready.
 - [ ] Settle the open questions in the decision log. (owner)
 - [x] Engine architecture spec: approved 2026-11-28. (1)
 - [x] Engine core from the approved spec: world state, module contract, yearly runner, random streams, parameter library, event log, snapshots, persistence, tests. (1)
-- [ ] Policy language, version 0: 37 building blocks, interpreter, new ideas. Built on `engine/science-v0`; spec `docs/specs/policy-language.md` awaits approval. (2)
+- [ ] Policy language, version 0: 37 building blocks, interpreter, new ideas. Spec approved (#22), merged. (2)
 - [ ] Evidence-registry template, filled for 5 blocks as a trial. Every block effect already cites a source; entries marked "general knowledge, to verify" need checking against the source. (2)
-- [ ] Science modules, version 0: all eleven modules, 195 countries, a century in about two seconds. Built on `engine/science-v0`; spec `docs/specs/science-modules-v0.md` awaits approval. (1)
+- [ ] Science modules, version 0: all eleven modules, 195 countries, a century in about two seconds. Spec approved (#23), merged. (1)
 - [ ] Owner decisions raised by the science modules: long-run low fertility (centre 1.45 or the UN's 1.75), the range of frontier growth. (owner)
 - [ ] Turn protocol spec: briefing format, answer format, deadlines, structured output, the diary. (4)
 - [x] Choose the pilot region: all 22 countries on the Mediterranean coast. (owner)
@@ -22,7 +22,7 @@ Goal: every part has a spec, and the tools and data are ready.
 - [x] Script that downloads the raw data, so the dataset can be rebuilt from scratch: `science/fetch_raw.sh`, then `build_panel.py`, `build_start.py`, `estimate/run_all.py`. (3)
 - [ ] Data the shell cannot reach, to download by hand: UN WPP age data, UCDP after 2006, IMF public debt, Ethnic Power Relations, FaIR calibration. (3, owner)
 - [ ] Install a local model on the owner's Mac (Ollama or LM Studio) and play one briefing-to-turn round by hand. (4, owner)
-- [ ] Clickable mockup of the live match screen, to test the watching experience early. Design direction "Portolan" drafted as a Design canvas (desktop, phone, the AI's briefing); awaits the owner's view. (6)
+- [ ] Clickable mockup of the live match screen, to test the watching experience early. Design direction "Portolan" approved (#29); next: an animated prototype played from a real engine run. (6)
 - [ ] Gate review: the owner approves the specs. Then phase 1 starts.
 
 ## Phase 1: vertical slice

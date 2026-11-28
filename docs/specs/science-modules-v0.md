@@ -1,8 +1,8 @@
 # Science modules, version 0
 
-Status: draft, awaiting the owner's approval · Date: 2026-11-28 · Workstream: 1
+Status: approved by the owner (decisions 22 and 23) · Date: 2026-11-28 · Workstream: 1
 
-Code on branch `engine/science-v0`: `science/` (estimation) and `engine/src/world_engine/modules/`. Written ahead of approval at the owner's request; nothing merges until this spec is approved.
+Code on branch `engine/science-v0`: `science/` (estimation) and `engine/src/world_engine/modules/`. Written ahead of approval at the owner's request, then approved with the merge of pull request #3.
 
 ## Purpose
 
@@ -19,7 +19,7 @@ Eleven modules in the fixed yearly order of the architecture spec.
 
 | Module | Method | Main sources |
 | --- | --- | --- |
-| Demography | Cohort-component projection by single year of age, Brass relational life tables solved to each year's life expectancy, today's ages rebuilt from 1950-2025 history. Fertility follows the historical pace at its level plus the country's own trend; below 1.5 it drifts to a contested long-run level. Migration starts at each country's 2025 gap and fades. | V-Dem external data (UN WPP via Gapminder), UN WPP 2025 population |
+| Demography | Cohort-component projection by single year of age, Brass relational life tables solved to each year's life expectancy, today's ages rebuilt from 1950-2025 history. Fertility follows the historical pace at its level plus the country's own trend; below replacement (2.1) it drifts to a contested long-run level. Migration starts at each country's 2025 gap and fades. | V-Dem external data (UN WPP via Gapminder), UN WPP 2025 population |
 | Education | Average schooling rises towards a ceiling, faster where it is low. Design stand-in. | Barro and Lee (2013) |
 | Economy | A world frontier growing at a contested pace; each country converges on its own steady state, set by its fundamentals relative to the twenty richest countries, using the conditional convergence regression. Growth spells that persist, passing noise, world shocks and rare deep recessions. Policy level effects are protected from convergence. | Maddison, V-Dem, 5-year panel 1960-2020; ENV-Growth structure (Dellink et al. 2017) |
 | Public finance | Debt added by policy since 2025, with interest, a risk premium, war spending and debt crises that restructure part of the debt. | Laubach (2009); Reinhart and Rogoff (2009) |

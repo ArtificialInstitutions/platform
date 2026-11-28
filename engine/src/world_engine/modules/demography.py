@@ -6,10 +6,13 @@ paths are estimated in science/estimate/demography.py; see
 science/reports/validation.md.
 
 - Fertility follows the historical pace at its level (the 'hump') blended with
-  the country's own recent trend, which fades. Below 1.5 children the data are
-  thin and the future is disputed, so there fertility drifts towards a
+  the country's own recent trend, which fades. Once fertility is below
+  replacement (2.1 children) the transition is over, history says little about
+  what follows and the future is disputed: there fertility drifts towards a
   contested long-run level (UN: slow recovery to about 1.75; recent history:
-  further decline), over a few decades.
+  further decline) over a few decades, plus the country's fading trend. The
+  drift works both ways: countries below the level recover, countries above it
+  keep falling.
 - Life expectancy gains follow the historical pace at its level. Above 85,
   where no country has been for long, gains are scaled by a contested factor
   (Vaupel: the frontier keeps moving; Olshansky: limits are near).
@@ -27,7 +30,7 @@ from ..science import Science
 from . import cohort
 from .common import binned, design
 
-LOW_FERTILITY = 1.5
+POST_TRANSITION = 2.1  # replacement fertility: below it, the long-run level takes over from the historical pace
 FLOOR = 0.7  # the lowest national fertility on record (South Korea, 2023)
 FRONTIER = 85.0
 
@@ -50,8 +53,8 @@ class Demography(Module):
         self.le_gain = np.asarray(t["life_expectancy_gain"])
         self.parameters = (science["demography.low_fertility_target"],
                            design("demography.low_fertility_years", "years", 15.0, 30.0, 60.0,
-                                  "How fast fertility below 1.5 approaches its long-run level. Design range.",
-                                  "Time for fertility below 1.5 to close two thirds of its gap to the long-run level"),
+                                  "How fast fertility below replacement approaches its long-run level. Design range.",
+                                  "Time for fertility below replacement to close two thirds of its gap to the long-run level"),
                            design("demography.frontier_gain_share", "share of the historical gain", 0.2, 0.6, 1.0,
                                   "Above 85 years there is almost no history. Oeppen and Vaupel (2002) find record "
                                   "life expectancy rising steadily; Olshansky et al. (2024) argue gains are slowing. "
@@ -70,7 +73,7 @@ class Demography(Module):
         typical = binned(f_path, self.fert_edges, self.fert_change)
         change = self.weights[0] * typical + self.weights[1] * trend
         pull = (p["demography.low_fertility_target"] - f_path) / p["demography.low_fertility_years"]
-        change = np.where(f_path < LOW_FERTILITY, self.weights[1] * trend + pull, change)
+        change = np.where(f_path < POST_TRANSITION, self.weights[1] * trend + pull, change)
         f_path = np.clip(f_path + change, FLOOR, 8.5)
         trend = trend + (change - trend) / p["demography.trend_memory"]
         fertility = np.clip(f_path + st["channel:fertility"], FLOOR, 8.5)

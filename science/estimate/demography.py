@@ -145,7 +145,7 @@ def run():
                         "contested", "UN WPP 2024 assumes slow recovery towards about 1.75; recent history shows "
                                      f"continued decline ({low.code.nunique()} countries below 1.5 in 2015-2024, "
                                      "this panel). Range spans both.",
-                        "Level that fertility below 1.5 drifts towards over the following decades"))
+                        "Level that fertility below replacement (2.1) drifts towards over the following decades"))
     tables = {"fertility_edges": FERT_EDGES.tolist(), "fertility_change": np.nan_to_num(fert_mean).round(4).tolist(),
               "fertility_change_sd": np.nan_to_num(fert_sd).round(4).tolist(),
               "fertility_weights": w.round(4).tolist(),
