@@ -27,6 +27,11 @@ from .science import DEFAULT, Science, load_science, load_start
 from .state import WorldState
 from .world import World
 
+# The starting state is the data for 2025, so the first year a world simulates is 2026 and a century ends in 2125.
+# Until 28 November 2026 the first simulated year was labelled 2025: every yearly figure carried the label of the
+# year before (world population "in 2025" was the UN's figure for 2026), and comparisons with data were a year off.
+FIRST_YEAR = 2026
+
 # Estimated nuclear warheads, SIPRI Yearbook 2025 (general knowledge, to verify).
 NUCLEAR_WARHEADS = {"RUS": 5459, "USA": 5177, "CHN": 600, "FRA": 290, "GBR": 225, "IND": 180, "PAK": 170,
                     "ISR": 90, "PRK": 50}
@@ -145,9 +150,10 @@ def starting_state(engine: Engine) -> tuple[WorldState, dict[str, FieldProvenanc
 
 def build_world(seed: int, params: str | Mapping[str, float] = "draw", engine: Engine | None = None,
                 keep_snapshots: bool = True) -> World:
-    """A world starting in 2025. params: "draw" (this world's own draw), "central", or explicit values."""
+    """A world loaded with the data for 2025, whose first simulated year is 2026.
+    params: "draw" (this world's own draw), "central", or explicit values."""
     engine = engine or build_engine()
     library = build_library(engine)
     state, _ = starting_state(engine)
     values = None if params == "draw" else library.central() if params == "central" else dict(params)
-    return World(engine, state, library, seed=seed, start_year=2025, params=values, keep_snapshots=keep_snapshots)
+    return World(engine, state, library, seed=seed, start_year=FIRST_YEAR, params=values, keep_snapshots=keep_snapshots)

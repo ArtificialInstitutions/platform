@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import datetime as dt
+import json
 import sys
 import time
 from pathlib import Path
@@ -19,9 +20,9 @@ from world_engine import ensemble  # noqa: E402
 from world_engine.build import build_engine  # noqa: E402
 
 OUT = ROOT / "docs" / "reports" / "ensemble-v0.md"
-WPP = ROOT / "science" / "benchmarks" / "wpp2024_population.csv"
+WPP = ROOT / "science" / "benchmarks" / "wpp2024_medium.csv"
 WPP_YEARS = (2054, 2100)
-YEARS = (2025, 2050, 2075, 2100, 2124)
+YEARS = (2026, 2050, 2075, 2100, 2125)
 SHOW = [("population_bn", "World population, billions", 2),
         ("income_pc", "Income per person, 2021 dollars PPP", 0),
         ("life_expectancy", "Life expectancy, years", 1),
@@ -51,30 +52,36 @@ def keep_population(year, world):
 
 
 def wpp_benchmark(base, countries) -> list[str]:
-    """Compare the no-government ensemble with the UN's medium projection, world and countries."""
-    wpp = pd.read_csv(WPP).set_index("code")
-    world = wpp.loc["WLD"]
+    """Compare the no-government ensemble with the UN's medium projection, world and countries, mid-year values."""
+    un = pd.read_csv(WPP)
+    world = un[un.code == "WLD"].set_index("year")
     pop = base.indicators["population_bn"]
     peak_year = np.array(base.years)[pop.argmax(axis=1)]
     peak = pop.max(axis=1)
     rng = lambda a, d=2: f"{np.median(a):,.{d}f} ({np.percentile(a, 5):,.{d}f} to {np.percentile(a, 95):,.{d}f})"
+    row = lambda label, value, key, year, d=2: f"| {label} | {value:,.{d}f} | {rng(base.at(key, year), d)} |"
     lines = ["## Against the UN's projection", "",
-             "UN DESA Population Division (2024), *World Population Prospects 2024: Summary of Results*, medium "
-             "variant: the world reaches a peak of around 10.3 billion in the mid-2080s and falls to 10.2 billion by "
-             "2100 (p. VII); fertility is 2.25 births per woman in 2024 and life expectancy 73.3 years, rising to "
-             "around 77.4 by 2054 (p. VIII). Country figures are from its Annex Table A.2.", "",
+             "United Nations, Department of Economic and Social Affairs, Population Division (2024), *World Population "
+             "Prospects 2024, Online Edition*, medium variant, mid-year values (file GEN/F01, demographic indicators). "
+             "The engine's fertility and life expectancy are averages weighted by population, close to but not the "
+             "same as the UN's world figures.", "",
              "| | UN medium variant | This engine: median world (5th to 95th percentile) |", "| --- | --- | --- |",
-             f"| World population in 2054, billions | {world.pop_2054 / 1e9:.2f} | {rng(base.at('population_bn', 2054))} |",
-             f"| World population in 2100, billions | {world.pop_2100 / 1e9:.2f} | {rng(base.at('population_bn', 2100))} |",
-             f"| Peak population, billions | {world.peak_pop / 1e9:.2f} | {rng(peak)} |",
-             f"| Peak year | {world.peak_year:.0f} | {rng(peak_year, 0).replace(',', '')} |", ""]
+             row("World population in 2054, billions", world.population[2054] / 1e9, "population_bn", 2054),
+             row("World population in 2100, billions", world.population[2100] / 1e9, "population_bn", 2100),
+             f"| Peak population, billions | {world.population.max() / 1e9:.2f} | {rng(peak)} |",
+             f"| Peak year | {world.population.idxmax()} | {rng(peak_year, 0).replace(',', '')} |",
+             row("Fertility in 2054, children per woman", world.fertility[2054], "fertility", 2054),
+             row("Fertility in 2100", world.fertility[2100], "fertility", 2100),
+             row("Life expectancy in 2054, years", world.life_expectancy[2054], "life_expectancy", 2054, 1),
+             row("Life expectancy in 2100", world.life_expectancy[2100], "life_expectancy", 2100, 1), ""]
     codes = list(countries)
-    have = wpp.index.intersection(codes).drop("WLD", errors="ignore")
+    table = un[un.year.isin(WPP_YEARS) & un.code.isin(codes)].pivot(index="code", columns="year", values="population")
+    have = list(table.index)
     idx = [codes.index(c) for c in have]
     ratios, inside = {}, {}
     for y in WPP_YEARS:
         sims = np.array([w[y] for w in base.watched])[:, idx]          # (worlds, countries)
-        target = wpp.loc[have, f"pop_{y}"].to_numpy()
+        target = table[y].to_numpy()
         lo, hi = np.percentile(sims, 5, axis=0), np.percentile(sims, 95, axis=0)
         ratios[y] = np.median(sims, axis=0) / target
         inside[y] = (target >= lo) & (target <= hi)
@@ -83,21 +90,31 @@ def wpp_benchmark(base, countries) -> list[str]:
               f"{np.mean(np.abs(ratios[2100] - 1) < 0.1):.0%} in 2100; the UN figure falls inside this engine's 5th "
               f"to 95th percentile for {np.mean(inside[2054]):.0%} and {np.mean(inside[2100]):.0%}.", "",
               "| Country | UN 2054, millions | Engine 2054 | UN 2100, millions | Engine 2100 |", "| --- | --- | --- | --- | --- |"]
-    top = wpp.loc[have].sort_values("pop_2024", ascending=False).index[:12]
-    for c in top:
+    names = json.loads((ROOT / "prototype" / "site" / "countries.json").read_text())["countries"]
+    names = {c["code"]: c["name"] for c in names}
+    start = un[(un.year == 2025) & un.code.isin(have)].set_index("code").population
+    for c in start.sort_values(ascending=False).index[:12]:
         k = codes.index(c)
         cells = []
         for y in WPP_YEARS:
             a = np.array([w[y][k] for w in base.watched]) / 1e6
-            cells += [f"{wpp.loc[c, f'pop_{y}'] / 1e6:,.0f}", rng(a, 0)]
-        lines.append(f"| {wpp.loc[c, 'name']} | " + " | ".join(cells) + " |")
-    lines += ["", "The engine sits below the UN almost everywhere by 2100, for three reasons. Long-run fertility in "
-              "low-fertility countries is graded contested, ranging from 1.0 to 1.85 and centred at 1.45, below the UN's "
-              "assumption of a partial recovery; it explains most of the spread in world population. Fertility in "
-              "high-fertility countries falls faster than the UN projects (Pakistan, Ethiopia, Nigeria). Migration fades "
-              "from its 2025 level, while the UN keeps net immigration going (the United States, Russia). The UN projects "
-              "one path with uncertainty around it; this engine draws the contested assumptions themselves. The second and "
-              "third reasons are gaps to close with the UN's own fertility and migration series, not choices.", ""]
+            cells += [f"{table.loc[c, y] / 1e6:,.0f}", rng(a, 0)]
+        lines.append(f"| {names.get(c, c)} | " + " | ".join(cells) + " |")
+    med = lambda key, year: float(np.median(base.at(key, year)))
+    lines += ["", "Two differences drive the gap, and they pull in opposite directions. Fertility is lower: "
+              f"{med('fertility', 2054):.2f} children per woman in 2054 against the UN's {world.fertility[2054]:.2f}, and "
+              f"{med('fertility', 2100):.2f} in 2100 against {world.fertility[2100]:.2f}. It is also below the other major "
+              "forecast, the Global Burden of Disease study (1.83 in 2050, range 1.59 to 2.08, and 1.59 in 2100, range "
+              "1.25 to 1.96; GBD 2021 Fertility and Forecasting Collaborators 2024, The Lancet 403, 2057-2099), though "
+              f"inside that study's range: this engine has {med('fertility', 2050):.2f} in 2050. Life expectancy is higher: "
+              f"{med('life_expectancy', 2100):.1f} years in 2100 against the UN's {world.life_expectancy[2100]:.1f}. Until "
+              "about 2060 the two nearly cancel, which is why population in 2054 looks close; after that, low fertility "
+              "dominates.", "",
+              "The engine's fertility follows the historical pace of decline at each level, then the contested long-run "
+              "level for low-fertility countries, centred at 1.45 (decision 30). Migration fades from its 2025 level, "
+              "while the UN keeps it going. A middle course would put world fertility between the two published "
+              "forecasts; the engine's median is below both. That is a question for the owner, and the pace of decline "
+              "and of rising life expectancy are to re-estimate on the UN's own 1950-2023 series.", ""]
     return lines
 
 
@@ -120,7 +137,7 @@ def main():
     took = time.time() - t0
     lines = [f"# Ensemble report: engine v0", "",
              f"Generated by `engine/scripts/ensemble_report.py` on {dt.date.today().isoformat()}: {n} worlds, "
-             f"2025-2124, no AI governments (every policy stays at its 2025 setting), and the same {n} worlds again "
+             f"2026-2125, no AI governments (every policy stays at its 2025 setting), and the same {n} worlds again "
              f"with a carbon price. {2 * n} centuries in {took / 60:.1f} minutes on one core.", "",
              "Each world draws every uncertain parameter from its evidence range (Latin hypercube; coefficients "
              "estimated together are drawn as whole rows) and has its own luck. Cells show the median world and, "

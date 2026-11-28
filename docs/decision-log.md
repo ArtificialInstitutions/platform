@@ -46,6 +46,9 @@ One line per decision: what was decided and why. The design doc explains each in
   - Approve the definition of the four evidence grades in `docs/specs/README.md`, and whether effect sizes without a written derivation become "design choice".
   - Official matches and replays run in one pinned environment, so "exactly replayable" is true where it is promised?
   - Remove the population-group level until a module uses it?
+  - World fertility in the engine (1.70 in 2050, 1.41 in 2100) is below both published forecasts (UN 2.07 in 2054 and 1.84 in 2100; Global Burden of Disease 1.83 and 1.59). Decisions 30 and 31 asked for a middle course. Re-centre fertility between the two forecasts, or keep it?
+  - Rename the log's democracy-threshold and war-end events so they mean what they say?
+- From the newspaper draft (`docs/specs/newspaper.md`), for the owner: may a language model ever rewrite the paper; do AI governments receive it; its name.
 - From the research design (`docs/research/validity.md`), for the owner:
   - Adopt the claims ladder: behaviour; outcome in this engine; outcome robust to the engine; never the real world.
   - Run research in two tracks, laboratory and public, starting with fixed situations.

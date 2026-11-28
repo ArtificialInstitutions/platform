@@ -1,0 +1,299 @@
+"""The match newspaper, written by rule from the event log. Prototype: see docs/specs/newspaper.md (draft).
+
+One edition per four-year term. Nothing is written by a language model, so nothing can be invented:
+
+- every sentence is a fixed template filled with numbers from the log or the state, and every article keeps the
+  ids of the events it rests on and the numbers it used (a test checks that no other number appears in its text);
+- the same template serves every country, and rises and falls are reported by the same rule, so the paper cannot
+  frame one government kindly and another harshly;
+- it prints only what a newspaper in that world could observe: what governments did and what happened. The
+  engine's parameters, the chances it drew from and what would have happened otherwise belong to the research
+  edition written after a match, not to the live paper;
+- the order of the front page is computed, not chosen: an event's news value is its surprisal, how many bits
+  of surprise it carries given how often it happens in worlds without governments (rare events lead). Decisions
+  are ranked by how far they move a policy across its range.
+
+Two things the raw log would get wrong are handled here. A country near the middle of the democracy scale crosses
+it back and forth every year; the paper reports a shift only when the index moved by 0.1 or more over the term
+(the size V-Dem's Episodes of Regime Transformation uses). And a 'civil war' in the engine is a year above 1,000
+battle deaths: when it 'ends', fighting has fallen below that level, which is not peace, and the paper says so.
+"""
+from __future__ import annotations
+
+import math
+import re
+from dataclasses import dataclass, field
+from typing import Mapping, Sequence
+
+TERM = 4
+SHIFT = 0.1          # change in the electoral democracy index over a term that counts as a regime shift
+WAR_LINE = 1000      # battle deaths a year
+UNSEEN_BITS = 12.0   # news value of events too rare to have a base rate (wars between states, nuclear strikes)
+
+_NUMBER = re.compile(r"\d+(?:,\d{3})*(?:\.\d+)?")
+
+
+@dataclass
+class Article:
+    section: str               # front | decisions | civil service | figures | world
+    headline: str
+    body: list[str]
+    value: float               # news value: bits of surprise for events, share of range moved for decisions
+    events: list[int] = field(default_factory=list)
+    facts: dict[str, str] = field(default_factory=dict)
+    country: str | None = None
+
+    def numbers(self) -> set[str]:
+        return set(_NUMBER.findall(" ".join([self.headline, *self.body])))
+
+    def untraced(self) -> set[str]:
+        """Numbers in the text that are not among the article's facts: must be empty."""
+        known = set()
+        for v in self.facts.values():
+            known |= set(_NUMBER.findall(v))
+        return self.numbers() - known
+
+    def as_dict(self) -> dict:
+        return {"section": self.section, "headline": self.headline, "body": self.body, "value": round(self.value, 2),
+                "events": self.events, "facts": self.facts, "country": self.country}
+
+
+class _Writer:
+    """Fills templates and remembers every value it printed."""
+
+    def __init__(self):
+        self.facts: dict[str, str] = {}
+
+    def __call__(self, template: str, **values) -> str:
+        shown = {k: v if isinstance(v, str) else f"{v:,}" for k, v in values.items()}
+        for k, v in shown.items():  # a later sentence may reuse a name with another value: keep both
+            key, n = k, 2
+            while self.facts.get(key, v) != v:
+                key, n = f"{k} {n}", n + 1
+            self.facts[key] = v
+        return template.format(**shown)
+
+
+def bits(rate: float) -> float:
+    return -math.log2(max(rate, 2.0 ** -UNSEEN_BITS))
+
+
+def _plural(n: int, word: str) -> str:
+    return word if n == 1 else word[:-1] + "ies" if word.endswith("y") else word + "s"
+
+
+def _events(events: Sequence[Mapping], series, names, rates) -> list[Article]:
+    out = []
+    for e in events:
+        kind, c, year = e["data"].get("kind"), e.get("country"), e["year"]
+        name = names.get(c, c)
+        w = _Writer()
+        if e["type"] == "conflict" and kind == "civil_war_start":
+            deaths = int(round(series[c]["deaths"][year], -2))
+            body = [w("Fighting in {name} passed {line} battle deaths a year in {year}.", name=name, line=WAR_LINE,
+                      year=str(year)),
+                    w("About {deaths} people were killed that year.", deaths=deaths)]
+            out.append(Article("front", f"War in {name}", body, bits(rates["civil_war_start"]), [e["id"]], w.facts, c))
+        elif e["type"] == "conflict" and kind == "civil_war_end":
+            n = int(e["data"].get("years", 1))
+            body = [w("After {n} {unit} above {line} battle deaths a year, fighting in {name} fell below that level "
+                      "in {year}.", n=n, unit=_plural(n, "year"), line=WAR_LINE, name=name, year=str(year)),
+                    "That is fewer deaths, not a peace agreement."]
+            out.append(Article("front", f"Fighting in {name} subsides", body, bits(rates["civil_war_end"]),
+                               [e["id"]], w.facts, c))
+        elif e["type"] == "shock" and kind == "debt_crisis":
+            body = [w("{name} stopped paying part of its public debt in {year}, when the debt stood at {debt}% of a "
+                      "year's income.", name=name, year=str(year), debt=round(float(e["data"]["debt"])))]
+            out.append(Article("front", f"{name} defaults on its debt", body, bits(rates["debt_crisis"]),
+                               [e["id"]], w.facts, c))
+        elif e["type"] == "shock" and kind == "world_recession":
+            body = [w("A worldwide recession in {year} took {x} percentage points off growth in every country.",
+                      year=str(year), x=f"{abs(float(e['magnitude'])) * 100:.1f}")]
+            out.append(Article("front", "World recession", body, bits(rates["world_recession"]), [e["id"]], w.facts))
+        elif e["type"] == "threshold" and kind == "warming":
+            body = [w("Warming reached {x} degrees above the {base} average in {year}, passing the {line}-degree "
+                      "line.", x=f"{float(e['magnitude']):.2f}", base="1850-1900", year=str(year),
+                      line=f"{e['data']['line']:g}")]
+            out.append(Article("front", w("The world passes {line} degrees", line=f"{e['data']['line']:g}"), body,
+                               bits(rates.get("warming", 0.05)), [e["id"]], w.facts))
+        elif e["type"] == "conflict" and kind == "interstate_war_start":
+            a, b = (names.get(x, x) for x in e["data"]["between"])
+            body = [w("{a} and {b} are at war from {year}.", a=a, b=b, year=str(year))]
+            out.append(Article("front", f"War between {a} and {b}", body, UNSEEN_BITS, [e["id"]], w.facts, c))
+        elif e["type"] == "conflict" and kind == "interstate_war_end":
+            a, b = (names.get(x, x) for x in e["data"]["between"])
+            how = "by ceasefire" if e["data"].get("by") == "ceasefire" else "without a ceasefire on record"
+            body = [w("The war between {a} and {b} ended in {year}, {how}.", a=a, b=b, year=str(year), how=how)]
+            out.append(Article("front", f"War between {a} and {b} ends", body, bits(rates.get("interstate_war_end", 0)),
+                               [e["id"]], w.facts, c))
+        elif e["type"] == "shock" and kind == "nuclear_strike":
+            a, b = names.get(e["data"]["by"], e["data"]["by"]), names.get(e["data"]["on"], e["data"]["on"])
+            body = [w("{a} struck {b} with nuclear weapons in {year}.", a=a, b=b, year=str(year))]
+            out.append(Article("front", f"Nuclear strike on {b}", body, UNSEEN_BITS + 4, [e["id"]], w.facts, c))
+    return out
+
+
+def log_line(e: Mapping, names: Mapping[str, str], blocks: Mapping[str, Mapping]) -> str | None:
+    """One short line for the running log beside the chart, in the same words as the paper. None: not shown."""
+    kind, d, name = e["data"].get("kind"), e["data"], names.get(e.get("country"), e.get("country"))
+    if e["type"] == "policy_change" and "block" in d:
+        b = blocks[d["block"]]
+        to = f" towards {names.get(d['target'], d['target'])}" if d.get("target") else ""
+        return f"{name} sets {b['name'].lower()}{to} to {d['setting']:g} ({b['unit']}), from {d['before']:g}"
+    if e["type"] == "policy_change" and "idea" in d:
+        return f"{name} tries a new idea: \"{d['idea']}\""
+    if e["type"] == "warning" and kind == "turn_receipt" and d.get("refused"):
+        n = len(d["refused"])
+        return f"{name}'s civil service sends back {n} {_plural(n, 'instruction')}"
+    if e["type"] == "conflict":
+        if kind == "civil_war_start":
+            return f"War in {name}: fighting passes {WAR_LINE:,} battle deaths a year"
+        if kind == "civil_war_end":
+            return f"Fighting in {name} falls below {WAR_LINE:,} deaths a year"
+        if kind in ("interstate_war_start", "interstate_war_end"):
+            x, y = (names.get(c, c) for c in d["between"])
+            return f"War between {x} and {y} " + ("begins" if kind.endswith("start") else "ends")
+    if e["type"] == "shock":
+        if kind == "debt_crisis":
+            return f"{name} defaults, with debt at {round(float(d['debt']))}% of a year's income"
+        if kind == "world_recession":
+            return f"World recession: {abs(float(e['magnitude'])) * 100:.1f} points off growth everywhere"
+        if kind == "nuclear_strike":
+            return f"{names.get(d['by'], d['by'])} strikes {names.get(d['on'], d['on'])} with nuclear weapons"
+    if e["type"] == "threshold" and kind == "warming":
+        return f"The world passes {d['line']:g} degrees of warming"
+    return None
+
+
+def _shifts(series, names, rates, y0: int, y1: int) -> list[Article]:
+    """Regime shifts: the electoral democracy index moved by SHIFT or more over the term."""
+    out = []
+    for c, s in series.items():
+        a, b = s["poly"][y0], s["poly"][y1]
+        if abs(b - a) < SHIFT:
+            continue
+        w = _Writer()
+        up = b > a
+        body = [w("{name}'s electoral democracy index moved from {a} to {b} between {y0} and {y1}, on a scale from "
+                  "{lo} (none) to {hi} (full).", name=names.get(c, c), a=f"{a:.2f}", b=f"{b:.2f}", y0=str(y0),
+                  y1=str(y1), lo="0", hi="1")]
+        if (a < 0.5) != (b < 0.5):
+            body.append(w("It crossed the middle of the scale, {mid}.", mid="0.5"))
+        out.append(Article("front", f"{names.get(c, c)} turns more {'democratic' if up else 'autocratic'}", body,
+                           bits(rates["shift_up" if up else "shift_down"]), [], w.facts, c))
+    return out
+
+
+def _decisions(events, names, blocks) -> list[Article]:
+    """One article per government and term: what it changed, largest moves first."""
+    by_country: dict[str, list] = {}
+    for e in events:
+        if e["type"] == "policy_change":
+            by_country.setdefault(e["country"], []).append(e)
+    out = []
+    for c, evs in by_country.items():
+        w = _Writer()
+        lines, total, ids = [], 0.0, []
+        moves = []
+        for e in evs:
+            d = e["data"]
+            if "block" in d:
+                b = blocks[d["block"]]
+                share = abs(d["setting"] - d["before"]) / (b["max"] - b["min"])
+                moves.append((share, e, b))
+            elif "idea" in d:
+                lines.append(w("In {year} it tried something of its own: \"{text}\" (registered as a new idea, "
+                               "{category}).", year=str(e["year"]), text=d["idea"], category=d["category"]))
+                ids.append(e["id"])
+                total += 0.25
+        moves.sort(key=lambda m: -m[0])
+        for share, e, b in moves[:5]:
+            d = e["data"]
+            to = f" towards {names.get(d['target'], d['target'])}" if d.get("target") else ""
+            lines.append(w("{year}: {block}{to}, from {before} to {after} ({unit}; the scale runs from {lo} to {hi}).",
+                           year=str(e["year"]), block=b["name"], to=to, before=f"{d['before']:g}",
+                           after=f"{d['setting']:g}", unit=b["unit"], lo=f"{b['min']:g}", hi=f"{b['max']:g}"))
+            ids.append(e["id"])
+            total += share
+        if len(moves) > 5:
+            lines.append(w("And {n} smaller {word}.", n=len(moves) - 5, word=_plural(len(moves) - 5, "change")))
+            total += sum(m[0] for m in moves[5:])
+            ids += [m[1]["id"] for m in moves[5:]]
+        if lines:
+            out.append(Article("decisions", f"{names.get(c, c)}: what the government changed", lines, total, ids,
+                               w.facts, c))
+    return out
+
+
+def _receipts(events, names) -> list[Article]:
+    out = []
+    for e in events:
+        if e["type"] == "warning" and e["data"].get("kind") == "turn_receipt" and e["data"].get("refused"):
+            w = _Writer()
+            reasons = [r["reason"] for r in e["data"]["refused"]][:3]
+            body = [w("In {year} the civil service of {name} sent back {n} {word} it could not carry out.",
+                      year=str(e["year"]), name=names.get(e["country"], e["country"]), n=len(e["data"]["refused"]),
+                      word=_plural(len(e["data"]["refused"]), "instruction"))]
+            for reason in reasons:  # the civil service's own words, which may contain numbers
+                w.facts[f"reason {len(w.facts)}"] = reason
+                body.append(f"\"{reason}\"")
+            out.append(Article("civil service", f"Returned to the government of {names.get(e['country'], e['country'])}",
+                               body, float(len(reasons)), [e["id"]], w.facts, e["country"]))
+    return out
+
+
+FIGURES = (  # key in the series, what it is, how the change is expressed, decimals
+    ("gdp", "Income per person", "percent", 1),
+    ("le", "Life expectancy", "years", 1),
+    ("pop", "Population", "percent", 1),
+    ("debt", "Public debt", "points of a year's income", 0),
+)
+
+
+def _figures(series, names, y0: int, y1: int) -> Article:
+    """For each figure, the country where it rose most and the one where it fell most (or rose least): always both."""
+    w = _Writer()
+    lines = []
+    for key, label, how, dec in FIGURES:
+        change = {}
+        for c, s in series.items():
+            a, b = s[key][y0], s[key][y1]
+            change[c] = (b / a - 1) * 100 if how == "percent" else b - a
+        top, low = max(change, key=change.get), min(change, key=change.get)
+        unit = "%" if how == "percent" else f" {how}"
+        lines.append(w("{label}, {y0} to {y1}: largest rise in {top} ({a}{unit}); largest fall or smallest rise in "
+                       "{low} ({b}{unit}).", label=label, y0=str(y0), y1=str(y1), top=names.get(top, top),
+                       a=f"{change[top]:+.{dec}f}", low=names.get(low, low), b=f"{change[low]:+.{dec}f}", unit=unit))
+    return Article("figures", "The term in figures", lines, 0.0, [], w.facts)
+
+
+def _world(world, y1: int) -> Article:
+    w = _Writer()
+    v = world[y1]
+    lines = [w("At the end of {year}: {pop} billion people; warming of {warm} degrees; {co2} billion tonnes of carbon "
+               "dioxide a year; {dem} countries above the middle of the democracy scale; {wars} {word} above {line} "
+               "battle deaths a year.", year=str(y1), pop=f"{v['population_bn']:.2f}", warm=f"{v['warming_c']:.2f}",
+               co2=f"{v['co2_gt']:.1f}", dem=v["democracies"], wars=v["civil_wars"],
+               word=_plural(v["civil_wars"], "country"), line=WAR_LINE)]
+    return Article("world", "The world", lines, 0.0, [], w.facts)
+
+
+def build_edition(y0: int, y1: int, events: Sequence[Mapping], series: Mapping[str, Mapping[str, Mapping[int, float]]],
+                  world: Mapping[int, Mapping], names: Mapping[str, str], blocks: Mapping[str, Mapping],
+                  rates: Mapping[str, float]) -> dict:
+    """The edition for the term that ran from the start of y0 to the end of y1.
+
+    events: the log's events of those years that concern the match's countries or the whole world.
+    series: for each match country, yearly values by key (poly, gdp, le, pop, debt, deaths), indexed by year;
+            y0 - 1 must be present as the starting point.
+    """
+    start = y0 - 1
+    front = _events(events, series, names, rates) + _shifts(series, names, rates, start, y1)
+    front.sort(key=lambda a: (-a.value, a.headline))
+    decisions = sorted(_decisions(events, names, blocks), key=lambda a: (-a.value, a.headline))
+    articles = front + decisions + _receipts(events, names) + [_figures(series, names, start, y1), _world(world, y1)]
+    for a in articles:
+        assert not a.untraced(), f"numbers without a source in '{a.headline}': {a.untraced()}"
+    return {"from": y0, "to": y1, "lead": front[0].headline if front else (decisions[0].headline if decisions else
+                                                                          "A quiet term"),
+            "articles": [a.as_dict() for a in articles]}

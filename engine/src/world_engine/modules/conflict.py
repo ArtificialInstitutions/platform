@@ -72,7 +72,7 @@ class Conflict(Module):
 
         lny, lnpop, dem = np.log(st["income_2011"]), np.log(np.maximum(st["population"], 1.0)), st["polyarchy"]
         excluded = np.clip(st["excluded_share"] + st["channel:excluded_share"], 0.0, 1.0)
-        coup = st["coup_recent_start"] if year < 2028 else np.zeros(n)
+        coup = st["coup_recent_start"] if year < 2029 else np.zeros(n)  # the coups of 2022-2024 count for three years
         onset = sigmoid(p["conflict.onset_const"] + p["conflict.onset_lny"] * lny + p["conflict.onset_lnpop"] * lnpop
                         + p["conflict.onset_polyarchy"] * dem + p["conflict.onset_polyarchy2"] * dem ** 2
                         + p["conflict.onset_fertility"] * st["fertility"]

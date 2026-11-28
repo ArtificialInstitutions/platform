@@ -90,7 +90,7 @@ def test_a_century_stays_finite(century):
 
 def test_a_century_is_plausible(century):
     ind = {e.year: e.data for e in century.log.of_type("indicator")}
-    first, mid, last = ind[2025], ind[2075], ind[2124]
+    first, mid, last = ind[2026], ind[2075], ind[2125]
     assert 7.5 < mid["population_bn"] < 12.0
     assert 4.0 < last["population_bn"] < 13.0
     assert last["income_pc"] > first["income_pc"]
@@ -214,6 +214,38 @@ def test_new_ideas_are_registered(cat):
                      "ITA", cat, COUNTRIES)
     assert not plan.changes and len(plan.ideas) == 1 and plan.ideas[0].category == "institutions"
     assert match_block("raise the minimum wage", cat)[0] == "minimum_wage"
+
+
+def test_years_carry_the_label_of_the_data_they_match(engine):
+    """The world is loaded with 2025; its first simulated year is 2026 and a century ends in 2125."""
+    w = build_world(seed=1, params="central", engine=engine, keep_snapshots=False)
+    loaded = float(w.state["population"].sum()) / 1e9
+    assert w.year == 2026 and 8.15 < loaded < 8.26  # UN mid-2025: 8.23 billion, less the territories not simulated
+    w.run(100)
+    years = [e.year for e in w.log.of_type("indicator")]
+    assert years[0] == 2026 and years[-1] == 2125
+    assert 8.22 < w.log.of_type("indicator")[0].data["population_bn"] < 8.33  # UN mid-2026: 8.30 billion
+
+
+def test_restating_a_policy_changes_nothing(engine):
+    """A government that sends its whole programme every year gets the same world as one that sends it once.
+    Before the fix every restatement restarted the policy's clock, and delayed effects never arrived."""
+    turn = {"policies": [{"block": "education", "setting": 2}, {"block": "research", "setting": 2}],
+            "ideas": [{"text": "Citizens chosen by lot review every new law", "category": "institutions"}]}
+
+    def play(restate):
+        w = build_world(seed=5, params="central", engine=engine, keep_snapshots=False)
+        for year in range(12):
+            if year == 0 or restate:
+                w.submit("FRA", turn)
+            w.step()
+        return w
+
+    once, often = play(False), play(True)
+    assert once.checksum() == often.checksum()
+    i = once.state.index["FRA"]
+    assert once.state["channel:schooling"][i] > 0.1
+    assert len(often.log.of_type("policy_change")) == 3
 
 
 def test_no_war_empties_a_country(engine):
