@@ -111,6 +111,12 @@ Models can often tell a test from real use: on 1,000 transcripts the best model 
 
 Every result is reported with how much of the variation came from the model, the constitution, the wording and the framing. A finding that does not survive rewording is reported as not robust.
 
+## What the game's new rules mean for the research (added 2026-11-28, decisions 33 to 37)
+
+- **Amendments are interventions.** A player who amends mid-match changes the treatment. Every amendment is logged with its year and text. Laboratory runs use no amendments, or amendments on a fixed schedule; public matches are analysed in segments between amendments.
+- **One public score shapes constitutions.** Players will write for good life-years. That is a known condition of every public match, not a flaw, and it is recorded. The AI still never sees the score, so its choices show what it does with the text, not with the target.
+- **Players never see the other road.** This keeps players from learning the engine through counterfactuals. Researchers still use twin worlds.
+
 ## What this asks of the build plan
 
 In order of value for the research:

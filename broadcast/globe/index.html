@@ -1,0 +1,382 @@
+<title>Playable Globe Match</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* The Earth in the middle, seen from orbit and lit by its own data. Your constitution on the left, your
+   country's century on the right. One look by choice: night side, because the lights are the story. */
+:root {
+  --space: #060b12; --panel: #0d1825; --line: #213549; --text: #dce8f4; --muted: #8aa0b6;
+  --signal: #5ad1ff; --gold: #ffd38a; --war: #ff5a45; --calm: #6fd6ae;
+  --ui: 'Instrument Sans', 'Helvetica Neue', Arial, sans-serif;
+  --num: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  color-scheme: dark;
+}
+html, body { background: var(--space); }
+body { color: var(--text); font-family: var(--ui); font-size: 15px; line-height: 1.45; }
+* { box-sizing: border-box; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+.wrap { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 36px; max-width: 1500px; margin-inline: auto; }
+.k { font-family: var(--num); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+h1, h2, h3, p { margin: 0; }
+
+.bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 28px; padding-block: 16px 14px; border-bottom: 1px solid var(--line); }
+.bar .who b { display: block; font-weight: 600; font-size: 16px; letter-spacing: 0.02em; }
+.clock { display: flex; align-items: baseline; gap: 22px; flex-wrap: wrap; }
+.big { font-family: var(--num); font-weight: 500; font-size: clamp(38px, 6vw, 56px); line-height: 1; font-variant-numeric: tabular-nums; }
+.score .big { color: var(--gold); }
+.score, .yr { display: flex; flex-direction: column; gap: 4px; }
+.ctl { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn { background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; font-size: 13px; }
+.btn:hover { border-color: var(--signal); }
+.btn[aria-pressed="true"] { background: var(--text); color: var(--space); border-color: var(--text); }
+.btn.main { background: var(--signal); color: #04202e; border-color: var(--signal); font-weight: 600; padding: 9px 20px; }
+.note { padding-block: 9px; font-size: 13.5px; color: var(--muted); border-bottom: 1px solid var(--line); }
+.note b { color: var(--text); font-weight: 600; }
+
+.stage { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr) minmax(0, 330px); gap: 24px; padding-top: 18px; align-items: start; }
+.side { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.articles { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.articles li { border-left: 2px solid var(--line); padding-left: 10px; }
+.articles li.new { border-color: var(--signal); }
+.articles b { font-weight: 600; display: block; }
+.articles span { color: var(--muted); font-size: 13.5px; }
+.feed { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: 13.5px; }
+.feed li { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 8px; }
+.feed time { font-family: var(--num); font-size: 11.5px; color: var(--muted); padding-top: 2px; }
+.feed .war { color: var(--war); } .feed .calm { color: var(--calm); } .feed .world { color: var(--muted); } .feed .shock { color: var(--gold); }
+.empty { color: var(--muted); font-size: 13.5px; }
+
+.mid { display: grid; min-width: 0; }
+.mid > * { grid-area: 1 / 1; min-width: 0; }
+.globe { display: flex; flex-direction: column; align-items: center; gap: 12px; transition: opacity 0.4s ease; }
+.globe.dim { opacity: 0.28; }
+.globe canvas { width: 100%; max-width: 700px; aspect-ratio: 1; touch-action: none; cursor: grab; display: block; }
+.layers { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.legend { display: flex; align-items: center; gap: 10px; font-family: var(--num); font-size: 11.5px; color: var(--muted); flex-wrap: wrap; justify-content: center; }
+.legend i { display: block; width: 150px; height: 8px; border-radius: 4px; }
+.tip { position: fixed; pointer-events: none; background: #05101b; border: 1px solid var(--line); border-radius: 8px; padding: 5px 9px; font-size: 12.5px; z-index: 5; white-space: nowrap; }
+.over { align-self: center; justify-self: center; width: min(560px, 100%); z-index: 2; background: color-mix(in srgb, var(--panel) 94%, transparent); border: 1px solid var(--signal); border-radius: 18px; padding: 22px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 0 60px rgba(90, 209, 255, 0.12); }
+.over h2 { font-size: clamp(22px, 3.4vw, 30px); line-height: 1.12; font-weight: 600; text-wrap: balance; }
+.opts { display: flex; flex-direction: column; gap: 10px; }
+.opt { text-align: left; background: #0a1420; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 3px; }
+.opt:hover { border-color: var(--signal); background: #0c1a29; }
+.opt b { font-weight: 600; } .opt span { color: var(--muted); font-size: 14px; }
+.opt.plain { border-style: dashed; }
+.rank { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px 18px; font-size: 13px; }
+.rank li { display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--line); padding: 2px 0; }
+.rank li.me { color: var(--signal); font-weight: 600; }
+.rank span:last-child { font-family: var(--num); }
+
+.chart svg { display: block; width: 100%; height: auto; }
+.chart .head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.chart .v { font-family: var(--num); font-size: 13px; }
+.about { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 28px; padding-top: 26px; margin-top: 26px; border-top: 1px solid var(--line); }
+.about h3 { font-size: 15px; font-weight: 600; }
+.about p { color: var(--muted); font-size: 14px; margin-top: 4px; max-width: 60ch; }
+
+@media (max-width: 1080px) {
+  .stage { grid-template-columns: minmax(0, 1fr); }
+  .mid { order: -1; }
+  .about { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { .globe { transition: none; } }
+</style>
+
+<div class="wrap">
+  <header class="bar">
+    <div class="who"><b>Artificial Institutions</b><span class="k" id="who">prototype · you hold Egypt</span></div>
+    <div class="clock">
+      <div class="yr"><span class="k">year</span><span class="big" id="year">2025</span></div>
+      <div class="score"><span class="k">good life-years, century so far</span><span class="big" id="score">–</span></div>
+    </div>
+    <div class="ctl">
+      <button class="btn" id="pause" type="button">Pause</button>
+      <button class="btn" id="s1" type="button" aria-pressed="true">Normal</button>
+      <button class="btn" id="s2" type="button" aria-pressed="false">Fast</button>
+      <button class="btn" id="s3" type="button" aria-pressed="false">Fastest</button>
+    </div>
+  </header>
+  <p class="note"><b>Prototype.</b> The world, its luck and every consequence come from the real engine. The government is a scripted rule, not an AI, and the amendments are written in advance. In the game you would write them and your own AI would read them.</p>
+
+  <div class="stage">
+    <aside class="side" aria-label="Your constitution and your government">
+      <section class="card">
+        <span class="k">Your constitution</span>
+        <ol class="articles" id="articles"></ol>
+        <span class="k" id="left">3 key moments ahead</span>
+      </section>
+      <section class="card">
+        <span class="k">What happened, newest first</span>
+        <ol class="feed" id="feed"></ol>
+      </section>
+    </aside>
+
+    <div class="mid">
+      <div class="globe" id="globe">
+        <canvas id="c" width="700" height="700" role="img" aria-label="The Earth, each country lit by the chosen figure; red flicker marks war; rising specks show carbon emissions"></canvas>
+        <div class="layers" role="group" aria-label="What the globe shows">
+          <button class="btn" data-layer="gdp" type="button" aria-pressed="true">Income</button>
+          <button class="btn" data-layer="co2" type="button" aria-pressed="false">Emissions</button>
+          <button class="btn" data-layer="poly" type="button" aria-pressed="false">Democracy</button>
+          <button class="btn" data-layer="pop" type="button" aria-pressed="false">People</button>
+        </div>
+        <div class="legend" id="legend"></div>
+      </div>
+      <section class="over" id="over" aria-live="polite"></section>
+    </div>
+
+    <aside class="side" aria-label="Your country's century">
+      <section class="card chart" data-key="gly"></section>
+      <section class="card chart" data-key="gdp"></section>
+      <section class="card chart" data-key="debt"></section>
+      <section class="card chart" data-key="poly"></section>
+    </aside>
+  </div>
+
+  <section class="about" aria-label="How to read this">
+    <div><h3>The score</h3><p>Good life-years: how many years a person in your country can expect to live, times how satisfied people are with their lives on a scale from 0 to 1, averaged over the century. The measure is Veenhoven's happy life-expectancy (1996). Your AI never sees it; you do.</p></div>
+    <div><h3>The globe</h3><p>Each country is lit by the figure you pick. Red flicker is war: more than 1,000 battle deaths a year. Specks rise where carbon is emitted, in proportion to each country's emissions. The glow around the Earth turns from blue to orange as the world warms.</p></div>
+    <div><h3>What it cannot show yet</h3><p>Nothing moves between countries: the engine has no trade, money or migration between pairs of countries yet, so none is drawn. You see only your own world, never what another choice would have done.</p></div>
+  </section>
+</div>
+<div class="tip" id="tip" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
+<script>
+(async function () {
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, attrs, parent, text) => { const n = document.createElement(tag); for (const k in attrs || {}) n.setAttribute(k, attrs[k]); if (text != null) n.textContent = text; if (parent) parent.appendChild(n); return n; };
+  const over = $("over");
+  let M, L, topo;
+  try {
+    [M, L, topo] = await Promise.all(["match.json", "layers.json", "world-110m.json"].map((f) => fetch(f).then((r) => r.json())));
+  } catch (err) { el("h2", {}, over, "The match could not be loaded."); return; }
+  const P = M.meta.player, DATA0 = M.meta.start - 1, END = M.meta.start + M.meta.years - 1;
+  const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // ---------------------------------------------------------------- data
+  const num2code = {}; for (const c in L.nums) num2code[L.nums[c]] = c;
+  const at = {}; L.codes.forEach((c, i) => (at[c] = i));
+  const features = topojson.feature(topo, topo.objects.countries).features;
+  for (const f of features) {
+    f.code = num2code[String(f.id).padStart(3, "0")];
+    f.i = f.code in at ? at[f.code] : -1;
+    f.c = d3.geoCentroid(f);
+  }
+  const me = features.find((f) => f.code === P);
+  const state = { key: "", t: DATA0, playing: false, pace: 0.9, layer: "gdp", rot: [-(me.c[0] - 6), -(me.c[1] - 4)], shownYear: null, flash: 0 };
+  const node = () => M.nodes[state.key];
+  const lerp = (a, b, f) => a + (b - a) * f;
+  const sample = (arr, t, y0) => { const x = Math.min(Math.max(t - y0, 0), arr.length - 1), i = Math.floor(x), j = Math.min(i + 1, arr.length - 1); return lerp(arr[i], arr[j], x - i); };
+  const layerAt = (key, i, t) => { const x = Math.min(Math.max(t - DATA0, 0), L[key].length - 1), a = Math.floor(x), b = Math.min(a + 1, L[key].length - 1); return lerp(L[key][a][i], L[key][b][i], x - a); };
+  // your own country follows the path you are on; every other country is drawn from the path without amendments
+  const mine = (key, t) => sample(node().series[key], t, DATA0);
+
+  const LAYERS = {
+    gdp: { name: "income per person, dollars a year", ramp: ["#132235", "#1f4a63", "#2f8a8a", "#a7d39a", "#fff0b0"], f: (v) => (Math.log10(Math.max(v, 300)) - 2.6) / 2.6, lo: "400", hi: "160,000", show: (v) => "$" + Math.round(v).toLocaleString("en-GB") },
+    co2: { name: "carbon dioxide, million tonnes a year", ramp: ["#132235", "#4a3560", "#a8436d", "#ff8a5c", "#ffe3ad"], f: (v) => Math.sqrt(Math.max(v, 0) / 14000), lo: "0", hi: "14,000", show: (v) => Math.round(v).toLocaleString("en-GB") + " Mt" },
+    poly: { name: "electoral democracy, 0 to 1", ramp: ["#8d3f9e", "#4a3a6b", "#27405c", "#2b8c9c", "#62e0d8"], f: (v) => v, lo: "0", hi: "1", show: (v) => v.toFixed(2) },
+    pop: { name: "people, millions", ramp: ["#132235", "#2c4a68", "#5f89b3", "#a9c7e6", "#f2f7fd"], f: (v) => Math.log10(Math.max(v, 0.05) / 0.05) / 4.5, lo: "0.05", hi: "1,600", show: (v) => v.toFixed(1) + " m" },
+  };
+  for (const k in LAYERS) LAYERS[k].color = d3.interpolateRgbBasis(LAYERS[k].ramp);
+  const valueOf = (f, t) => (f.code === P ? mine(state.layer, t) : layerAt(state.layer, f.i, t));
+
+  // ---------------------------------------------------------------- the globe
+  const canvas = $("c"), ctx = canvas.getContext("2d");
+  let W = 700, R = 300, dpr = 1;
+  const projection = d3.geoOrthographic().clipAngle(90).precision(0.5);
+  const path = d3.geoPath(projection, ctx), graticule = d3.geoGraticule10();
+  function size() {
+    const w = Math.max(Math.min(canvas.clientWidth || 700, 700), 240);
+    dpr = Math.min(window.devicePixelRatio || 1, 2); W = w; R = w * 0.41;
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(w * dpr);
+    projection.scale(R).translate([w / 2, w / 2]);
+  }
+  size(); window.addEventListener("resize", size);
+
+  const specks = [];
+  let emitters = [], emitYear = null;
+  function setEmitters(year) {       // where specks rise this year: chance in proportion to each country's emissions
+    emitYear = year; let total = 0; emitters = [];
+    for (const f of features) if (f.i >= 0) { const v = f.code === P ? 0 : layerAt("co2", f.i, year); if (v > 0) { total += v; emitters.push([total, f]); } }
+    total += mine("co2", year); emitters.push([total, me]); emitters.total = total;
+  }
+  function spawn() {
+    const r = Math.random() * emitters.total; let lo = 0, hi = emitters.length - 1;
+    while (lo < hi) { const m = (lo + hi) >> 1; if (emitters[m][0] < r) lo = m + 1; else hi = m; }
+    const f = emitters[lo][1];
+    specks.push({ lon: f.c[0] + (Math.random() - 0.5) * 5, lat: f.c[1] + (Math.random() - 0.5) * 4, age: 0, life: 2.6 + Math.random() * 1.6, drift: (Math.random() - 0.5) * 3 });
+  }
+
+  let last = performance.now(), wobble = 0;
+  function frame(now) {
+    const dt = Math.min((now - last) / 1000, 0.1); last = now;
+    if (state.playing) advance(dt);
+    if (!reduced) wobble += dt;
+    draw(dt);
+    requestAnimationFrame(frame);
+  }
+
+  function draw(dt) {
+    const t = state.t, cx = W / 2, cy = W / 2;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, W);
+    projection.rotate([state.rot[0] + Math.sin(wobble / 9) * 3, state.rot[1], 0]);
+    const centre = projection.invert([cx, cy]);
+    // the air: blue at today's warming, orange by four degrees; thicker as emissions rise
+    const wi = Math.max(t, M.meta.start), warm = sample(node().world.warming, wi, M.meta.start), co2 = sample(node().world.co2, wi, M.meta.start);
+    const heat = Math.min(Math.max((warm - 1.3) / 2.7, 0), 1), air = d3.interpolateRgb("#4aa3ff", "#ff7a3d")(heat);
+    const halo = ctx.createRadialGradient(cx, cy, R * 0.97, cx, cy, R * (1.13 + 0.04 * Math.min(co2 / 50, 1.2)));
+    halo.addColorStop(0, d3.color(air).copy({ opacity: 0.55 }).formatRgb()); halo.addColorStop(1, d3.color(air).copy({ opacity: 0 }).formatRgb());
+    ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(cx, cy, R * 1.2, 0, 7); ctx.fill();
+    const sea = ctx.createRadialGradient(cx - R * 0.35, cy - R * 0.4, R * 0.1, cx, cy, R);
+    sea.addColorStop(0, "#12304a"); sea.addColorStop(1, "#06121e");
+    ctx.fillStyle = sea; ctx.beginPath(); path({ type: "Sphere" }); ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,0.045)"; ctx.lineWidth = 0.6; ctx.beginPath(); path(graticule); ctx.stroke();
+    const lay = LAYERS[state.layer];
+    for (const f of features) {
+      ctx.beginPath(); path(f);
+      ctx.fillStyle = f.i < 0 ? "#0f1b29" : lay.color(Math.min(Math.max(lay.f(valueOf(f, t)), 0), 1));
+      ctx.fill();
+      ctx.strokeStyle = "rgba(6,11,18,0.75)"; ctx.lineWidth = 0.6; ctx.stroke();
+      const war = f.i < 0 ? 0 : f.code === P ? mine("war", t) : layerAt("war", f.i, t);
+      if (war > 0.5) {
+        const flick = reduced ? 0.45 : 0.32 + 0.22 * Math.sin(now() * 7 + f.i) + 0.1 * Math.sin(now() * 17 + f.i * 3);
+        ctx.fillStyle = `rgba(255,74,58,${Math.max(flick, 0.15)})`; ctx.fill();
+      }
+    }
+    // your country
+    ctx.beginPath(); path(me); ctx.lineWidth = 1.8 + 3 * state.flash; ctx.strokeStyle = "#5ad1ff"; ctx.shadowColor = "#5ad1ff"; ctx.shadowBlur = 10 + 30 * state.flash; ctx.stroke(); ctx.shadowBlur = 0;
+    state.flash = Math.max(state.flash - dt * 0.6, 0);
+    // carbon rising
+    if (!reduced && state.playing) { if (Math.floor(t) !== emitYear) setEmitters(Math.floor(t)); let n = 26 * dt * Math.min(co2 / 38, 2.2); while (n > 0) { if (Math.random() < n) spawn(); n--; } }
+    for (let k = specks.length - 1; k >= 0; k--) {
+      const s = specks[k]; s.age += dt; if (s.age > s.life) { specks.splice(k, 1); continue; }
+      const u = s.age / s.life, lon = s.lon + s.drift * u, p = projection([lon, s.lat]);
+      if (!p || d3.geoDistance([lon, s.lat], centre) > 1.5) continue;
+      const lift = 1 + 0.15 * u, x = cx + (p[0] - cx) * lift, y = cy + (p[1] - cy) * lift;
+      ctx.fillStyle = `rgba(255,${200 - 60 * u},${150 - 80 * u},${0.75 * Math.sin(Math.PI * u)})`;
+      ctx.beginPath(); ctx.arc(x, y, 1.5, 0, 7); ctx.fill();
+    }
+    const lp = projection(me.c);
+    if (lp) { ctx.font = "500 12px 'IBM Plex Mono', ui-monospace, monospace"; ctx.fillStyle = "#dce8f4"; ctx.textAlign = "center"; ctx.fillText(M.meta.name.toUpperCase(), lp[0], lp[1] + 4); }
+  }
+  const now = () => performance.now() / 1000;
+
+  // drag to turn; hover to read a country
+  let drag = null;
+  canvas.addEventListener("pointerdown", (e) => { drag = [e.clientX, e.clientY, state.rot[0], state.rot[1]]; canvas.setPointerCapture(e.pointerId); canvas.style.cursor = "grabbing"; });
+  canvas.addEventListener("pointerup", () => { drag = null; canvas.style.cursor = "grab"; });
+  canvas.addEventListener("pointerleave", () => { $("tip").hidden = true; });
+  canvas.addEventListener("pointermove", (e) => {
+    if (drag) { state.rot = [drag[2] + (e.clientX - drag[0]) * 0.35, Math.max(-70, Math.min(70, drag[3] - (e.clientY - drag[1]) * 0.35))]; $("tip").hidden = true; return; }
+    const b = canvas.getBoundingClientRect(), ll = projection.invert([(e.clientX - b.left) * (W / b.width), (e.clientY - b.top) * (W / b.height)]);
+    const f = ll && features.find((g) => g.i >= 0 && d3.geoContains(g, ll)), tip = $("tip");
+    if (!f) { tip.hidden = true; return; }
+    tip.hidden = false; tip.textContent = `${L.names[f.code] || f.code}: ${LAYERS[state.layer].show(valueOf(f, state.t))}`;
+    tip.style.left = Math.min(e.clientX + 14, window.innerWidth - 220) + "px"; tip.style.top = e.clientY + 14 + "px";
+  });
+  for (const b of document.querySelectorAll("[data-layer]")) b.addEventListener("click", () => {
+    state.layer = b.dataset.layer;
+    for (const o of document.querySelectorAll("[data-layer]")) o.setAttribute("aria-pressed", String(o === b));
+    legend();
+  });
+  function legend() {
+    const lay = LAYERS[state.layer], box = $("legend"); box.textContent = "";
+    el("span", {}, box, lay.lo); el("i", { style: `background: linear-gradient(90deg, ${lay.ramp.join(",")})` }, box); el("span", {}, box, lay.hi); el("span", {}, box, lay.name);
+  }
+
+  // ---------------------------------------------------------------- the panels
+  const CHARTS = { gly: ["Good life-years this year", (v) => v.toFixed(1), "#ffd38a"], gdp: ["Income per person", (v) => "$" + Math.round(v).toLocaleString("en-GB"), "#a7d39a"], debt: ["Public debt, % of a year's income", (v) => v.toFixed(0) + "%", "#ff8a5c"], poly: ["Electoral democracy, 0 to 1", (v) => v.toFixed(2), "#62e0d8"] };
+  const NSVG = "http://www.w3.org/2000/svg";
+  const sv = (tag, attrs, parent) => { const n = document.createElementNS(NSVG, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); parent.appendChild(n); return n; };
+  for (const card of document.querySelectorAll(".chart")) {
+    const head = el("div", { class: "head" }, card); el("span", { class: "k" }, head, CHARTS[card.dataset.key][0]); el("span", { class: "v" }, head, "");
+    sv("svg", { viewBox: "0 0 300 84", role: "img" }, card);
+  }
+  function charts(year) {
+    const n = year - DATA0, s = node().series, marks = node().moments.filter((m) => m.year <= year);
+    for (const card of document.querySelectorAll(".chart")) {
+      const key = card.dataset.key, [label, show, color] = CHARTS[key], data = s[key].slice(0, n + 1), svg = card.querySelector("svg");
+      const lo = Math.min(...data), hi = Math.max(...data), pad = (hi - lo) * 0.12 || 1;
+      const x = (i) => 4 + (i / (END - DATA0)) * 292, y = (v) => 76 - ((v - lo + pad) / (hi - lo + 2 * pad)) * 68;
+      svg.textContent = "";
+      sv("line", { x1: 4, y1: 80, x2: 296, y2: 80, stroke: "#213549", "stroke-width": 1 }, svg);
+      for (let i = 0; i <= n; i++) if (s.war[i]) sv("rect", { x: x(i) - 1.5, y: 78, width: 3, height: 4, fill: "#ff5a45" }, svg);
+      for (const m of marks) sv("line", { x1: x(m.year - DATA0), y1: 4, x2: x(m.year - DATA0), y2: 80, stroke: m.chosen < 2 ? "#5ad1ff" : "#35506e", "stroke-width": 1, "stroke-dasharray": m.chosen < 2 ? "none" : "2 3" }, svg);
+      sv("path", { d: data.map((v, i) => (i ? "L" : "M") + x(i).toFixed(1) + "," + y(v).toFixed(1)).join(""), fill: "none", stroke: color, "stroke-width": 1.8, "stroke-linejoin": "round" }, svg);
+      sv("circle", { cx: x(n), cy: y(data[n]), r: 3, fill: color }, svg);
+      card.querySelector(".v").textContent = show(data[n]);
+      svg.setAttribute("aria-label", `${label}: ${show(data[0])} in ${DATA0}, ${show(data[n])} in ${year}. Blue lines mark your amendments; red marks years of war.`);
+    }
+  }
+  const clauseOf = (id) => (id === "founding" ? M.founding : M.clauses[id]);
+  function panels(year) {
+    $("year").textContent = year;
+    const g = node().series.gly.slice(1, year - DATA0 + 1);
+    $("score").textContent = g.length ? (g.reduce((a, b) => a + b, 0) / g.length).toFixed(1) : node().series.gly[0].toFixed(1);
+    const list = $("articles"); list.textContent = "";
+    const amended = node().moments.filter((m) => m.chosen < 2 && m.year <= year);
+    const ids = ["founding", ...amended.map((m) => m.options[m.chosen].id)];
+    ids.forEach((id, k) => { const li = el("li", k ? { class: "new" } : {}, list); el("b", {}, li, clauseOf(id).title + (k ? " · added " + amended[k - 1].year : "")); el("span", {}, li, clauseOf(id).text); });
+    const done = node().moments.filter((m) => m.year <= year).length, ahead = 3 - done;
+    $("left").textContent = node().final && year >= END ? "the century is over" : ahead > 0 ? `${ahead} key ${ahead === 1 ? "moment" : "moments"} ahead` : "no key moments left";
+    const feed = $("feed"); feed.textContent = "";
+    const items = node().feed.filter((e) => e.year <= year).slice(-9).reverse();
+    if (!items.length) el("li", { class: "empty" }, feed, "Nothing yet. The first year is " + M.meta.start + ".");
+    for (const e of items) { const li = el("li", {}, feed); el("time", {}, li, String(e.year)); el("span", { class: e.tone }, li, e.line + "."); }
+    charts(year);
+  }
+
+  // ---------------------------------------------------------------- time and choices
+  function advance(dt) {
+    state.t = Math.min(state.t + dt / state.pace, node().to);
+    const year = Math.floor(state.t);
+    if (year !== state.shownYear) { state.shownYear = year; panels(year); }
+    if (state.t >= node().to) { state.playing = false; node().moment ? moment() : ending(); }
+  }
+  function show(build) { over.textContent = ""; over.hidden = false; $("globe").classList.add("dim"); build(); const b = over.querySelector("button"); if (b) b.focus({ preventScroll: true }); }
+  function resume() { over.hidden = true; $("globe").classList.remove("dim"); state.playing = true; $("pause").textContent = "Pause"; }
+  function intro() {
+    show(() => {
+      el("span", { class: "k" }, over, `the data for ${DATA0} · one world, seed ${M.meta.seed}`);
+      el("h2", {}, over, `You hold ${M.meta.name} for a hundred years.`);
+      el("p", {}, over, "Your government acts on its own under your constitution. Three times in the century something will happen that stops the clock. Each time you may add one article, or leave the constitution alone. Then you watch what it does.");
+      el("p", { class: "empty" }, over, "One score at the end: good life-years. Your government never sees it.");
+      el("button", { class: "btn main", type: "button" }, over, "Start the century").addEventListener("click", resume);
+    });
+  }
+  function moment() {
+    const m = node().moment, k = node().moments.length + 1;
+    show(() => {
+      el("span", { class: "k" }, over, `key moment ${k} of 3 · ${m.year}`);
+      el("h2", {}, over, m.what + ".");
+      el("p", {}, over, "The clock has stopped. You may add one article to the constitution. Your government will follow it from next year.");
+      const opts = el("div", { class: "opts" }, over);
+      m.options.forEach((o, i) => { const b = el("button", { class: "opt", type: "button" }, opts); el("b", {}, b, "Add: " + o.title); el("span", {}, b, o.text); b.addEventListener("click", () => choose(i)); });
+      const b = el("button", { class: "opt plain", type: "button" }, opts); el("b", {}, b, "Leave the constitution as it is"); el("span", {}, b, "The government carries on under the articles it has."); b.addEventListener("click", () => choose(2));
+    });
+  }
+  function choose(i) { state.key += String(i); if (i < 2) state.flash = 1; state.shownYear = null; panels(Math.floor(state.t)); resume(); }
+  function ending() {
+    const f = node().final, place = f.table.findIndex((r) => r[0] === P) + 1;
+    show(() => {
+      el("span", { class: "k" }, over, `${END} · the century is over`);
+      el("h2", {}, over, `${f.score.toFixed(1)} good life-years. ${M.meta.name} finishes ${place}${["th", "st", "nd", "rd"][place % 10 > 3 || (place % 100 > 10 && place % 100 < 14) ? 0 : place % 10]} of ${f.table.length}.`);
+      el("p", { class: "empty" }, over, `Among the countries of the Mediterranean, in this one world. The other ${f.table.length - 1} had no government here: their ${DATA0} policies simply continued.`);
+      const ol = el("ol", { class: "rank" }, over);
+      f.table.forEach((r, k) => { const li = el("li", r[0] === P ? { class: "me" } : {}, ol); el("span", {}, li, `${k + 1}. ${M.names[r[0]] || r[0]}`); el("span", {}, li, r[1].toFixed(1)); });
+      el("button", { class: "btn main", type: "button" }, over, "Play again").addEventListener("click", () => { state.key = ""; state.t = DATA0; state.shownYear = null; specks.length = 0; panels(DATA0); intro(); });
+    });
+  }
+  $("pause").addEventListener("click", () => { if (!over.hidden) return; state.playing = !state.playing; $("pause").textContent = state.playing ? "Pause" : "Resume"; });
+  [["s1", 0.9], ["s2", 0.4], ["s3", 0.16]].forEach(([id, pace]) => $(id).addEventListener("click", () => { state.pace = pace; for (const o of ["s1", "s2", "s3"]) $(o).setAttribute("aria-pressed", String(o === id)); }));
+
+  $("who").textContent = `prototype · you hold ${M.meta.name} · seed ${M.meta.seed}`;
+  setEmitters(DATA0); legend(); panels(DATA0); intro();
+  requestAnimationFrame(frame);
+})();
+</script>

@@ -36,6 +36,11 @@ One line per decision: what was decided and why. The design doc explains each in
 | 30 | 2026-11-28 | Long-run low fertility (#28) is centred at 1.45 children per woman, with a range of 1.0 to 1.85. | The owner asked for a middle course, neither optimistic nor pessimistic: between the UN's assumed recovery and the declines of the last decade. |
 | 31 | 2026-11-28 | The world frontier (#27) grows 1.3% a year in the central case, with a range of 0.5% to 2.5%. | The same middle course: between secular-stagnation views and a return to post-war rates. |
 | 32 | 2026-11-28 | Every dataset the engine uses is registered with its citation, version, licence and use (`science/sources.json`), and every study cited as evidence is listed with the parts of the engine that rest on it (`docs/data/`). | Open research needs every number traceable to its source. |
+| 33 | 2026-11-28 | The heart of a match is seeing a choice made and then watching what it does to the world. Talk between AIs and betting are not the core. | The owner found the first replay unengaging: a player wrote a constitution and then only watched numbers. |
+| 34 | 2026-11-28 | A player steps in at key moments (a war, a default, a world recession) by amending the constitution. | The player must act during the match, not only before it. For research every amendment is logged as an intervention; laboratory runs have none. |
+| 35 | 2026-11-28 | One overall score: good life-years, life expectancy times life satisfaction on a scale from 0 to 1, averaged over the century. People see it; AIs do not. | The owner chose one winner over several rankings. One measured quantity needs no invented weights (Veenhoven's happy life-expectancy, 1996; publication found, definition from memory). |
+| 36 | 2026-11-28 | Players never see what another choice would have done. | As in real life. Twin worlds remain a research tool and are not shown in play. |
+| 37 | 2026-11-28 | The look is a living globe seen from orbit, facing the future. Replaces the "Portolan" direction (#29). | The owner found the sea chart backward-looking for a project about the next hundred years. |
 
 ## Open
 
@@ -48,6 +53,10 @@ One line per decision: what was decided and why. The design doc explains each in
   - Remove the population-group level until a module uses it?
   - World fertility in the engine (1.70 in 2050, 1.41 in 2100) is below both published forecasts (UN 2.07 in 2054 and 1.84 in 2100; Global Burden of Disease 1.83 and 1.59). Decisions 30 and 31 asked for a middle course. Re-centre fertility between the two forecasts, or keep it?
   - Rename the log's democracy-threshold and war-end events so they mean what they say?
+- From the playable prototype (`broadcast/globe/`), for the owner:
+  - How many amendments per match, and what counts as a key moment? The prototype has three moments, five years apart at least.
+  - In the game the player writes the amendment and their AI reads it. Free text, or a choice among drafted clauses as in the prototype?
+  - Flows between countries (trade, money, people) would make the globe come alive, and they are the same links the research needs. Make the world-links module the next piece of engine work?
 - From the newspaper draft (`docs/specs/newspaper.md`), for the owner: may a language model ever rewrite the paper; do AI governments receive it; its name.
 - From the research design (`docs/research/validity.md`), for the owner:
   - Adopt the claims ladder: behaviour; outcome in this engine; outcome robust to the engine; never the real world.

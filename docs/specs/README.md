@@ -51,4 +51,4 @@ Separately from its grade, every cited study has a status in `science/literature
 | Evidence registry | 2 | Started without a spec: `science/literature.json` and its tests (2026-11-28); spec to follow |
 | Turn protocol | 4 | Not started |
 | [Match newspaper](newspaper.md) | 6 | Draft; prototype built ahead of approval (2026-11-28) |
-| Live match screen (mockup) | 6 | Design direction drafted ([canvas](https://claude.ai/artifact/91DMSAfnveVUCz3LJdgUNT)) |
+| Live match screen | 6 | New direction, decision 37: a living globe; playable prototype in `broadcast/globe/`. The earlier sea-chart canvas is superseded |
