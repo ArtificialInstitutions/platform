@@ -9,5 +9,7 @@ folder holds its source.
   match, played by the engine: about two minutes) and `layers.json` (every country, every year). Copy
   `prototype/site/world-110m.json` beside them for the country shapes (Natural Earth).
 
+Overtaken in one respect on the same day (decision 38): this page stops the match and asks the player. The game will not: the AI governs alone and all players may revise at three fixed moments. The page stays as a record until it is rebuilt.
+
 What is real: the world, its luck, every consequence. What is not: the government is a scripted rule that turns
 articles into policies, and the six amendments on offer are written in advance. No AI has played.

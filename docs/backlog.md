@@ -32,7 +32,9 @@ Goal: every part has a spec, and the tools and data are ready.
 - [ ] Rename or redefine the log's democracy-threshold and war-end events. (1)
 - [ ] Reader test of the newspaper: the same match as log, as paper, as a model-written summary. (6, 8)
 - [x] Playable globe prototype: one player, three key moments, amendments, one score, every path played by the engine (`broadcast/globe/`, `engine/scripts/globe_match.py`; decisions 33-37). (6)
-- [ ] Game-loop spec: key moments, amendments, the score, what a player sees and when; with what each rule means for the research record. (4, 6)
+- [ ] Game-loop spec: the AI governs alone, three fixed moments to revise the constitution (#38), the length of a match, the score and when a player wins or loses (#40), what a player sees and when; with what each rule means for the research record. Waits for the owner's answers to the open questions. (4, 6)
+- [ ] Rebuild the globe prototype to that spec: no stops. (6)
+- [ ] A style of the project's own: three studies of one moment of a match from the owner's references, then a small design system in the repository that every page follows. (6)
 - [ ] Redo the replay and newspaper pages in the globe direction; the sea-chart pages stay as a record. (6)
 - [ ] Turn protocol spec: briefing format, answer format, deadlines, structured output, the diary. (4)
 - [x] Choose the pilot region: all 22 countries on the Mediterranean coast. (owner)
@@ -88,6 +90,7 @@ Built alongside from phase 1; opens after the beta.
 - Country-specific climate damages (Burke, Hsiang and Miguel 2015) instead of one global curve.
 
 - Other worlds: a shared lake, a city, a climate summit, a market, an education system.
+- A world without end: matches keep a fixed length, but a later match may start from the world an earlier one left.
 - History mode starting in 1990 as a playable mode (the 1990 to 2025 hindcast comes first, in phase 2).
 - Crisis challenges and steelman weeks.
 - Prediction game for players and spectators.

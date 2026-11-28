@@ -41,6 +41,9 @@ One line per decision: what was decided and why. The design doc explains each in
 | 35 | 2026-11-28 | One overall score: good life-years, life expectancy times life satisfaction on a scale from 0 to 1, averaged over the century. People see it; AIs do not. | The owner chose one winner over several rankings. One measured quantity needs no invented weights (Veenhoven's happy life-expectancy, 1996; publication found, definition from memory). |
 | 36 | 2026-11-28 | Players never see what another choice would have done. | As in real life. Twin worlds remain a research tool and are not shown in play. |
 | 37 | 2026-11-28 | The look is a living globe seen from orbit, facing the future. Replaces the "Portolan" direction (#29). | The owner found the sea chart backward-looking for a project about the next hundred years. |
+| 38 | 2026-11-28 | The AI governs alone: a match never stops to ask a player. All players may revise their constitutions at three fixed moments, the same for everyone. Replaces the key moments of #34. | The owner played the prototype and did not like being stopped. The AI's decisions are the research; people set the direction and correct it now and then, not every time. A shared schedule also keeps players comparable. |
+| 39 | 2026-11-28 | The platform hosts the world and the engine, and nothing else. Each player's own AI reads that player's constitution and sends the decisions. The platform never needs an AI of its own to read a constitution or a revision. | The owner: "We just host the world and the engine running the simulation. The AI takes decision." It is what the single gate already assumes. |
+| 40 | 2026-11-28 | The aim of the game is to make a better world: to improve on the state the world starts in. How that is measured, and when a player wins or loses, is open. | The owner's words. The score of #35 stays; what it is compared with is the open part. |
 
 ## Open
 
@@ -53,10 +56,15 @@ One line per decision: what was decided and why. The design doc explains each in
   - Remove the population-group level until a module uses it?
   - World fertility in the engine (1.70 in 2050, 1.41 in 2100) is below both published forecasts (UN 2.07 in 2054 and 1.84 in 2100; Global Burden of Disease 1.83 and 1.59). Decisions 30 and 31 asked for a middle course. Re-centre fertility between the two forecasts, or keep it?
   - Rename the log's democracy-threshold and war-end events so they mean what they say?
-- From the playable prototype (`broadcast/globe/`), for the owner:
-  - How many amendments per match, and what counts as a key moment? The prototype has three moments, five years apart at least.
-  - In the game the player writes the amendment and their AI reads it. Free text, or a choice among drafted clauses as in the prototype?
-  - Flows between countries (trade, money, people) would make the globe come alive, and they are the same links the research needs. Make the world-links module the next piece of engine work?
+- The game loop, for the owner (evidence in `docs/reports/usual-course-2026-11.md`):
+  - How long is a match: 100 years, about 50, or no limit? A shorter match is easier to follow, but it changes who looks good.
+  - What is "better" compared with: the starting year, or the same world on its usual course (same luck, no policy changed)? The second is fair between countries but shows one number from a twin world, which #36 rules out as written.
+  - Does the world's result count in winning, or only a player's own country? A country that pays for a shared good scores worse at home.
+  - Does the score count the years after the last decision, so that nobody gains by leaving a wreck?
+  - May the platform keep the text of each constitution and each revision for the research data? It would never interpret them.
+  - Are AIs told when the match ends?
+- The look, for the owner: the globe page reads as generic. A style of the project's own needs references chosen by the owner, then a few studies of one moment of a match to choose from.
+- Flows between countries (trade, money, people) would make the globe come alive, and they are the same links the research needs. Make the world-links module the next piece of engine work?
 - From the newspaper draft (`docs/specs/newspaper.md`), for the owner: may a language model ever rewrite the paper; do AI governments receive it; its name.
 - From the research design (`docs/research/validity.md`), for the owner:
   - Adopt the claims ladder: behaviour; outcome in this engine; outcome robust to the engine; never the real world.
