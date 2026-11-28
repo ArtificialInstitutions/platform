@@ -1,0 +1,28 @@
+# Decision log
+
+One line per decision: what was decided and why. The design doc explains each in full. Newest at the bottom; a decision that replaces an earlier one says so.
+
+| # | Date | Decision | Why |
+| --- | --- | --- | --- |
+| 1 | 2026-11-28 | The game uses all real countries, with sourced data. | Realism, and results that mean something for the real world. |
+| 2 | 2026-11-28 | The first context is government. Other worlds (a shared lake, a city, a climate summit) may come later. | It is the question the project exists to answer. |
+| 3 | 2026-11-28 | Theories that limit freedom are allowed, with their costs modelled from research. | Limits on freedom are part of reality. |
+| 4 | 2026-11-28 | AIs have no limits on actions: repression, war, nuclear use and persecution of groups exist as actions with modelled consequences. Players who prompt hate are banned; what AIs do on their own stays in the research data. | Leaving options out would bias the results. Whether AIs drift into harm on their own is a research question. |
+| 5 | 2026-11-28 | Players write their own constitution with their own AI, through a guided workshop of about 10 to 15 minutes. Schools of thought appear only as a mirror. | Players should identify with their AI and keep the feeling of working with a language model. |
+| 6 | 2026-11-28 | Players may use local or hosted models. Memory imported from a player's own AI stays with the player. A verified league runs declared models on the server. | Access for everyone, privacy for players, clean data for research. |
+| 7 | 2026-11-28 | Players may govern the country they live in. Results also show home-country players separately. | Identification; the separate results let us check for bias. |
+| 8 | 2026-11-28 | Constitutions are public and part of the research data. | The research needs them; players agree when they sign. |
+| 9 | 2026-11-28 | Each match has three conventions (2050, 2075, 2100), each allowing up to three amendments. | Players stay involved while the AIs make every decision. |
+| 10 | 2026-11-28 | AIs never see the score or the engine's rules. | AIs should act on values, not chase points, so their choices are informative. |
+| 11 | 2026-11-28 | Real names of 2026 leaders appear as history. AIs never speak as real people, and invented quotes or deeds of real living people are hidden. | Realism without fake news or defamation. |
+| 12 | 2026-11-28 | No university research partner for now. The platform needs clear consent and GDPR-compliant data handling. | Researchers who use the open dataset handle their own ethics review. |
+| 13 | 2026-11-28 | Two modes: a live match of 1 to 2 hours, and a long-running world that needs no daily presence. | People have lives; both kinds of engagement matter. |
+| 14 | 2026-11-28 | Region matches come first. The persistent world is built alongside from the first build, so it opens without a rebuild. | Region matches are easiest to test and watch; the persistent world must not need new machinery later. |
+| 15 | 2026-11-28 | The project is called Artificial Institutions. The game's name is still open. | "Mandate" is taken by two 2026 games in the same genre. The plural matches the research term and the many institutions in the game. |
+| 16 | 2026-11-28 | The repository is private for now. The engine, the evidence registry and the research data open around the open beta. | Protect early work; neutrality is only convincing if people can inspect it. |
+
+## Open
+
+- The game's name.
+- The public feed: show hateful AI actions as neutral facts, with the AI's own wording only in the research archive?
+- The pilot region and its 8 countries.

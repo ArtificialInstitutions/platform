@@ -1,0 +1,1189 @@
+<title>AI World Simulator</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: an atlas page. Map first, then the 100 futures, then the country file, the settings and the rules. Timeline bar pinned to the bottom. */
+:root {
+  --bg: #f5f7fa; --surface: #ffffff; --surface-2: #eef2f7; --line: #d9e0ea; --ink: #14202e; --ink-2: #4a5a6d; --ink-3: #7a8899;
+  --accent: #1f6fd1; --accent-ink: #ffffff; --signal: #e4602a;
+  --good: #0a8f20; --warn: #b77a00; --bad: #d13b3c;
+  --band-1: rgba(31,111,209,.12); --band-2: rgba(31,111,209,.24); --nodata: #e3e8ef;
+  --seat-1: #257de0; --seat-2: #f47230; --seat-3: #00b894; --seat-4: #008a17; --seat-5: #6a4ce2;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --r: 10px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f151d; --surface: #161e29; --surface-2: #1c2633; --line: #2a3747; --ink: #e8eef5; --ink-2: #a9b6c5; --ink-3: #7d8b9c;
+  --accent: #4d9bf0; --accent-ink: #0b1220; --signal: #f08a4f; --good: #2fbf47; --warn: #e0a72a; --bad: #ef6a6b;
+  --band-1: rgba(77,155,240,.14); --band-2: rgba(77,155,240,.28); --nodata: #253142;
+  --seat-1: #338ced; --seat-2: #e76624; --seat-3: #00a888; --seat-4: #0aac23; --seat-5: #9887ef; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0f151d; --surface: #161e29; --surface-2: #1c2633; --line: #2a3747; --ink: #e8eef5; --ink-2: #a9b6c5; --ink-3: #7d8b9c;
+  --accent: #4d9bf0; --accent-ink: #0b1220; --signal: #f08a4f; --good: #2fbf47; --warn: #e0a72a; --bad: #ef6a6b;
+  --band-1: rgba(77,155,240,.14); --band-2: rgba(77,155,240,.28); --nodata: #253142;
+  --seat-1: #338ced; --seat-2: #e76624; --seat-3: #00a888; --seat-4: #0aac23; --seat-5: #9887ef; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--body); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 96px; }
+.wrap { max-width: 1180px; margin: 0 auto; }
+h1, h2, h3 { font-family: var(--display); letter-spacing: -0.01em; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(1.5rem, 3.5vw, 2.1rem); font-weight: 700; }
+h2 { font-size: 1.35rem; font-weight: 600; }
+h3 { font-size: 1rem; font-weight: 600; }
+p { margin: 0; }
+a { color: var(--accent); }
+.mono, .num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.eyebrow { font: 500 .72rem/1 var(--body); letter-spacing: .09em; text-transform: uppercase; color: var(--ink-3); }
+.muted { color: var(--ink-2); }
+.small { font-size: .85rem; }
+section { padding-block: 28px; border-top: 1px solid var(--line); display: grid; gap: 16px; }
+section:first-of-type { border-top: 0; }
+.head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; }
+button, select, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* masthead */
+.mast { padding-block: 20px 8px; display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px; }
+.mast .meta { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px; background: var(--surface-2); color: var(--ink-2); font-size: .78rem; white-space: nowrap; }
+.tag b { color: var(--ink); font-weight: 600; }
+nav.toc { display: flex; gap: 4px 14px; flex-wrap: wrap; font-size: .85rem; padding-bottom: 8px; }
+nav.toc a { color: var(--ink-2); text-decoration: none; }
+nav.toc a:hover { color: var(--accent); }
+
+/* map */
+.mapbox { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; }
+.chips { display: flex; gap: 6px; overflow-x: auto; padding: 10px; scrollbar-width: thin; }
+.chip { flex: none; border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 5px 11px; font-size: .82rem; color: var(--ink-2); }
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+#map { display: block; width: 100%; height: auto; }
+#map path.c { stroke: var(--surface); stroke-width: .4; cursor: pointer; }
+#map path.c:hover { stroke: var(--ink); stroke-width: 1; }
+#map path.c.sel { stroke: var(--signal); stroke-width: 1.6; }
+#map .sphere { fill: var(--surface-2); }
+.maplegend { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; padding: 8px 12px 12px; font-size: .8rem; color: var(--ink-2); }
+.ramp { display: flex; align-items: center; gap: 8px; }
+.ramp .bar { width: 160px; height: 8px; border-radius: 4px; }
+.yearbig { font: 600 2.2rem/1 var(--display); font-variant-numeric: tabular-nums; }
+.feed { display: grid; gap: 6px; }
+.ev { display: grid; grid-template-columns: 48px 1fr; gap: 10px; align-items: baseline; font-size: .9rem; }
+.ev .y { font: 500 .8rem var(--mono); color: var(--ink-3); }
+.ev .k { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 6px; vertical-align: 1px; background: var(--ink-3); }
+.ev .k.war, .ev .k.conflict { background: var(--bad); } .ev .k.peace { background: var(--good); } .ev .k.institution { background: var(--accent); }
+.ev .k.protest { background: var(--warn); } .ev .k.pandemic, .ev .k.crisis, .ev .k.disaster { background: var(--signal); } .ev .k.tech { background: var(--seat-5); }
+
+/* tooltip */
+.tip { position: fixed; z-index: 30; pointer-events: none; background: var(--ink); color: var(--bg); padding: 7px 9px; border-radius: 7px; font-size: .8rem; line-height: 1.35; max-width: 240px; opacity: 0; transition: opacity .1s; }
+.tip b { font-weight: 600; }
+
+/* cards */
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; display: grid; gap: 6px; align-content: start; }
+.card .pct { font: 600 1.7rem/1 var(--display); font-variant-numeric: tabular-nums; }
+.card .pct small { font-size: .9rem; color: var(--ink-3); font-weight: 500; }
+.meter { height: 4px; border-radius: 2px; background: var(--surface-2); overflow: hidden; }
+.meter i { display: block; height: 100%; background: var(--accent); border-radius: 2px; }
+
+/* small multiples */
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
+.chart { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 12px 6px; min-width: 0; }
+.chart .top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.chart .val { font: 600 1.1rem var(--display); font-variant-numeric: tabular-nums; }
+.chart .sub { font-size: .75rem; color: var(--ink-3); }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart text { fill: var(--ink-3); font: 10px var(--mono); }
+.chart .gridl { stroke: var(--line); stroke-width: 1; }
+.chart .b1 { fill: var(--band-1); } .chart .b2 { fill: var(--band-2); }
+.chart .med { fill: none; stroke: var(--accent); stroke-width: 1.2; stroke-dasharray: 3 3; }
+.chart .story { fill: none; stroke: var(--accent); stroke-width: 2; }
+.chart .cur { stroke: var(--signal); stroke-width: 1.5; }
+.chart .dot { fill: var(--signal); stroke: var(--surface); stroke-width: 2; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: .8rem; color: var(--ink-2); align-items: center; }
+.sw { display: inline-block; width: 18px; height: 10px; border-radius: 2px; vertical-align: -1px; margin-right: 6px; }
+
+/* two columns */
+.two { display: grid; grid-template-columns: 1fr; gap: 16px; align-items: start; }
+@media (min-width: 860px) { .two { grid-template-columns: 1fr 1fr; } }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px; display: grid; gap: 12px; align-content: start; min-width: 0; }
+.rows { display: grid; gap: 8px; }
+.row { display: grid; grid-template-columns: 9.5rem 1fr 3.4rem; gap: 10px; align-items: center; font-size: .88rem; }
+.row .bar { height: 10px; background: var(--surface-2); border-radius: 3px; position: relative; }
+.row .bar i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent); border-radius: 3px; }
+.row .bar u { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--ink-2); }
+.row .v { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.rank { display: grid; grid-template-columns: 1.5rem 1fr auto; gap: 8px; font-size: .88rem; align-items: baseline; }
+.rank button { background: none; border: 0; padding: 0; text-align: left; color: var(--ink); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
+.up { color: var(--good); } .down { color: var(--bad); }
+
+/* country file */
+.cfile { display: grid; gap: 14px; }
+.chead { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: baseline; justify-content: space-between; }
+.chead select { max-width: 100%; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; display: grid; gap: 2px; }
+.stat .l { font-size: .75rem; color: var(--ink-3); }
+.stat .v { font: 600 1.05rem var(--display); font-variant-numeric: tabular-nums; }
+.stat .d { font: .75rem var(--mono); }
+.est { font-size: .68rem; color: var(--warn); border: 1px solid currentColor; border-radius: 4px; padding: 0 4px; margin-left: 4px; vertical-align: 1px; }
+.parl { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.seat { display: flex; align-items: center; gap: 6px; font-size: .8rem; color: var(--ink-2); }
+.seat i { width: 14px; height: 14px; border-radius: 50%; border: 2.5px solid var(--c); background: var(--c); }
+.seat.no i { background: transparent; }
+.decs { display: grid; gap: 0; max-height: 420px; overflow-y: auto; }
+.dec { display: grid; grid-template-columns: 44px 1fr auto; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: .88rem; align-items: start; }
+.dec .y { font: 500 .8rem var(--mono); color: var(--ink-3); padding-top: 2px; }
+.dec .who { font-size: .76rem; color: var(--ink-3); }
+.verdict { font-size: .72rem; font-weight: 600; border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
+.verdict.succeeded { background: color-mix(in srgb, var(--good) 15%, transparent); color: var(--good); }
+.verdict.partly, .verdict.held { background: color-mix(in srgb, var(--warn) 15%, transparent); color: var(--warn); }
+.verdict.failed { background: color-mix(in srgb, var(--bad) 15%, transparent); color: var(--bad); }
+.verdict.pending { background: var(--surface-2); color: var(--ink-3); }
+.mix { display: grid; gap: 6px; }
+
+/* settings */
+form.set { display: grid; gap: 16px; }
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px 20px; align-items: start; }
+.field { display: grid; gap: 4px; font-size: .88rem; align-content: start; min-width: 0; }
+.field select { width: 100%; min-width: 0; }
+.field label { display: flex; justify-content: space-between; gap: 8px; }
+.field output { font-family: var(--mono); color: var(--ink-2); }
+.field small { color: var(--ink-3); font-size: .76rem; }
+input[type=range] { width: 100%; accent-color: var(--accent); }
+select { padding: 7px 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.check { display: flex; gap: 8px; align-items: flex-start; font-size: .88rem; }
+.check input { margin-top: 4px; accent-color: var(--accent); }
+.btn { border: 0; border-radius: 9px; padding: 10px 16px; background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.btn.ghost { background: var(--surface-2); color: var(--ink); }
+.btnrow { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.progress { height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; flex: 1 1 160px; }
+.progress i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .15s; }
+
+/* model */
+#diagram { width: 100%; height: auto; display: block; }
+#diagram .blk rect { fill: var(--surface); stroke: var(--line); stroke-width: 1.2; }
+#diagram .blk.on rect { stroke: var(--accent); stroke-width: 2; fill: var(--surface-2); }
+#diagram .blk { cursor: pointer; }
+#diagram .blk text { fill: var(--ink); font: 600 13px var(--display); }
+#diagram .arr { stroke: var(--ink-3); stroke-width: 1.3; fill: none; }
+#diagram .arr.on { stroke: var(--accent); stroke-width: 2; }
+#diagram marker path { fill: var(--ink-3); }
+.rules { display: grid; gap: 10px; }
+.rule { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; display: grid; gap: 6px; }
+.rule .t { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.grade { font-size: .72rem; font-weight: 600; border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
+.grade.Strong { background: color-mix(in srgb, var(--good) 15%, transparent); color: var(--good); }
+.grade.Moderate { background: color-mix(in srgb, var(--warn) 15%, transparent); color: var(--warn); }
+.grade.Contested { background: color-mix(in srgb, var(--bad) 15%, transparent); color: var(--bad); }
+.grade.Design { background: var(--surface-2); color: var(--ink-2); }
+details summary { cursor: pointer; color: var(--ink-2); font-size: .85rem; }
+details .f { font-family: var(--mono); font-size: .8rem; background: var(--surface-2); padding: 8px 10px; border-radius: 6px; margin-top: 6px; overflow-wrap: anywhere; }
+.refs { font-size: .8rem; color: var(--ink-2); display: grid; gap: 3px; margin-top: 6px; padding-left: 18px; }
+table { border-collapse: collapse; width: 100%; font-size: .84rem; }
+th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-weight: 600; color: var(--ink-2); }
+.scroll { overflow-x: auto; }
+
+/* timeline bar */
+.timebar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: color-mix(in srgb, var(--surface) 94%, transparent); backdrop-filter: blur(8px); border-top: 1px solid var(--line);
+  padding: 10px max(16px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+.timebar .in { max-width: 1180px; margin: 0 auto; display: flex; gap: 12px; align-items: center; }
+.play { width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; flex: none; }
+.play svg { width: 16px; height: 16px; fill: currentColor; }
+#year { flex: 1; min-width: 0; }
+.ylab { font: 600 1.1rem var(--display); font-variant-numeric: tabular-nums; min-width: 3.2rem; text-align: right; }
+.status { font-size: .78rem; color: var(--ink-3); }
+@media (max-width: 560px) { .row { grid-template-columns: 7.5rem 1fr 3rem; } .ramp .bar { width: 110px; } .hide-s { display: none; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* ---- results, decades, governance ---- */
+.actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.seedtag { font: 500 .8rem var(--mono); color: var(--ink-2); background: var(--surface-2); border-radius: 999px; padding: 4px 10px; }
+.results { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+.res { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px 10px; display: grid; gap: 4px; min-width: 0; }
+.res .h { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.res .big { font: 600 1.55rem/1.1 var(--display); font-variant-numeric: tabular-nums; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.res .big .from { font: 500 .9rem var(--mono); color: var(--ink-3); }
+.res .big .arrow { font-size: 1rem; }
+.res .cmp { font-size: .8rem; color: var(--ink-2); display: flex; align-items: center; gap: 6px; }
+.res svg { display: block; width: 100%; height: 44px; }
+.res .sl { fill: none; stroke: var(--accent); stroke-width: 2; }
+.res .bl { fill: none; stroke: var(--ink-3); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.res .ar { fill: var(--band-1); }
+.pill { font-size: .72rem; font-weight: 600; border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
+.pill.good { background: color-mix(in srgb, var(--good) 15%, transparent); color: var(--good); }
+.pill.bad { background: color-mix(in srgb, var(--bad) 15%, transparent); color: var(--bad); }
+.pill.flat { background: var(--surface-2); color: var(--ink-2); }
+.place { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; display: grid; gap: 8px; }
+.place svg { width: 100%; height: 54px; display: block; }
+.place circle.o { fill: var(--band-2); }
+.place circle.me { fill: var(--signal); stroke: var(--surface); stroke-width: 2; }
+.place text { fill: var(--ink-3); font: 10px var(--mono); }
+.decades { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(190px, 1fr); gap: 10px; overflow-x: auto; padding-bottom: 6px; scroll-snap-type: x mandatory; }
+.dcard { scroll-snap-align: start; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 10px; display: grid; gap: 6px; align-content: start; min-width: 0; text-align: left; cursor: pointer; }
+.dcard:hover { border-color: var(--accent); }
+.dcard .yr { font: 600 .95rem var(--display); display: flex; justify-content: space-between; }
+.dcard svg { width: 100%; height: auto; display: block; }
+.dcard svg path { stroke: var(--surface); stroke-width: .6; }
+.dcard h3 { font-size: .92rem; line-height: 1.3; }
+.dcard ul { margin: 0; padding-left: 16px; font-size: .78rem; color: var(--ink-2); display: grid; gap: 2px; }
+#marks circle { stroke: var(--surface); stroke-width: 1.5; }
+#marks circle.pulse { fill: none; stroke-width: 2; animation: pulse 1.6s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes pulse { from { opacity: .9; transform: scale(1); } to { opacity: 0; transform: scale(2.6); } }
+@media (prefers-reduced-motion: reduce) { #marks circle.pulse { animation: none; opacity: .5; } }
+.dumb { display: grid; gap: 7px; }
+.dumb .r { display: grid; grid-template-columns: 7.5rem 1fr 4.6rem; gap: 10px; align-items: center; font-size: .86rem; }
+.dumb .track { position: relative; height: 14px; }
+.dumb .track::before { content: ""; position: absolute; left: 0; right: 0; top: 6px; height: 2px; background: var(--surface-2); border-radius: 1px; }
+.dumb .seg { position: absolute; top: 6px; height: 2px; background: var(--accent); }
+.dumb .d0, .dumb .d1 { position: absolute; top: 2px; width: 10px; height: 10px; border-radius: 50%; margin-left: -5px; }
+.dumb .d0 { background: var(--surface); border: 2px solid var(--ink-3); }
+.dumb .d1 { background: var(--accent); border: 2px solid var(--surface); }
+.dumb .v { text-align: right; font: .8rem var(--mono); }
+.spark { display: grid; gap: 6px; }
+.spark .r { display: grid; grid-template-columns: 8.5rem 1fr 4.2rem; gap: 10px; align-items: center; font-size: .86rem; }
+.spark svg { width: 100%; height: 26px; display: block; }
+.spark path.l { fill: none; stroke: var(--accent); stroke-width: 1.8; }
+.spark path.a { fill: var(--band-1); }
+.spark line.c { stroke: var(--signal); stroke-width: 1.2; }
+.spark .v { text-align: right; font: .8rem var(--mono); }
+.learn svg { width: 100%; height: auto; display: block; }
+.learn text { fill: var(--ink-3); font: 10px var(--mono); }
+.reasons { display: grid; gap: 6px; }
+.reason { display: grid; grid-template-columns: 14px 1fr; gap: 8px; font-size: .83rem; align-items: start; }
+.reason i { width: 12px; height: 12px; border-radius: 50%; border: 2.5px solid var(--c); background: var(--c); margin-top: 4px; }
+.reason.no i { background: transparent; }
+.reason b { font-weight: 600; }
+.votes { display: inline-flex; gap: 3px; vertical-align: -1px; margin-left: 6px; }
+.votes i { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--c); background: var(--c); }
+.votes i.no { background: transparent; }
+.dec { cursor: pointer; }
+.dec.open { background: var(--surface-2); }
+
+/* ---- pages ---- */
+.tabs { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 15; background: var(--bg); display: flex; gap: 4px; overflow-x: auto; padding-block: 8px; border-bottom: 1px solid var(--line); scrollbar-width: none; }
+.tabs a { flex: none; text-decoration: none; color: var(--ink-2); font-size: .88rem; padding: 7px 12px; border-radius: 999px; }
+.tabs a[aria-current="page"] { background: var(--ink); color: var(--bg); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 16; background: var(--bg); }
+.headline { font: 600 clamp(1.35rem, 3vw, 1.9rem)/1.25 var(--display); max-width: 30ch; text-wrap: balance; }
+.headline em { font-style: normal; color: var(--accent); }
+.finds { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 10px; }
+.find { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px; display: grid; gap: 6px; align-content: start; }
+.find .n { font: 600 1.5rem/1.1 var(--display); font-variant-numeric: tabular-nums; }
+.find .k { font: 500 .72rem/1 var(--body); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+.find p { font-size: .92rem; }
+.find button { justify-self: start; background: none; border: 0; padding: 0; color: var(--accent); font-size: .85rem; font-weight: 600; }
+.tri { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.tri figure { margin: 0; display: grid; gap: 4px; }
+.tri figcaption { font: 600 .85rem var(--display); display: flex; justify-content: space-between; }
+.tri svg { width: 100%; height: auto; display: block; }
+.tri svg path { stroke: var(--surface); stroke-width: .6; }
+#ovChart svg { width: 100%; height: auto; display: block; }
+#ovChart text { fill: var(--ink-3); font: 10px var(--mono); }
+.more { display: flex; flex-wrap: wrap; gap: 8px; }
+.more a { text-decoration: none; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 7px 13px; font-size: .88rem; }
+.more a:hover { border-color: var(--accent); }
+body.notime .timebar { display: none; }
+body.notime { padding-bottom: 24px; }
+
+/* ---- live run ---- */
+.live { display: grid; gap: 12px; }
+.live .lgrid { display: grid; grid-template-columns: 1fr; gap: 12px; align-items: start; }
+@media (min-width: 860px) { .live .lgrid { grid-template-columns: 3fr 2fr; } }
+#liveMap { width: 100%; height: auto; display: block; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); }
+#liveMap path { stroke: var(--surface); stroke-width: .5; }
+.counters { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.counter { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; display: grid; gap: 2px; }
+.counter .l { font-size: .74rem; color: var(--ink-3); }
+.counter .v { font: 600 1.1rem var(--display); font-variant-numeric: tabular-nums; }
+.ticker { display: grid; gap: 4px; min-height: 7.5em; }
+.receipt { font-size: .82rem; color: var(--ink-2); background: var(--surface-2); border-radius: 8px; padding: 8px 12px; }
+.receipt b { font-family: var(--mono); font-weight: 500; color: var(--ink); }
+</style>
+
+<div class="wrap">
+  <header class="mast">
+    <div style="display:grid;gap:6px">
+      <span class="eyebrow">Concept version · 195 countries · 2025–2125</span>
+      <h1>AI World Simulator</h1>
+      <p class="muted small" style="max-width:62ch">Every country is run by an AI government with its own parliament. Their shared goal: everyone thrives, wherever they live. Each run is a different possible future.</p>
+    </div>
+    <div class="actions">
+      <button class="btn" type="button" id="newFuture">Run a new future</button>
+      <span class="seedtag" id="seedTag">Simulating…</span>
+    </div>
+  </header>
+  <nav class="tabs" id="tabs" aria-label="Pages">
+    <a href="#overview">Overview</a><a href="#map">Map</a><a href="#governance">How the AIs governed</a><a href="#futures">100 futures</a><a href="#countries">Countries</a><a href="#setup">Settings</a><a href="#model">How it works</a>
+  </nav>
+
+<div class="page" data-page="overview">
+  <section id="liveSec" hidden>
+    <div class="live">
+      <div class="head"><h2 id="liveYear">Simulating 2025</h2><button class="btn ghost" type="button" id="skipBtn">Skip to the results</button></div>
+      <div class="progress" style="flex:none"><i id="liveProg"></i></div>
+      <div class="lgrid">
+        <svg id="liveMap" viewBox="0 0 960 470" role="img" aria-label="World map coloured by thriving score as each year is computed"></svg>
+        <div style="display:grid;gap:10px">
+          <div class="counters" id="liveCount"></div>
+          <div class="ticker" id="liveTick"></div>
+        </div>
+      </div>
+      <p class="small muted">Each year is computed live in your browser: every AI proposes policies, its parliament votes, then the economy, health, conflict and climate of all 195 countries move one year forward. Shown at watching speed.</p>
+    </div>
+  </section>
+  <div id="ovResults">
+  <section id="ov">
+    <span class="eyebrow" id="ovEyebrow">This future, 2025 → 2125</span>
+    <h2 class="headline" id="headline">Simulating a new future…</h2>
+    <div class="legend"><span><span class="sw" style="background:var(--accent);height:3px"></span>AI governments</span><span><span class="sw" style="background:var(--ink-3);height:2px"></span>no AI, same luck</span></div>
+    <div class="results" id="resTiles"></div>
+    <p class="receipt" id="receipt"></p>
+  </section>
+  <section>
+    <h2>What stood out</h2>
+    <div class="finds" id="finds"></div>
+  </section>
+  <section>
+    <div class="two">
+      <div class="panel"><div class="head"><h3>Thriving score over the century</h3></div><div id="ovChart"></div>
+        <div class="legend"><span><span class="sw" style="background:var(--accent);height:3px"></span>this future</span><span><span class="sw" style="background:var(--ink-3);height:2px"></span>no AI</span><span><span class="sw" style="background:var(--band-1)"></span>range of 100 futures</span></div></div>
+      <div class="panel"><div class="head"><h3>The world, then and later</h3><span class="small muted">thriving score per country</span></div><div class="tri" id="tri"></div>
+        <div class="ramp small muted"><span>0.45</span><span class="bar" id="triBar"></span><span>0.95</span></div></div>
+    </div>
+  </section>
+  <section>
+    <h3>Go deeper</h3>
+    <div class="more"><a href="#map">Watch it on the map</a><a href="#governance">See how the AIs governed</a><a href="#countries">Open a country</a><a href="#futures">Compare 100 futures</a><a href="#setup">Change the settings</a><a href="#model">How it works</a></div>
+  </section>
+  </div>
+</div>
+
+<div class="page" data-page="map" hidden>
+  <section id="century">
+    <div class="head"><h2>How the century unfolds</h2><span class="small muted">thriving score per country · tap a decade to jump there</span></div>
+    <div class="decades" id="decades"></div>
+  </section>
+
+  <section id="world" aria-label="World map">
+    <div class="head"><h2>Watch it happen</h2><span class="small muted">press play below, or drag the year</span></div>
+    <div class="mapbox">
+      <div class="chips" id="chips" role="toolbar" aria-label="Colour the map by"></div>
+      <svg id="map" viewBox="0 0 960 470" role="img" aria-label="World map coloured by the selected indicator, with this year's events marked"></svg>
+      <div class="maplegend">
+        <div class="ramp"><span id="lgLo"></span><span class="bar" id="lgBar"></span><span id="lgHi"></span></div>
+        <div class="legend"><span><span class="sw" style="background:var(--bad);border-radius:50%;width:10px"></span>war or conflict</span><span><span class="sw" style="background:var(--good);border-radius:50%;width:10px"></span>peace</span><span><span class="sw" style="background:var(--signal);border-radius:50%;width:10px"></span>disaster</span><span><span class="sw" style="background:var(--warn);border-radius:50%;width:10px"></span>protest</span></div>
+      </div>
+    </div>
+    <div class="two">
+      <div class="panel">
+        <div class="head"><h3>Simulated events</h3><span class="yearbig" id="yearBig">2025</span></div>
+        <div class="feed" id="feed"></div>
+      </div>
+      <div class="panel">
+        <div class="head"><h3>Continents</h3><span class="small muted">thriving score, <span class="sw" style="background:var(--accent)"></span>now <span class="sw" style="background:var(--ink-2);width:3px"></span>2025</span></div>
+        <div class="rows" id="conts"></div>
+        <div class="head" style="margin-top:6px"><h3>Biggest change since 2025</h3></div>
+        <div class="rows" id="ranks"></div>
+      </div>
+    </div>
+  </section>
+
+</div>
+<div class="page" data-page="governance" hidden>
+  <section id="gov">
+    <div class="head"><h2>How the AIs governed</h2><span class="small muted" id="govYear"></span></div>
+    <div class="two">
+      <div class="panel">
+        <div class="head"><h3>Progress on the shared goal</h3><span class="small muted"><span class="sw" style="background:var(--surface);border:2px solid var(--ink-3);border-radius:50%;width:10px;height:10px"></span>2025 <span class="sw" style="background:var(--accent);border-radius:50%;width:10px;height:10px"></span><span id="goalYr"></span></span></div>
+        <div class="dumb" id="goal"></div>
+        <p class="small muted">World averages weighted by population, each dimension scored 0–1.</p>
+      </div>
+      <div class="panel">
+        <div class="head"><h3>What they changed</h3><span class="small muted">world average, share of GDP</span></div>
+        <div class="spark" id="worldPol"></div>
+      </div>
+    </div>
+    <div class="two">
+      <div class="panel learn">
+        <div class="head"><h3>Did their decisions work?</h3><span class="small muted">checked five years later</span></div>
+        <div id="learn"></div>
+        <p class="small muted" id="learnNote"></p>
+      </div>
+      <div class="panel">
+        <div class="head"><h3>Institutions they created</h3></div>
+        <div class="rows" id="insts"></div>
+      </div>
+    </div>
+  </section>
+
+</div>
+<div class="page" data-page="futures" hidden>
+  <section id="placeSec"><div class="place" id="place"></div></section>
+  <section id="futures">
+    <div class="head"><h2>100 possible futures</h2><span class="small muted" id="futNote"></span></div>
+    <p class="muted small" style="max-width:70ch">The same starting world run 100 times. Each future has its own chance events, its own draw of the uncertain science, and AIs that start with different guesses. The bands show the range; the solid line is the future you are watching.</p>
+    <div class="cards" id="cards"></div>
+    <div class="legend"><span><span class="sw" style="background:var(--band-1)"></span>90% of futures</span><span><span class="sw" style="background:var(--band-2)"></span>middle half</span><span><span class="sw" style="background:var(--accent);height:3px"></span>this future</span></div>
+    <div class="grid" id="multiples"></div>
+  </section>
+
+</div>
+<div class="page" data-page="countries" hidden>
+  <section id="country">
+    <div class="cfile" id="cfile"></div>
+  </section>
+
+</div>
+<div class="page" data-page="setup" hidden>
+  <section id="settings">
+    <div class="head"><h2>Settings</h2><span class="small muted">runs in your browser</span></div>
+    <form class="set" id="setform">
+      <div class="fields">
+        <div class="field"><label for="worldDial">Whose good counts <output id="worldDialO"></output></label><input type="range" id="worldDial" min="0" max="1" step="0.05"><small>0 = only its own country, 1 = everyone in the world equally</small></div>
+        <div class="field"><label for="governance">Who governs</label><select id="governance"><option value="ai">AI governments everywhere</option><option value="current">Nobody changes course (today's policies)</option></select></div>
+        <div class="field"><label for="science">Science setting</label><select id="science"><option value="optimistic">Optimistic estimates</option><option value="middle">Middle estimates</option><option value="pessimistic">Pessimistic estimates</option></select><small>Centre of the uncertain rules; each future still draws its own values</small></div>
+        <div class="field"><label for="events">Chance events</label><select id="events"><option value="calm">Calm</option><option value="realistic">Realistic</option><option value="turbulent">Turbulent</option></select><small>Pandemics, crises, disasters, breakthroughs</small></div>
+        <div class="field"><label for="votingRule">How AI parliaments vote</label><select id="votingRule"><option value="borda">Ranked (Borda count)</option><option value="plurality">Plurality</option><option value="approval">Approval</option></select></div>
+        <div class="field"><label for="selfish">One AI turns selfish</label><select id="selfish"><option value="">None</option></select><small>It ignores the rest of the world and cares little about freedom</small></div>
+        <div class="field"><label for="protestSensitivity">How quickly people protest <output id="protestSensitivityO"></output></label><input type="range" id="protestSensitivity" min="0.3" max="2" step="0.1"></div>
+        <div class="field"><label for="runs">Number of futures</label><select id="runs"><option value="20">20</option><option value="50">50</option><option value="100">100</option></select></div>
+      </div>
+      <div class="fields" id="weights"></div>
+      <div class="fields">
+        <label class="check"><input type="checkbox" id="priorityWorstOff"> <span>Give extra weight to the worst-off</span></label>
+        <label class="check"><input type="checkbox" id="guardrails"> <span>Forbid AIs from restricting civil liberties (off = maximum AI freedom)</span></label>
+      </div>
+      <div class="btnrow">
+        <button class="btn" type="submit" id="runBtn">Run with these settings</button>
+        <button class="btn ghost" type="button" id="resetBtn">Back to defaults</button>
+        <div class="progress" aria-hidden="true"><i id="prog"></i></div>
+        <span class="status" id="runStatus" role="status"></span>
+      </div>
+    </form>
+  </section>
+
+</div>
+<div class="page" data-page="model" hidden>
+  <section id="model">
+    <div class="head"><h2>How the model works</h2><span class="small muted">Tap a block to see its rules</span></div>
+    <div class="panel" style="padding:8px">
+      <svg id="diagram" viewBox="0 0 720 330" role="img" aria-label="Diagram of the model: blocks and the rules connecting them"></svg>
+    </div>
+    <div class="head"><span class="small muted" id="ruleNote"></span>
+      <div class="legend"><span class="grade Strong">Strong</span><span class="grade Moderate">Moderate</span><span class="grade Contested">Contested</span><span class="grade Design">Design choice</span></div>
+    </div>
+    <div class="rules" id="rules"></div>
+  </section>
+
+  <section id="data">
+    <div class="head"><h2>Data and sources</h2></div>
+    <p class="muted small" style="max-width:72ch" id="dataNote"></p>
+    <div class="scroll"><table id="srcTable"><thead><tr><th>Source</th><th>Used for</th><th>Licence</th></tr></thead><tbody></tbody></table></div>
+    <p class="muted small" style="max-width:72ch">Everything after 2025 is simulated. Wars between named countries are random model events, not predictions. This concept does not store anything about you or your runs.</p>
+  </section>
+</div>
+</div>
+
+<div class="timebar">
+  <div class="in">
+    <button class="play" id="play" aria-label="Play"><svg viewBox="0 0 16 16" id="playIcon"><path d="M4 2l10 6-10 6z"/></svg></button>
+    <input type="range" id="year" min="2025" max="2125" step="1" value="2025" aria-label="Year">
+    <span class="ylab" id="yearLab">2025</span>
+  </div>
+</div>
+<div class="tip" id="tip"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
+<script src="engine.js"></script>
+<script>
+(() => {
+"use strict";
+const E = window.AIWorld;
+const $ = (s) => document.querySelector(s);
+const fmt = {
+  int: d3.format(",.0f"), pct: (v) => (v * 100 < 1 && v > 0 ? (v * 100).toFixed(1) : Math.round(v * 100)) + "%",
+  big: (v) => v >= 1e9 ? (v / 1e9).toFixed(2) + " bn" : v >= 1e6 ? (v / 1e6).toFixed(1) + " m" : d3.format(",.0f")(v),
+  usd: (v) => "$" + d3.format(",.0f")(Math.round(v / 100) * 100),
+  k: (v) => v >= 1e6 ? (v / 1e6).toFixed(1) + " m" : v >= 1e4 ? Math.round(v / 1e3) + "k" : d3.format(",.0f")(v),
+};
+const state = { year: 2025, ind: "W", sel: "NGA", data: null, codes: [], byCode: {}, fan: null, cards: null, finals: null, runs: 100, settings: null, story: null, base: null, seed: 0, playing: false, openDec: null };
+const DIM_LABEL = { health: "Health", education: "Education", prosperity: "Prosperity", equality: "Equality", happiness: "Happiness", freedom: "Freedom", peace: "Peace", nature: "Nature" };
+const DIM_WHY = { health: "longer lives", education: "more education", prosperity: "higher incomes", equality: "less poverty and inequality", happiness: "life satisfaction", freedom: "more freedom", peace: "peace and safety", nature: "a cleaner environment" };
+
+// ------------------------------------------------------------ colour scales
+const IND = [
+  { k: "W", name: "Thriving score", fmt: (v) => v.toFixed(2), dom: [0.45, 0.95], hue: "blue", note: "Combined score of the eight dimensions of thriving (0–1)" },
+  { k: "hap", name: "Life satisfaction", fmt: (v) => v.toFixed(1), dom: [2.5, 8], hue: "blue", note: "0–10 Cantril ladder" },
+  { k: "le", name: "Life expectancy", fmt: (v) => v.toFixed(1) + " y", dom: [55, 90], hue: "blue", note: "Years at birth" },
+  { k: "pov", name: "Extreme poverty", fmt: fmt.pct, dom: [0, 0.6], hue: "orange", note: "Share below $3 a day" },
+  { k: "civ", name: "Civil liberties", fmt: (v) => v.toFixed(2), dom: [0, 1], hue: "blue", note: "V-Dem index, 0–1" },
+  { k: "cdr", name: "Conflict deaths", fmt: (v) => v.toFixed(1), dom: [0, 50], hue: "orange", sqrt: true, note: "Per 100,000 people" },
+  { k: "co2", name: "CO₂ per person", fmt: (v) => v.toFixed(1) + " t", dom: [0, 18], hue: "orange", note: "Tonnes per year" },
+  { k: "gdp", name: "Income per person", fmt: fmt.usd, dom: [1000, 150000], hue: "blue", log: true, note: "PPP, 2021 dollars" },
+  { k: "trust", name: "Trust", fmt: (v) => v.toFixed(2), dom: [0.2, 0.9], hue: "blue", note: "Modelled" },
+];
+const RAMPS = {
+  light: { blue: ["#e6f0fc", "#9dc8f7", "#519ced", "#2370cd", "#0e3d7e"], orange: ["#fdeee5", "#f9c4a5", "#f28a4e", "#c9561b", "#7a2e08"] },
+  dark: { blue: ["#1a2a3e", "#1b4f8f", "#2f7fd6", "#6aabf1", "#cce3fd"], orange: ["#2e1f17", "#6e3416", "#b9531c", "#f08a4f", "#fcd2b6"] },
+};
+const isDark = () => { const t = document.documentElement.getAttribute("data-theme"); return t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; };
+const cssv = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function colorScale(ind) {
+  const interp = d3.interpolateRgbBasis(RAMPS[isDark() ? "dark" : "light"][ind.hue]);
+  const [a, b] = ind.dom;
+  return (v) => {
+    if (v == null || !isFinite(v)) return null;
+    let t = ind.log ? (Math.log(v) - Math.log(a)) / (Math.log(b) - Math.log(a)) : (v - a) / (b - a);
+    if (ind.sqrt) t = Math.sqrt(Math.max(0, (v - a) / (b - a)));
+    return interp(Math.max(0, Math.min(1, t)));
+  };
+}
+function val(code, k, year) {
+  const i = state.byCode[code]; if (i === undefined) return null;
+  const S = state.story;
+  if (S && S.series[k]) return S.series[k][(year - 2025) * state.codes.length + i];
+  if (year === 2025) { const c = state.data[i]; return k === "W" ? c.W0 : c[k]; }
+  return null;
+}
+const tip = $("#tip");
+function showTip(e, html) { tip.innerHTML = html; tip.style.opacity = 1; const x = Math.min(window.innerWidth - 250, e.clientX + 12), y = Math.max(8, e.clientY - 12 - tip.offsetHeight); tip.style.left = x + "px"; tip.style.top = y + "px"; }
+function hideTip() { tip.style.opacity = 0; }
+
+// ------------------------------------------------------------ results
+const RES = [
+  { k: "welfare", name: "Thriving score", f: (v) => v.toFixed(2), up: true },
+  { k: "pov", name: "Extreme poverty", f: (v) => (v * 100 < 1 ? (v * 100).toFixed(1) : Math.round(v * 100)) + "%", up: false },
+  { k: "deaths", name: "Conflict deaths a year", f: fmt.k, up: false },
+  { k: "temp", name: "Global warming", f: (v) => v.toFixed(1) + " °C", up: false },
+];
+function drawResults() {
+  const S = state.story, B = state.base, box = $("#resTiles");
+  if (!S) { box.innerHTML = RES.map((r) => `<div class="res"><div class="h"><span class="small">${r.name}</span></div><div class="big muted">…</div></div>`).join(""); return; }
+  const w = S.world, L = w.year.length - 1, showB = B && state.settings.governance === "ai";
+  box.innerHTML = RES.map((r) => {
+    const a = w[r.k][0], z = w[r.k][L], better = r.up ? z > a : z < a;
+    const pill = Math.abs(z - a) / (Math.abs(a) + 1e-9) < 0.01 ? `<span class="pill flat">about the same</span>` : `<span class="pill ${better ? "good" : "bad"}">${better ? "better" : "worse"}</span>`;
+    const bz = showB ? B[r.k][L] : null;
+    const cmp = showB ? `<span class="cmp">No AI, same luck: <b class="mono">${r.f(bz)}</b> <span class="pill ${(r.up ? z > bz : z < bz) ? "good" : "bad"}">${(r.up ? z > bz : z < bz) ? "AI better" : "AI worse"}</span></span>` : "";
+    return `<div class="res"><div class="h"><span class="small">${r.name}</span>${pill}</div><div class="big"><span class="from">${r.f(a)} →</span>${r.f(z)}</div><svg data-k="${r.k}" viewBox="0 0 240 44" preserveAspectRatio="none" aria-hidden="true"></svg>${cmp}</div>`;
+  }).join("");
+  box.querySelectorAll("svg").forEach((svg) => {
+    const k = svg.dataset.k, sv = w[k], bv = showB ? B[k] : null;
+    const all = bv ? sv.concat(bv) : sv; const lo = d3.min(all), hi = d3.max(all);
+    const x = d3.scaleLinear().domain([0, L]).range([1, 239]), y = d3.scaleLinear().domain([lo, hi === lo ? lo + 1 : hi]).range([41, 3]);
+    const g = d3.select(svg);
+    if (bv) g.append("path").attr("class", "bl").attr("d", d3.line().x((d, i) => x(i)).y(y)(bv));
+    g.append("path").attr("class", "ar").attr("d", d3.area().x((d, i) => x(i)).y0(44).y1(y)(sv));
+    g.append("path").attr("class", "sl").attr("d", d3.line().x((d, i) => x(i)).y(y)(sv));
+  });
+  // where this future sits among the 100
+  const fin = state.finals, me = w.welfare[L];
+  if (fin && fin.length) {
+    const below = fin.filter((v) => v < me).length, n = fin.length;
+    const lo = Math.min(d3.min(fin), me), hi = Math.max(d3.max(fin), me);
+    const x = d3.scaleLinear().domain([lo, hi]).range([10, 590]);
+    const dots = fin.map((v, i) => `<circle class="o" cx="${x(v).toFixed(1)}" cy="${20 + ((i * 7) % 3 - 1) * 6}" r="4"></circle>`).join("");
+    $("#place").innerHTML = `<div class="head"><h3>This future ends better than ${Math.round((below / n) * 100)} of 100 possible futures</h3><span class="small muted">final thriving score of each future</span></div>
+      <svg viewBox="0 0 600 54">${dots}<circle class="me" cx="${x(me)}" cy="20" r="7"></circle><text x="10" y="50">${lo.toFixed(3)}</text><text x="590" y="50" text-anchor="end">${hi.toFixed(3)}</text><text x="${Math.min(560, Math.max(40, x(me)))}" y="50" text-anchor="middle" style="fill:var(--signal)">this future</text></svg>`;
+  }
+}
+
+// ------------------------------------------------------------ overview
+const firstYear = (arr, test) => { for (let t = 1; t < arr.length; t++) if (test(arr[t], t)) return 2025 + t; return null; };
+function drawHeadline() {
+  const S = state.story, h = $("#headline");
+  if (!S) { h.textContent = "Simulating a new future…"; return; }
+  const w = S.world, L = w.year.length - 1, ai = state.settings.governance === "ai";
+  const pov1 = firstYear(w.pov, (v) => v < 0.01), d10 = firstYear(w.deaths, (v, t) => v < 0.1 * w.deaths[0] && w.deaths.slice(t, t + 10).every((x) => x < 0.2 * w.deaths[0]));
+  const who = ai ? "AI governments" : "with today's policies, the world";
+  const a = pov1 ? `end extreme poverty by <em>${pov1}</em>` : `cut extreme poverty to <em>${fmt.pct(w.pov[L])}</em>`;
+  const b = d10 ? `bring conflict deaths down 90% by <em>${d10}</em>` : `leave conflict deaths at <em>${fmt.k(w.deaths[L])}</em> a year`;
+  const T = w.temp[L];
+  const c = T > 2 ? `but warming still reaches <em>${T.toFixed(1)} °C</em>` : `and hold warming to <em>${T.toFixed(1)} °C</em>`;
+  h.innerHTML = ai ? `In this future, ${who} ${a} and ${b}, ${c}.` : `In this future ${who} manages to ${a} and ${b}, ${c}.`;
+}
+function findings() {
+  const S = state.story, B = state.base, w = S.world, N = state.codes.length, L = w.year.length - 1, ai = state.settings.governance === "ai" && B;
+  const out = [], name = (code) => state.data[state.byCode[code]].name;
+  if (ai) {
+    const dS = d3.sum(w.deaths.slice(1)), dB = d3.sum(B.deaths.slice(1)), diff = dB - dS;
+    out.push({ k: "Lives", n: (diff >= 0 ? "" : "+") + fmt.k(Math.abs(diff)), p: diff >= 0 ? `fewer people die in armed conflict over the century than in the same world with no AI.` : `more people die in armed conflict than in the same world with no AI.` });
+    const t50 = 2050 - 2025, pd = B.povN[t50] - w.povN[t50];
+    if (Math.abs(pd) > 1e6) out.push({ k: "Poverty", n: fmt.big(Math.abs(pd)), p: `${pd > 0 ? "fewer" : "more"} people live in extreme poverty in 2050 than with no AI.` });
+  }
+  const ch = state.data.map((c, i) => ({ c, a: S.series.W[i], b: S.series.W[L * N + i], pop: S.series.pop[i] })).filter((x) => x.pop > 5e6).sort((x, y) => (y.b - y.a) - (x.b - x.a));
+  if (ch.length) {
+    const top = ch[0]; const cats = {}; S.decisions.filter((d) => d.code === top.c.code).forEach((d) => { const c = catOf(d.text); if (c) cats[c] = (cats[c] || 0) + 1; });
+    const moves = Object.entries(cats).sort((p, q) => q[1] - p[1]).slice(0, 2).map((x) => x[0]);
+    out.push({ k: "Biggest climb", n: top.c.name, p: `rises from ${top.a.toFixed(2)} to ${top.b.toFixed(2)} on the thriving score${moves.length ? `. Its AI mostly chose to ${moves.join(" and ")}` : ""}.`, act: ["Open its country file", () => { select(top.c.code); go("countries"); }] });
+  }
+  const wars = S.events.filter((e) => e.type === "war").map((e) => {
+    let dead = 0; for (const code of [e.code, e.code2]) { const i = state.byCode[code]; for (let t = e.year - 2025; t <= Math.min(L, e.year - 2025 + 15); t++) dead += S.series.cdr[t * N + i] * S.series.pop[t * N + i] / 1e5; }
+    return { e, dead };
+  }).sort((a, b) => b.dead - a.dead);
+  if (wars.length) { const x = wars[0]; out.push({ k: "Worst war", n: `${x.e.year}`, p: `${x.e.text.replace("Simulated war", "A simulated war")}, with about ${fmt.k(x.dead)} deaths. ${wars.length > 1 ? `${wars.length} wars between neighbours in total.` : "The only war between neighbours."}`, act: ["See it on the map", () => { setYear(x.e.year); go("map"); }] }); }
+  else out.push({ k: "Peace", n: "0", p: "wars between neighbouring countries in this future." });
+  const inst = S.institutions.filter((x) => x.founded).sort((a, b) => b.members.length - a.members.length);
+  if (inst.length && ai) out.push({ k: "New institution", n: `${inst[0].founded}`, p: `AI governments found the ${inst[0].name}, deciding by ${inst[0].rule}. By 2125 it has ${inst[0].members.length} members.`, act: ["See all institutions", () => go("governance")] });
+  const judged = S.decisions.filter((d) => d.verdict);
+  if (judged.length && ai) {
+    const ok = judged.filter((d) => d.verdict === "succeeded").length / judged.length, failed = judged.filter((d) => d.verdict === "failed");
+    const fc = {}; failed.forEach((d) => { const c = catOf(d.text); if (c) fc[c] = (fc[c] || 0) + 1; });
+    const worst = Object.entries(fc).sort((p, q) => q[1] - p[1])[0];
+    out.push({ k: "AI track record", n: Math.round(ok * 100) + "%", p: `of AI decisions met their goal five years later. ${worst ? `The most common failures came when they tried to ${worst[0]}.` : ""}`, act: ["See how they learned", () => go("governance")] });
+  }
+  const exp = S.decisions.filter((d) => /Expands civil/.test(d.text)).length, res = S.decisions.filter((d) => /Restricts civil/.test(d.text)).length;
+  if (ai) out.push({ k: "Freedom", n: `${exp} : ${res}`, p: `times AIs expanded versus restricted civil liberties${state.settings.guardrails ? " (restricting was forbidden)" : ", although they were free to restrict them"}.` });
+  return out.slice(0, 6);
+}
+function drawFindings() {
+  const box = $("#finds"); if (!state.story) { box.innerHTML = ""; return; }
+  const F = findings();
+  box.innerHTML = F.map((f, i) => `<div class="find"><span class="k">${f.k}</span><span class="n">${f.n}</span><p>${f.p}</p>${f.act ? `<button type="button" data-i="${i}">${f.act[0]} →</button>` : ""}</div>`).join("");
+  box.onclick = (e) => { const b = e.target.closest("button[data-i]"); if (b) F[+b.dataset.i].act[1](); };
+}
+function drawOvChart() {
+  const S = state.story, B = state.base, F = state.fan, box = $("#ovChart"); if (!S || !F) return;
+  const W = 600, H = 220, m = { l: 36, r: 10, t: 10, b: 22 };
+  const sw = S.world.welfare, bw = B && state.settings.governance === "ai" ? B.welfare : null;
+  const lo = Math.min(d3.min(F.welfare[0]), d3.min(sw), bw ? d3.min(bw) : 1), hi = Math.max(d3.max(F.welfare[4]), d3.max(sw));
+  const x = d3.scaleLinear().domain([2025, 2125]).range([m.l, W - m.r]), y = d3.scaleLinear().domain([lo - 0.01, hi + 0.01]).range([H - m.b, m.t]).nice(4);
+  const line = (a) => d3.line().x((d, i) => x(2025 + i)).y(y)(a);
+  const band = d3.area().x((d, i) => x(2025 + i)).y0((d, i) => y(F.welfare[0][i])).y1((d, i) => y(F.welfare[4][i]))(F.welfare[0]);
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Thriving score 2025 to 2125: this future, no AI and the range of 100 futures">
+    ${y.ticks(4).map((v) => `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"></line><text x="${m.l - 6}" y="${y(v) + 3}" text-anchor="end">${v.toFixed(2)}</text>`).join("")}
+    ${[2025, 2050, 2075, 2100, 2125].map((v) => `<text x="${x(v)}" y="${H - 6}" text-anchor="middle">${v}</text>`).join("")}
+    <path d="${band}" fill="var(--band-1)"></path>
+    ${bw ? `<path d="${line(bw)}" fill="none" stroke="var(--ink-3)" stroke-width="1.6" stroke-dasharray="4 3"></path><text x="${W - m.r}" y="${y(bw[bw.length - 1]) + 14}" text-anchor="end">no AI ${bw[bw.length - 1].toFixed(2)}</text>` : ""}
+    <path d="${line(sw)}" fill="none" stroke="var(--accent)" stroke-width="2.4"></path>
+    <circle cx="${x(2125)}" cy="${y(sw[sw.length - 1])}" r="4" fill="var(--accent)"></circle><text x="${W - m.r - 8}" y="${y(sw[sw.length - 1]) - 8}" text-anchor="end" style="fill:var(--accent)">this future ${sw[sw.length - 1].toFixed(2)}</text></svg>`;
+}
+let triPaths = [];
+function buildTri() {
+  const box = $("#tri"); box.innerHTML = "";
+  const proj = d3.geoNaturalEarth1().fitExtent([[2, 2], [958, 468]], { type: "Sphere" }), path = d3.geoPath(proj);
+  triPaths = [2025, 2075, 2125].map((y) => {
+    const fig = document.createElement("figure"); fig.innerHTML = `<figcaption><span>${y}</span><span class="muted mono" data-avg></span></figcaption><svg viewBox="0 0 960 470" aria-label="World map of thriving score in ${y}" role="img"></svg>`; box.appendChild(fig);
+    const g = d3.select(fig).select("svg"); g.append("path").attr("d", path({ type: "Sphere" })).attr("fill", "var(--surface-2)");
+    const ps = g.append("g").selectAll("path").data(geo.feats).join("path").attr("d", path).each(function (f) { this.__code = geo.byNum[f.id] || null; });
+    return { y, ps, fig };
+  });
+}
+function drawTri() {
+  const cs = colorScale(IND[0]), nodata = cssv("--nodata");
+  for (const m of triPaths) {
+    m.ps.attr("fill", function () { const c = this.__code; if (!c) return nodata; return cs(val(c, "W", m.y)) || nodata; });
+    m.fig.querySelector("[data-avg]").textContent = state.story ? state.story.world.welfare[m.y - 2025].toFixed(2) : "";
+  }
+  $("#triBar").style.background = `linear-gradient(90deg, ${RAMPS[isDark() ? "dark" : "light"].blue.join(",")})`;
+}
+
+// ------------------------------------------------------------ pages
+const PAGES = ["overview", "map", "governance", "futures", "countries", "setup", "model"];
+const TIMED = new Set(["map", "governance", "futures", "countries"]);
+let curPage = null;
+function go(p) { if (location.hash !== "#" + p) location.hash = p; else route(); }
+function route() {
+  let p = location.hash.slice(1); if (!PAGES.includes(p)) p = "overview";
+  document.querySelectorAll(".page").forEach((el) => (el.hidden = el.dataset.page !== p));
+  document.querySelectorAll("#tabs a").forEach((a) => (a.getAttribute("href") === "#" + p ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
+  document.body.classList.toggle("notime", !TIMED.has(p));
+  if (!TIMED.has(p)) setPlaying(false);
+  if (p !== curPage) { window.scrollTo(0, 0); const t = document.querySelector(`#tabs a[href="#${p}"]`); if (t) t.scrollIntoView({ block: "nearest", inline: "nearest" }); }
+  curPage = p;
+}
+window.addEventListener("hashchange", route);
+
+// ------------------------------------------------------------ decades
+let geo = null, miniPaths = [];
+const CAT = [
+  [/health/, "raise health spending"], [/education/, "invest in education"], [/social protection/, "strengthen social protection"],
+  [/clean-energy/, "invest in clean energy"], [/research/, "fund research"], [/Cuts military/, "cut military spending"], [/Raises military/, "build up their militaries"],
+  [/foreign aid/, "raise foreign aid"], [/anti-corruption drive/, "fight corruption"], [/assemblies|referendums|liquid/, "give citizens a direct say"],
+  [/Expands civil/, "expand civil liberties"], [/Restricts civil/, "restrict civil liberties"],
+];
+const catOf = (t) => { for (const [re, n] of CAT) if (re.test(t)) return n; return null; };
+function chapter(y0) {
+  const S = state.story, w = S.world, a = y0 - 2025, b = Math.min(100, a + 10), y1 = 2025 + b;
+  const ev = S.events.filter((e) => e.year > y0 && e.year <= y1);
+  const wars = ev.filter((e) => e.type === "war"), pand = ev.filter((e) => e.type === "pandemic"), inst = ev.filter((e) => e.type === "institution");
+  const crises = ev.filter((e) => e.type === "crisis"), tech = ev.filter((e) => e.type === "tech");
+  const dp = w.pov[b] - w.pov[a], dd = w.deaths[b] - w.deaths[a], tCross = [1.5, 2, 2.5, 3].find((t) => w.temp[a] < t && w.temp[b] >= t);
+  let head;
+  if (inst.length) head = `AIs found ${inst.length > 1 ? inst.length + " international institutions" : "the " + inst[0].text.split("the ")[1].split(",")[0]}`;
+  else if (pand.length) head = "A pandemic tests the AI governments";
+  else if (wars.length >= 2) head = `${wars.length} wars between neighbours`;
+  else if (w.deaths[a] > 5000 && dd < -0.5 * w.deaths[a]) head = "Wars wind down";
+  else if (w.deaths[b] > 2 * w.deaths[a] + 5000) head = "Violence flares";
+  else if (w.pov[a] > 0.01 && w.pov[b] < 0.6 * w.pov[a]) head = "Poverty keeps falling fast";
+  else if (tCross) head = `Warming passes ${tCross} °C`;
+  else if (tech.length) head = "Breakthroughs speed things up";
+  else if (crises.length) head = "A global crisis slows growth";
+  else head = "Steady, quiet progress";
+  const bullets = [];
+  if (Math.abs(dp) >= 0.002) bullets.push(`Poverty ${fmt.pct(w.pov[a])} → ${fmt.pct(w.pov[b])}`);
+  if (w.deaths[a] > 500 || w.deaths[b] > 500) bullets.push(`Conflict deaths ${fmt.k(w.deaths[a])} → ${fmt.k(w.deaths[b])} a year`);
+  if (wars.length === 1) bullets.push(wars[0].text.replace("Simulated war", "War"));
+  if (tCross) bullets.push(`Warming reaches ${w.temp[b].toFixed(1)} °C`);
+  const cats = {}; S.decisions.filter((d) => d.year > y0 && d.year <= y1).forEach((d) => { const c = catOf(d.text); if (c) cats[c] = (cats[c] || 0) + 1; });
+  const top = Object.entries(cats).sort((p, q) => q[1] - p[1]).slice(0, 2).map((x) => x[0]);
+  if (top.length) bullets.push(`Most AIs ${top.join(" and ")}`);
+  return { head, bullets: bullets.slice(0, 3), t: b, y1 };
+}
+function buildDecades() {
+  const box = $("#decades"); box.innerHTML = "";
+  const proj = d3.geoNaturalEarth1().fitExtent([[2, 2], [958, 468]], { type: "Sphere" }), path = d3.geoPath(proj);
+  miniPaths = [];
+  for (let y = 2025; y <= 2125; y += 10) {
+    const el = document.createElement("button"); el.type = "button"; el.className = "dcard"; el.dataset.y = y;
+    el.innerHTML = `<span class="yr"><span>${y === 2025 ? "2025 · start" : y - 10 + "–" + y}</span></span><svg viewBox="0 0 960 470" aria-hidden="true"></svg><h3></h3><ul></ul>`;
+    box.appendChild(el);
+    const g = d3.select(el).select("svg");
+    g.append("path").attr("d", path({ type: "Sphere" })).attr("fill", "var(--surface-2)").attr("stroke", "none");
+    const ps = g.append("g").selectAll("path").data(geo.feats).join("path").attr("d", path).each(function (f) { this.__code = geo.byNum[f.id] || null; });
+    miniPaths.push({ y, ps, el });
+    el.addEventListener("click", () => { setYear(y); document.getElementById("world").scrollIntoView({ behavior: "smooth" }); });
+  }
+}
+function drawDecades() {
+  const cs = colorScale(IND[0]), nodata = cssv("--nodata");
+  for (const m of miniPaths) {
+    m.ps.attr("fill", function () { const c = this.__code; if (!c) return nodata; return cs(val(c, "W", m.y)) || nodata; });
+    const h = m.el.querySelector("h3"), ul = m.el.querySelector("ul");
+    if (!state.story) { h.textContent = "…"; ul.innerHTML = ""; continue; }
+    if (m.y === 2025) { const w = state.story.world; h.textContent = "Where the world starts"; ul.innerHTML = `<li>Poverty ${fmt.pct(w.pov[0])}</li><li>Conflict deaths ${fmt.k(w.deaths[0])} a year</li><li>Warming ${w.temp[0].toFixed(2)} °C</li>`; continue; }
+    const ch = chapter(m.y - 10); h.textContent = ch.head; ul.innerHTML = ch.bullets.map((b) => `<li>${b}</li>`).join("");
+  }
+}
+
+// ------------------------------------------------------------ main map
+let paths, centroid = {};
+function drawMap() {
+  const svg = d3.select("#map");
+  const proj = d3.geoNaturalEarth1().fitExtent([[6, 6], [954, 464]], { type: "Sphere" }), path = d3.geoPath(proj);
+  svg.append("path").attr("class", "sphere").attr("d", path({ type: "Sphere" }));
+  paths = svg.append("g").selectAll("path").data(geo.feats).join("path").attr("class", "c").attr("d", path)
+    .each(function (f) { this.__code = geo.byNum[f.id] || null; if (this.__code) { const a = path.area(f); if (!centroid[this.__code] || a > centroid[this.__code].a) centroid[this.__code] = { p: path.centroid(f), a }; } })
+    .on("mousemove", function (e) { const code = this.__code; if (!code) return; const ind = IND.find((x) => x.k === state.ind); const v = val(code, state.ind, state.year); showTip(e, `<b>${state.data[state.byCode[code]].name}</b><br>${ind.name}: ${v == null ? "no data" : ind.fmt(v)}`); })
+    .on("mouseleave", hideTip)
+    .on("click", function () { if (this.__code) { select(this.__code); go("countries"); } });
+  svg.append("g").attr("id", "marks");
+}
+function colorMap() {
+  if (!paths) return;
+  const ind = IND.find((x) => x.k === state.ind), cs = colorScale(ind), nodata = cssv("--nodata");
+  paths.attr("fill", function () { const c = this.__code; if (!c) return nodata; return cs(val(c, ind.k, state.year)) || nodata; })
+    .classed("sel", function () { return this.__code && this.__code === state.sel; });
+  const ramp = RAMPS[isDark() ? "dark" : "light"][ind.hue];
+  $("#lgBar").style.background = `linear-gradient(90deg, ${ramp.join(",")})`;
+  $("#lgLo").textContent = ind.fmt(ind.dom[0]); $("#lgHi").textContent = ind.fmt(ind.dom[1]) + "+";
+  // event markers for this year
+  const marks = d3.select("#marks"); marks.selectAll("*").remove();
+  if (!state.story) return;
+  const COL = { war: "--bad", conflict: "--bad", peace: "--good", disaster: "--signal", protest: "--warn" };
+  const pts = [];
+  state.story.events.filter((e) => e.year === state.year && COL[e.type]).forEach((e) => [e.code, e.code2].forEach((c) => { if (c && centroid[c]) pts.push({ c, t: e.type, p: centroid[c].p, text: e.text }); }));
+  const g = marks.selectAll("g").data(pts).join("g").attr("transform", (d) => `translate(${d.p[0]},${d.p[1]})`);
+  g.filter((d) => d.t === "war" || d.t === "conflict").append("circle").attr("class", "pulse").attr("r", 7).attr("stroke", (d) => cssv(COL[d.t]));
+  g.append("circle").attr("r", 6).attr("fill", (d) => cssv(COL[d.t])).on("mousemove", (e, d) => showTip(e, d.text)).on("mouseleave", hideTip);
+}
+function drawChips() {
+  const box = $("#chips");
+  box.innerHTML = IND.map((i) => `<button class="chip" type="button" data-k="${i.k}" aria-pressed="${i.k === state.ind}">${i.name}</button>`).join("");
+  box.onclick = (e) => { const b = e.target.closest(".chip"); if (!b) return; state.ind = b.dataset.k; box.querySelectorAll(".chip").forEach((x) => x.setAttribute("aria-pressed", x.dataset.k === state.ind)); colorMap(); };
+}
+function drawFeed() {
+  const S = state.story, box = $("#feed"); $("#yearBig").textContent = state.year;
+  if (!S || state.year === 2025) { box.innerHTML = `<p class="muted small">Starting world: real data for 2025. Press play to watch the AI governments at work.</p>`; return; }
+  const evs = S.events.filter((e) => e.year === state.year);
+  const decs = S.decisions.filter((d) => d.year === state.year);
+  const pick = [...evs.filter((e) => e.type !== "protest" && e.type !== "leave"), ...evs.filter((e) => e.type === "protest").slice(0, 3)].slice(0, 7);
+  const cats = {}; decs.forEach((d) => { const c = catOf(d.text); if (c) cats[c] = (cats[c] || 0) + 1; });
+  const top = Object.entries(cats).sort((p, q) => q[1] - p[1]).slice(0, 3).map(([c, n]) => `${n} ${n === 1 ? "AI decides" : "AIs decide"} to ${c}`);
+  box.innerHTML = (pick.length ? pick.map((e) => `<div class="ev"><span class="y">${e.year}</span><span><span class="k ${e.type}"></span>${e.text}</span></div>`).join("") : `<p class="muted small">No major events this year.</p>`)
+    + (top.length ? `<p class="small" style="margin-top:4px">${top.join(" · ")}</p>` : "");
+}
+function drawConts() {
+  const S = state.story; if (!S) return;
+  const N = state.codes.length, t = state.year - 2025, groups = {};
+  state.data.forEach((c, i) => { const g = (groups[c.cont] = groups[c.cont] || { w: 0, w0: 0, p: 0, p0: 0 }); const p = S.series.pop[t * N + i], p0 = S.series.pop[i]; g.w += S.series.W[t * N + i] * p; g.p += p; g.w0 += S.series.W[i] * p0; g.p0 += p0; });
+  const lo = 0.5, hi = 1, rows = Object.entries(groups).map(([k, g]) => [k, g.w / g.p, g.w0 / g.p0]).sort((a, b) => b[1] - a[1]);
+  $("#conts").innerHTML = rows.map(([k, v, v0]) => `<div class="row"><span>${k}</span><span class="bar"><i style="width:${((v - lo) / (hi - lo)) * 100}%"></i><u style="left:${((v0 - lo) / (hi - lo)) * 100}%"></u></span><span class="v">${v.toFixed(2)}</span></div>`).join("");
+  const ch = state.data.map((c, i) => ({ c, d: S.series.W[t * N + i] - S.series.W[i], pop: S.series.pop[i] })).filter((x) => x.pop > 1e6).sort((a, b) => b.d - a.d);
+  const top = ch.slice(0, 5), bot = ch.slice(-2).reverse();
+  const line = (x, r) => `<div class="rank"><span class="mono muted">${r}</span><button type="button" data-code="${x.c.code}">${x.c.name}</button><span class="mono ${x.d >= 0 ? "up" : "down"}">${x.d >= 0 ? "+" : "−"}${Math.abs(x.d).toFixed(3)}</span></div>`;
+  $("#ranks").innerHTML = t === 0 ? `<p class="muted small">Press play to see which countries change most.</p>` : top.map((x, k) => line(x, k + 1)).join("") + `<div class="rank"><span></span><span class="muted small">${bot[0].d < 0 ? "Biggest falls" : "Smallest gains"}</span><span></span></div>` + bot.map((x) => line(x, "")).join("");
+}
+$("#ranks").addEventListener("click", (e) => { const b = e.target.closest("button[data-code]"); if (b) { select(b.dataset.code); go("countries"); } });
+
+// ------------------------------------------------------------ governance
+function dumbbell(box, d0, d1) {
+  box.innerHTML = E.DIMS.map((k, i) => { const a = d0[i], b = d1[i], lo = Math.min(a, b), hi = Math.max(a, b);
+    return `<div class="r"><span>${DIM_LABEL[k]}</span><span class="track"><span class="seg" style="left:${lo * 100}%;width:${(hi - lo) * 100}%"></span><span class="d0" style="left:${a * 100}%"></span><span class="d1" style="left:${b * 100}%"></span></span><span class="v ${b > a + 0.005 ? "up" : b < a - 0.005 ? "down" : "muted"}">${a.toFixed(2)}→${b.toFixed(2)}</span></div>`; }).join("");
+}
+const MIX = [["h", "Health"], ["e", "Education"], ["s", "Social protection"], ["g", "Clean energy"], ["r", "Research"], ["m", "Military"], ["a", "Foreign aid"]];
+const GOVL = [["k", "Anti-corruption effort"], ["q", "Citizen participation"]];
+function sparkRows(box, getter, t) {
+  const rows = MIX.map(([L, n]) => [L, n, true]).concat(GOVL.map(([L, n]) => [L, n, false]));
+  box.innerHTML = rows.map(([L, n, pct]) => { const s = getter(L), v = s[t], v0 = s[0];
+    return `<div class="r"><span>${n}</span><svg viewBox="0 0 200 26" preserveAspectRatio="none" data-l="${L}"></svg><span class="v">${pct ? (v * 100).toFixed(1) + "%" : v.toFixed(2)}</span></div>`; }).join("");
+  box.querySelectorAll("svg").forEach((svg) => {
+    const s = getter(svg.dataset.l); const hi = Math.max(d3.max(s), 1e-6);
+    const x = d3.scaleLinear().domain([0, s.length - 1]).range([1, 199]), y = d3.scaleLinear().domain([0, hi]).range([24, 2]);
+    const g = d3.select(svg);
+    g.append("path").attr("class", "a").attr("d", d3.area().x((d, i) => x(i)).y0(26).y1(y)(s));
+    g.append("path").attr("class", "l").attr("d", d3.line().x((d, i) => x(i)).y(y)(s));
+    g.append("line").attr("class", "c").attr("x1", x(t)).attr("x2", x(t)).attr("y1", 0).attr("y2", 26);
+  });
+}
+function drawGov() {
+  const S = state.story; if (!S) return;
+  const t = state.year - 2025, w = S.world;
+  $("#goalYr").textContent = state.year; $("#govYear").textContent = state.settings.governance === "ai" ? `as of ${state.year}` : "nobody changes course in these settings";
+  dumbbell($("#goal"), w.dims[0], w.dims[t]);
+  sparkRows($("#worldPol"), (L) => w.pol[L], t);
+  // learning: share of decisions that met their goal, per decade
+  const decs = S.decisions.filter((d) => d.verdict), rows = [];
+  for (let y = 2026; y <= 2116; y += 10) { const ds = decs.filter((d) => d.year >= y && d.year < y + 10); if (!ds.length) continue; const n = ds.length, c = (v) => ds.filter((d) => v.includes(d.verdict)).length / n; rows.push({ y, n, ok: c(["succeeded"]), mid: c(["partly", "held"]), bad: c(["failed"]) }); }
+  const W = 600, H = 150, m = { l: 34, r: 6, t: 8, b: 20 }, bw = (W - m.l - m.r) / Math.max(1, rows.length);
+  const y = d3.scaleLinear().domain([0, 1]).range([H - m.b, m.t]);
+  $("#learn").innerHTML = rows.length ? `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Share of AI decisions that met their goal, by decade">${[0, 0.5, 1].map((v) => `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"></line><text x="${m.l - 5}" y="${y(v) + 3}" text-anchor="end">${v * 100}%</text>`).join("")}
+    ${rows.map((r, i) => { const x = m.l + i * bw + 3, bwi = bw - 6; const ok = y(0) - y(r.ok), mid = y(0) - y(r.mid), bad = y(0) - y(r.bad);
+      return `<g><title>${r.y}s: ${Math.round(r.ok * 100)}% met their goal, ${Math.round(r.bad * 100)}% failed (${r.n} decisions)</title><rect x="${x}" y="${y(r.ok)}" width="${bwi}" height="${ok}" rx="2" fill="var(--good)"></rect><rect x="${x}" y="${y(r.ok + r.mid)}" width="${bwi}" height="${Math.max(0, mid - 2)}" rx="2" fill="var(--warn)"></rect><rect x="${x}" y="${y(1)}" width="${bwi}" height="${Math.max(0, bad - 2)}" rx="2" fill="var(--bad)"></rect><text x="${x + bwi / 2}" y="${H - 6}" text-anchor="middle">${r.y}</text></g>`; }).join("")}</svg>
+    <div class="legend"><span><span class="sw" style="background:var(--good)"></span>goal met</span><span><span class="sw" style="background:var(--warn)"></span>partly or no harm</span><span><span class="sw" style="background:var(--bad)"></span>failed</span></div>` : `<p class="muted small">No AI decisions in these settings.</p>`;
+  if (rows.length > 1) $("#learnNote").textContent = `Each AI starts with estimates that are off by up to 40% and corrects them as it gains experience. ${Math.round(rows[0].ok * 100)}% of decisions met their goal in the first decade and ${Math.round(rows[rows.length - 1].ok * 100)}% in the last one checked.`;
+  else $("#learnNote").textContent = "";
+  const list = S.institutions.filter((x) => x.founded);
+  $("#insts").innerHTML = list.length && state.settings.governance === "ai" ? list.map((x) => `<div class="row" style="grid-template-columns:1fr auto"><span><b>${x.name}</b><br><span class="small muted">${x.founded <= state.year ? "Founded" : "Will be founded in"} ${x.founded} · decides by ${x.rule}</span></span><span class="v">${x.members.length} members<br><span class="small muted">by 2125</span></span></div>`).join("") : `<p class="muted small">No institutions were created in this future.</p>`;
+}
+
+// ------------------------------------------------------------ futures cards and fans
+function drawCards() {
+  const C = state.cards; if (!C) return;
+  $("#cards").innerHTML = C.map((c) => `<div class="card"><span class="pct">${c.pct}<small>%</small></span><span class="meter"><i style="width:${c.pct}%"></i></span><span class="small">of futures: ${c.text}</span></div>`).join("");
+  const s = state.settings;
+  $("#futNote").textContent = `${state.runs} futures · ${s.governance === "ai" ? "AI governments" : "today's policies"} · ${s.science} science`;
+}
+const SIGNS = [
+  { k: "welfare", name: "Thriving score", f: (v) => v.toFixed(3), t: d3.format(".2f"), sub: "population-weighted, 0–1" },
+  { k: "hap", name: "Life satisfaction", f: (v) => v.toFixed(2), t: d3.format("~f"), sub: "average, 0–10" },
+  { k: "le", name: "Life expectancy", f: (v) => v.toFixed(1) + " years", t: d3.format("~f"), sub: "average at birth" },
+  { k: "pov", name: "Extreme poverty", f: (v) => (v * 100).toFixed(1) + "%", t: (v) => Math.round(v * 100) + "%", sub: "share below $3 a day", zero: true },
+  { k: "deaths", name: "Conflict deaths", f: (v) => fmt.int(v), t: d3.format("~s"), sub: "per year, all armed conflict", sqrt: true },
+  { k: "civ", name: "Civil liberties", f: (v) => v.toFixed(2), t: d3.format(".1f"), sub: "population-weighted, 0–1" },
+  { k: "co2", name: "CO₂ emissions", f: (v) => v.toFixed(1) + " Gt", t: d3.format("~f"), sub: "per year", zero: true },
+  { k: "temp", name: "Global warming", f: (v) => v.toFixed(2) + " °C", t: d3.format(".1f"), sub: "above pre-industrial" },
+  { k: "gdp", name: "Income per person", f: fmt.usd, t: (v) => "$" + d3.format("~s")(v), sub: "average, 2021 PPP dollars", log: true },
+  { k: "pop", name: "Population", f: fmt.big, t: (v) => (v / 1e9).toFixed(1) + " bn", sub: "world" },
+];
+const charts = [];
+function drawMultiples() {
+  const box = $("#multiples"); box.innerHTML = ""; charts.length = 0;
+  const F = state.fan; if (!F) return;
+  const W = 300, H = 120, m = { l: 34, r: 8, t: 6, b: 18 };
+  for (const s of SIGNS) {
+    const el = document.createElement("div"); el.className = "chart";
+    el.innerHTML = `<div class="top"><h3>${s.name}</h3><span class="val" data-v></span></div><div class="sub">${s.sub}</div>`;
+    box.appendChild(el);
+    const q = F[s.k]; const storyW = state.story ? state.story.world[s.k] : null;
+    const ymin = Math.min(d3.min(q[0]), storyW ? d3.min(storyW) : Infinity), ymax = Math.max(d3.max(q[4]), storyW ? d3.max(storyW) : -Infinity);
+    const x = d3.scaleLinear().domain([2025, 2125]).range([m.l, W - m.r]);
+    let y = s.sqrt ? d3.scaleSqrt() : s.log ? d3.scaleLog() : d3.scaleLinear();
+    const pad = (ymax - ymin) * 0.06;
+    y = y.domain([s.sqrt ? 0 : s.log ? ymin * 0.9 : s.zero ? Math.max(0, ymin - pad) : ymin - pad, s.log ? ymax * 1.1 : ymax + pad]).range([H - m.b, m.t]);
+    if (!s.log) y.nice(3);
+    const svg = d3.select(el).append("svg").attr("viewBox", `0 0 ${W} ${H}`).attr("role", "img").attr("aria-label", `${s.name}, 2025 to 2125`);
+    const ticks = s.log ? [1e4, 2e4, 5e4, 1e5, 2e5, 5e5].filter((v) => v >= y.domain()[0] && v <= y.domain()[1]) : y.ticks(3);
+    svg.append("g").selectAll("line").data(ticks).join("line").attr("class", "gridl").attr("x1", m.l).attr("x2", W - m.r).attr("y1", y).attr("y2", y);
+    svg.append("g").selectAll("text").data(ticks).join("text").attr("x", m.l - 5).attr("y", (d) => y(d) + 3).attr("text-anchor", "end").text((d) => s.t(d));
+    svg.append("g").selectAll("text").data([2025, 2075, 2125]).join("text").attr("x", x).attr("y", H - 4).attr("text-anchor", (d, i) => (i === 0 ? "start" : i === 2 ? "end" : "middle")).text((d) => d);
+    const yrs = F.year, d0 = y.domain()[0];
+    const area = (a, b) => d3.area().x((d, i) => x(yrs[i])).y0((d, i) => y(Math.max(d0, q[a][i]))).y1((d, i) => y(Math.max(d0, q[b][i])));
+    svg.append("path").attr("class", "b1").attr("d", area(0, 4)(yrs));
+    svg.append("path").attr("class", "b2").attr("d", area(1, 3)(yrs));
+    svg.append("path").attr("class", "med").attr("d", d3.line().x((d, i) => x(yrs[i])).y((d) => y(Math.max(d0, d)))(q[2]));
+    const story = svg.append("path").attr("class", "story");
+    const cur = svg.append("line").attr("class", "cur").attr("y1", m.t).attr("y2", H - m.b);
+    const dot = svg.append("circle").attr("class", "dot").attr("r", 4);
+    svg.append("rect").attr("x", m.l).attr("y", 0).attr("width", W - m.l - m.r).attr("height", H).attr("fill", "transparent")
+      .on("mousemove", (e) => { const [px] = d3.pointer(e); const yr = Math.round(x.invert(px)); const i = yr - 2025; if (i < 0 || i > 100) return; showTip(e, `<b>${s.name}, ${yr}</b><br>This future: ${storyW ? s.f(storyW[i]) : "–"}<br>Middle of futures: ${s.f(q[2][i])}<br>90% range: ${s.f(q[0][i])} – ${s.f(q[4][i])}`); })
+      .on("mouseleave", hideTip).on("click", (e) => { const [px] = d3.pointer(e); setYear(Math.round(x.invert(px))); });
+    charts.push({ s, x, y, story, cur, dot, el });
+  }
+  updateMultiples();
+}
+function updateMultiples() {
+  const t = state.year - 2025;
+  for (const c of charts) {
+    const sw = state.story ? state.story.world[c.s.k] : null, d0 = c.y.domain()[0];
+    if (sw) c.story.attr("d", d3.line().x((d, i) => c.x(2025 + i)).y((d) => c.y(Math.max(d0, d)))(sw.slice(0, t + 1)));
+    c.cur.attr("x1", c.x(state.year)).attr("x2", c.x(state.year));
+    const v = sw ? sw[t] : state.fan[c.s.k][2][t];
+    c.dot.attr("cx", c.x(state.year)).attr("cy", c.y(Math.max(d0, v)));
+    c.el.querySelector("[data-v]").textContent = c.s.f(v);
+  }
+}
+
+// ------------------------------------------------------------ country file
+const STATS = [
+  { k: "W", l: "Thriving score", f: (v) => v.toFixed(3), d: (a) => a.toFixed(3) },
+  { k: "hap", l: "Life satisfaction", f: (v) => v.toFixed(2), d: (a) => a.toFixed(2) },
+  { k: "le", l: "Life expectancy", f: (v) => v.toFixed(1), d: (a) => a.toFixed(1) },
+  { k: "gdp", l: "Income per person", f: fmt.usd, d: (a, v0) => ((a / v0) * 100).toFixed(0) + "%" },
+  { k: "pov", l: "Extreme poverty", f: fmt.pct, d: (a) => (a * 100).toFixed(1) + " pt", bad: true },
+  { k: "gini", l: "Inequality (Gini)", f: (v) => v.toFixed(3), d: (a) => a.toFixed(3), bad: true },
+  { k: "civ", l: "Civil liberties", f: (v) => v.toFixed(2), d: (a) => a.toFixed(2) },
+  { k: "cor", l: "Corruption", f: (v) => v.toFixed(2), d: (a) => a.toFixed(2), bad: true },
+  { k: "cdr", l: "Conflict deaths /100k", f: (v) => v.toFixed(1), d: (a) => a.toFixed(1), bad: true },
+  { k: "co2", l: "CO₂ per person", f: (v) => v.toFixed(1) + " t", d: (a) => a.toFixed(1), bad: true },
+];
+const EST_MAP = { gdp: "gdp", le: "le", pov: "pov", gini: "gini", hap: "hap", civ: "civ", cor: "cor", co2: "co2", cdr: "cdr" };
+function select(code) { state.sel = code; state.openDec = null; colorMap(); drawCountry(); }
+function countryDims(i, t) {
+  const S = state.story, N = state.codes.length, g = (k) => S.series[k][t * N + i];
+  const d = E.dims({ le: g("le"), sch: g("sch"), cons: g("cons"), pov: g("pov"), gini: g("gini"), hap: g("hap"), civ: g("civ"), par: g("par"), cdr: g("cdr"), hom: g("hom"), co2: g("co2") }, S.world.temp[t]);
+  return E.DIMS.map((k) => d[k]);
+}
+function reasonText(r, voted) {
+  const [pro, con, world, focus, sign] = r || [];
+  const parts = [];
+  if (focus && sign > 0) parts.push(voted ? `good for ${DIM_WHY[focus]}, its focus` : `helps ${DIM_WHY[focus]}, its focus, but not enough`);
+  else if (focus && sign < 0) parts.push(voted ? `accepts a cost to ${DIM_WHY[focus]}, its focus` : `bad for ${DIM_WHY[focus]}, its focus`);
+  else if (focus) parts.push(`no effect on ${DIM_WHY[focus]}, its focus`);
+  if (voted && pro && pro !== focus) parts.push(`expects ${DIM_WHY[pro]}`);
+  if (!voted && con && con !== focus) parts.push(`worries about ${DIM_WHY[con]}`);
+  if (world === "world") parts.push("it also helps other countries");
+  if (world === "world-") parts.push("it costs other countries");
+  return (voted ? "For: " : "Against: ") + (parts.join("; ") || "little effect either way");
+}
+function drawCountry() {
+  const box = $("#cfile"), code = state.sel; if (!code || !state.data) return;
+  const i = state.byCode[code], c = state.data[i], S = state.story, N = state.codes.length, t = state.year - 2025;
+  const opts = [...state.data].sort((a, b) => a.name.localeCompare(b.name)).map((x) => `<option value="${x.code}" ${x.code === code ? "selected" : ""}>${x.name}</option>`).join("");
+  const sv = (k, tt) => (S ? S.series[k][tt * N + i] : tt === 0 ? (k === "W" ? c.W0 : c[k]) : null);
+  const stats = STATS.map((s) => {
+    const v = sv(s.k, t), v0 = sv(s.k, 0); if (v == null) return "";
+    const diff = v - v0, good = s.bad ? diff < 0 : diff > 0, est = c.est.includes(EST_MAP[s.k] || "-");
+    const dtxt = t === 0 ? "2025" : s.k === "gdp" ? s.d(v, v0) + " of 2025" : (diff >= 0 ? "+" : "−") + s.d(Math.abs(diff)) + " since 2025";
+    return `<div class="stat"><span class="l">${s.l}${est ? '<span class="est" title="Estimated from similar countries">est.</span>' : ""}</span><span class="v">${s.f(v)}</span><span class="d ${t === 0 || Math.abs(diff) < 1e-6 ? "muted" : good ? "up" : "down"}">${dtxt}</span></div>`;
+  }).join("");
+  let goal = "", parl = "", decs = "", mix = "";
+  if (S) {
+    goal = `<div class="panel"><div class="head"><h3>Progress on the goal</h3><span class="small muted">2025 → ${state.year}</span></div><div class="dumb" id="cgoal"></div></div>`;
+    mix = `<div class="panel"><div class="head"><h3>Policies over time</h3><span class="small muted">share of GDP · line marks ${state.year}</span></div><div class="spark" id="cpol"></div></div>`;
+  }
+  if (S && state.settings.governance === "ai") {
+    const mine = S.decisions.filter((d) => d.code === code && d.year <= state.year);
+    const open = state.openDec != null ? mine.find((d) => d.year + d.text === state.openDec) : mine[mine.length - 1];
+    parl = open ? `<div class="panel"><div class="head"><h3>Parliament debate, ${open.year}</h3><span class="small muted">${{ borda: "ranked vote", plurality: "plurality vote", approval: "approval vote" }[state.settings.votingRule]}</span></div>
+      <p><b>${open.text}</b><br><span class="small muted">Proposed by the ${open.proposer} seat · aim: ${DIM_WHY[open.target]}</span></p>
+      <div class="reasons">${S.members.map((m, k) => `<div class="reason ${open.votes[k] ? "" : "no"}" style="--c:var(--seat-${k + 1})"><i></i><span><b>${m}</b> · ${reasonText(open.reasons && open.reasons[k], open.votes[k])}</span></div>`).join("")}</div>
+      <p class="small muted">${open.verdict && state.year >= open.year + 5 ? `Five years later: ${{ succeeded: "the goal was met", partly: "partly met", failed: "it failed", held: "no harm done" }[open.verdict]}.` : "Too early to judge: results are checked after five years."} Tap any decision below to see its debate.</p></div>` : `<div class="panel"><h3>Parliament</h3><p class="small muted">No notable decisions yet.</p></div>`;
+    decs = `<div class="panel"><div class="head"><h3>Decisions</h3><span class="small muted">${mine.length} so far</span></div><div class="decs" id="decList">${mine.slice().reverse().slice(0, 60).map((d) => {
+      const done = state.year >= d.year + 5, v = done && d.verdict ? d.verdict : "pending";
+      const vt = { succeeded: "Goal met", partly: "Partly met", failed: "Failed", held: "No harm", pending: "Too early" }[v];
+      const isOpen = open && d.year + d.text === open.year + open.text;
+      return `<div class="dec ${isOpen ? "open" : ""}" data-key="${d.year + d.text}" tabindex="0" role="button"><span class="y">${d.year}</span><span>${d.text}<span class="votes">${d.votes.map((x, k) => `<i class="${x ? "" : "no"}" style="--c:var(--seat-${k + 1})"></i>`).join("")}</span><br><span class="who">Aim: ${DIM_WHY[d.target]} · ${d.votes.filter(Boolean).length} of 5 in favour</span></span><span class="verdict ${v}">${vt}</span></div>`;
+    }).join("") || '<p class="muted small">No notable decisions yet.</p>'}</div></div>`;
+  }
+  const members = S ? S.institutions.filter((x) => x.founded && x.founded <= state.year && x.members.includes(code)).map((x) => x.name) : [];
+  box.innerHTML = `<div class="chead"><div style="display:grid;gap:4px"><span class="eyebrow">Country file · ${c.cont}</span><h2>${c.name} in ${state.year}</h2></div>
+    <label class="small muted">Country <select id="csel" aria-label="Choose a country">${opts}</select></label></div>
+    <div class="stats">${stats}</div>
+    ${c.est.length ? `<p class="small muted">Values marked est. had no source data; they are estimated from similar countries and vary between futures.</p>` : ""}
+    ${members.length ? `<p class="small">Member of: ${members.join(", ")}.</p>` : ""}
+    <div class="two">${goal}${parl}</div><div class="two">${mix}${decs}</div>`;
+  $("#csel").onchange = (e) => select(e.target.value);
+  if (S) {
+    dumbbell($("#cgoal"), countryDims(i, 0), countryDims(i, t));
+    sparkRows($("#cpol"), (L) => { const a = new Array(101); for (let k = 0; k <= 100; k++) a[k] = S.policies[L][k * N + i]; return a; }, t);
+  }
+  const dl = $("#decList");
+  if (dl) { const h = (e) => { const r = e.target.closest(".dec"); if (!r) return; if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return; e.preventDefault(); state.openDec = r.dataset.key; drawCountry(); }; dl.addEventListener("click", h); dl.addEventListener("keydown", h); }
+}
+
+// ------------------------------------------------------------ timeline
+function setYear(y) {
+  state.year = Math.max(2025, Math.min(2125, y)); $("#year").value = state.year; $("#yearLab").textContent = state.year;
+  colorMap(); drawFeed(); drawConts(); updateMultiples(); drawGov(); drawCountry();
+}
+$("#year").addEventListener("input", (e) => setYear(+e.target.value));
+let timer = null;
+function setPlaying(p) {
+  state.playing = p; $("#play").setAttribute("aria-label", p ? "Pause" : "Play");
+  $("#playIcon").innerHTML = p ? '<path d="M3 2h4v12H3zM9 2h4v12H9z"/>' : '<path d="M4 2l10 6-10 6z"/>';
+  clearInterval(timer);
+  if (p) { if (state.year >= 2125) setYear(2025); timer = setInterval(() => { if (state.year >= 2125) return setPlaying(false); setYear(state.year + 1); }, 220); }
+}
+$("#play").addEventListener("click", () => { if (state.story) setPlaying(!state.playing); });
+
+// ------------------------------------------------------------ model diagram and rules
+const BLOCKS = { ai: [360, 40, "AI governments"], institutions: [130, 130, "Institutions"], economy: [360, 160, "Economy"], people: [590, 130, "People"], peace: [130, 270, "Peace"], nature: [360, 285, "Nature"], wellbeing: [590, 270, "Wellbeing"] };
+let ruleFilter = null;
+function drawDiagram() {
+  const svg = d3.select("#diagram"); svg.selectAll("*").remove();
+  svg.append("defs").append("marker").attr("id", "ah").attr("viewBox", "0 0 10 10").attr("refX", 9).attr("refY", 5).attr("markerWidth", 7).attr("markerHeight", 7).attr("orient", "auto").append("path").attr("d", "M0 0L10 5L0 10z");
+  const pairs = {}; E.RULES.forEach((r) => { if (r.from !== r.to) pairs[r.from + ">" + r.to] = 1; });
+  const bw = 130, bh = 40;
+  for (const key in pairs) {
+    const [a, b] = key.split(">"); const A = BLOCKS[a], B = BLOCKS[b];
+    const dx = B[0] - A[0], dy = B[1] - A[1], len = Math.hypot(dx, dy), ux = dx / len, uy = dy / len;
+    const ea = Math.min(Math.abs((bw / 2 + 4) / (ux || 1e-9)), Math.abs((bh / 2 + 4) / (uy || 1e-9)));
+    const off = pairs[b + ">" + a] ? 6 : 0;
+    svg.append("line").attr("class", "arr").attr("data-a", a).attr("data-b", b).attr("x1", A[0] + ux * ea - uy * off).attr("y1", A[1] + uy * ea + ux * off).attr("x2", B[0] - ux * ea - uy * off).attr("y2", B[1] - uy * ea + ux * off).attr("marker-end", "url(#ah)");
+  }
+  for (const k in BLOCKS) {
+    const [x, y, label] = BLOCKS[k]; const n = E.RULES.filter((r) => r.from === k || r.to === k).length;
+    const g = svg.append("g").attr("class", "blk").attr("data-k", k).attr("tabindex", 0).attr("role", "button").attr("aria-label", `${label}: ${n} rules`);
+    g.append("rect").attr("x", x - bw / 2).attr("y", y - bh / 2).attr("width", bw).attr("height", bh).attr("rx", 9);
+    g.append("text").attr("x", x).attr("y", y + 4.5).attr("text-anchor", "middle").text(label);
+    const go = () => { ruleFilter = ruleFilter === k ? null : k; drawRules(); };
+    g.on("click", go).on("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+  }
+}
+function drawRules() {
+  d3.selectAll("#diagram .blk").classed("on", function () { return this.dataset.k === ruleFilter; });
+  d3.selectAll("#diagram .arr").classed("on", function () { return ruleFilter && (this.dataset.a === ruleFilter || this.dataset.b === ruleFilter); });
+  const list = E.RULES.filter((r) => !ruleFilter || r.from === ruleFilter || r.to === ruleFilter);
+  $("#ruleNote").textContent = ruleFilter ? `${list.length} rules touch ${BLOCKS[ruleFilter][2].toLowerCase()} · tap the block again to show all` : `${list.length} rules`;
+  $("#rules").innerHTML = list.map((r) => `<article class="rule"><div class="t"><h3>${r.title}</h3><span class="grade ${r.grade.split(" ")[0]}">${r.grade}</span></div><p class="small">${r.plain}</p>
+    <details><summary>Detailed rule and sources</summary><div class="f">${r.formula}</div><ol class="refs">${r.refs.map((x) => `<li><a href="${x.u}" target="_blank" rel="noopener">${x.t}</a></li>`).join("")}</ol></details></article>`).join("");
+}
+function drawSources(src) {
+  const used = { undp_hdr: "Estimates", un_wpp: "Population, life expectancy", whr: "Life satisfaction", wb_wdi_gdp: "Income", wb_wdi_trade: "Trade (peace model)", wb_pip: "Poverty, inequality", unodc: "Homicide", sipri: "Military spending", ucdp: "Conflict deaths", education_years: "Education", vdem: "Freedom, democracy, corruption, rule of law; income where the World Bank has none", gcp: "CO₂ emissions; recent growth", energy_institute: "Low-carbon energy share", natural_earth: "Map", mledoze_countries: "Neighbours, continents" };
+  $("#srcTable tbody").innerHTML = Object.entries(src).map(([k, s]) => `<tr><td><a href="${s.url}" target="_blank" rel="noopener">${s.short}</a><br><span class="small muted">${s.name}</span></td><td class="small">${used[k] || ""}${s.verify ? ' <span class="est">to verify</span>' : ""}</td><td class="small muted">${s.licence}</td></tr>`).join("");
+  const nEst = state.data.reduce((a, c) => a + c.est.length, 0), nVals = state.data.length * 20;
+  $("#dataNote").textContent = `${state.data.length} countries. ${nEst} of about ${nVals} starting values (${Math.round(nEst / nVals * 100)}%) had no source data and are estimated from similar countries; they carry an "est." label and vary by ±10% between futures. Kosovo is not simulated yet because no sourced population figure was available. Trust has no reliable global dataset and is modelled.`;
+}
+
+// ------------------------------------------------------------ settings
+function fillForm(S) {
+  $("#weights").innerHTML = E.DIMS.map((k) => `<div class="field"><label for="w_${k}">Goal weight: ${DIM_LABEL[k]} <output id="w_${k}O">${S.weights[k].toFixed(1)}</output></label><input type="range" id="w_${k}" min="0" max="3" step="0.1" value="${S.weights[k]}"></div>`).join("");
+  E.DIMS.forEach((k) => { $("#w_" + k).oninput = (e) => ($("#w_" + k + "O").textContent = (+e.target.value).toFixed(1)); });
+  $("#worldDial").value = S.worldDial; $("#worldDialO").textContent = S.worldDial.toFixed(2);
+  $("#protestSensitivity").value = S.protestSensitivity; $("#protestSensitivityO").textContent = S.protestSensitivity.toFixed(1) + "×";
+  ["governance", "science", "events", "votingRule", "selfish"].forEach((k) => ($("#" + k).value = S[k]));
+  $("#runs").value = String(S.runs); $("#priorityWorstOff").checked = S.priorityWorstOff; $("#guardrails").checked = S.guardrails;
+}
+$("#worldDial").oninput = (e) => ($("#worldDialO").textContent = (+e.target.value).toFixed(2));
+$("#protestSensitivity").oninput = (e) => ($("#protestSensitivityO").textContent = (+e.target.value).toFixed(1) + "×");
+function readForm() {
+  const S = JSON.parse(JSON.stringify(E.DEFAULTS));
+  E.DIMS.forEach((k) => (S.weights[k] = +$("#w_" + k).value));
+  S.worldDial = +$("#worldDial").value; S.protestSensitivity = +$("#protestSensitivity").value;
+  ["governance", "science", "events", "votingRule", "selfish"].forEach((k) => (S[k] = $("#" + k).value));
+  S.runs = +$("#runs").value; S.priorityWorstOff = $("#priorityWorstOff").checked; S.guardrails = $("#guardrails").checked;
+  return S;
+}
+
+// ------------------------------------------------------------ workers
+const NW = Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 4) - 1));
+let workers = [];
+function makeWorkers() { try { workers = Array.from({ length: NW }, () => { const w = new Worker("engine.js"); w.postMessage({ type: "data", data: state.data }); return w; }); } catch (e) { workers = []; } }
+let jobId = 0;
+function onWorker(w, job, type) { return new Promise((res) => { const h = (e) => { if (e.data.job === job && e.data.type === type) { w.removeEventListener("message", h); res(e.data); } }; w.addEventListener("message", h); }); }
+async function storyRun(S, seed) {
+  if (!workers.length) { await new Promise((r) => setTimeout(r, 20)); return E.runOne(state.data, S, seed, true); }
+  const job = ++jobId, w = workers[0], p = onWorker(w, job, "story"); w.postMessage({ type: "story", job, settings: S, seed }); return (await p).res;
+}
+async function baseRun(S, seed) {
+  const B = Object.assign({}, S, { governance: "current" });
+  if (!workers.length) return E.runOne(state.data, B, seed, false).world;
+  const job = ++jobId, w = workers[workers.length > 1 ? 1 : 0], p = onWorker(w, job, "batch"); w.postMessage({ type: "batch", job, settings: B, seeds: [seed] }); return (await p).worlds[0];
+}
+function manyRuns(S, seeds, onTick) {
+  if (!workers.length) return new Promise((res) => { const worlds = []; let r = 0; const step = () => { worlds.push(E.runOne(state.data, S, seeds[r], false).world); onTick(++r); if (r < seeds.length) setTimeout(step, 0); else res(worlds); }; step(); });
+  const job = ++jobId; let done = 0, ticks = 0; const out = new Array(seeds.length);
+  return new Promise((res) => {
+    workers.forEach((w, k) => {
+      const mine = seeds.map((s, i) => [s, i]).filter((_, i) => i % workers.length === k);
+      const h = (e) => { if (e.data.job !== job) return; if (e.data.type === "tick") onTick(++ticks); if (e.data.type === "batch") { w.removeEventListener("message", h); e.data.worlds.forEach((wd, j) => (out[mine[j][1]] = wd)); if (++done === workers.length) res(out); } };
+      w.addEventListener("message", h); w.postMessage({ type: "batch", job, settings: S, seeds: mine.map((x) => x[0]) });
+    });
+  });
+}
+let livePaths = null;
+function buildLive() {
+  const proj = d3.geoNaturalEarth1().fitExtent([[4, 4], [956, 466]], { type: "Sphere" }), path = d3.geoPath(proj);
+  const g = d3.select("#liveMap"); g.append("path").attr("d", path({ type: "Sphere" })).attr("fill", "var(--surface-2)");
+  livePaths = g.append("g").selectAll("path").data(geo.feats).join("path").attr("d", path).each(function (f) { this.__i = geo.byNum[f.id] ? state.byCode[geo.byNum[f.id]] : undefined; });
+}
+function drawLive(m) {
+  const cs = colorScale(IND[0]), nodata = cssv("--nodata");
+  livePaths.attr("fill", function () { return this.__i === undefined ? nodata : cs(m.w[this.__i]) || nodata; });
+  $("#liveYear").textContent = m.t === 100 ? "Simulated 2125" : `Simulating ${2025 + m.t}…`;
+  $("#liveProg").style.width = m.t + "%";
+  const s = m.stats, cnt = [["Year", 2025 + m.t], ["Thriving score", m.world.welfare.toFixed(3)], ["Policy proposals weighed", fmt.int(s.proposals)], ["Decisions enacted", fmt.int(s.enacted)], ["Extreme poverty", fmt.pct(m.world.pov)], ["Conflict deaths this year", fmt.k(m.world.deaths)]];
+  $("#liveCount").innerHTML = cnt.map(([l, v]) => `<div class="counter"><span class="l">${l}</span><span class="v">${v}</span></div>`).join("");
+  if (m.events.length) liveLog.unshift(...m.events.slice().reverse());
+  liveLog.length = Math.min(liveLog.length, 6);
+  $("#liveTick").innerHTML = liveLog.map((e) => `<div class="ev"><span class="y">${e.year}</span><span><span class="k ${e.type}"></span>${e.text}</span></div>`).join("");
+}
+let liveLog = [];
+function liveRun(S, seed, pace) {
+  if (!workers.length) return Promise.resolve({ res: E.runOne(state.data, S, seed, true), compute: 0, wall: 0 });
+  const job = ++jobId, w = workers[0];
+  return new Promise((res) => {
+    const h = (e) => { if (e.data.job !== job) return; if (e.data.type === "year") drawLive(e.data); if (e.data.type === "story") { w.removeEventListener("message", h); res(e.data); } };
+    w.addEventListener("message", h); w.postMessage({ type: "live", job, settings: S, seed, pace });
+    $("#skipBtn").onclick = () => w.postMessage({ type: "fast", job });
+  });
+}
+const randSeed = () => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % 1000000; };
+let busy = false;
+async function newFuture(S) {
+  if (busy) return; busy = true; setPlaying(false);
+  const seed = randSeed(); state.seed = seed;
+  go("overview");
+  $("#seedTag").textContent = `Simulating future #${seed}…`; $("#newFuture").disabled = true;
+  liveLog = []; $("#liveSec").hidden = false; $("#ovResults").hidden = true; $("#liveProg").style.width = "0%";
+  const [live, base] = await Promise.all([liveRun(S, seed, 45), baseRun(S, seed)]);
+  const story = live.res;
+  Object.assign(state, { story, base, settings: S });
+  const st = story.stats || {};
+  $("#receipt").innerHTML = `Computed for this future: <b>${fmt.int(st.countryYears || 0)}</b> country-years, <b>${fmt.int(st.proposals || 0)}</b> policy proposals weighed by AI governments, <b>${fmt.int(st.votes || 0)}</b> parliament votes, <b>${fmt.int(st.enacted || 0)}</b> decisions enacted and <b>${fmt.int((st.riskChecks || 0) + (st.borderChecks || 0))}</b> conflict-risk checks. The calculation itself took <b>${((live.compute || 0) / 1000).toFixed(1)} s</b>; the same future number always gives the same result.`;
+  $("#liveSec").hidden = true; $("#ovResults").hidden = false;
+  $("#seedTag").textContent = `Future #${seed}`; $("#newFuture").disabled = false; busy = false;
+  renderAll(); setYear(2025); window.scrollTo(0, 0);
+}
+function renderAll() { drawHeadline(); drawResults(); drawFindings(); drawOvChart(); drawTri(); drawDecades(); drawCards(); drawMultiples(); }
+$("#newFuture").addEventListener("click", () => newFuture(state.settings));
+$("#setform").addEventListener("submit", async (e) => {
+  e.preventDefault(); if (busy) return; busy = true; setPlaying(false);
+  const S = readForm(); $("#runBtn").disabled = true; $("#runStatus").textContent = "Running…"; $("#prog").style.width = "0%";
+  const t0 = performance.now(), base = randSeed();
+  const seeds = Array.from({ length: S.runs }, (_, r) => (base + r * E.SEED_STEP) % 2147483647);
+  const worlds = await manyRuns(S, seeds, (n) => { $("#prog").style.width = (n / (S.runs + 1)) * 100 + "%"; $("#runStatus").textContent = `${n} of ${S.runs} futures`; });
+  const sum = E.summarize(worlds, seeds);
+  Object.assign(state, { fan: sum.fan, cards: sum.cards, runs: sum.runs, finals: sum.finals });
+  $("#prog").style.width = "100%"; $("#runStatus").textContent = `Done: ${S.runs} futures in ${((performance.now() - t0) / 1000).toFixed(1)} s`;
+  $("#runBtn").disabled = false; busy = false;
+  await newFuture(S);
+  go("overview");
+});
+$("#resetBtn").addEventListener("click", () => fillForm(Object.assign({}, E.DEFAULTS, { runs: 100 })));
+
+// ------------------------------------------------------------ boot
+async function boot() {
+  const [cj, topo, def, src] = await Promise.all(["countries.json", "world-110m.json", "default.json", "sources.json"].map((f) => fetch(f).then((r) => r.json())));
+  state.data = cj.countries; state.codes = state.data.map((c) => c.code); state.data.forEach((c, i) => (state.byCode[c.code] = i));
+  Object.assign(state, { fan: def.fan, cards: def.cards, runs: def.runs, settings: def.settings, finals: def.finals });
+  state.data.forEach((c) => (c.W0 = E.score(E.dims(Object.assign({ cons: c.gdp }, c), 1.35), def.settings.weights)));
+  const byNum = {}; state.data.forEach((c) => (byNum[c.num] = c.code));
+  geo = { feats: topojson.feature(topo, topo.objects.countries).features.filter((f) => f.id !== "010"), byNum };
+  $("#selfish").innerHTML = `<option value="">None</option>` + [...state.data].filter((c) => c.pop > 5e6).sort((a, b) => a.name.localeCompare(b.name)).map((c) => `<option value="${c.code}">${c.name}</option>`).join("");
+  fillForm(def.settings);
+  route();
+  drawChips(); drawMap(); buildDecades(); buildTri(); buildLive(); drawTri(); colorMap(); drawFeed(); drawResults(); drawDecades(); drawCards(); drawMultiples(); drawDiagram(); drawRules(); drawSources(src); drawCountry();
+  makeWorkers();
+  await newFuture(def.settings);
+}
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { colorMap(); drawDecades(); drawTri(); });
+new MutationObserver(() => { colorMap(); drawDecades(); drawTri(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+boot().catch((err) => { $("#feed").innerHTML = `<p class="small">The simulation could not load its data (${err.message}). Reload the page to try again.</p>`; });
+})();
+</script>
