@@ -25,10 +25,11 @@ The first three are Claude Docs; collaborators need to be given access to them.
 
 | Folder | Contents |
 | --- | --- |
-| `docs/` | Decision log, backlog, specs |
+| `docs/` | Decision log, backlog, specs, data coverage |
+| `engine/` | The world engine: core machinery and tests ([README](engine/README.md)) |
 | `prototype/` | The November 2026 concept: data pipeline, rule-based engine, website |
 
-Folders for the engine, data, game and research arrive with the phases that build them.
+Folders for the game and research arrive with the phases that build them.
 
 ## How we work
 
