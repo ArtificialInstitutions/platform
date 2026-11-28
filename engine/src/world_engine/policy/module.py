@@ -25,6 +25,7 @@ from .ideas import ReferenceClass, idea_effects, reference_classes
 from .interpreter import interpret
 
 IDEA_SLOTS = 6
+EXCLUDED = {"POWERLESS", "DISCRIMINATED", "SELF-EXCLUSION"}  # Ethnic Power Relations statuses without access to power
 C, L = Level.COUNTRY, Level.LINK
 
 
@@ -41,8 +42,12 @@ class PolicyModule(Module):
     slot = Slot.POLICIES
     event_types = frozenset({"policy_change", "warning", "effect"})
 
-    def __init__(self, catalogue: Catalogue | None = None):
+    def __init__(self, catalogue: Catalogue | None = None, groups: dict[str, list[dict]] | None = None):
+        """groups: each country's identity groups with population share and status (Ethnic Power Relations)."""
         self.catalogue = catalogue or Catalogue.load()
+        self.groups = groups or {}
+        minorities = [g["size"] for gs in self.groups.values() for g in gs[1:] if g["status"] not in EXCLUDED]
+        self.typical_minority = float(np.median(minorities)) if minorities else 0.05
         self.refs: dict[str, ReferenceClass] = reference_classes(self.catalogue)
         self._idea_cache: dict[tuple[int, int, str], dict[str, float]] = {}
         cat = self.catalogue
@@ -54,7 +59,8 @@ class PolicyModule(Module):
         self.writes = frozenset({*(f.name for f in self.fields), "military_spending"})
         self.reads = frozenset({"rule_of_law", "political_corruption", "gdp_pc", "fertility", "resource_share",
                                 "co2_pc", "trade_openness", "nuclear_warheads", "interstate_war",
-                                "military_spending_start", *[f"anchor:{i}" for i in INSTITUTION_INDICES]})
+                                "military_spending_start", "excluded_share",
+                                *[f"anchor:{i}" for i in INSTITUTION_INDICES]})
         self.parameters = (*cat.parameters(),
                            Parameter("policy.weak_state_penalty", "multiplier", 0.5, 1.0, 1.5, Grade.DESIGN,
                                      "How strongly weak state capacity shrinks effects. Leakage studies range from "
@@ -73,6 +79,9 @@ class PolicyModule(Module):
             for e in b.effects:
                 if e.on == "self":
                     f.append(Field(f"realised:{e.key}", C, b.unit, f"Realised setting behind effect {e.key}"))
+            if b.target == "group":
+                f.append(Field(f"target_share:{b.id}", C, "share of population",
+                               f"Population share of the group '{b.name}' is aimed at"))
         for b in self.pair_blocks:
             f.append(Field(link_field(b), L, b.unit, f"Setting of '{b.name}', by country and target"))
             f.append(Field(f"since_link:{b.id}", L, "year", f"Year '{b.name}' last changed", default=-1.0))
@@ -136,7 +145,8 @@ class PolicyModule(Module):
                 r = r + (target - r) * rate  # during the delay the target is the current value: no movement
                 st[f"realised:{e.key}"] = r
                 push = r * p[e.parameter_name]
-                channels[e.channel] += push * mult * scales[e.scale] * self._room(st, e.channel, push)
+                sc = st[f"target_share:{b.id}"] if e.scale == "target_share" else scales[e.scale]
+                channels[e.channel] += push * mult * sc * self._room(st, e.channel, push)
 
         for b in self.pair_blocks:
             lf = st[link_field(b)]
@@ -173,6 +183,8 @@ class PolicyModule(Module):
                 before = float(st[setting_field(b)][i])
                 st[setting_field(b)][i] = ch.setting
                 st[f"since:{b.id}"][i] = year
+                if b.target == "group":
+                    st[f"target_share:{b.id}"][i] = self._group_share(st, i, country, b, ch.target)
             ctx.emit("policy_change", country=country, magnitude=ch.setting - before, causes=[decision_id],
                      data={"block": b.id, "setting": ch.setting, "before": before, "target": ch.target,
                            **({"from_idea": ch.via_idea} if ch.via_idea else {})})
@@ -205,6 +217,15 @@ class PolicyModule(Module):
             return 1.0
         x0 = 1.0 / (1.0 + np.exp(-st[f"anchor:{channel.split(':', 1)[1]}"]))
         return np.where(push > 0, np.clip((1.0 - x0) / 0.5, 0.0, 1.5), np.clip(x0 / 0.5, 0.0, 1.5))
+
+    def _group_share(self, st, i, country, block, name) -> float:
+        """How much of the population a group block can move into or out of exclusion."""
+        excluding = any(e.channel == "excluded_share" and e.central > 0 for e in block.effects)
+        group = next((g for g in self.groups.get(country, []) if name and g["name"].lower() == name.lower()), None)
+        if group is not None:
+            already = group["status"] in EXCLUDED
+            return 0.0 if already == excluding else float(group["size"])
+        return self.typical_minority if excluding else float(st["excluded_share"][i])
 
     def _scales(self, st, cap) -> dict[str, np.ndarray]:
         lny = np.log(np.maximum(st["gdp_pc"], 100.0))

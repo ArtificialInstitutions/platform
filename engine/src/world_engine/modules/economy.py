@@ -11,7 +11,8 @@ convergence regression in science/estimate/growth.py:
     growth = frontier growth
              + speed * (ln steady state - ln income net of policy gains)
              + momentum * (recent growth - frontier growth)
-             + the country's 2025 gap to the model, fading
+             + the gap between the IMF's 2025-2030 outlook (or, without one, the last ten years) and the
+               model, fading
              + change in the policy push on income (channel income_level) + channel growth
              - war, debt crises, nuclear damage, change in climate damage
              + a worldwide shock + a country shock
@@ -39,7 +40,8 @@ FRONTIER_GROUP = 20
 class Economy(Module):
     name = "economy"
     slot = Slot.ECONOMY
-    reads = frozenset({"population", "life_expectancy", "fertility", "rule_of_law", "physical_integrity", "polyarchy",
+    reads = frozenset({"population", "growth_outlook", "income_2011", "life_expectancy", "fertility", "rule_of_law",
+                       "physical_integrity", "polyarchy",
                        "channel:income_level", "channel:growth", "civil_war", "interstate_wars", "war_damage",
                        "fiscal_crisis_hit", "climate_damage"})
     writes = frozenset({"gdp_pc", "income_2011", "gdp_pc_growth", "gdp_pc_growth_recent", "growth_residual",
@@ -93,7 +95,8 @@ class Economy(Module):
         model = g_f + speed * gap + p["economy.momentum"] * (st["gdp_pc_growth_recent"] - g_f)
         resid = st["growth_residual"]
         if np.isnan(resid).any():  # first year of this world: each country's gap to its recent growth
-            resid = np.where(np.isnan(resid), np.clip(st["gdp_pc_growth_recent"] - model, -0.05, 0.05), resid)
+            outlook = np.where(np.isnan(st["growth_outlook"]), st["gdp_pc_growth_recent"], st["growth_outlook"])
+            resid = np.where(np.isnan(resid), np.clip(outlook - model, -0.05, 0.05), resid)
 
         world = rng.normal(0.0, p["economy.world_shock_sd"])
         if rng.random() < p["economy.world_shock_tail"]:
@@ -101,10 +104,14 @@ class Economy(Module):
             ctx.emit("shock", magnitude=world, data={"kind": "world_recession"})
         # two kinds of country luck: passing ups and downs of the level, which later reverse, and growth spells
         # (miracles, lost decades) that persist for years
+        # both shrink as countries get richer (estimated slopes)
+        rel = np.log(st["income_2011"]) - 9.5
         own_sd = np.sqrt(max(p["economy.country_noise_sd"] ** 2 - p["economy.world_shock_sd"] ** 2, 0.0))
-        passing = rng.normal(0.0, own_sd / np.sqrt(2.0), n)
+        own_sd = own_sd * np.exp(p["economy.noise_income_slope"] * rel)
+        passing = rng.normal(0.0, 1.0, n) * own_sd / np.sqrt(2.0)
         rho = p["economy.spell_persistence"]
-        spell = rho * st["growth_spell"] + rng.normal(0.0, p["economy.spell_sd"] * np.sqrt(1 - rho ** 2), n)
+        spell_sd = p["economy.spell_sd"] * np.exp(p["economy.spell_income_slope"] * rel)
+        spell = rho * st["growth_spell"] + rng.normal(0.0, 1.0, n) * spell_sd * np.sqrt(1 - rho ** 2)
         noise = spell + passing - st["passing_noise"]
 
         damage = st["climate_damage"]

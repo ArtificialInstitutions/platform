@@ -28,6 +28,71 @@ LAG = 25
 HISTORY = list(range(1950, 2026))
 
 
+WAR_DEATHS = 1000
+EXCLUDED = {"POWERLESS", "DISCRIMINATED", "SELF-EXCLUSION"}
+
+
+def civil_war_history(p: pd.DataFrame, ucdp: pd.DataFrame) -> dict[str, list[int]]:
+    """Years of civil war per country: V-Dem to 1988, UCDP from 1989."""
+    out: dict[str, list[int]] = {}
+    for code, g in p[(p.civil_war == 1) & (p.year < 1989)].groupby("code"):
+        out.setdefault(code, []).extend(int(y) for y in g.year)
+    u = ucdp[ucdp.state_intra >= WAR_DEATHS].reset_index()
+    for code, g in u.groupby("code"):
+        out.setdefault(code, []).extend(int(y) for y in g.year)
+    return {k: sorted(set(v)) for k, v in out.items()}
+
+
+def add_conflict(rec, code, ucdp, war_hist):
+    row = ucdp.loc[(code, 2025)] if (code, 2025) in ucdp.index else None
+    intra = float(row.state_intra) if row is not None else 0.0
+    q4 = float(row.intra_deaths_q4) if row is not None else 0.0
+    rec["civil_war"] = int(intra >= WAR_DEATHS and q4 >= 25)
+    rec["war_deaths_2025"] = intra
+    rec["conflict_deaths_2025"] = float(row.total) if row is not None else 0.0
+    years = war_hist.get(code, [])
+    rec["last_civil_war"] = max(years) if years else None
+    run, y = 0, 2025
+    while y in years:
+        run, y = run + 1, y - 1
+    rec["war_years"] = run
+
+
+def add_groups(rec, code, groups, country, est):
+    g = groups[groups.code == code]
+    if g.empty:
+        rec["groups"], rec["excluded_share"], rec["discriminated_share"] = [], 0.0, 0.0
+        est.append("groups_none_in_epr")
+        return
+    latest = g[g["to"] == g["to"].max()]
+    rec["groups"] = [{"name": r.group, "size": round(float(r.size), 4), "status": r.status}
+                     for r in latest.sort_values("size", ascending=False).itertuples()]
+    c = country[(country.code == code)].sort_values("year").iloc[-1]
+    rec["excluded_share"] = round(float(c.excluded_share), 4)
+    rec["discriminated_share"] = round(float(c.discriminated_share), 4)
+    rec["groups_year"] = int(c.year)
+
+
+def add_finance(rec, code, weo, est):
+    def val(ind, year=2025):
+        v = weo[ind].get((code, year), np.nan) if ind in weo else np.nan
+        return None if pd.isna(v) else round(float(v), 3)
+    for k in ("debt", "revenue", "expenditure", "primary_balance", "overall_balance", "inflation"):
+        rec[f"imf_{k}"] = val(k)
+    pc = [val("gdp_pc_ppp_const", y) for y in range(2025, 2031)]
+    rec["growth_outlook"] = round(float(np.log(pc[-1] / pc[0]) / 5), 4) if all(pc) else None
+    infl = [v for v in (val("inflation", y) for y in (2023, 2024, 2025)) if v is not None]
+    debt_prev = val("debt", 2024)
+    if rec["imf_primary_balance"] is not None and rec["imf_overall_balance"] is not None and debt_prev:
+        interest = rec["imf_primary_balance"] - rec["imf_overall_balance"]
+        nominal = interest / debt_prev
+        rec["real_interest"] = round(float(np.clip(nominal - (np.mean(infl) / 100 if infl else 0.0), -0.05, 0.15)), 4)
+    else:
+        rec["real_interest"] = None
+    if rec["imf_debt"] is None:
+        est.append("imf_debt")
+
+
 def main():
     p = pd.read_csv(SCIENCE / "data" / "panel.csv")
     cs = json.loads((ROOT / "prototype" / "site" / "countries.json").read_text())["countries"]
@@ -52,7 +117,12 @@ def main():
     notes["fertility"] = "predicted from income and life expectancy where missing"
 
     hist = p.set_index(["code", "year"])
-    war_years = p[p.civil_war == 1].groupby("code").year.max()
+    ucdp = pd.read_csv(SCIENCE / "data" / "conflict_ucdp.csv").set_index(["code", "year"])
+    war_hist = civil_war_history(p, ucdp)
+    epr_groups = pd.read_csv(SCIENCE / "data" / "epr_groups.csv")
+    epr_country = pd.read_csv(SCIENCE / "data" / "epr_country.csv")
+    weo = pd.read_csv(SCIENCE / "data" / "imf_weo.csv").set_index(["code", "year"])
+    pairs = pd.read_csv(SCIENCE / "data" / "interstate_ucdp.csv")
     coups = p[(p.year >= 2022) & (p.year <= 2024)].groupby("code").coup_attempts.sum()
     res = p.dropna(subset=["resource_income_pc", "gdp_pc"]).sort_values("year").groupby("code").tail(1).set_index("code")
     for i, code in enumerate(proto.index):
@@ -79,7 +149,6 @@ def main():
             past = filled
             est.append("fertility_past")
         rec["fertility_past"] = [round(v, 3) for v in past]
-        rec["last_civil_war"] = int(war_years[code]) if code in war_years.index else None
         rec["coup_recent"] = int(coups.get(code, 0) > 0)
         if code in res.index and res.at[code, "gdp_pc"] > 0:
             rec["resource_share"] = round(float(min(res.at[code, "resource_income_pc"] / res.at[code, "gdp_pc"], 0.8)), 4)
@@ -105,10 +174,26 @@ def main():
         rec["history"] = series
         pop50 = hist.population.get((code, 1950), np.nan)
         rec["population_1950"] = float(pop50) if pd.notna(pop50) else None
+        add_conflict(rec, code, ucdp, war_hist)
+        add_groups(rec, code, epr_groups, epr_country, est)
+        add_finance(rec, code, weo, est)
         rec["est"] = est
         out[code] = rec
-    meta = {"version": "start-2025", "source": "science/build_start.py on science/data/panel.csv (V-Dem v16)",
-            "notes": notes | {"last_civil_war": "V-Dem e_civil_war, which ends in 2006",
+    active = pairs[(pairs.year == 2025) & (pairs.deaths >= WAR_DEATHS) & (pairs.deaths_q4 >= 25)]
+    interstate = sorted({tuple(sorted((a, b))) for a, b in zip(active.a, active.b)})
+    meta = {"version": "start-2025", "source": "science/build_start.py on science/data/ (V-Dem v16, UCDP GED 26.1, "
+                                               "EPR 2021, IMF WEO October 2026)",
+            "interstate_wars": [list(x) for x in interstate],
+            "notes": notes | {"last_civil_war": "Last year of civil war: V-Dem e_civil_war to 1988, UCDP GED 26.1 "
+                                                "(1,000 or more state-based battle deaths inside the country) from 1989",
+                              "civil_war": "UCDP GED 26.1: 1,000 or more state-based battle deaths in 2025 and still "
+                                           "fighting in October-December 2025",
+                              "groups": "Ethnic Power Relations 2021: politically relevant groups in the latest year, "
+                                        "with population share and access to power",
+                              "finance": "IMF World Economic Outlook, October 2026: 2025 values; growth outlook is the "
+                                         "IMF projection of income per person, 2025-2030",
+                              "interstate_wars": "UCDP GED 26.1: pairs of governments with 1,000 or more battle deaths "
+                                                 "in 2025 and fighting in October-December 2025",
                               "coup_recent": "V-Dem coup attempts 2022-2024",
                               "resource_share": "V-Dem resource income per person over Maddison income, latest year with both",
                               "history": "Fertility and life expectancy 1950-2025 (V-Dem external data), gaps filled with "

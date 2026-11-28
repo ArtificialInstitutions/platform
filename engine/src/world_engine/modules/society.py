@@ -40,59 +40,90 @@ class Education(Module):
 
 
 class PublicFinance(Module):
-    """Debt added by policy since 2025, with interest, war costs and debt crises.
+    """Public debt from the IMF's 2025 figures, moved by policy, interest, growth and the government's response.
 
-    Starting debt is not yet in the data (IMF), so this module tracks only what
-    policies add. A debt crisis becomes likely when added debt is large.
+    Each year:
+        primary balance = moves from its 2025 level towards the balance that holds debt steady, plus the
+                          estimated response to debt above its 2025 level and to growth (fiscal reaction,
+                          Bohn 1998, estimated on IMF data 1990-2025): the part of fiscal policy that AI
+                          governments do not set
+                          + the balance of every policy the government chose, minus war spending
+    A sustained policy deficit therefore raises debt until the rest of government's response offsets it.
+        debt next year  = debt x (1 + real interest - growth) - primary balance
+    Real interest starts at each country's 2025 rate (IMF interest paid over debt, less inflation) and moves to a
+    world rate; a risk premium grows with debt. A debt crisis becomes likely when debt rises far above the level
+    markets accepted in 2025, and sooner in poorer countries ('debt intolerance', Reinhart, Rogoff and Savastano
+    2003). A crisis costs income for three years and writes off part of the debt.
     """
     name = "public_finance"
     slot = Slot.PUBLIC_FINANCE
-    reads = frozenset({"policy_spending", "policy_revenue", "gdp_pc_growth", "population_growth",
-                       "interstate_wars"})
-    writes = frozenset({"extra_debt", "fiscal_balance", "fiscal_crisis", "fiscal_crisis_hit"})
-    event_types = frozenset({"shock", "threshold"})
-    parameters = (
-        design("public_finance.real_rate", "per year", 0.0, 0.02, 0.04,
-               "Average real interest on government debt in rich countries, 1990-2020, about 1-3% "
-               "(general knowledge, to verify).", "Real interest rate on added debt", grade=Grade.MODERATE),
-        design("public_finance.risk_premium", "per year per point of debt above 60%", 0.0001, 0.0004, 0.0008,
-               "Each point of debt raises long-term rates by about 3-5 basis points (Laubach 2009).",
-               "Extra interest as added debt grows", grade=Grade.MODERATE),
-        design("public_finance.crisis_debt", "% of GDP", 60.0, 100.0, 150.0,
-               "Added debt at which a debt crisis becomes as likely as not within a decade. Where crises start is "
-               "disputed (Reinhart and Rogoff 2010; Herndon, Ash and Pollin 2014).", "Debt level that makes crises "
-               "likely", grade=Grade.CONTESTED),
-        design("public_finance.crisis_cost", "share of income", 0.03, 0.06, 0.1,
-               "Debt crises cost several per cent of output (Reinhart and Rogoff 2009; Furceri and Zdzienicka 2012).",
-               "Income lost in each of the crisis years", grade=Grade.MODERATE),
-        design("public_finance.war_spending", "% of GDP per war", 1.0, 3.0, 8.0,
-               "Military spending rises sharply in interstate wars (SIPRI, general knowledge). Design range.",
-               "Extra spending for each war with another country"),
-    )
+    reads = frozenset({"policy_spending", "policy_revenue", "gdp_pc_growth", "population_growth", "gdp_pc_growth_recent",
+                       "interstate_wars", "gdp_pc", "debt_start"})
+    writes = frozenset({"debt", "extra_debt", "primary_balance", "real_interest", "fiscal_balance", "fiscal_crisis",
+                        "fiscal_crisis_hit"})
+    event_types = frozenset({"shock"})
+
+    def __init__(self, science: Science):
+        self.parameters = (
+            *science.prefixed("public_finance."),
+            design("public_finance.real_rate", "per year", 0.0, 0.015, 0.035,
+                   "Long-run real interest on public debt: about 1-2% in advanced economies since 2000, higher before "
+                   "(general knowledge, to verify).", "World real interest rate that countries' rates move towards",
+                   grade=Grade.CONTESTED),
+            design("public_finance.rate_half_life", "years", 3.0, 8.0, 15.0,
+                   "How fast a country's 2025 real rate moves to the world rate as debt rolls over. Design range.",
+                   "Half-life of the gap between a country's real rate and the world rate"),
+            design("public_finance.risk_premium", "per year per point of debt above 2025", 0.0001, 0.0004, 0.0008,
+                   "Each point of debt raises long-term rates by about 3-5 basis points (Laubach 2009).",
+                   "Extra interest as debt rises above its 2025 level", grade=Grade.MODERATE),
+            design("public_finance.crisis_margin", "% of GDP", 30.0, 60.0, 100.0,
+                   "Rise in debt above the 2025 level, in a rich country, at which a crisis becomes as likely as not "
+                   "within a decade. Where crises start is disputed (Reinhart and Rogoff 2010; Herndon, Ash and "
+                   "Pollin 2014).", "Debt rise that makes a crisis likely", grade=Grade.CONTESTED),
+            design("public_finance.crisis_cost", "share of income", 0.03, 0.06, 0.1,
+                   "Debt crises cost several per cent of output (Reinhart and Rogoff 2009; Furceri and Zdzienicka "
+                   "2012).", "Income lost in each of the crisis years", grade=Grade.MODERATE),
+            design("public_finance.war_spending", "% of GDP per war", 1.0, 3.0, 8.0,
+                   "Military spending rises sharply in wars between states (SIPRI, general knowledge). Design range.",
+                   "Extra spending for each war with another country"),
+        )
 
     def step(self, ctx):
         st, p, rng = ctx.state, ctx.params, ctx.rng
-        balance = st["policy_revenue"] - st["policy_spending"] - p["public_finance.war_spending"] * st["interstate_wars"]
-        debt = st["extra_debt"]
-        g = st["gdp_pc_growth"] + st["population_growth"]
-        rate = p["public_finance.real_rate"] + p["public_finance.risk_premium"] * np.maximum(debt - 60.0, 0.0)
-        rate = np.minimum(rate, 0.12)  # beyond this, lenders stop lending: the crisis below takes over
-        debt = np.clip(debt * (1.0 + rate - np.clip(g, -0.3, 0.3)) - balance, -50.0, 400.0)
+        debt = st["debt"]
+        g = np.clip(st["gdp_pc_growth"] + st["population_growth"], -0.3, 0.3)
+        rho, beta, gamma = (p["public_finance.balance_persistence"], p["public_finance.debt_response"],
+                            p["public_finance.growth_response"])
+        fade = 0.5 ** (1.0 / p["public_finance.rate_half_life"])
+        rate = p["public_finance.real_rate"] + (st["real_interest"] - p["public_finance.real_rate"]) * fade
+        effective = np.minimum(rate + p["public_finance.risk_premium"] * np.maximum(debt - st["debt_start"], 0.0), 0.15)
+        trend = np.clip(st["gdp_pc_growth_recent"] + st["population_growth"], -0.1, 0.1)
+        steady = debt * (effective - trend) / (1.0 + trend)  # the balance that holds debt where it is
+        target = steady + beta / (1.0 - rho) * (debt - st["debt_start"])
+        own = (rho * (st["primary_balance"] - st["fiscal_balance"]) + (1.0 - rho) * target
+               + gamma * (g - trend) * 100)  # automatic stabilisers: deficits in bad years, surpluses in good ones
+        policy = st["policy_revenue"] - st["policy_spending"] - p["public_finance.war_spending"] * st["interstate_wars"]
+        balance = own + policy
+        debt = np.clip(debt * (1.0 + effective - g) - balance, 0.0, 500.0)
+
+        # debt intolerance: poorer countries hit a crisis after a smaller rise
+        tolerance = p["public_finance.crisis_margin"] * np.clip((st["gdp_pc"] / 40000.0) ** 0.3, 0.5, 1.2)
         crisis = st["fiscal_crisis"]
-        # a crisis is as likely as not within ten years once added debt reaches the threshold
         hazard = 1.0 - 0.5 ** (1.0 / 10.0)
-        p_start = hazard / (1.0 + np.exp(-(debt - p["public_finance.crisis_debt"]) / 15.0))
+        p_start = hazard / (1.0 + np.exp(-(debt - st["debt_start"] - tolerance) / 15.0))
         u = rng.random(len(debt))
         start = (crisis <= 0) & (u < p_start)
-        hit = np.where(crisis > 0, p["public_finance.crisis_cost"], 0.0)
         for i in np.flatnonzero(start):
             ctx.emit("shock", country=st.countries[i], magnitude=float(debt[i]),
-                     data={"kind": "debt_crisis", "extra_debt": round(float(debt[i]), 1)})
+                     data={"kind": "debt_crisis", "debt": round(float(debt[i]), 1)})
         debt = np.where(start, debt * 0.75, debt)  # restructuring writes off part of the debt
         st["fiscal_crisis"] = np.where(start, 3.0, np.maximum(crisis - 1.0, 0.0))
-        st["fiscal_crisis_hit"] = hit
-        st["extra_debt"] = debt
-        st["fiscal_balance"] = balance
+        st["fiscal_crisis_hit"] = np.where(crisis > 0, p["public_finance.crisis_cost"], 0.0)
+        st["debt"] = debt
+        st["extra_debt"] = debt - st["debt_start"]
+        st["primary_balance"] = balance
+        st["real_interest"] = rate
+        st["fiscal_balance"] = policy
 
 
 def poverty_share(gdp_pc, gini, link, line=3.0):

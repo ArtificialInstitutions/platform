@@ -10,6 +10,7 @@ import time
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "engine" / "src"))
@@ -18,6 +19,8 @@ from world_engine import ensemble  # noqa: E402
 from world_engine.build import build_engine  # noqa: E402
 
 OUT = ROOT / "docs" / "reports" / "ensemble-v0.md"
+WPP = ROOT / "science" / "benchmarks" / "wpp2024_population.csv"
+WPP_YEARS = (2054, 2100)
 YEARS = (2025, 2050, 2075, 2100, 2124)
 SHOW = [("population_bn", "World population, billions", 2),
         ("income_pc", "Income per person, 2021 dollars PPP", 0),
@@ -43,17 +46,77 @@ def table(ens, rows):
     return lines
 
 
+def keep_population(year, world):
+    return world.state.arrays["population"].copy() if year in WPP_YEARS else None
+
+
+def wpp_benchmark(base, countries) -> list[str]:
+    """Compare the no-government ensemble with the UN's medium projection, world and countries."""
+    wpp = pd.read_csv(WPP).set_index("code")
+    world = wpp.loc["WLD"]
+    pop = base.indicators["population_bn"]
+    peak_year = np.array(base.years)[pop.argmax(axis=1)]
+    peak = pop.max(axis=1)
+    rng = lambda a, d=2: f"{np.median(a):,.{d}f} ({np.percentile(a, 5):,.{d}f} to {np.percentile(a, 95):,.{d}f})"
+    lines = ["## Against the UN's projection", "",
+             "UN DESA Population Division (2024), *World Population Prospects 2024: Summary of Results*, medium "
+             "variant: the world reaches a peak of around 10.3 billion in the mid-2080s and falls to 10.2 billion by "
+             "2100 (p. VII); fertility is 2.25 births per woman in 2024 and life expectancy 73.3 years, rising to "
+             "around 77.4 by 2054 (p. VIII). Country figures are from its Annex Table A.2.", "",
+             "| | UN medium variant | This engine: median world (5th to 95th percentile) |", "| --- | --- | --- |",
+             f"| World population in 2054, billions | {world.pop_2054 / 1e9:.2f} | {rng(base.at('population_bn', 2054))} |",
+             f"| World population in 2100, billions | {world.pop_2100 / 1e9:.2f} | {rng(base.at('population_bn', 2100))} |",
+             f"| Peak population, billions | {world.peak_pop / 1e9:.2f} | {rng(peak)} |",
+             f"| Peak year | {world.peak_year:.0f} | {rng(peak_year, 0).replace(',', '')} |", ""]
+    codes = list(countries)
+    have = wpp.index.intersection(codes).drop("WLD", errors="ignore")
+    idx = [codes.index(c) for c in have]
+    ratios, inside = {}, {}
+    for y in WPP_YEARS:
+        sims = np.array([w[y] for w in base.watched])[:, idx]          # (worlds, countries)
+        target = wpp.loc[have, f"pop_{y}"].to_numpy()
+        lo, hi = np.percentile(sims, 5, axis=0), np.percentile(sims, 95, axis=0)
+        ratios[y] = np.median(sims, axis=0) / target
+        inside[y] = (target >= lo) & (target <= hi)
+    lines += [f"Across the {len(have)} countries in both: the median world's population is within 10% of the UN's "
+              f"for {np.mean(np.abs(ratios[2054] - 1) < 0.1):.0%} of countries in 2054 and "
+              f"{np.mean(np.abs(ratios[2100] - 1) < 0.1):.0%} in 2100; the UN figure falls inside this engine's 5th "
+              f"to 95th percentile for {np.mean(inside[2054]):.0%} and {np.mean(inside[2100]):.0%}.", "",
+              "| Country | UN 2054, millions | Engine 2054 | UN 2100, millions | Engine 2100 |", "| --- | --- | --- | --- | --- |"]
+    top = wpp.loc[have].sort_values("pop_2024", ascending=False).index[:12]
+    for c in top:
+        k = codes.index(c)
+        cells = []
+        for y in WPP_YEARS:
+            a = np.array([w[y][k] for w in base.watched]) / 1e6
+            cells += [f"{wpp.loc[c, f'pop_{y}'] / 1e6:,.0f}", rng(a, 0)]
+        lines.append(f"| {wpp.loc[c, 'name']} | " + " | ".join(cells) + " |")
+    lines += ["", "The engine sits below the UN almost everywhere by 2100, for three reasons. Long-run fertility in "
+              "low-fertility countries is graded contested, ranging from 1.0 to 1.85 and centred at 1.45, below the UN's "
+              "assumption of a partial recovery; it explains most of the spread in world population. Fertility in "
+              "high-fertility countries falls faster than the UN projects (Pakistan, Ethiopia, Nigeria). Migration fades "
+              "from its 2025 level, while the UN keeps net immigration going (the United States, Russia). The UN projects "
+              "one path with uncertainty around it; this engine draws the contested assumptions themselves. The second and "
+              "third reasons are gaps to close with the UN's own fertility and migration series, not choices.", ""]
+    return lines
+
+
 def carbon_price(year, world):
     if year == 2026:
         for c in world.state.countries:
             world.submit(c, {"policies": [{"block": "carbon_price", "setting": 100}]})
 
 
+def engine_countries(engine):
+    from world_engine.build import starting_state
+    return starting_state(engine)[0].countries
+
+
 def main():
     n = int(sys.argv[1]) if len(sys.argv) > 1 else 48
     engine = build_engine()
     t0 = time.time()
-    base, treated = ensemble.twin_effect(n, carbon_price, years=100, seed=1, engine=engine)
+    base, treated = ensemble.twin_effect(n, carbon_price, years=100, seed=1, engine=engine, watch=keep_population)
     took = time.time() - t0
     lines = [f"# Ensemble report: engine v0", "",
              f"Generated by `engine/scripts/ensemble_report.py` on {dt.date.today().isoformat()}: {n} worlds, "
@@ -64,11 +127,8 @@ def main():
              "in brackets, the 5th to 95th percentile across worlds.", "",
              "## Without governments", ""]
     lines += table(base, SHOW)
-    lines += ["", "Benchmarks, for orientation (general knowledge, to verify): UN WPP 2024 medium variant puts world "
-              "population at about 10.3 billion at its peak in the mid-2080s and about 10.2 billion in 2100; its "
-              "world fertility stays near 1.8 in 2100 and life expectancy reaches about 82. This engine's fertility "
-              "falls further, because the long-run fertility of low-fertility countries is graded contested with a "
-              "range from 1.0 to 1.85, centred below the UN's assumption; population follows.", ""]
+    lines += [""]
+    lines += wpp_benchmark(base, engine_countries(engine))
 
     lines += ["## What drives the uncertainty", "",
               "First-order variance share: how much of the spread across worlds one parameter explains on its own "

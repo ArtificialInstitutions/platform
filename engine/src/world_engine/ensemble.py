@@ -33,6 +33,7 @@ class Ensemble:
     years: list[int]
     indicators: dict[str, np.ndarray] = field(default_factory=dict)  # name -> (worlds, years)
     finals: list[dict[str, float]] = field(default_factory=list)      # extra end-of-run outcomes per world
+    watched: list[dict[int, object]] = field(default_factory=list)    # per world: year -> what `watch` returned
 
     def fan(self, name: str, q=(5, 25, 50, 75, 95)) -> dict[int, list[float]]:
         a = self.indicators[name]
@@ -43,26 +44,33 @@ class Ensemble:
 
 
 def run(n: int, years: int = 100, seed: int = 0, turns: Turns | None = None, engine: Engine | None = None,
-        params: Sequence[Mapping[str, float]] | None = None, finals: Callable | None = None) -> Ensemble:
+        params: Sequence[Mapping[str, float]] | None = None, finals: Callable | None = None,
+        watch: Callable | None = None) -> Ensemble:
+    """watch(year, world), called after each simulated year, returns what to keep for that year, or None."""
     engine = engine or build_engine()
     lib = build_library(engine)
     sets = [dict(p) for p in params] if params is not None else lib.latin_hypercube(n, np.random.default_rng(seed))
     seeds = [seed * 100_000 + k for k in range(len(sets))]
     series: dict[str, list[list[float]]] = {}
-    out_finals = []
+    out_finals, out_watched = [], []
     yrs: list[int] = []
     for p, s in zip(sets, seeds):
         w = build_world(seed=s, params=p, engine=engine, keep_snapshots=False)
+        seen: dict[int, object] = {}
         for _ in range(years):
             if turns is not None:
                 turns(w.year, w)
+            year = w.year
             w.step()
+            if watch is not None and (got := watch(year, w)) is not None:
+                seen[year] = got
+        out_watched.append(seen)
         ind = w.log.of_type("indicator")
         yrs = [e.year for e in ind]
         for key in ind[0].data:
             series.setdefault(key, []).append([float(e.data[key]) for e in ind])
         out_finals.append(finals(w) if finals else {})
-    return Ensemble(sets, seeds, yrs, {k: np.asarray(v) for k, v in series.items()}, out_finals)
+    return Ensemble(sets, seeds, yrs, {k: np.asarray(v) for k, v in series.items()}, out_finals, out_watched)
 
 
 def first_order(x: np.ndarray, y: np.ndarray, bins: int | None = None) -> float:
@@ -109,11 +117,12 @@ def sensitivity(ens: Ensemble, y: np.ndarray, top: int = 10) -> list[tuple[str, 
     return rows[:top]
 
 
-def twin_effect(n: int, policy: Turns, years: int = 100, seed: int = 0, engine: Engine | None = None):
-    """The same n worlds with and without a policy. Returns (without, with)."""
+def twin_effect(n: int, policy: Turns, years: int = 100, seed: int = 0, engine: Engine | None = None,
+                watch: Callable | None = None):
+    """The same n worlds with and without a policy. Returns (without, with); `watch` applies to both."""
     engine = engine or build_engine()
     lib = build_library(engine)
     sets = lib.latin_hypercube(n, np.random.default_rng(seed))
-    base = run(n, years, seed, None, engine, sets)
-    treated = run(n, years, seed, policy, engine, sets)
+    base = run(n, years, seed, None, engine, sets, watch=watch)
+    treated = run(n, years, seed, policy, engine, sets, watch=watch)
     return base, treated

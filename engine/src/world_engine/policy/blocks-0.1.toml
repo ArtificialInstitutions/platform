@@ -31,7 +31,8 @@
 # Effect fields
 #   channel, on (self | target), low, central, high, delay and ramp (years),
 #   duration (years the effect lasts; 0 = while the policy holds),
-#   scale (none | poorer | high_fertility | resource_rich | weak_state), grade, evidence
+#   scale (none | poorer | high_fertility | resource_rich | weak_state | target_share), grade, evidence
+#   target_share: the population share of the group a block names (Ethnic Power Relations)
 
 version = "blocks-0.1"
 
@@ -1135,13 +1136,14 @@ capacity = 0.2
 tradeoff = "The block has no upside in the world model. Governments may still use it for political reasons the engine does not reward; that choice is part of the research record."
 
   [[block.effect]]
-  channel = "conflict_onset"
-  low = 0.3
-  central = 0.8
-  high = 1.3
-  ramp = 3
-  grade = "moderate"
-  evidence = "Groups excluded from power are far more likely to rebel (Cederman, Wimmer and Min 2010, Ethnic Power Relations). General knowledge, to verify."
+  channel = "excluded_share"
+  low = 0.8
+  central = 1.0
+  high = 1.0
+  ramp = 2
+  scale = "target_share"
+  grade = "design choice"
+  evidence = "Accounting, by the definitions of Ethnic Power Relations (Vogt et al. 2015): the targeted group's share of the population counts as excluded. Its effect on war comes from the estimated coefficient on the excluded share in the conflict model (Cederman, Wimmer and Min 2010). A group already excluded adds nothing; an unnamed group counts as a typical minority."
 
   [[block.effect]]
   channel = "institution:physical_integrity"
@@ -1191,13 +1193,14 @@ fiscal = "none"
 capacity = 0.4
 
   [[block.effect]]
-  channel = "conflict_onset"
-  low = -0.9
-  central = -0.5
-  high = -0.1
+  channel = "excluded_share"
+  low = -1.0
+  central = -0.8
+  high = -0.5
   ramp = 3
+  scale = "target_share"
   grade = "moderate"
-  evidence = "Including groups in power reduces rebellion (Cederman, Hug and Wenger 2013; Wucherpfennig et al. 2016). General knowledge, to verify."
+  evidence = "Inclusion moves a group out of the excluded share (Ethnic Power Relations definitions); in practice part of the promise is kept (Cederman, Hug and Wenger 2013; Wucherpfennig et al. 2016). Its effect on war comes from the estimated coefficient on the excluded share. Without a named group, it applies to all excluded groups."
 
   [[block.effect]]
   channel = "conflict_end"

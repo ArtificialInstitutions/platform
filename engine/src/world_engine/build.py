@@ -30,17 +30,14 @@ from .world import World
 # Estimated nuclear warheads, SIPRI Yearbook 2025 (general knowledge, to verify).
 NUCLEAR_WARHEADS = {"RUS": 5459, "USA": 5177, "CHN": 600, "FRA": 290, "GBR": 225, "IND": 180, "PAK": 170,
                     "ISR": 90, "PRK": 50}
-# Wars between states under way in 2025 (UCDP; general knowledge).
-INTERSTATE_2025 = [("RUS", "UKR")]
-WAR_DEATHS = 1000  # battle deaths a year that count as war, as in UCDP and Correlates of War
-WAR_YEARS_UNKNOWN = 5.0  # how long current wars have lasted is not in the data yet
 
 
 def build_engine(science: Science | str = DEFAULT, catalogue: Catalogue | None = None, strict: bool = False) -> Engine:
     sci = load_science(science) if isinstance(science, str) else science
     cat = catalogue or Catalogue.load()
-    policy = PolicyModule(cat)
-    modules = [policy, Demography(sci), Education(), Economy(sci), PublicFinance(), Distribution(sci),
+    groups = {c: r["groups"] for c, r in load_start()["countries"].items()}
+    policy = PolicyModule(cat, groups)
+    modules = [policy, Demography(sci), Education(), Economy(sci), PublicFinance(sci), Distribution(sci),
                Energy(sci), Climate(sci), Institutions(sci), Wellbeing(sci), Conflict(sci), Record()]
     schema = BASE_SCHEMA.extended([*SCIENCE_FIELDS, *policy.fields])
     engine = Engine(modules, schema, strict=strict)
@@ -55,7 +52,8 @@ def build_library(engine: Engine) -> ParameterLibrary:
 
 
 def starting_state(engine: Engine) -> tuple[WorldState, dict[str, FieldProvenance]]:
-    state, prov = load_starting_state(engine.schema)
+    groups = {c: [g["name"] for g in r["groups"]] for c, r in load_start()["countries"].items() if r["groups"]}
+    state, prov = load_starting_state(engine.schema, identities=groups)
     start = load_start()["countries"]
     a = state.arrays
     n = len(state.countries)
@@ -102,21 +100,42 @@ def starting_state(engine: Engine) -> tuple[WorldState, dict[str, FieldProvenanc
     fill("cumulative_co2", engine.science.tables["climate"]["cumulative_co2_2025_gt"], "Global Carbon Budget via OWID")
     fill("warming", engine.science["climate.start_warming"].central, "WMO and Copernicus (general knowledge)")
 
-    deaths = a["conflict_death_rate"] * a["population"] / 1e5
-    inter_parties = {c for pair in INTERSTATE_2025 for c in pair}
-    civil = (deaths >= WAR_DEATHS) & ~np.isin(codes, list(inter_parties))
-    fill("civil_war", civil.astype(float), "UCDP deaths of 1,000 or more a year in the starting data (includes "
-         "non-state violence such as cartel wars)")
-    fill("war_years", np.where(civil, WAR_YEARS_UNKNOWN, 0.0), "Not in the data yet: 5 years assumed")
-    fill("war_intensity", np.where(civil, a["conflict_death_rate"], 0.0), "UCDP via the prototype")
-    last = np.array([start[c]["last_civil_war"] or 1965 for c in codes], dtype=float)
-    fill("years_since_war", np.where(civil, 0.0, 2025 - last), "V-Dem civil war series (ends 2006)")
-    for x, y in INTERSTATE_2025:
+    ucdp = "UCDP Georeferenced Event Dataset 26.1"
+    civil = np.array([start[c]["civil_war"] for c in codes], dtype=bool)
+    fill("civil_war", civil.astype(float), f"{ucdp}: 1,000 or more state-based battle deaths in 2025, still fighting "
+         "in October-December")
+    fill("war_years", np.array([start[c]["war_years"] for c in codes], dtype=float), f"{ucdp}: consecutive war years")
+    war_deaths = np.array([start[c]["war_deaths_2025"] for c in codes])
+    fill("war_intensity", np.where(civil, war_deaths / a["population"] * 1e5, 0.0), f"{ucdp}: 2025 battle deaths")
+    fill("conflict_death_rate", np.array([start[c]["conflict_deaths_2025"] for c in codes]) / a["population"] * 1e5,
+         f"{ucdp}: all organised violence in 2025")
+    last = np.array([start[c]["last_civil_war"] or 1946 for c in codes], dtype=float)
+    fill("years_since_war", np.where(civil, 0.0, 2025 - last), "V-Dem civil war to 1988, UCDP from 1989")
+    for x, y in load_start()["interstate_wars"]:
         i, j = state.index[x], state.index[y]
         a["interstate_war"][i, j] = a["interstate_war"][j, i] = 1
-    prov["interstate_war"] = FieldProvenance("UCDP (general knowledge): wars between states under way in 2025",
-                                             np.zeros(n, bool))
+    prov["interstate_war"] = FieldProvenance(f"{ucdp}: pairs of governments with 1,000 or more battle deaths in "
+                                             "2025, still fighting in October-December", np.zeros(n, bool))
     fill("interstate_wars", a["interstate_war"].sum(axis=1), prov["interstate_war"].source)
+    fill("excluded_share", [start[c]["excluded_share"] for c in codes], "Ethnic Power Relations 2021 (latest year)")
+    fill("excluded_now", a["excluded_share"].copy(), prov["excluded_share"].source)
+
+    weo = "IMF World Economic Outlook, October 2026"
+    debt = np.array([np.nan if start[c]["imf_debt"] is None else start[c]["imf_debt"] for c in codes])
+    no_debt = np.isnan(debt)
+    debt = np.where(no_debt, np.nanmedian(debt), debt)
+    fill("debt_start", debt, f"{weo}: general government gross debt 2025; median where missing", no_debt)
+    fill("debt", debt.copy(), prov["debt_start"].source, no_debt)
+    pb = np.array([0.0 if start[c]["imf_primary_balance"] is None else start[c]["imf_primary_balance"] for c in codes])
+    fill("primary_balance_start", pb, f"{weo}: primary balance 2025; 0 where missing")
+    fill("primary_balance", pb.copy(), prov["primary_balance_start"].source)
+    ri = np.array([np.nan if start[c]["real_interest"] is None else start[c]["real_interest"] for c in codes])
+    ri = np.where(np.isnan(ri), engine.science.params.get("public_finance.real_rate").central
+                  if "public_finance.real_rate" in engine.science.params else 0.015, ri)
+    fill("real_interest_start", ri, f"{weo}: interest paid over last year's debt, less inflation 2023-2025")
+    fill("real_interest", ri.copy(), prov["real_interest_start"].source)
+    outlook = np.array([np.nan if start[c]["growth_outlook"] is None else start[c]["growth_outlook"] for c in codes])
+    fill("growth_outlook", outlook, f"{weo}: projected growth of income per person, 2025-2030")
     fill("record:democracy", (a["polyarchy"] >= 0.5).astype(float), "Derived")
     return state, prov
 

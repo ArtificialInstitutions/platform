@@ -33,11 +33,12 @@ One line per decision: what was decided and why. The design doc explains each in
 | 27 | 2026-11-28 | The economy follows a world frontier growing at a contested pace, with countries converging on their own steady states. The range of the frontier's pace is still open. | The structure of the long-run models behind the SSP scenarios; it cannot explode or collapse without cause. |
 | 28 | 2026-11-28 | Below replacement fertility, each world draws a contested long-run level that fertility drifts towards. Where its range is centred is still open. | The future of low fertility is disputed: the UN assumes recovery, recent history shows further decline. |
 | 29 | 2026-11-28 | The live match screen follows the "Portolan" design direction: a working sea chart of the Mediterranean with the AIs' log in the margin. | Grounded in the region's own map-making, and unlike generic dashboards. |
+| 30 | 2026-11-28 | Long-run low fertility (#28) is centred at 1.45 children per woman, with a range of 1.0 to 1.85. | The owner asked for a middle course, neither optimistic nor pessimistic: between the UN's assumed recovery and the declines of the last decade. |
+| 31 | 2026-11-28 | The world frontier (#27) grows 1.3% a year in the central case, with a range of 0.5% to 2.5%. | The same middle course: between secular-stagnation views and a return to post-war rates. |
+| 32 | 2026-11-28 | Every dataset the engine uses is registered with its citation, version, licence and use (`science/sources.json`), and every study cited as evidence is listed with the parts of the engine that rest on it (`docs/data/`). | Open research needs every number traceable to its source. |
 
 ## Open
 
-- Where to centre long-run low fertility (#28): 1.45 children (between the UN and recent history) or the UN's 1.75.
-- The range of the frontier's pace (#27): 0.5% to 2.5% a year, or wider.
-
 - The game's name.
+- Data licences, for when the code and data open (#19): V-Dem is CC BY-SA 4.0, so data built from it (the panel, the parameter library) must be shared under the same licence; IMF data need the IMF's permission for commercial reuse. See `docs/data/sources.md`.
 - The public feed: show hateful AI actions as neutral facts, with the AI's own wording only in the research archive?

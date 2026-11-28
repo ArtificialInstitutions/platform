@@ -27,6 +27,7 @@ INSTITUTION_INDICES = (
 # which way is better on each channel, for the neutrality check (None: no better direction)
 DESIRABLE = {"income_level": 1, "growth": 1, "life_expectancy": 1, "schooling": 1, "inequality": -1, "wellbeing": 1,
              "conflict_onset": -1, "conflict_end": 1, "homicide": -1, "emissions": -1, "fertility": None,
+             "excluded_share": -1,
              "population_growth": None, "institution:political_corruption": -1}
 
 # channel: (unit, module that reads it, meaning)
@@ -40,6 +41,7 @@ CHANNELS: dict[str, tuple[str, str, str]] = {
     "inequality": ("Gini points, 0-1 scale", "distribution", "Gini index of income"),
     "wellbeing": ("ladder points, 0-10", "wellbeing", "Life satisfaction"),
     "conflict_onset": ("log-odds", "conflict", "Odds that a civil war starts"),
+    "excluded_share": ("share of population", "conflict", "Population in identity groups excluded from power"),
     "conflict_end": ("log-odds", "conflict", "Odds that a civil war ends"),
     "homicide": ("log points", "conflict", "Homicide rate"),
     "emissions": ("log points", "energy", "CO2 emitted per unit of income"),
@@ -47,7 +49,7 @@ CHANNELS: dict[str, tuple[str, str, str]] = {
                             "policy holds") for i in INSTITUTION_INDICES},
 }
 
-SCALES = ("none", "poorer", "high_fertility", "resource_rich", "weak_state")
+SCALES = ("none", "poorer", "high_fertility", "resource_rich", "weak_state", "target_share")
 FISCAL = ("none", "spending", "revenue", "cost", "carbon", "tariff")
 TARGETS = ("none", "country", "group")
 LINKS = ("war", "nuclear", "ceasefire")

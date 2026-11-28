@@ -1,15 +1,19 @@
 """Conflict v0: civil wars, wars between countries, nuclear strikes, homicide.
 
 Civil war starts and ends by the logistic models estimated in
-science/estimate/conflict.py (1950-2006; out-of-sample AUC in the validation
-report): income, population, democracy and its square, fertility, time since
-the last war, wars next door, recent coups, plus policy pushes on the odds.
+science/estimate/conflict.py (V-Dem 1950-1988 and UCDP 1989-2025; tested on
+2010-2025 in the validation report): income, population, democracy and its
+square, fertility, time since the last war, wars next door, recent coups, the
+share of the population in groups excluded from power (Ethnic Power
+Relations), plus policy pushes on the odds. Excluding or including a group
+moves the excluded share, so its effect on war comes from the estimate.
+A war's yearly deaths follow the power law of UCDP war years.
 
 Wars between countries start only when a government declares one; they end
-when both sides accept a ceasefire, or by a yearly chance. Their deaths, and
-everything about nuclear strikes, are design choices sized from the historical
-record and published scenario studies: there is little data, and the ranges
-are wide on purpose.
+when both sides accept a ceasefire, or by the yearly chance seen in UCDP's
+wars between states, which also give the deaths per side. There are few such
+wars, so their ranges are wide; everything about nuclear strikes is a design
+choice sized from published scenario studies.
 
 One uniform draw per country and year decides each event, so two worlds that
 differ only in one policy face the same luck (common random numbers): the
@@ -29,9 +33,10 @@ class Conflict(Module):
     name = "conflict"
     slot = Slot.CONFLICT
     reads = frozenset({"income_2011", "population", "polyarchy", "fertility", "land_border", "coup_recent_start",
+                       "excluded_share", "channel:excluded_share",
                        "homicide_start", "channel:conflict_onset", "channel:conflict_end", "channel:homicide",
                        "link:declare_war", "link:ceasefire", "link:nuclear_strike", "since_link:declare_war"})
-    writes = frozenset({"civil_war", "war_years", "years_since_war", "war_intensity", "conflict_death_rate",
+    writes = frozenset({"civil_war", "war_years", "years_since_war", "war_intensity", "conflict_death_rate", "excluded_now",
                         "homicide_rate", "interstate_war", "interstate_wars", "war_damage", "nuclear_deaths_share"})
     event_types = frozenset({"conflict", "shock"})
 
@@ -40,13 +45,6 @@ class Conflict(Module):
             *science.prefixed("conflict."),
             design("conflict.war_intensity_spread", "log points", 0.2, 0.4, 0.7,
                    "Year-to-year variation of deaths within a war. Design range.", "Yearly variation of war deaths"),
-            design("conflict.interstate_end", "probability per year", 0.2, 0.35, 0.5,
-                   "Most wars between states since 1816 lasted under two years (Correlates of War, general "
-                   "knowledge).", "Chance a war between countries ends in a year without a ceasefire",
-                   grade=Grade.MODERATE),
-            design("conflict.interstate_deaths", "log deaths per side per year", 7.6, 9.2, 11.5,
-                   "Battle deaths per side per year range from about 2,000 to 100,000 in recent wars between states "
-                   "(UCDP, general knowledge). Design range.", "Deaths on each side of a war between countries"),
             design("conflict.nuclear_deaths_share", "share of population", 0.005, 0.03, 0.15,
                    "Scenario studies of nuclear exchanges range from hundreds of thousands to tens of millions "
                    "killed (Toon et al. 2007; Xia et al. 2022). Design range.", "People killed in the country struck"),
@@ -68,22 +66,25 @@ class Conflict(Module):
         neighbour = ((border & ((civil > 0)[None, :] | (inter.sum(axis=0) > 0)[None, :])).any(axis=1)).astype(float)
 
         lny, lnpop, dem = np.log(st["income_2011"]), np.log(np.maximum(st["population"], 1.0)), st["polyarchy"]
+        excluded = np.clip(st["excluded_share"] + st["channel:excluded_share"], 0.0, 1.0)
         coup = st["coup_recent_start"] if year < 2028 else np.zeros(n)
         onset = sigmoid(p["conflict.onset_const"] + p["conflict.onset_lny"] * lny + p["conflict.onset_lnpop"] * lnpop
                         + p["conflict.onset_polyarchy"] * dem + p["conflict.onset_polyarchy2"] * dem ** 2
                         + p["conflict.onset_fertility"] * st["fertility"]
                         + p["conflict.onset_peace_decay"] * 2.0 ** (-since / 4.0)
                         + p["conflict.onset_neighbour_war"] * neighbour + p["conflict.onset_coup_recent"] * coup
+                        + p["conflict.onset_excluded"] * excluded
                         + st["channel:conflict_onset"])
         ending = sigmoid(p["conflict.end_const"] + p["conflict.end_lny"] * lny + p["conflict.end_lnpop"] * lnpop
                          + p["conflict.end_polyarchy"] * dem + p["conflict.end_duration_log"] * np.log1p(war_years)
                          + st["channel:conflict_end"])
         starts = (civil == 0) & (u < onset)
         ends = (civil > 0) & (u < ending)
+        # a new war's yearly deaths: a power law above 1,000 (UCDP), capped at 1% of the population a year
         intensity = st["war_intensity"].copy()
-        new = (p["conflict.deaths_log_median"] + p["conflict.deaths_pop_slope"] * (lnpop - np.log(1e7))
-               + rng.normal(0.0, p["conflict.deaths_log_sd"], n))
-        intensity = np.where(starts, np.exp(np.minimum(new, np.log(500.0))), intensity)
+        size = 1000.0 * rng.random(n) ** (-1.0 / p["conflict.deaths_tail"])
+        size = np.minimum(size, 0.01 * st["population"])
+        intensity = np.where(starts, size / np.maximum(st["population"], 1.0) * 1e5, intensity)
         civil = np.where(starts, 1.0, np.where(ends, 0.0, civil))
         war_years = np.where(civil > 0, war_years + 1, 0.0)
         since = np.where(civil > 0, 0.0, since + 1)
@@ -129,6 +130,7 @@ class Conflict(Module):
         st["war_damage"] = damage
         st["civil_war"], st["war_years"], st["years_since_war"] = civil, war_years, since
         st["war_intensity"] = intensity
+        st["excluded_now"] = excluded
         st["conflict_death_rate"] = deaths
         st["interstate_war"] = inter
         st["interstate_wars"] = wars

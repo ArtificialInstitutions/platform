@@ -19,6 +19,7 @@ sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parent))
 import climate_energy  # noqa: E402
 import conflict  # noqa: E402
 import demography  # noqa: E402
+import fiscal  # noqa: E402
 import growth  # noqa: E402
 import institutions  # noqa: E402
 import wellbeing  # noqa: E402
@@ -47,7 +48,8 @@ def income_unit_ratio() -> Estimate:
 def main():
     estimates, reports, tables, joints = [], [], {}, {}
     for mod, key in ((growth, "economy"), (conflict, "conflict"), (wellbeing, "wellbeing"),
-                     (institutions, "institutions"), (demography, "demography"), (climate_energy, "climate")):
+                     (institutions, "institutions"), (demography, "demography"), (climate_energy, "climate"),
+                     (fiscal, "public_finance")):
         e, r, t = mod.run()
         estimates += e
         reports.append(r)
