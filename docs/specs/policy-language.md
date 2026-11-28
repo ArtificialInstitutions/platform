@@ -1,8 +1,8 @@
 # Policy language, version 0
 
-Status: draft, awaiting the owner's approval · Date: 2026-11-28 · Workstream: 2
+Status: approved by the owner (decisions 22 and 23) · Date: 2026-11-28 · Workstream: 2
 
-Code on branch `engine/science-v0`: `engine/src/world_engine/policy/`. Written ahead of approval at the owner's request ("go on with building"); nothing merges until this spec is approved.
+Code on branch `engine/science-v0`: `engine/src/world_engine/policy/`. Written ahead of approval at the owner's request, then approved with the merge of pull request #3.
 
 ## Purpose
 

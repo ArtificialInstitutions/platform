@@ -21115,7 +21115,7 @@
   },
   {
    "central": 1.45,
-   "description": "Level that fertility below 1.5 drifts towards over the following decades",
+   "description": "Level that fertility below replacement (2.1) drifts towards over the following decades",
    "evidence": "UN WPP 2024 assumes slow recovery towards about 1.75; recent history shows continued decline (47 countries below 1.5 in 2015-2024, this panel). Range spans both.",
    "grade": "contested",
    "high": 1.85,

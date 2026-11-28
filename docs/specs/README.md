@@ -33,8 +33,8 @@ What still needs a decision, and who decides.
 | Spec | Workstream | Status |
 | --- | --- | --- |
 | [Engine architecture](engine-architecture.md) | 1 | Approved 2026-11-28 |
-| [Policy language, version 0](policy-language.md) | 2 | Draft, awaiting approval |
-| [Science modules, version 0](science-modules-v0.md) | 1 | Draft, awaiting approval |
+| [Policy language, version 0](policy-language.md) | 2 | Approved |
+| [Science modules, version 0](science-modules-v0.md) | 1 | Approved |
 | Evidence registry | 2 | Not started |
 | Turn protocol | 4 | Not started |
 | Live match screen (mockup) | 6 | Design direction drafted ([canvas](https://claude.ai/artifact/91DMSAfnveVUCz3LJdgUNT)) |

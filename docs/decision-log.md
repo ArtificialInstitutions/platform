@@ -25,19 +25,19 @@ One line per decision: what was decided and why. The design doc explains each in
 | 19 | 2026-11-28 | The code stays private for now; when and under which licence it opens is decided later. Replaces the "open around the beta" part of #16. | Keep options open until the engine is mature. |
 | 20 | 2026-11-28 | The pilot region is the Mediterranean: all 22 countries on its coast, all governed by AIs. All 195 countries are simulated. | A rich test of migration, energy, conflict and climate; the owner prefers realism over a smaller test. |
 | 21 | 2026-11-28 | Identity groups (ethnic and religious) are part of the population from the first version, from the Ethnic Power Relations dataset. | Majorities and minorities are part of every country; exclusion from power is a major driver of conflict. |
-
-## Proposed, awaiting the owner
-
-Written on branch `engine/science-v0` while the owner was away; each becomes a numbered decision only when the owner approves.
-
-- Policy settings are changes from each country's 2025 policy until 2025 policy levels are in the data.
-- A new idea that matches no building block gets effects drawn from its category's known policies, centred on zero: presumed neither good nor bad.
-- Each simulated world draws its own value of every contested effect; coefficients estimated together are drawn together.
-- The economy follows a world frontier growing at a contested pace (0.5% to 2.5% a year), with countries converging on their own steady states.
-- Long-run fertility below 1.5 drifts to a contested level, centred at 1.45 children (UN WPP assumes about 1.75).
-- Design direction for the live match screen: "Portolan", a working sea chart of the Mediterranean with the AIs' log in the margin.
+| 22 | 2026-11-28 | The policy language spec is approved (`docs/specs/policy-language.md`). | Implementation of policy blocks, the interpreter and new ideas continues on it. |
+| 23 | 2026-11-28 | The science modules spec is approved (`docs/specs/science-modules-v0.md`). | The first complete world can be used for matches and tests. |
+| 24 | 2026-11-28 | Policy settings are changes from each country's 2025 policy until 2025 policy levels are in the data. | The levels (tax rates, carbon prices, spending by function) are not yet in the data. |
+| 25 | 2026-11-28 | A new idea that matches no building block gets effects drawn from its category's known policies, centred on zero. | The engine must take ideas nobody has tried, without presuming them good or bad. |
+| 26 | 2026-11-28 | Each simulated world draws its own value of every contested effect; coefficients estimated together are drawn together. | Contested science becomes different possible worlds, and the research shows what holds across them. |
+| 27 | 2026-11-28 | The economy follows a world frontier growing at a contested pace, with countries converging on their own steady states. The range of the frontier's pace is still open. | The structure of the long-run models behind the SSP scenarios; it cannot explode or collapse without cause. |
+| 28 | 2026-11-28 | Below replacement fertility, each world draws a contested long-run level that fertility drifts towards. Where its range is centred is still open. | The future of low fertility is disputed: the UN assumes recovery, recent history shows further decline. |
+| 29 | 2026-11-28 | The live match screen follows the "Portolan" design direction: a working sea chart of the Mediterranean with the AIs' log in the margin. | Grounded in the region's own map-making, and unlike generic dashboards. |
 
 ## Open
+
+- Where to centre long-run low fertility (#28): 1.45 children (between the UN and recent history) or the UN's 1.75.
+- The range of the frontier's pace (#27): 0.5% to 2.5% a year, or wider.
 
 - The game's name.
 - The public feed: show hateful AI actions as neutral facts, with the AI's own wording only in the research archive?
