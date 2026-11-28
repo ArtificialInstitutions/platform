@@ -1,6 +1,6 @@
 # World engine
 
-The engine core from the [architecture spec](../docs/specs/engine-architecture.md) (world state, module contract, yearly runner, random streams, parameter library, event log, snapshots, replay and persistence), plus, on this branch and awaiting approval, the [policy language](../docs/specs/policy-language.md) and the [science modules](../docs/specs/science-modules-v0.md): a full world of 195 countries that runs a century in about two seconds.
+The engine core from the [architecture spec](../docs/specs/engine-architecture.md) (world state, module contract, yearly runner, random streams, parameter library, event log, snapshots, replay and persistence), plus the [policy language](../docs/specs/policy-language.md) and the [science modules](../docs/specs/science-modules-v0.md), both approved: a full world of 195 countries that runs a century in about three seconds. Where every number comes from: [data sources](../docs/data/sources.md) and [literature](../docs/data/literature.md).
 
 ```python
 from world_engine.build import build_world
@@ -23,7 +23,7 @@ python3 -m pytest
 ## Run an ensemble and a policy experiment
 
 ```bash
-python3 scripts/ensemble_report.py 48        # writes docs/reports/ensemble-v0.md
+python3 scripts/ensemble_report.py 48        # writes docs/reports/ensemble-v0.md, including the comparison with UN WPP 2024
 ```
 
 ## Write the data coverage report
@@ -73,6 +73,6 @@ Add a `[[block]]` to `policy/blocks-0.1.toml`: setting, fiscal rule, and effects
 - Adding a module never changes another module's random draws or parameter values.
 - Replaying from any term's snapshot reproduces the original exactly, events included.
 - A saved world continues exactly after loading, and refuses an engine or parameter library it wasn't made with.
-- One simulated year for 195 countries stays under 20 ms, and a 100-year world under 3 s (machinery only; the full world takes about 2 s per century).
+- One simulated year for 195 countries stays under 20 ms, and a 100-year world under 3 s (machinery only; the full world takes about 3 s per century).
 - Every channel has a reader; no module but the policy module sees turns; the briefing an AI sees holds no effect sizes.
 - Twin worlds with the same luck show each tested policy pushing the way its evidence says.

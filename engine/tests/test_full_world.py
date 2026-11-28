@@ -83,7 +83,7 @@ def test_save_and_load(engine, tmp_path):
 def test_a_century_stays_finite(century):
     for name, arr in century.state.arrays.items():
         if name in ("growth_residual", "survey_link", "satisfaction_residual", "hdi_ratio", "migration_rate",
-                    "frontier_income", "group_population"):  # group_population waits for its data
+                    "frontier_income", "group_population", "growth_outlook"):  # NaN by design where data are missing
             continue
         assert np.isfinite(arr).all(), f"{name} has non-finite values"
 

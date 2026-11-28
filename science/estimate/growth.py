@@ -96,6 +96,15 @@ def run(report_only=False):
     a["ga"] = a.groupby("code").gdp_pc.transform(lambda s: np.log(s).diff())
     a["dev"] = a.ga - a.groupby(["code", a.year // PERIOD]).ga.transform("mean")
     annual_sd = float(a.dev.std())
+
+    # luck is smaller in richer economies: spread as a function of income, sd(lny) = sd_ref * exp(slope * (lny - 9.5)),
+    # from a regression of log absolute deviations on log income (E[log|z|] = -0.635 for a normal variable)
+    def scaled(x, lny):
+        ok = (np.abs(x) > 1e-6) & np.isfinite(lny)
+        b, c = np.polyfit(lny[ok] - 9.5, np.log(np.abs(x[ok])), 1)
+        return float(np.exp(c + 0.635)), float(b)
+    noise_ref, noise_slope = scaled(a.dev.to_numpy(), np.log(a.gdp_pc.to_numpy()) if "gdp_pc" in a else a.lny.to_numpy())
+    spell_ref, spell_slope = scaled(resid, d.lny.to_numpy())
     demean = lambda x: np.asarray(x) - pd.Series(np.asarray(x), index=test.index).groupby(test.t).transform("mean").to_numpy()
 
     lam = -np.log(1 + PERIOD * coefs["lny"]) / PERIOD
@@ -153,12 +162,20 @@ def run(report_only=False):
     est.append(Estimate("economy.war_cost", "per year", 0.022, 0.01, 0.035, "moderate",
                         "Collier (1999), On the economic consequences of civil war (general knowledge)",
                         "Growth lost per year while a country is at war"))
+    est.append(Estimate("economy.noise_income_slope", "log points per log point of income", noise_slope,
+                        noise_slope - 0.1, min(noise_slope + 0.1, 0.0), "moderate", ev,
+                        "How passing ups and downs shrink as countries get richer"))
+    est.append(Estimate("economy.spell_income_slope", "log points per log point of income", spell_slope,
+                        spell_slope - 0.1, min(spell_slope + 0.1, 0.0), "moderate", ev,
+                        "How growth spells shrink as countries get richer"))
+    annual_sd, spell_override = noise_ref, spell_ref
     est.append(Estimate("economy.country_noise_sd", "per year", annual_sd, annual_sd * 0.8, annual_sd * 1.2,
-                        "moderate", ev, "Spread of yearly growth around each country's five-year average: "
-                                        "passing ups and downs that later reverse"))
-    spell = float(np.std(resid))
+                        "moderate", ev, "Spread of yearly growth around each country's five-year average at income "
+                                        "of about 13,000 dollars: passing ups and downs that later reverse"))
+    spell = spell_override
     est.append(Estimate("economy.spell_sd", "per year", spell, spell * 0.8, spell * 1.2, "moderate", ev,
-                        "Spread of five-year growth that the model does not explain: growth spells (miracles, "
+                        "Spread, at income of about 13,000 dollars, of five-year growth that the model does not "
+                        "explain: growth spells (miracles, "
                         "lost decades) that persist for years"))
     cols = [i for i, c in enumerate(X) if c in names]
     return est, rep, {"joint": {"economy.growth": joint([names[X[i]][0] for i in cols], draws[:, cols])}}
