@@ -1,0 +1,106 @@
+"""Demography v0: fertility, life expectancy, and population by single year of age.
+
+Population is projected by the cohort-component method (see cohort.py), from
+an age structure rebuilt from 1950-2025 history. Fertility and life expectancy
+paths are estimated in science/estimate/demography.py; see
+science/reports/validation.md.
+
+- Fertility follows the historical pace at its level (the 'hump') blended with
+  the country's own recent trend, which fades. Below 1.5 children the data are
+  thin and the future is disputed, so there fertility drifts towards a
+  contested long-run level (UN: slow recovery to about 1.75; recent history:
+  further decline), over a few decades.
+- Life expectancy gains follow the historical pace at its level. Above 85,
+  where no country has been for long, gains are scaled by a contested factor
+  (Vaupel: the frontier keeps moving; Olshansky: limits are near).
+- Net migration starts at each country's 2025 gap between real population
+  growth and births minus deaths, and fades. Policy can add or remove
+  migrants. Wars and nuclear strikes kill across all ages.
+"""
+from __future__ import annotations
+
+import numpy as np
+
+from ..module import Module, Slot
+from ..params import Grade
+from ..science import Science
+from . import cohort
+from .common import binned, design
+
+LOW_FERTILITY = 1.5
+FLOOR = 0.7  # the lowest national fertility on record (South Korea, 2023)
+FRONTIER = 85.0
+
+
+class Demography(Module):
+    name = "demography"
+    slot = Slot.DEMOGRAPHY
+    reads = frozenset({"channel:fertility", "channel:life_expectancy", "channel:population_growth",
+                       "conflict_death_rate", "nuclear_deaths_share"})
+    writes = frozenset({"population", "population_growth", "fertility", "fertility_path", "fertility_trend",
+                        "life_expectancy", "life_expectancy_path", "migration_rate", "age_population",
+                        "share_under_15", "share_65_plus", "birth_rate", "death_rate"})
+
+    def __init__(self, science: Science):
+        t = science.tables["demography"]
+        self.fert_edges = np.asarray(t["fertility_edges"])
+        self.fert_change = np.asarray(t["fertility_change"])
+        self.weights = np.asarray(t["fertility_weights"])
+        self.le_edges = np.asarray(t["life_expectancy_edges"])
+        self.le_gain = np.asarray(t["life_expectancy_gain"])
+        self.parameters = (science["demography.low_fertility_target"],
+                           design("demography.low_fertility_years", "years", 15.0, 30.0, 60.0,
+                                  "How fast fertility below 1.5 approaches its long-run level. Design range.",
+                                  "Time for fertility below 1.5 to close two thirds of its gap to the long-run level"),
+                           design("demography.frontier_gain_share", "share of the historical gain", 0.2, 0.6, 1.0,
+                                  "Above 85 years there is almost no history. Oeppen and Vaupel (2002) find record "
+                                  "life expectancy rising steadily; Olshansky et al. (2024) argue gains are slowing. "
+                                  "UN WPP 2024 projects slowing gains.", "Gain in life expectancy above 85 as a share "
+                                  "of the gain at 80-85", grade=Grade.CONTESTED),
+                           design("demography.migration_half_life", "years", 10.0, 20.0, 40.0,
+                                  "How fast each country's 2025 net migration fades. Design choice until the "
+                                  "migration module.", "Half-life of 2025 net migration"),
+                           design("demography.trend_memory", "years", 3.0, 5.0, 10.0,
+                                  "Memory of the fertility trend, as in the estimation (5 years).",
+                                  "Years over which a country's own fertility trend fades"))
+
+    def step(self, ctx):
+        st, p = ctx.state, ctx.params
+        f_path, trend = st["fertility_path"].copy(), st["fertility_trend"].copy()
+        typical = binned(f_path, self.fert_edges, self.fert_change)
+        change = self.weights[0] * typical + self.weights[1] * trend
+        pull = (p["demography.low_fertility_target"] - f_path) / p["demography.low_fertility_years"]
+        change = np.where(f_path < LOW_FERTILITY, self.weights[1] * trend + pull, change)
+        f_path = np.clip(f_path + change, FLOOR, 8.5)
+        trend = trend + (change - trend) / p["demography.trend_memory"]
+        fertility = np.clip(f_path + st["channel:fertility"], FLOOR, 8.5)
+
+        le_path = st["life_expectancy_path"]
+        gain = binned(le_path, self.le_edges, self.le_gain)
+        gain = np.where(le_path >= FRONTIER, gain * p["demography.frontier_gain_share"], gain)
+        le_path = le_path + gain
+        le = np.clip(le_path + st["channel:life_expectancy"], 20.0, 105.0)
+
+        pop = st["age_population"]
+        total = pop.sum(axis=1)
+        new, born, died = cohort.advance(pop, fertility, le)
+        natural = np.log(np.maximum(new.sum(axis=1), 1.0) / np.maximum(total, 1.0))
+        mig = st["migration_rate"]
+        if np.isnan(mig).any():  # first year of this world: 2025 net migration is the gap to natural growth
+            mig = np.where(np.isnan(mig), np.clip(st["population_growth"] - natural, -0.03, 0.03), mig)
+        killed = np.clip(st["conflict_death_rate"] / 1e5 + st["nuclear_deaths_share"], 0.0, 0.9)
+        new = new * (1.0 - killed)[:, None]
+        moving = (mig + st["channel:population_growth"]) * total
+        new = np.maximum(new + moving[:, None] * cohort.MIGRANT_PROFILE[None, :], 0.0)
+
+        after = new.sum(axis=1)
+        st["age_population"] = new
+        st["population_growth"] = np.log(np.maximum(after, 1.0) / np.maximum(total, 1.0))
+        st["population"] = after
+        st["migration_rate"] = mig * 0.5 ** (1.0 / p["demography.migration_half_life"])
+        st["share_under_15"] = new[:, :15].sum(axis=1) / np.maximum(after, 1.0)
+        st["share_65_plus"] = new[:, 65:].sum(axis=1) / np.maximum(after, 1.0)
+        st["birth_rate"] = born / np.maximum(total, 1.0) * 1000.0
+        st["death_rate"] = (died / np.maximum(total, 1.0) + killed) * 1000.0
+        st["fertility"], st["fertility_path"], st["fertility_trend"] = fertility, f_path, trend
+        st["life_expectancy"], st["life_expectancy_path"] = le, le_path

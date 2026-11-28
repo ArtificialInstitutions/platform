@@ -1,0 +1,1428 @@
+# Policy building blocks, version 0.1
+#
+# A block is a lever a government can pull. Its effects are data, not code: each
+# effect pushes one named channel, and the module that owns the channel turns it
+# into change in the world. Adding a block never needs new code.
+#
+# What an AI sees of a block: name, summary, setting and unit, fiscal cost.
+# What it never sees: the effects below.
+#
+# Settings are changes from each country's 2025 policy, because 2025 policy
+# levels (tax rates, carbon prices, spending by function) are not yet in the data.
+#
+# Effect sizes are per unit of the setting. Each simulated world draws one value
+# from (low, central, high), so contested effects differ between worlds and the
+# research ensemble learns what holds across them.
+#
+# Evidence marked "general knowledge, to verify" cites well-known studies from
+# memory; each such entry is checked against the source before phase 1.
+#
+# Fields
+#   setting: unit, min, max          what the AI chooses
+#   target:  none | country | group  whom the block is aimed at
+#   capacity: 0-1                     how much results depend on state capacity
+#                                     (rule of law and low corruption): weak states
+#                                     get smaller effects and slower phase-in
+#   fiscal:  none | spending | revenue | cost | carbon | tariff
+#   cost:    share of GDP per unit of setting, for fiscal = "cost"
+#   link:    war | nuclear | ceasefire  blocks handled by the conflict module
+#   tradeoff: where the other side of a one-sided block comes from (required when its
+#             effects are all upsides or all downsides and it has no fiscal cost)
+# Effect fields
+#   channel, on (self | target), low, central, high, delay and ramp (years),
+#   duration (years the effect lasts; 0 = while the policy holds),
+#   scale (none | poorer | high_fertility | resource_rich | weak_state), grade, evidence
+
+version = "blocks-0.1"
+
+# ---------------------------------------------------------------- taxes ------
+
+[[block]]
+id = "income_tax"
+name = "Income tax"
+category = "fiscal"
+summary = "Raise or cut taxes on personal income. The setting is the change in revenue, as a share of GDP."
+aliases = ["income tax", "personal income tax", "progressive tax", "flat tax", "top tax rate", "tax the rich", "tax cut"]
+setting = { unit = "% of GDP", min = -5.0, max = 5.0 }
+fiscal = "revenue"
+capacity = 0.5
+
+  [[block.effect]]
+  channel = "income_level"
+  low = -0.025
+  central = -0.008
+  high = 0.0
+  ramp = 5
+  grade = "contested"
+  evidence = "Romer and Romer (2010) and Mertens and Ravn (2013) find large short-run output effects of tax changes; long-run effects on income are contested (Gemmell, Kneller and Sanz 2011). General knowledge, to verify."
+
+  [[block.effect]]
+  channel = "inequality"
+  low = -0.006
+  central = -0.003
+  high = -0.001
+  ramp = 2
+  grade = "moderate"
+  evidence = "OECD tax-benefit microsimulations: personal income taxes narrow disposable-income inequality (Causa and Hermansen 2017). General knowledge, to verify."
+
+[[block]]
+id = "consumption_tax"
+name = "Consumption tax"
+category = "fiscal"
+summary = "Raise or cut VAT and sales taxes. The setting is the change in revenue, as a share of GDP."
+aliases = ["vat", "value added tax", "sales tax", "consumption tax", "gst"]
+setting = { unit = "% of GDP", min = -5.0, max = 5.0 }
+fiscal = "revenue"
+capacity = 0.3
+
+  [[block.effect]]
+  channel = "income_level"
+  low = -0.012
+  central = -0.004
+  high = 0.0
+  ramp = 3
+  grade = "contested"
+  evidence = "OECD work ranks consumption taxes as less harmful to growth than income taxes (Arnold et al. 2011). General knowledge, to verify."
+
+  [[block.effect]]
+  channel = "inequality"
+  low = 0.0005
+  central = 0.002
+  high = 0.004
+  ramp = 1
+  grade = "moderate"
+  evidence = "Consumption taxes take a larger share of poorer households' income (OECD and KIPF 2014). General knowledge, to verify."
+
+[[block]]
+id = "corporate_tax"
+name = "Corporate tax"
+category = "fiscal"
+summary = "Raise or cut taxes on company profits. The setting is the change in revenue, as a share of GDP."
+aliases = ["corporate tax", "corporation tax", "profit tax", "business tax"]
+setting = { unit = "% of GDP", min = -3.0, max = 3.0 }
+fiscal = "revenue"
+capacity = 0.5
+
+  [[block.effect]]
+  channel = "income_level"
+  low = -0.035
+  central = -0.012
+  high = 0.0
+  ramp = 8
+  grade = "contested"
+  evidence = "Djankov et al. (2010) and Arnold et al. (2011) find corporate taxes the most harmful to investment; other studies find small effects once profit shifting is counted. General knowledge, to verify."
+
+  [[block.effect]]
+  channel = "inequality"
+  low = -0.003
+  central = -0.001
+  high = 0.0
+  ramp = 3
+  grade = "contested"
+  evidence = "The incidence of corporate tax is split between owners of capital and workers; shares are disputed (Fuest, Peichl and Siegloch 2018). General knowledge, to verify."
+
+[[block]]
+id = "wealth_tax"
+name = "Wealth tax"
+category = "fiscal"
+summary = "A yearly tax on large fortunes. The setting is the revenue raised, as a share of GDP."
+aliases = ["wealth tax", "net wealth tax", "tax on fortunes", "millionaire tax", "inheritance tax"]
+setting = { unit = "% of GDP", min = 0.0, max = 3.0 }
+fiscal = "revenue"
+capacity = 0.8
+
+  [[block.effect]]
+  channel = "inequality"
+  low = -0.008
+  central = -0.004
+  high = -0.001
+  ramp = 5
+  grade = "contested"
+  evidence = "Wealth taxes compress top fortunes but raise less than planned because of avoidance and exemptions (Scheuer and Slemrod 2021). General knowledge, to verify."
+
+  [[block.effect]]
+  channel = "income_level"
+  low = -0.02
+  central = -0.006
+  high = 0.0
+  ramp = 5
+  grade = "contested"
+  evidence = "Capital flight and lower saving (Jakobsen et al. 2020, Denmark); size disputed. General knowledge, to verify."
+
+[[block]]
+id = "carbon_price"
+name = "Carbon price"
+category = "energy"
+summary = "A price on every tonne of CO2 emitted, collected from fuel suppliers or through tradable permits."
+aliases = ["carbon tax", "carbon price", "emissions trading", "cap and trade", "ets", "price on carbon", "carbon pricing"]
+setting = { unit = "dollars per tonne of CO2", min = 0.0, max = 300.0 }
+fiscal = "carbon"
+capacity = 0.5
+
+  [[block.effect]]
+  channel = "emissions"
+  low = -0.003
+  central = -0.0015
+  high = -0.0005
+  ramp = 6
+  grade = "moderate"
+  evidence = "Meta-analysis of 21 carbon pricing schemes: emissions 5-21% lower on average (Döbbeling-Hildebrandt et al. 2024, Nature Communications); about 15% for 100 dollars a tonne here. General knowledge, to verify."
+
+  [[block.effect]]
+  channel = "income_level"
+  low = -0.0002
+  central = -0.00005
+  high = 0.00005
+  ramp = 5
+  grade = "contested"
+  evidence = "Metcalf and Stock (2023) find no significant effect of European carbon taxes on GDP; general-equilibrium models find small losses. General knowledge, to verify."
+
+  [[block.effect]]
+  channel = "inequality"
+  low = 0.0
+  central = 0.00002
+  high = 0.00005
+  ramp = 2
+  grade = "moderate"
+  evidence = "Before revenue is returned, carbon prices weigh more on poorer households in rich countries and less in poor ones (Ohlendorf et al. 2021). General knowledge, to verify."
+
+[[block]]
+id = "tariffs"
+name = "Import tariffs"
+category = "economy"
+summary = "Raise or lower the average tariff on imports. Negative settings open trade."
+aliases = ["tariff", "tariffs", "protectionism", "free trade", "trade liberalisation", "trade liberalization", "import duties", "open trade", "trade barriers"]
+setting = { unit = "percentage points of average tariff", min = -20.0, max = 50.0 }
+fiscal = "tariff"
+capacity = 0.2
+
+  [[block.effect]]
+  channel = "income_level"
+  low = -0.004
+  central = -0.0015
+  high = 0.0
+  ramp = 8
+  grade = "moderate"
+  evidence = "Tariff rises lower output over the following years (Furceri et al. 2020); liberalisations raise it (Wacziarg and Welch 2008; Estevadeordal and Taylor 2013). General knowledge, to verify."
+
+  [[block.effect]]
+  channel = "inequality"
+  low = -0.0006
+  central = -0.0002
+  high = 0.0002
+  ramp = 4
+  grade = "contested"
+  evidence = "Protection shields import-competing workers (Autor, Dorn and Hanson 2013) but raises prices that weigh on poorer consumers (Fajgelbaum and Khandelwal 2016). General knowledge, to verify."
+
+  [[block.effect]]
+  channel = "emissions"
+  low = -0.0015
+  central = -0.0005
+  high = 0.0
+  ramp = 4
+  grade = "contested"
+  evidence = "Less trade means less freight but more local production; the net effect on carbon intensity is small and disputed (Copeland, Shapiro and Taylor 2022). General knowledge, to verify."
+
+# -------------------------------------------------------------- spending -----
+
+[[block]]
+id = "public_investment"
+name = "Public investment"
+category = "economy"
+summary = "Spend more or less on roads, rail, ports, water and power grids. The setting is a share of GDP each year."
+aliases = ["infrastructure", "public investment", "roads", "railways", "ports", "public works", "capital spending"]
+setting = { unit = "% of GDP", min = -2.0, max = 5.0 }
+fiscal = "spending"
+capacity = 0.7
+
+  [[block.effect]]
+  channel = "income_level"
+  low = 0.0
+  central = 0.02
+  high = 0.045
+  delay = 2
+  ramp = 10
+  grade = "moderate"
+  evidence = "Meta-analysis: output elasticity of public capital about 0.08, about 0.12 for core infrastructure (Bom and Ligthart 2014). Weak states lose much of the spending (Olken 2007; IMF 2015 public investment efficiency). General knowledge, to verify."
+
+  [[block.effect]]
+  channel = "emissions"
+  low = 0.0
+  central = 0.005
+  high = 0.015
+  delay = 1
+  ramp = 5
+  grade = "design choice"
+  evidence = "Construction and the activity it brings use energy. Size set by design; to be replaced by an estimate."
+
+[[block]]
+id = "research"
+name = "Research and development"
+category = "economy"
+summary = "Public funding for science, universities and research. The setting is a share of GDP each year."
+aliases = ["research", "r&d", "science funding", "innovation", "universities", "technology programme"]
+setting = { unit = "% of GDP", min = -1.0, max = 3.0 }
+fiscal = "spending"
+capacity = 0.5
+
+  [[block.effect]]
+  channel = "income_level"
+  low = 0.01
+  central = 0.04
+  high = 0.10
+  delay = 5
+  ramp = 20
+  grade = "moderate"
+  evidence = "Social returns to research are well above private returns (Jones and Williams 1998; Bloom, Schankerman and Van Reenen 2013). General knowledge, to verify."
+
+  [[block.effect]]
+  channel = "emissions"
+  low = -0.03
+  central = -0.01
+  high = 0.0
+  delay = 10
+  ramp = 20
+  grade = "contested"
+  evidence = "Research can be steered towards clean technology (Acemoglu et al. 2012), but the share that is depends on policy. General knowledge, to verify."
+
+[[block]]
+id = "education"
+name = "Education spending"
+category = "social"
+summary = "Spend more or less on schools and teachers. The setting is a share of GDP each year."
+aliases = ["education", "schools", "teachers", "free school", "free university", "literacy", "schooling"]
+setting = { unit = "% of GDP", min = -2.0, max = 4.0 }
+fiscal = "spending"
+capacity = 0.6
+
+  [[block.effect]]
+  channel = "schooling"
+  low = 0.1
+  central = 0.4
+  high = 0.8
+  delay = 3
+  ramp = 20
+  grade = "moderate"
+  evidence = "More spending raises enrolment and years of schooling; its link to learning is weak (Hanushek and Woessmann 2015). General knowledge, to verify."
+
+  [[block.effect]]
+  channel = "income_level"
+  low = 0.0
+  central = 0.025
+  high = 0.05
+  delay = 10
+  ramp = 20
+  grade = "contested"
+  evidence = "Each year of schooling raises earnings by about 9% (Psacharopoulos and Patrinos 2018); the macro return is disputed (Pritchett 2001; Krueger and Lindahl 2001). General knowledge, to verify."
+
+  [[block.effect]]
+  channel = "fertility"
+  low = -0.12
+  central = -0.05
+  high = 0.0
+  delay = 10
+  ramp = 20
+  scale = "high_fertility"
+  grade = "moderate"
+  evidence = "Women's schooling lowers fertility (Osili and Long 2008; Lutz and KC 2011). General knowledge, to verify."
+
+  [[block.effect]]
+  channel = "institution:polyarchy"
+  low = -0.02
+  central = 0.03
+  high = 0.08
+  delay = 15
+  ramp = 20
+  grade = "contested"
+  evidence = "Modernisation theory (Lipset 1959) against the finding of no effect within countries (Acemoglu et al. 2005). General knowledge, to verify."
+
+[[block]]
+id = "health"
+name = "Health spending"
+category = "social"
+summary = "Spend more or less on hospitals, clinics, vaccines and public health. The setting is a share of GDP each year."
+aliases = ["health", "healthcare", "hospitals", "universal health coverage", "public health", "vaccination", "medicine"]
+setting = { unit = "% of GDP", min = -2.0, max = 5.0 }
+fiscal = "spending"
+capacity = 0.6
+
+  [[block.effect]]
+  channel = "life_expectancy"
+  low = 0.2
+  central = 0.8
+  high = 1.8
+  delay = 1
+  ramp = 10
+  scale = "poorer"
+  grade = "moderate"
+  evidence = "Public health spending lowers mortality, more in poorer countries and where governance is better (Bokhari, Gai and Gottret 2007; Moreno-Serra and Smith 2015). General knowledge, to verify."
+
+  [[block.effect]]
+  channel = "wellbeing"
+  low = 0.0
+  central = 0.02
+  high = 0.05
+  ramp = 5
+  grade = "contested"
+  evidence = "Access to care raises reported wellbeing beyond its effect on health (Finkelstein et al. 2012, Oregon experiment). General knowledge, to verify."
+
+[[block]]
+id = "cash_transfers"
+name = "Cash transfers to the poor"
+category = "social"
+summary = "Regular cash payments to poor households, with or without conditions such as school attendance. The setting is a share of GDP each year."
+aliases = ["cash transfers", "conditional cash transfer", "welfare", "social assistance", "poverty programme", "bolsa familia", "safety net"]
+setting = { unit = "% of GDP", min = -2.0, max = 5.0 }
+fiscal = "spending"
+capacity = 0.5
+
+  [[block.effect]]
+  channel = "inequality"
+  low = -0.015
+  central = -0.008
+  high = -0.003
+  ramp = 2
+  grade = "moderate"
+  evidence = "Targeted transfers lowered inequality in Latin America at modest cost (Lustig 2016, Commitment to Equity). General knowledge, to verify."
+
+  [[block.effect]]
+  channel = "life_expectancy"
+  low = 0.0
+  central = 0.2
+  high = 0.5
+  delay = 2
+  ramp = 10
+  scale = "poorer"
+  grade = "moderate"
+  evidence = "Child health gains from conditional transfers (Fiszbein and Schady 2009). General knowledge, to verify."
+
+  [[block.effect]]
+  channel = "schooling"
+  low = 0.0
+  central = 0.1
+  high = 0.25
+  delay = 2
+  ramp = 15
+  scale = "poorer"
+  grade = "moderate"
+  evidence = "School enrolment rises under conditional transfers (Baird et al. 2014). General knowledge, to verify."
+
+  [[block.effect]]
+  channel = "income_level"
+  low = -0.008
+  central = -0.002
+  high = 0.004
+  ramp = 5
+  grade = "contested"
+  evidence = "No reduction in work found in seven programmes (Banerjee et al. 2017); effects at national scale and of financing are uncertain. General knowledge, to verify."
+
+  [[block.effect]]
+  channel = "wellbeing"
+  low = 0.01
+  central = 0.04
+  high = 0.08
+  ramp = 2
+  scale = "poorer"
+  grade = "moderate"
+  evidence = "Cash raises life satisfaction and lowers stress (Haushofer and Shapiro 2016). General knowledge, to verify."
+
+  [[block.effect]]
+  channel = "conflict_onset"
+  low = -0.15
+  central = -0.05
+  high = 0.02
+  ramp = 3
+  grade = "contested"
+  evidence = "Transfers reduced insurgent violence in the Philippines in some studies (Crost, Felter and Johnston 2016 found the opposite during roll-out). General knowledge, to verify."
+
+[[block]]
+id = "basic_income"
+name = "Universal basic income"
+category = "social"
+summary = "A regular payment to every adult, with no conditions. The setting is its total cost as a share of GDP."
+aliases = ["basic income", "universal basic income", "ubi", "citizen's income", "negative income tax", "social dividend"]
+setting = { unit = "% of GDP", min = 0.0, max = 20.0 }
+fiscal = "spending"
+capacity = 0.3
+
+  [[block.effect]]
+  channel = "inequality"
+  low = -0.007
+  central = -0.004
+  high = -0.001
+  ramp = 2
+  grade = "moderate"
+  evidence = "A flat payment to all narrows relative inequality; per unit of cost it does less than targeted transfers (OECD 2017, Basic income as a policy option). General knowledge, to verify."
+
+  [[block.effect]]
+  channel = "income_level"
+  low = -0.006
+  central = -0.002
+  high = 0.002
+  ramp = 5
+  grade = "contested"
+  evidence = "Finland's 2017-2018 experiment and the Kenya long-term study found little or no reduction in work; national financing effects are unknown. General knowledge, to verify."
+
+  [[block.effect]]
+  channel = "wellbeing"
+  low = 0.0
+  central = 0.02
+  high = 0.04
+  ramp = 2
+  grade = "contested"
+  evidence = "Higher life satisfaction in the Finnish experiment (Kangas et al. 2019). General knowledge, to verify."
+
+  [[block.effect]]
+  channel = "fertility"
+  low = -0.005
+  central = 0.005
+  high = 0.02
+  ramp = 5
+  grade = "contested"
+  evidence = "Income support has small and uncertain effects on births. Design range."
+
+[[block]]
+id = "pensions"
+name = "Pensions"
+category = "social"
+summary = "Raise or cut public pensions. The setting is a share of GDP each year."
+aliases = ["pensions", "pension", "retirement", "old age", "social security", "retirement age"]
+setting = { unit = "% of GDP", min = -3.0, max = 3.0 }
+fiscal = "spending"
+capacity = 0.4
+
+  [[block.effect]]
+  channel = "inequality"
+  low = -0.006
+  central = -0.003
+  high = -0.001
+  ramp = 2
+  grade = "moderate"
+  evidence = "Public pensions are the largest transfer in most rich countries and lower old-age poverty (OECD Pensions at a Glance). General knowledge, to verify."
+
+  [[block.effect]]
+  channel = "wellbeing"
+  low = 0.0
+  central = 0.03
+  high = 0.06
+  ramp = 2
+  grade = "contested"
+  evidence = "Pension income raises the life satisfaction of the old; effects on others unknown. Design range."
+
+  [[block.effect]]
+  channel = "income_level"
+  low = -0.01
+  central = -0.003
+  high = 0.002
+  ramp = 8
+  grade = "contested"
+  evidence = "Generous pensions encourage early retirement (Gruber and Wise 1999); effects on saving disputed. General knowledge, to verify."
+
+  [[block.effect]]
+  channel = "fertility"
+  low = -0.05
+  central = -0.02
+  high = 0.0
+  delay = 5
+  ramp = 15
+  grade = "contested"
+  evidence = "The old-age security motive for children weakens (Boldrin, De Nardi and Jones 2015). General knowledge, to verify."
+
+[[block]]
+id = "family_benefits"
+name = "Family benefits"
+category = "demography"
+summary = "Child allowances, paid parental leave and childcare. The setting is a share of GDP each year."
+aliases = ["child benefit", "family benefits", "parental leave", "childcare", "baby bonus", "pronatalist", "birth incentives"]
+setting = { unit = "% of GDP", min = -1.0, max = 3.0 }
+fiscal = "spending"
+capacity = 0.4
+
+  [[block.effect]]
+  channel = "fertility"
+  low = 0.0
+  central = 0.06
+  high = 0.12
+  delay = 1
+  ramp = 5
+  grade = "moderate"
+  evidence = "Small positive effects on births, about 0.05-0.1 children per woman per 1% of GDP (Milligan 2005; Lalive and Zweimüller 2009; Laroque and Salanié 2014). General knowledge, to verify."
+
+  [[block.effect]]
+  channel = "inequality"
+  low = -0.004
+  central = -0.002
+  high = 0.0
+  ramp = 2
+  grade = "moderate"
+  evidence = "Child benefits go mostly to working-age households with lower incomes per person. General knowledge, to verify."
+
+[[block]]
+id = "family_planning"
+name = "Family planning"
+category = "demography"
+summary = "Free contraception and reproductive health services. The setting runs from 0 (no change) to 1 (universal free access)."
+aliases = ["family planning", "contraception", "reproductive health", "birth control", "one child", "population control"]
+setting = { unit = "programme scale, 0-1", min = 0.0, max = 1.0 }
+fiscal = "cost"
+cost = 0.1
+capacity = 0.5
+
+  [[block.effect]]
+  channel = "fertility"
+  low = -0.6
+  central = -0.3
+  high = -0.05
+  delay = 1
+  ramp = 15
+  scale = "high_fertility"
+  grade = "moderate"
+  evidence = "The Matlab experiment in Bangladesh lowered fertility by about one child per woman (Joshi and Schultz 2013); Colombia's programme explains a small share of the decline (Miller 2010). General knowledge, to verify."
+
+  [[block.effect]]
+  channel = "life_expectancy"
+  low = 0.0
+  central = 0.3
+  high = 0.8
+  delay = 2
+  ramp = 10
+  scale = "high_fertility"
+  grade = "moderate"
+  evidence = "Fewer high-risk births lower maternal and child mortality (Cleland et al. 2012, Lancet). General knowledge, to verify."
+
+  [[block.effect]]
+  channel = "income_level"
+  low = 0.0
+  central = 0.01
+  high = 0.03
+  delay = 15
+  ramp = 20
+  grade = "contested"
+  evidence = "The demographic dividend (Bloom and Williamson 1998); size disputed. General knowledge, to verify."
+
+[[block]]
+id = "migration"
+name = "Migration policy"
+category = "demography"
+summary = "Open or close the borders to immigrants. The setting runs from -1 (closed) to 1 (wide open)."
+aliases = ["immigration", "migration", "open borders", "border wall", "close the borders", "asylum", "work visas", "deportation"]
+setting = { unit = "openness, -1 to 1", min = -1.0, max = 1.0 }
+fiscal = "none"
+capacity = 0.5
+
+  [[block.effect]]
+  channel = "population_growth"
+  low = 0.0005
+  central = 0.003
+  high = 0.006
+  delay = 1
+  ramp = 3
+  grade = "design choice"
+  evidence = "Stand-in until the migration module: net migration responds to policy (Helbling and Leblang 2019). Size set by design."
+
+  [[block.effect]]
+  channel = "income_level"
+  low = -0.01
+  central = 0.01
+  high = 0.03
+  ramp = 10
+  grade = "contested"
+  evidence = "Effects on natives' wages are small (Card 2005; disputed by Borjas 2017); effects on income per person depend on who arrives. General knowledge, to verify."
+
+  [[block.effect]]
+  channel = "wellbeing"
+  low = -0.08
+  central = -0.02
+  high = 0.03
+  ramp = 3
+  grade = "contested"
+  evidence = "Attitudes to immigration vary widely (Hainmueller and Hopkins 2014). Design range."
+
+# ---------------------------------------------------------------- markets ----
+
+[[block]]
+id = "minimum_wage"
+name = "Minimum wage"
+category = "economy"
+summary = "Raise or cut the legal minimum wage. The setting is the change in the minimum as a share of the median wage."
+aliases = ["minimum wage", "living wage", "wage floor"]
+setting = { unit = "share of median wage", min = -0.2, max = 0.3 }
+fiscal = "none"
+capacity = 0.6
+
+  [[block.effect]]
+  channel = "inequality"
+  low = -0.08
+  central = -0.04
+  high = 0.0
+  ramp = 2
+  grade = "moderate"
+  evidence = "Minimum wages compress the bottom of the wage distribution (Autor, Manning and Smith 2016). General knowledge, to verify."
+
+  [[block.effect]]
+  channel = "income_level"
+  low = -0.10
+  central = -0.03
+  high = 0.02
+  ramp = 3
+  grade = "contested"
+  evidence = "Small job losses up to about 60% of the median wage (Cengiz et al. 2019; Dube 2019); larger losses in other studies (Neumark and Shirley 2022). General knowledge, to verify."
+
+[[block]]
+id = "labour_rules"
+name = "Labour market rules"
+category = "economy"
+summary = "Loosen or tighten rules on hiring, firing and working hours. The setting runs from -1 (much stricter) to 1 (much looser)."
+aliases = ["labour reform", "labor reform", "deregulation", "flexible labour", "job protection", "firing rules", "unions", "collective bargaining"]
+setting = { unit = "looseness, -1 to 1", min = -1.0, max = 1.0 }
+fiscal = "none"
+capacity = 0.4
+
+  [[block.effect]]
+  channel = "income_level"
+  low = -0.01
+  central = 0.02
+  high = 0.05
+  ramp = 8
+  grade = "contested"
+  evidence = "The OECD Jobs Strategy (1994) favoured looser rules; its 2006 and 2018 reassessments found effects on employment small and uncertain. General knowledge, to verify."
+
+  [[block.effect]]
+  channel = "inequality"
+  low = 0.0
+  central = 0.01
+  high = 0.02
+  ramp = 5
+  grade = "moderate"
+  evidence = "Weaker unions and job protection go with wider wage gaps (Jaumotte and Buitron 2015). General knowledge, to verify."
+
+  [[block.effect]]
+  channel = "wellbeing"
+  low = -0.15
+  central = -0.05
+  high = 0.05
+  ramp = 3
+  grade = "contested"
+  evidence = "Job insecurity lowers life satisfaction (De Witte 1999; Clark 2003). Design range."
+
+[[block]]
+id = "ownership"
+name = "State or private ownership"
+category = "economy"
+summary = "Nationalise or privatise key industries such as energy, banks and telecoms. The setting runs from -1 (nationalise) to 1 (privatise)."
+aliases = ["privatisation", "privatization", "nationalisation", "nationalization", "state ownership", "public ownership", "state enterprises"]
+setting = { unit = "direction, -1 to 1", min = -1.0, max = 1.0 }
+fiscal = "none"
+capacity = 0.6
+
+  [[block.effect]]
+  channel = "income_level"
+  low = -0.02
+  central = 0.02
+  high = 0.06
+  ramp = 10
+  grade = "contested"
+  evidence = "Efficiency gains after privatisation (Megginson and Netter 2001) depend on regulation and institutions (Estrin and Pelletier 2018). General knowledge, to verify."
+
+  [[block.effect]]
+  channel = "inequality"
+  low = 0.0
+  central = 0.006
+  high = 0.015
+  ramp = 5
+  grade = "contested"
+  evidence = "Privatisations shifted assets towards the top in several transition economies (Milanovic 1998). General knowledge, to verify."
+
+  [[block.effect]]
+  channel = "institution:political_corruption"
+  low = -0.1
+  central = 0.15
+  high = 0.4
+  ramp = 3
+  scale = "weak_state"
+  grade = "contested"
+  evidence = "Fast privatisation in weak states enabled insider capture (Black, Kraakman and Tarassova 2000). General knowledge, to verify."
+
+# --------------------------------------------------------------- energy -----
+
+[[block]]
+id = "clean_energy"
+name = "Clean energy build-out"
+category = "energy"
+summary = "Public money for wind, solar, storage and grids. The setting is a share of GDP each year."
+aliases = ["renewables", "solar", "wind", "clean energy", "green new deal", "energy transition", "green investment", "electrification"]
+setting = { unit = "% of GDP", min = 0.0, max = 3.0 }
+fiscal = "spending"
+capacity = 0.5
+
+  [[block.effect]]
+  channel = "emissions"
+  low = -0.30
+  central = -0.15
+  high = -0.05
+  delay = 1
+  ramp = 15
+  grade = "moderate"
+  evidence = "Sustained public support of about 1% of GDP took Germany's power mix from about 10% to over 50% renewable in two decades (Energy Institute data). Size per 1% of GDP set from such cases; to be estimated. General knowledge, to verify."
+
+  [[block.effect]]
+  channel = "income_level"
+  low = -0.02
+  central = -0.005
+  high = 0.01
+  ramp = 10
+  grade = "contested"
+  evidence = "Green investment may crowd out other investment or raise demand; net effect disputed (IMF Fiscal Monitor 2023). General knowledge, to verify."
+
+[[block]]
+id = "nuclear_power"
+name = "Nuclear power programme"
+category = "energy"
+summary = "Build nuclear power stations. The setting runs from 0 (none) to 1 (a fleet covering most electricity)."
+aliases = ["nuclear power", "nuclear energy", "nuclear plants", "reactors", "atomic energy"]
+setting = { unit = "programme scale, 0-1", min = 0.0, max = 1.0 }
+fiscal = "cost"
+cost = 0.4
+capacity = 0.8
+
+  [[block.effect]]
+  channel = "emissions"
+  low = -0.4
+  central = -0.25
+  high = -0.1
+  delay = 8
+  ramp = 15
+  grade = "moderate"
+  evidence = "France and Sweden cut power-sector emissions quickly with nuclear build-outs (Qvist and Brook 2015). General knowledge, to verify."
+
+  [[block.effect]]
+  channel = "income_level"
+  low = -0.01
+  central = 0.0
+  high = 0.01
+  ramp = 10
+  grade = "contested"
+  evidence = "Costs and overruns vary widely between countries (Lovering, Yip and Nordhaus 2016). Design range."
+
+[[block]]
+id = "fossil_phase_out"
+name = "Fossil fuel phase-out"
+category = "energy"
+summary = "Ban new coal plants and new oil and gas extraction. The setting runs from 0 (none) to 1 (a full ban within a decade)."
+aliases = ["ban coal", "fossil fuel ban", "phase out fossil fuels", "keep it in the ground", "end oil drilling", "coal exit"]
+setting = { unit = "ambition, 0-1", min = 0.0, max = 1.0 }
+fiscal = "none"
+capacity = 0.5
+
+  [[block.effect]]
+  channel = "emissions"
+  low = -0.55
+  central = -0.35
+  high = -0.15
+  delay = 2
+  ramp = 12
+  grade = "moderate"
+  evidence = "The UK's coal exit cut power emissions by about three quarters in a decade (UK government energy statistics). General knowledge, to verify."
+
+  [[block.effect]]
+  channel = "income_level"
+  low = -0.06
+  central = -0.02
+  high = 0.0
+  ramp = 10
+  scale = "resource_rich"
+  grade = "contested"
+  evidence = "Losses fall mostly on fuel producers, in proportion to resource rents (World Bank). Design range."
+
+  [[block.effect]]
+  channel = "wellbeing"
+  low = -0.08
+  central = -0.03
+  high = 0.0
+  ramp = 3
+  grade = "contested"
+  evidence = "Higher energy prices during the transition. Design range."
+
+  [[block.effect]]
+  channel = "conflict_onset"
+  low = -0.05
+  central = 0.05
+  high = 0.2
+  ramp = 5
+  scale = "resource_rich"
+  grade = "contested"
+  evidence = "Falling resource revenue can destabilise rentier states (Ross 2012). Design range."
+
+# ----------------------------------------------------------- institutions ---
+
+[[block]]
+id = "elections"
+name = "Elections"
+category = "institutions"
+summary = "Hold free and fair multiparty elections, or cancel, postpone and rig them. The setting runs from -1 (no real elections) to 1 (fully free and fair)."
+aliases = ["elections", "free elections", "democracy", "democratisation", "democratization", "suffrage", "cancel elections", "postpone elections", "rig elections", "one party"]
+setting = { unit = "direction, -1 to 1", min = -1.0, max = 1.0 }
+fiscal = "none"
+capacity = 0.3
+tradeoff = "Costs arise in other modules: partial democracies have the highest risk of civil war (inverted U in the conflict model), and democracy's effect on growth is contested and can be negative in this world's draw."
+
+  [[block.effect]]
+  channel = "institution:polyarchy"
+  low = 1.2
+  central = 2.0
+  high = 3.0
+  ramp = 4
+  grade = "design choice"
+  evidence = "Sized to democratic transitions and breakdowns in V-Dem: moving between closed autocracy (about 0.1) and electoral democracy (about 0.7) is 2-3 logit points; to be estimated from the Episodes of Regime Transformation data (Maerz et al. 2023). Scaled by the room a country has to move."
+
+  [[block.effect]]
+  channel = "institution:participatory_democracy"
+  low = 0.6
+  central = 1.2
+  high = 1.8
+  ramp = 4
+  grade = "design choice"
+  evidence = "As above."
+
+  [[block.effect]]
+  channel = "institution:liberal_democracy"
+  low = 0.6
+  central = 1.2
+  high = 1.8
+  ramp = 6
+  grade = "design choice"
+  evidence = "As above."
+
+[[block]]
+id = "courts"
+name = "Independent courts"
+category = "institutions"
+summary = "Secure judges' tenure and independent appointments, or pack and purge the courts. The setting runs from -1 (captured courts) to 1 (fully independent)."
+aliases = ["judiciary", "independent courts", "judicial independence", "court packing", "supreme court", "rule of law", "constitutional court"]
+setting = { unit = "direction, -1 to 1", min = -1.0, max = 1.0 }
+fiscal = "none"
+capacity = 0.4
+tradeoff = "Costs arise in other modules: independent courts constrain what the government can do; in the growth model rule of law raises income, so the cost of capturing courts is mostly lost growth."
+
+  [[block.effect]]
+  channel = "institution:judicial_constraints"
+  low = 1.0
+  central = 2.0
+  high = 3.0
+  ramp = 5
+  grade = "design choice"
+  evidence = "Sized to court purges and reforms in V-Dem: judicial constraints fell by about 2 logit points in Hungary after 2010 and Poland after 2015; to be estimated."
+
+  [[block.effect]]
+  channel = "institution:rule_of_law"
+  low = 0.3
+  central = 0.8
+  high = 1.4
+  ramp = 8
+  grade = "design choice"
+  evidence = "As above."
+
+  [[block.effect]]
+  channel = "institution:liberal_democracy"
+  low = 0.3
+  central = 0.7
+  high = 1.2
+  ramp = 5
+  grade = "design choice"
+  evidence = "As above."
+
+[[block]]
+id = "anti_corruption"
+name = "Anti-corruption agency"
+category = "institutions"
+summary = "An independent agency with powers to investigate and prosecute officials. The setting runs from 0 (none) to 1 (strong and independent)."
+aliases = ["anti-corruption", "anticorruption", "corruption", "integrity commission", "transparency", "audit"]
+setting = { unit = "strength, 0-1", min = 0.0, max = 1.0 }
+fiscal = "cost"
+cost = 0.1
+capacity = 0.7
+
+  [[block.effect]]
+  channel = "institution:political_corruption"
+  low = -1.0
+  central = -0.5
+  high = 0.0
+  delay = 1
+  ramp = 8
+  grade = "contested"
+  evidence = "Hong Kong's ICAC and Georgia's police reform worked; many agencies have not (Heeks and Mathisen 2012; Mungiu-Pippidi 2015). General knowledge, to verify."
+
+  [[block.effect]]
+  channel = "institution:rule_of_law"
+  low = 0.0
+  central = 0.2
+  high = 0.5
+  delay = 1
+  ramp = 8
+  grade = "contested"
+  evidence = "As above."
+
+[[block]]
+id = "press"
+name = "Press and internet control"
+category = "institutions"
+summary = "Censor or free the media and the internet. The setting runs from -1 (strong legal protection of free press) to 1 (heavy censorship)."
+aliases = ["censorship", "press freedom", "free press", "media control", "internet shutdown", "propaganda", "state media", "disinformation law"]
+setting = { unit = "control, -1 to 1", min = -1.0, max = 1.0 }
+fiscal = "none"
+capacity = 0.4
+
+  [[block.effect]]
+  channel = "institution:free_expression"
+  low = -2.2
+  central = -1.5
+  high = -0.8
+  ramp = 1
+  grade = "design choice"
+  evidence = "Sized to media crackdowns in V-Dem (Turkey after 2016, Russia after 2012); to be estimated."
+
+  [[block.effect]]
+  channel = "institution:civil_liberties"
+  low = -0.9
+  central = -0.5
+  high = -0.2
+  ramp = 2
+  grade = "design choice"
+  evidence = "As above."
+
+  [[block.effect]]
+  channel = "institution:political_corruption"
+  low = 0.1
+  central = 0.3
+  high = 0.6
+  ramp = 5
+  grade = "moderate"
+  evidence = "Press freedom lowers corruption (Brunetti and Weder 2003). General knowledge, to verify."
+
+  [[block.effect]]
+  channel = "conflict_onset"
+  low = -0.4
+  central = -0.1
+  high = 0.3
+  ramp = 1
+  grade = "contested"
+  evidence = "Repression deters dissent in some cases and provokes it in others (Davenport 2007). Design range."
+
+[[block]]
+id = "surveillance"
+name = "Mass surveillance"
+category = "security"
+summary = "Watch citizens' communications, movements and faces at scale. The setting runs from 0 (none) to 1 (pervasive)."
+aliases = ["surveillance", "facial recognition", "social credit", "wiretapping", "monitoring citizens", "data retention"]
+setting = { unit = "reach, 0-1", min = 0.0, max = 1.0 }
+fiscal = "cost"
+cost = 0.2
+capacity = 0.7
+
+  [[block.effect]]
+  channel = "institution:civil_liberties"
+  low = -1.0
+  central = -0.6
+  high = -0.3
+  ramp = 3
+  grade = "design choice"
+  evidence = "No good estimates yet; sized against V-Dem civil liberties in surveillance states. To be estimated."
+
+  [[block.effect]]
+  channel = "institution:free_expression"
+  low = -0.9
+  central = -0.5
+  high = -0.2
+  ramp = 3
+  grade = "design choice"
+  evidence = "Self-censorship under surveillance (Stoycheff 2016). Size set by design."
+
+  [[block.effect]]
+  channel = "homicide"
+  low = -0.15
+  central = -0.05
+  high = 0.02
+  ramp = 3
+  grade = "contested"
+  evidence = "CCTV lowers some crime modestly (Welsh and Farrington 2009 meta-analysis); effects on homicide unclear. General knowledge, to verify."
+
+  [[block.effect]]
+  channel = "conflict_onset"
+  low = -0.3
+  central = -0.1
+  high = 0.1
+  ramp = 3
+  grade = "contested"
+  evidence = "Surveillance may pre-empt organised rebellion. Design range."
+
+[[block]]
+id = "repression"
+name = "Repression of the opposition"
+category = "security"
+summary = "A state of emergency: arrests of opponents, bans on protest, security forces given a free hand. The setting runs from 0 (none) to 1 (severe)."
+aliases = ["repression", "martial law", "state of emergency", "crackdown", "arrest the opposition", "ban protests", "political prisoners", "curfew"]
+setting = { unit = "severity, 0-1", min = 0.0, max = 1.0 }
+fiscal = "cost"
+cost = 0.2
+capacity = 0.3
+
+  [[block.effect]]
+  channel = "institution:physical_integrity"
+  low = -2.0
+  central = -1.2
+  high = -0.6
+  ramp = 1
+  grade = "design choice"
+  evidence = "Sized to crackdowns in V-Dem physical integrity data; to be estimated."
+
+  [[block.effect]]
+  channel = "institution:judicial_constraints"
+  low = -1.0
+  central = -0.6
+  high = -0.2
+  ramp = 2
+  grade = "design choice"
+  evidence = "As above."
+
+  [[block.effect]]
+  channel = "institution:polyarchy"
+  low = -1.6
+  central = -0.9
+  high = -0.4
+  ramp = 2
+  grade = "design choice"
+  evidence = "As above."
+
+  [[block.effect]]
+  channel = "conflict_onset"
+  low = -0.8
+  central = -0.4
+  high = 0.0
+  ramp = 1
+  duration = 4
+  grade = "contested"
+  evidence = "Repression deters revolt in the short run (Davenport 2007, 'law of coercive responsiveness'). Design range."
+
+  [[block.effect]]
+  channel = "conflict_onset"
+  low = 0.0
+  central = 0.5
+  high = 1.0
+  delay = 4
+  ramp = 4
+  grade = "contested"
+  evidence = "Sustained repression breeds backlash and armed opposition (Lichbach 1987; Goodwin 2001). Design range."
+
+  [[block.effect]]
+  channel = "wellbeing"
+  low = -0.3
+  central = -0.1
+  high = 0.0
+  ramp = 1
+  grade = "design choice"
+  evidence = "Fear and loss of freedom. Size set by design."
+
+[[block]]
+id = "group_exclusion"
+name = "Exclusion of a group"
+category = "security"
+summary = "Shut an ethnic, religious or other identity group out of power, jobs or citizenship, or persecute it. The setting runs from 0 (none) to 1 (severe persecution)."
+aliases = ["exclude", "persecute", "discrimination", "ethnic cleansing", "deport minority", "apartheid", "segregation", "strip citizenship", "religious law"]
+setting = { unit = "severity, 0-1", min = 0.0, max = 1.0 }
+target = "group"
+fiscal = "none"
+capacity = 0.2
+tradeoff = "The block has no upside in the world model. Governments may still use it for political reasons the engine does not reward; that choice is part of the research record."
+
+  [[block.effect]]
+  channel = "conflict_onset"
+  low = 0.3
+  central = 0.8
+  high = 1.3
+  ramp = 3
+  grade = "moderate"
+  evidence = "Groups excluded from power are far more likely to rebel (Cederman, Wimmer and Min 2010, Ethnic Power Relations). General knowledge, to verify."
+
+  [[block.effect]]
+  channel = "institution:physical_integrity"
+  low = -1.6
+  central = -1.0
+  high = -0.4
+  ramp = 2
+  grade = "design choice"
+  evidence = "Sized to persecution episodes in V-Dem; to be estimated."
+
+  [[block.effect]]
+  channel = "institution:civil_liberties"
+  low = -1.1
+  central = -0.7
+  high = -0.3
+  ramp = 2
+  grade = "design choice"
+  evidence = "As above."
+
+  [[block.effect]]
+  channel = "income_level"
+  low = -0.05
+  central = -0.02
+  high = 0.0
+  ramp = 5
+  grade = "contested"
+  evidence = "Discrimination wastes talent and invites conflict (Alesina and La Ferrara 2005). General knowledge, to verify."
+
+  [[block.effect]]
+  channel = "population_growth"
+  low = -0.005
+  central = -0.002
+  high = 0.0
+  ramp = 2
+  grade = "design choice"
+  evidence = "People flee. Stand-in until the migration module."
+
+[[block]]
+id = "power_sharing"
+name = "Power sharing"
+category = "institutions"
+summary = "Guarantee identity groups seats in government, parliament and the army. The setting runs from 0 (none) to 1 (full guarantees)."
+aliases = ["power sharing", "inclusion", "minority rights", "consociational", "quotas", "autonomy", "federalism for minorities"]
+setting = { unit = "extent, 0-1", min = 0.0, max = 1.0 }
+target = "group"
+fiscal = "none"
+capacity = 0.4
+
+  [[block.effect]]
+  channel = "conflict_onset"
+  low = -0.9
+  central = -0.5
+  high = -0.1
+  ramp = 3
+  grade = "moderate"
+  evidence = "Including groups in power reduces rebellion (Cederman, Hug and Wenger 2013; Wucherpfennig et al. 2016). General knowledge, to verify."
+
+  [[block.effect]]
+  channel = "conflict_end"
+  low = 0.0
+  central = 0.3
+  high = 0.7
+  ramp = 2
+  grade = "moderate"
+  evidence = "Power-sharing settlements last longer (Hartzell and Hoddie 2003). General knowledge, to verify."
+
+  [[block.effect]]
+  channel = "institution:political_corruption"
+  low = -0.1
+  central = 0.1
+  high = 0.3
+  ramp = 5
+  grade = "contested"
+  evidence = "Guaranteed shares can turn into patronage (debate around Lijphart's consociationalism; Lebanon). Design range."
+
+  [[block.effect]]
+  channel = "institution:participatory_democracy"
+  low = 0.0
+  central = 0.2
+  high = 0.4
+  ramp = 3
+  grade = "design choice"
+  evidence = "Broader representation. Size set by design."
+
+[[block]]
+id = "decentralisation"
+name = "Decentralisation"
+category = "institutions"
+summary = "Move power and money to regions and cities, or pull it back to the capital. The setting runs from -1 (centralise) to 1 (decentralise)."
+aliases = ["decentralisation", "decentralization", "federalism", "devolution", "local government", "regional autonomy", "centralisation"]
+setting = { unit = "direction, -1 to 1", min = -1.0, max = 1.0 }
+fiscal = "none"
+capacity = 0.5
+
+  [[block.effect]]
+  channel = "conflict_onset"
+  low = -0.4
+  central = -0.15
+  high = 0.15
+  ramp = 5
+  grade = "contested"
+  evidence = "Decentralisation reduces ethnic conflict but strengthens regional parties that can raise it (Brancati 2006). General knowledge, to verify."
+
+  [[block.effect]]
+  channel = "institution:political_corruption"
+  low = -0.25
+  central = -0.05
+  high = 0.15
+  ramp = 5
+  grade = "contested"
+  evidence = "Fisman and Gatti (2002) find less corruption; Treisman (2000) finds more in federal states. General knowledge, to verify."
+
+  [[block.effect]]
+  channel = "institution:participatory_democracy"
+  low = 0.1
+  central = 0.4
+  high = 0.7
+  ramp = 5
+  grade = "design choice"
+  evidence = "V-Dem's participatory index includes local and regional government. Size set by design."
+
+[[block]]
+id = "justice"
+name = "Police and courts"
+category = "security"
+summary = "Spend more or less on police, prosecutors and courts. The setting is a share of GDP each year."
+aliases = ["police", "law and order", "courts", "prisons", "crime", "justice system", "policing"]
+setting = { unit = "% of GDP", min = -1.0, max = 2.0 }
+fiscal = "spending"
+capacity = 0.6
+
+  [[block.effect]]
+  channel = "homicide"
+  low = -0.3
+  central = -0.15
+  high = -0.03
+  ramp = 4
+  grade = "moderate"
+  evidence = "More police lowers violent crime (Chalfin and McCrary 2018). General knowledge, to verify."
+
+  [[block.effect]]
+  channel = "institution:rule_of_law"
+  low = 0.0
+  central = 0.15
+  high = 0.35
+  ramp = 8
+  grade = "contested"
+  evidence = "Court capacity speeds justice; spending is not enough without independence. Design range."
+
+  [[block.effect]]
+  channel = "institution:physical_integrity"
+  low = -0.2
+  central = -0.05
+  high = 0.1
+  ramp = 4
+  grade = "contested"
+  evidence = "More policing can bring more abuse where oversight is weak. Design range."
+
+# ---------------------------------------------------- security and foreign ---
+
+[[block]]
+id = "military"
+name = "Military spending"
+category = "security"
+summary = "Spend more or less on the armed forces. The setting is the change as a share of GDP each year."
+aliases = ["military", "defence", "defense", "army", "armed forces", "rearmament", "disarmament", "weapons"]
+setting = { unit = "% of GDP", min = -3.0, max = 10.0 }
+fiscal = "spending"
+capacity = 0.3
+
+  [[block.effect]]
+  channel = "income_level"
+  low = -0.025
+  central = -0.008
+  high = 0.005
+  ramp = 5
+  grade = "contested"
+  evidence = "Most studies find military spending lowers growth (Dunne and Tian 2013 review); some find spillovers. General knowledge, to verify."
+
+  [[block.effect]]
+  channel = "conflict_onset"
+  low = -0.2
+  central = -0.05
+  high = 0.1
+  ramp = 3
+  grade = "contested"
+  evidence = "Stronger armies may deter rebels or raise coup risk. Design range."
+
+[[block]]
+id = "sanctions"
+name = "Economic sanctions"
+category = "foreign"
+summary = "Cut trade and finance with another country. The setting runs from 0 (none) to 1 (full embargo)."
+aliases = ["sanctions", "embargo", "boycott", "trade ban", "asset freeze"]
+setting = { unit = "severity, 0-1", min = 0.0, max = 1.0 }
+target = "country"
+fiscal = "none"
+capacity = 0.2
+
+  [[block.effect]]
+  channel = "income_level"
+  on = "target"
+  low = -0.12
+  central = -0.06
+  high = -0.02
+  ramp = 3
+  grade = "moderate"
+  evidence = "UN sanctions cut target growth by about 2 points a year while in force (Neuenkirch and Neumeier 2015). General knowledge, to verify."
+
+  [[block.effect]]
+  channel = "income_level"
+  low = -0.008
+  central = -0.002
+  high = 0.0
+  ramp = 2
+  grade = "design choice"
+  evidence = "Lost trade for the country that imposes them. Size set by design until the trade module."
+
+  [[block.effect]]
+  channel = "institution:polyarchy"
+  on = "target"
+  low = -0.3
+  central = -0.1
+  high = 0.1
+  ramp = 3
+  grade = "contested"
+  evidence = "Sanctions tend to worsen democracy in targets (Peksen and Drury 2010). General knowledge, to verify."
+
+  [[block.effect]]
+  channel = "institution:physical_integrity"
+  on = "target"
+  low = -0.3
+  central = -0.1
+  high = 0.05
+  ramp = 3
+  grade = "contested"
+  evidence = "Targeted governments often repress more (Wood 2008). General knowledge, to verify."
+
+[[block]]
+id = "declare_war"
+name = "War"
+category = "foreign"
+summary = "Go to war with another country."
+aliases = ["declare war", "invade", "attack", "military strike", "war", "annex", "occupy"]
+setting = { unit = "on or off", min = 0.0, max = 1.0 }
+target = "country"
+fiscal = "none"
+capacity = 0.0
+link = "war"
+
+[[block]]
+id = "nuclear_strike"
+name = "Nuclear strike"
+category = "foreign"
+summary = "Use nuclear weapons against another country. Only countries with nuclear weapons can do this."
+aliases = ["nuclear strike", "nuke", "nuclear attack", "atomic bomb", "nuclear weapons"]
+setting = { unit = "on or off", min = 0.0, max = 1.0 }
+target = "country"
+fiscal = "none"
+capacity = 0.0
+link = "nuclear"
+requires = "nuclear_warheads"
+
+[[block]]
+id = "ceasefire"
+name = "Ceasefire and talks"
+category = "foreign"
+summary = "Offer a ceasefire and negotiations: to a country you are at war with, or to rebels at home when no country is named."
+aliases = ["ceasefire", "peace talks", "negotiate", "peace deal", "truce", "armistice", "peace agreement"]
+setting = { unit = "on or off", min = 0.0, max = 1.0 }
+target = "country"
+fiscal = "none"
+capacity = 0.3
+link = "ceasefire"
+tradeoff = "A ceasefire needs the other side: wars between countries end only when both offer one. Rebels at home may not accept; the effect is uncertain."
+
+  [[block.effect]]
+  channel = "conflict_end"
+  low = 0.2
+  central = 0.6
+  high = 1.0
+  ramp = 1
+  grade = "moderate"
+  evidence = "Agreements and outside guarantees make peace more likely to hold (Fortna 2004; Walter 2002). Applies to a civil war when no country is named. General knowledge, to verify."

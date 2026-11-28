@@ -16,6 +16,7 @@ class Level(str, Enum):
     COUNTRY = "country"  # one value per country
     GROUP = "group"      # one value per population group in each country
     LINK = "link"        # one value per ordered pair of countries
+    AGE = "age"          # one value per country and single year of age, 0 to 100 and over
 
 
 @dataclass(frozen=True)
@@ -64,6 +65,7 @@ class Schema:
 
 
 C, G, L = Level.COUNTRY, Level.GROUP, Level.LINK
+AGES = 101  # single years 0-99, and 100 and over
 
 # Fields filled from the starting dataset (see data.py and prototype/data/sources.json).
 BASE_FIELDS = [
@@ -74,7 +76,7 @@ BASE_FIELDS = [
     Field("life_expectancy", C, "years", "Period life expectancy at birth (UN WPP 2024)"),
     Field("schooling", C, "years", "Average years of education, population aged 15-64"),
     Field("extreme_poverty", C, "share of population", "Share below $3.00 a day, 2021 PPP (World Bank PIP)"),
-    Field("gini", C, "index 0-100", "Gini index of income or consumption (World Bank PIP)"),
+    Field("gini", C, "0-1", "Gini index of income or consumption (World Bank PIP)"),
     Field("life_satisfaction", C, "0-10", "Cantril ladder (World Happiness Report)"),
     Field("hdi", C, "0-1", "Human Development Index (UNDP)"),
     Field("civil_liberties", C, "0-1", "V-Dem civil liberties index"),

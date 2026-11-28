@@ -12,7 +12,7 @@ from typing import Sequence
 import numpy as np
 
 from .groups import GroupIndex
-from .schema import Level, Schema
+from .schema import AGES, Level, Schema
 
 
 class WorldState:
@@ -35,6 +35,8 @@ class WorldState:
             return np.full(n, field.default, dtype=np.float64)
         if field.level is Level.GROUP:
             return np.full((n, g), field.default, dtype=np.float64)
+        if field.level is Level.AGE:
+            return np.full((n, AGES), field.default, dtype=np.float64)
         return np.full((n, n), field.default, dtype=np.float32)  # links: mostly empty, half precision is enough
 
     def __getitem__(self, name: str) -> np.ndarray:

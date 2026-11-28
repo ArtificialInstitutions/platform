@@ -108,6 +108,7 @@ class StepContext:
     params: Mapping[str, float]
     rng: np.random.Generator
     inputs: Mapping[str, TurnInput]
+    seed: int
     _log: EventLog
     _module: Module
 

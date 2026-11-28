@@ -26,6 +26,17 @@ One line per decision: what was decided and why. The design doc explains each in
 | 20 | 2026-11-28 | The pilot region is the Mediterranean: all 22 countries on its coast, all governed by AIs. All 195 countries are simulated. | A rich test of migration, energy, conflict and climate; the owner prefers realism over a smaller test. |
 | 21 | 2026-11-28 | Identity groups (ethnic and religious) are part of the population from the first version, from the Ethnic Power Relations dataset. | Majorities and minorities are part of every country; exclusion from power is a major driver of conflict. |
 
+## Proposed, awaiting the owner
+
+Written on branch `engine/science-v0` while the owner was away; each becomes a numbered decision only when the owner approves.
+
+- Policy settings are changes from each country's 2025 policy until 2025 policy levels are in the data.
+- A new idea that matches no building block gets effects drawn from its category's known policies, centred on zero: presumed neither good nor bad.
+- Each simulated world draws its own value of every contested effect; coefficients estimated together are drawn together.
+- The economy follows a world frontier growing at a contested pace (0.5% to 2.5% a year), with countries converging on their own steady states.
+- Long-run fertility below 1.5 drifts to a contested level, centred at 1.45 children (UN WPP assumes about 1.75).
+- Design direction for the live match screen: "Portolan", a working sea chart of the Mediterranean with the AIs' log in the margin.
+
 ## Open
 
 - The game's name.
