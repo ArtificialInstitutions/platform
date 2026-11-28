@@ -1,0 +1,884 @@
+{
+ "Africa": {
+  "population": {
+   "value": 1546912240.0,
+   "countries": 54
+  },
+  "civil_liberties": {
+   "value": 0.5295,
+   "population_coverage": 1.0
+  },
+  "co2_per_capita": {
+   "value": 1.0047,
+   "population_coverage": 1.0
+  },
+  "conflict_death_rate": {
+   "value": 2.0624,
+   "population_coverage": 1.0
+  },
+  "conflict_deaths": {
+   "value": 31904.0,
+   "population_coverage": 1.0
+  },
+  "consumption_co2_per_capita": {
+   "value": 1.0276,
+   "population_coverage": 0.722
+  },
+  "deliberative_democracy": {
+   "value": 0.2633,
+   "population_coverage": 1.0
+  },
+  "egalitarian_democracy": {
+   "value": 0.2301,
+   "population_coverage": 1.0
+  },
+  "electoral_democracy": {
+   "value": 0.3574,
+   "population_coverage": 1.0
+  },
+  "energy_per_capita": {
+   "value": 3778.7601,
+   "population_coverage": 1.0
+  },
+  "extreme_poverty_pct": {
+   "value": 42.0894,
+   "population_coverage": 0.728
+  },
+  "fossil_share_energy": {
+   "value": 94.9825,
+   "population_coverage": 0.174
+  },
+  "freedom_of_expression": {
+   "value": 0.5657,
+   "population_coverage": 1.0
+  },
+  "gdp_pc_ppp": {
+   "value": 6500.7564,
+   "population_coverage": 0.99
+  },
+  "ghg_per_capita": {
+   "value": 3.1539,
+   "population_coverage": 1.0
+  },
+  "gini": {
+   "value": 0.3726,
+   "population_coverage": 0.728
+  },
+  "hdi": {
+   "value": 0.5751,
+   "population_coverage": 1.0
+  },
+  "homicide_rate": {
+   "value": 11.8674,
+   "population_coverage": 0.452
+  },
+  "liberal_democracy": {
+   "value": 0.2286,
+   "population_coverage": 1.0
+  },
+  "life_expectancy": {
+   "value": 64.1752,
+   "population_coverage": 1.0
+  },
+  "life_satisfaction": {
+   "value": 4.3839,
+   "population_coverage": 0.994
+  },
+  "low_carbon_share_elec": {
+   "value": 49.9706,
+   "population_coverage": 1.0
+  },
+  "low_carbon_share_energy": {
+   "value": 5.0175,
+   "population_coverage": 0.174
+  },
+  "military_pct_gdp": {
+   "value": 1.5237,
+   "population_coverage": 0.996
+  },
+  "participatory_democracy": {
+   "value": 0.213,
+   "population_coverage": 1.0
+  },
+  "political_corruption": {
+   "value": 0.6842,
+   "population_coverage": 1.0
+  },
+  "renewables_share_energy": {
+   "value": 4.6807,
+   "population_coverage": 0.174
+  },
+  "rule_of_law": {
+   "value": 0.3548,
+   "population_coverage": 1.0
+  },
+  "schooling_years": {
+   "value": 6.6429,
+   "population_coverage": 0.646
+  },
+  "trade_pct_gdp": {
+   "value": 55.327,
+   "population_coverage": 0.818
+  },
+  "womens_political_empowerment": {
+   "value": 0.6731,
+   "population_coverage": 1.0
+  }
+ },
+ "Asia": {
+  "population": {
+   "value": 4825831318.0,
+   "countries": 48
+  },
+  "civil_liberties": {
+   "value": 0.4211,
+   "population_coverage": 1.0
+  },
+  "co2_per_capita": {
+   "value": 4.8781,
+   "population_coverage": 1.0
+  },
+  "conflict_death_rate": {
+   "value": 0.7782,
+   "population_coverage": 1.0
+  },
+  "conflict_deaths": {
+   "value": 37561.0,
+   "population_coverage": 1.0
+  },
+  "consumption_co2_per_capita": {
+   "value": 4.6778,
+   "population_coverage": 0.938
+  },
+  "deliberative_democracy": {
+   "value": 0.2004,
+   "population_coverage": 1.0
+  },
+  "egalitarian_democracy": {
+   "value": 0.1788,
+   "population_coverage": 1.0
+  },
+  "electoral_democracy": {
+   "value": 0.2762,
+   "population_coverage": 1.0
+  },
+  "energy_per_capita": {
+   "value": 20224.887,
+   "population_coverage": 1.0
+  },
+  "extreme_poverty_pct": {
+   "value": 3.2149,
+   "population_coverage": 0.936
+  },
+  "fossil_share_energy": {
+   "value": 86.2982,
+   "population_coverage": 0.937
+  },
+  "freedom_of_expression": {
+   "value": 0.3476,
+   "population_coverage": 1.0
+  },
+  "gdp_pc_ppp": {
+   "value": 18147.0598,
+   "population_coverage": 0.981
+  },
+  "ghg_per_capita": {
+   "value": 6.263,
+   "population_coverage": 0.999
+  },
+  "gini": {
+   "value": 0.3107,
+   "population_coverage": 0.936
+  },
+  "hdi": {
+   "value": 0.7329,
+   "population_coverage": 0.99
+  },
+  "homicide_rate": {
+   "value": 1.8225,
+   "population_coverage": 0.866
+  },
+  "liberal_democracy": {
+   "value": 0.1878,
+   "population_coverage": 1.0
+  },
+  "life_expectancy": {
+   "value": 74.4175,
+   "population_coverage": 1.0
+  },
+  "life_satisfaction": {
+   "value": 5.306,
+   "population_coverage": 0.994
+  },
+  "low_carbon_share_elec": {
+   "value": 32.503,
+   "population_coverage": 1.0
+  },
+  "low_carbon_share_energy": {
+   "value": 13.7018,
+   "population_coverage": 0.937
+  },
+  "military_pct_gdp": {
+   "value": 2.0244,
+   "population_coverage": 0.966
+  },
+  "participatory_democracy": {
+   "value": 0.1722,
+   "population_coverage": 1.0
+  },
+  "political_corruption": {
+   "value": 0.6364,
+   "population_coverage": 1.0
+  },
+  "renewables_share_energy": {
+   "value": 11.9483,
+   "population_coverage": 0.937
+  },
+  "rule_of_law": {
+   "value": 0.3305,
+   "population_coverage": 1.0
+  },
+  "schooling_years": {
+   "value": 8.5358,
+   "population_coverage": 0.978
+  },
+  "trade_pct_gdp": {
+   "value": 50.541,
+   "population_coverage": 0.957
+  },
+  "womens_political_empowerment": {
+   "value": 0.6163,
+   "population_coverage": 1.0
+  }
+ },
+ "Europe": {
+  "population": {
+   "value": 743746389.0,
+   "countries": 45
+  },
+  "civil_liberties": {
+   "value": 0.7551,
+   "population_coverage": 1.0
+  },
+  "co2_per_capita": {
+   "value": 6.5024,
+   "population_coverage": 1.0
+  },
+  "conflict_death_rate": {
+   "value": 13.7638,
+   "population_coverage": 1.0
+  },
+  "conflict_deaths": {
+   "value": 102367.0,
+   "population_coverage": 1.0
+  },
+  "consumption_co2_per_capita": {
+   "value": 7.6829,
+   "population_coverage": 0.979
+  },
+  "deliberative_democracy": {
+   "value": 0.5292,
+   "population_coverage": 1.0
+  },
+  "egalitarian_democracy": {
+   "value": 0.5417,
+   "population_coverage": 1.0
+  },
+  "electoral_democracy": {
+   "value": 0.6366,
+   "population_coverage": 1.0
+  },
+  "energy_per_capita": {
+   "value": 39093.4682,
+   "population_coverage": 1.0
+  },
+  "extreme_poverty_pct": {
+   "value": 0.3607,
+   "population_coverage": 0.984
+  },
+  "fossil_share_energy": {
+   "value": 72.7465,
+   "population_coverage": 0.977
+  },
+  "freedom_of_expression": {
+   "value": 0.6762,
+   "population_coverage": 1.0
+  },
+  "gdp_pc_ppp": {
+   "value": 50116.0382,
+   "population_coverage": 1.0
+  },
+  "ghg_per_capita": {
+   "value": 8.9438,
+   "population_coverage": 1.0
+  },
+  "gini": {
+   "value": 0.3216,
+   "population_coverage": 0.984
+  },
+  "hdi": {
+   "value": 0.8968,
+   "population_coverage": 1.0
+  },
+  "homicide_rate": {
+   "value": 2.4487,
+   "population_coverage": 1.0
+  },
+  "liberal_democracy": {
+   "value": 0.5443,
+   "population_coverage": 1.0
+  },
+  "life_expectancy": {
+   "value": 79.3364,
+   "population_coverage": 1.0
+  },
+  "life_satisfaction": {
+   "value": 6.3966,
+   "population_coverage": 1.0
+  },
+  "low_carbon_share_elec": {
+   "value": 60.4066,
+   "population_coverage": 1.0
+  },
+  "low_carbon_share_energy": {
+   "value": 27.2535,
+   "population_coverage": 0.977
+  },
+  "military_pct_gdp": {
+   "value": 5.2457,
+   "population_coverage": 1.0
+  },
+  "participatory_democracy": {
+   "value": 0.4469,
+   "population_coverage": 1.0
+  },
+  "political_corruption": {
+   "value": 0.2813,
+   "population_coverage": 1.0
+  },
+  "renewables_share_energy": {
+   "value": 18.2911,
+   "population_coverage": 0.977
+  },
+  "rule_of_law": {
+   "value": 0.7177,
+   "population_coverage": 1.0
+  },
+  "schooling_years": {
+   "value": 11.9164,
+   "population_coverage": 0.98
+  },
+  "trade_pct_gdp": {
+   "value": 77.2757,
+   "population_coverage": 0.986
+  },
+  "womens_political_empowerment": {
+   "value": 0.8328,
+   "population_coverage": 1.0
+  }
+ },
+ "North America": {
+  "population": {
+   "value": 612565407.0,
+   "countries": 23
+  },
+  "civil_liberties": {
+   "value": 0.7652,
+   "population_coverage": 0.998
+  },
+  "co2_per_capita": {
+   "value": 10.1724,
+   "population_coverage": 1.0
+  },
+  "conflict_death_rate": {
+   "value": 2.0219,
+   "population_coverage": 1.0
+  },
+  "conflict_deaths": {
+   "value": 12385.0,
+   "population_coverage": 1.0
+  },
+  "consumption_co2_per_capita": {
+   "value": 11.4759,
+   "population_coverage": 0.96
+  },
+  "deliberative_democracy": {
+   "value": 0.4268,
+   "population_coverage": 0.998
+  },
+  "egalitarian_democracy": {
+   "value": 0.4117,
+   "population_coverage": 0.998
+  },
+  "electoral_democracy": {
+   "value": 0.6482,
+   "population_coverage": 0.998
+  },
+  "energy_per_capita": {
+   "value": 55087.6951,
+   "population_coverage": 1.0
+  },
+  "extreme_poverty_pct": {
+   "value": 1.7601,
+   "population_coverage": 0.946
+  },
+  "fossil_share_energy": {
+   "value": 81.9525,
+   "population_coverage": 0.85
+  },
+  "freedom_of_expression": {
+   "value": 0.7088,
+   "population_coverage": 0.998
+  },
+  "gdp_pc_ppp": {
+   "value": 55078.412,
+   "population_coverage": 0.982
+  },
+  "ghg_per_capita": {
+   "value": 12.8826,
+   "population_coverage": 1.0
+  },
+  "gini": {
+   "value": 0.4146,
+   "population_coverage": 0.946
+  },
+  "hdi": {
+   "value": 0.8699,
+   "population_coverage": 1.0
+  },
+  "homicide_rate": {
+   "value": 11.966,
+   "population_coverage": 1.0
+  },
+  "liberal_democracy": {
+   "value": 0.4732,
+   "population_coverage": 0.998
+  },
+  "life_expectancy": {
+   "value": 77.7092,
+   "population_coverage": 1.0
+  },
+  "life_satisfaction": {
+   "value": 6.7359,
+   "population_coverage": 0.98
+  },
+  "low_carbon_share_elec": {
+   "value": 42.0615,
+   "population_coverage": 1.0
+  },
+  "low_carbon_share_energy": {
+   "value": 18.0475,
+   "population_coverage": 0.85
+  },
+  "military_pct_gdp": {
+   "value": 2.1674,
+   "population_coverage": 0.98
+  },
+  "participatory_democracy": {
+   "value": 0.4471,
+   "population_coverage": 0.998
+  },
+  "political_corruption": {
+   "value": 0.2545,
+   "population_coverage": 0.998
+  },
+  "renewables_share_energy": {
+   "value": 12.2165,
+   "population_coverage": 0.85
+  },
+  "rule_of_law": {
+   "value": 0.7324,
+   "population_coverage": 0.998
+  },
+  "schooling_years": {
+   "value": 11.8356,
+   "population_coverage": 0.998
+  },
+  "trade_pct_gdp": {
+   "value": 45.8782,
+   "population_coverage": 0.991
+  },
+  "womens_political_empowerment": {
+   "value": 0.806,
+   "population_coverage": 0.998
+  }
+ },
+ "Oceania": {
+  "population": {
+   "value": 45744573.0,
+   "countries": 14
+  },
+  "civil_liberties": {
+   "value": 0.883,
+   "population_coverage": 0.986
+  },
+  "co2_per_capita": {
+   "value": 9.2329,
+   "population_coverage": 1.0
+  },
+  "conflict_death_rate": {
+   "value": 0.2842,
+   "population_coverage": 1.0
+  },
+  "conflict_deaths": {
+   "value": 130.0,
+   "population_coverage": 1.0
+  },
+  "consumption_co2_per_capita": {
+   "value": 12.8693,
+   "population_coverage": 0.704
+  },
+  "deliberative_democracy": {
+   "value": 0.6146,
+   "population_coverage": 0.986
+  },
+  "egalitarian_democracy": {
+   "value": 0.598,
+   "population_coverage": 0.986
+  },
+  "electoral_democracy": {
+   "value": 0.744,
+   "population_coverage": 0.986
+  },
+  "energy_per_capita": {
+   "value": 42984.2426,
+   "population_coverage": 0.999
+  },
+  "extreme_poverty_pct": {
+   "value": 0.8981,
+   "population_coverage": 0.595
+  },
+  "fossil_share_energy": {
+   "value": 80.733,
+   "population_coverage": 0.704
+  },
+  "freedom_of_expression": {
+   "value": 0.8924,
+   "population_coverage": 0.986
+  },
+  "gdp_pc_ppp": {
+   "value": 42530.0687,
+   "population_coverage": 1.0
+  },
+  "ghg_per_capita": {
+   "value": 16.3899,
+   "population_coverage": 0.999
+  },
+  "gini": {
+   "value": 0.3373,
+   "population_coverage": 0.595
+  },
+  "hdi": {
+   "value": 0.8481,
+   "population_coverage": 1.0
+  },
+  "homicide_rate": {
+   "value": 0.9736,
+   "population_coverage": 0.737
+  },
+  "liberal_democracy": {
+   "value": 0.6805,
+   "population_coverage": 0.986
+  },
+  "life_expectancy": {
+   "value": 78.6456,
+   "population_coverage": 1.0
+  },
+  "life_satisfaction": {
+   "value": 6.9289,
+   "population_coverage": 0.704
+  },
+  "low_carbon_share_elec": {
+   "value": 40.6315,
+   "population_coverage": 0.996
+  },
+  "low_carbon_share_energy": {
+   "value": 19.267,
+   "population_coverage": 0.704
+  },
+  "military_pct_gdp": {
+   "value": 1.4247,
+   "population_coverage": 0.96
+  },
+  "participatory_democracy": {
+   "value": 0.538,
+   "population_coverage": 0.986
+  },
+  "political_corruption": {
+   "value": 0.2019,
+   "population_coverage": 0.986
+  },
+  "renewables_share_energy": {
+   "value": 19.267,
+   "population_coverage": 0.704
+  },
+  "rule_of_law": {
+   "value": 0.8634,
+   "population_coverage": 0.986
+  },
+  "schooling_years": {
+   "value": 10.6361,
+   "population_coverage": 0.962
+  },
+  "trade_pct_gdp": {
+   "value": 51.1715,
+   "population_coverage": 0.765
+  },
+  "womens_political_empowerment": {
+   "value": 0.7968,
+   "population_coverage": 0.986
+  }
+ },
+ "South America": {
+  "population": {
+   "value": 437788258.0,
+   "countries": 12
+  },
+  "civil_liberties": {
+   "value": 0.8014,
+   "population_coverage": 1.0
+  },
+  "co2_per_capita": {
+   "value": 2.5372,
+   "population_coverage": 1.0
+  },
+  "conflict_death_rate": {
+   "value": 0.5902,
+   "population_coverage": 1.0
+  },
+  "conflict_deaths": {
+   "value": 2585.0,
+   "population_coverage": 1.0
+  },
+  "consumption_co2_per_capita": {
+   "value": 2.5755,
+   "population_coverage": 0.997
+  },
+  "deliberative_democracy": {
+   "value": 0.5434,
+   "population_coverage": 1.0
+  },
+  "egalitarian_democracy": {
+   "value": 0.4625,
+   "population_coverage": 1.0
+  },
+  "electoral_democracy": {
+   "value": 0.6996,
+   "population_coverage": 1.0
+  },
+  "energy_per_capita": {
+   "value": 17372.3089,
+   "population_coverage": 1.0
+  },
+  "extreme_poverty_pct": {
+   "value": 3.8122,
+   "population_coverage": 0.828
+  },
+  "fossil_share_energy": {
+   "value": 61.9471,
+   "population_coverage": 0.944
+  },
+  "freedom_of_expression": {
+   "value": 0.8012,
+   "population_coverage": 1.0
+  },
+  "gdp_pc_ppp": {
+   "value": 20585.2796,
+   "population_coverage": 0.935
+  },
+  "ghg_per_capita": {
+   "value": 9.8009,
+   "population_coverage": 1.0
+  },
+  "gini": {
+   "value": 0.4875,
+   "population_coverage": 0.828
+  },
+  "hdi": {
+   "value": 0.7924,
+   "population_coverage": 1.0
+  },
+  "homicide_rate": {
+   "value": 16.9524,
+   "population_coverage": 1.0
+  },
+  "liberal_democracy": {
+   "value": 0.5829,
+   "population_coverage": 1.0
+  },
+  "life_expectancy": {
+   "value": 76.2399,
+   "population_coverage": 1.0
+  },
+  "life_satisfaction": {
+   "value": 6.3643,
+   "population_coverage": 0.998
+  },
+  "low_carbon_share_elec": {
+   "value": 77.6532,
+   "population_coverage": 1.0
+  },
+  "low_carbon_share_energy": {
+   "value": 38.0529,
+   "population_coverage": 0.944
+  },
+  "military_pct_gdp": {
+   "value": 1.3377,
+   "population_coverage": 0.933
+  },
+  "participatory_democracy": {
+   "value": 0.4731,
+   "population_coverage": 1.0
+  },
+  "political_corruption": {
+   "value": 0.4763,
+   "population_coverage": 1.0
+  },
+  "renewables_share_energy": {
+   "value": 37.245,
+   "population_coverage": 0.944
+  },
+  "rule_of_law": {
+   "value": 0.7007,
+   "population_coverage": 1.0
+  },
+  "schooling_years": {
+   "value": 8.9315,
+   "population_coverage": 0.999
+  },
+  "trade_pct_gdp": {
+   "value": 38.9052,
+   "population_coverage": 0.997
+  },
+  "womens_political_empowerment": {
+   "value": 0.8084,
+   "population_coverage": 1.0
+  }
+ },
+ "World": {
+  "population": {
+   "value": 8212588185.0,
+   "countries": 196
+  },
+  "civil_liberties": {
+   "value": 0.5202,
+   "population_coverage": 1.0
+  },
+  "co2_per_capita": {
+   "value": 4.5899,
+   "population_coverage": 1.0
+  },
+  "conflict_death_rate": {
+   "value": 2.2761,
+   "population_coverage": 1.0
+  },
+  "conflict_deaths": {
+   "value": 186932.0,
+   "population_coverage": 1.0
+  },
+  "consumption_co2_per_capita": {
+   "value": 4.8738,
+   "population_coverage": 0.904
+  },
+  "deliberative_democracy": {
+   "value": 0.2794,
+   "population_coverage": 1.0
+  },
+  "egalitarian_democracy": {
+   "value": 0.2561,
+   "population_coverage": 1.0
+  },
+  "electoral_democracy": {
+   "value": 0.377,
+   "population_coverage": 1.0
+  },
+  "energy_per_capita": {
+   "value": 21410.4028,
+   "population_coverage": 1.0
+  },
+  "extreme_poverty_pct": {
+   "value": 8.7956,
+   "population_coverage": 0.894
+  },
+  "fossil_share_energy": {
+   "value": 83.2103,
+   "population_coverage": 0.789
+  },
+  "freedom_of_expression": {
+   "value": 0.4726,
+   "population_coverage": 1.0
+  },
+  "gdp_pc_ppp": {
+   "value": 21900.5219,
+   "population_coverage": 0.982
+  },
+  "ghg_per_capita": {
+   "value": 6.6591,
+   "population_coverage": 0.999
+  },
+  "gini": {
+   "value": 0.3383,
+   "population_coverage": 0.894
+  },
+  "hdi": {
+   "value": 0.732,
+   "population_coverage": 0.994
+  },
+  "homicide_rate": {
+   "value": 4.85,
+   "population_coverage": 0.816
+  },
+  "liberal_democracy": {
+   "value": 0.2728,
+   "population_coverage": 1.0
+  },
+  "life_expectancy": {
+   "value": 73.3,
+   "population_coverage": 1.0
+  },
+  "life_satisfaction": {
+   "value": 5.4001,
+   "population_coverage": 0.992
+  },
+  "low_carbon_share_elec": {
+   "value": 41.4848,
+   "population_coverage": 1.0
+  },
+  "low_carbon_share_energy": {
+   "value": 16.7897,
+   "population_coverage": 0.789
+  },
+  "military_pct_gdp": {
+   "value": 2.1998,
+   "population_coverage": 0.974
+  },
+  "participatory_democracy": {
+   "value": 0.2433,
+   "population_coverage": 1.0
+  },
+  "political_corruption": {
+   "value": 0.5739,
+   "population_coverage": 1.0
+  },
+  "renewables_share_energy": {
+   "value": 14.0283,
+   "population_coverage": 0.789
+  },
+  "rule_of_law": {
+   "value": 0.4227,
+   "population_coverage": 1.0
+  },
+  "schooling_years": {
+   "value": 8.9145,
+   "population_coverage": 0.918
+  },
+  "trade_pct_gdp": {
+   "value": 52.851,
+   "population_coverage": 0.937
+  },
+  "womens_political_empowerment": {
+   "value": 0.672,
+   "population_coverage": 1.0
+  }
+ }
+}

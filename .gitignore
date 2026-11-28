@@ -1,0 +1,18 @@
+# Large raw downloads (see prototype/scripts/fetch_raw.sh)
+prototype/data/raw/github/owid-co2-data.csv
+prototype/data/raw/github/owid-energy-data.csv
+*.RData
+*.tgz
+
+# Secrets and local settings
+.env
+.env.*
+*.pem
+*recovery-codes*
+.claude/settings.local.json
+
+# Tooling
+__pycache__/
+*.pyc
+node_modules/
+.DS_Store
