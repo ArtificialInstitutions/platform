@@ -48,6 +48,8 @@ SCIENCE_FIELDS = [
     Field("gdp_pc_growth", C, "per year", "Growth of income per person this year"),
     Field("growth_residual", C, "per year", "Gap between recent growth and the model in 2025, fading", default=NAN),
     Field("income_shift_applied", C, "log points", "Policy effect on income already passed into income"),
+    Field("growth_spell", C, "per year", "Current growth spell: persistent luck in growth"),
+    Field("passing_noise", C, "log points", "Passing deviation of income from its path"),
     Field("climate_damage_applied", C, "log points", "Climate damage already passed into income, against 2025"),
     Field("world_growth_shock", W, "per year", "Worldwide growth shock this year"),
     Field("frontier_income", W, "2021 international $ PPP", "Income per person at the world frontier", default=NAN),

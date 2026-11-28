@@ -92,7 +92,27 @@ def run():
                 f"(median correlation between indices {np.median(corr[np.triu_indices(len(INDICES), 1)]):.2f}). "
                 "The engine resamples whole rows of real yearly changes, so both properties carry over.")
     sample = std[rng.choice(len(std), size=min(3000, len(std)), replace=False)]
+
+    # the same changes with the level they started from, for resampling by regime: consolidated democracies and
+    # closed autocracies move less than regimes in between
+    zz = z.set_index(["code", "year"])
+    dzz = zz.groupby(level=0)[INDICES].diff().dropna()
+    dzz = dzz[(dzz.abs() < 6).all(axis=1)]
+    start_level = p.set_index(["code", "year"])["polyarchy"].groupby(level=0).shift(1).reindex(dzz.index)
+    keep = start_level.notna().to_numpy()
+    raw, lv = dzz.to_numpy()[keep], start_level.to_numpy()[keep]
+    pick = rng.choice(len(raw), size=min(6000, len(raw)), replace=False)
+    raw, lv = raw[pick], lv[pick]
+    order = np.argsort(lv, kind="stable")
+    raw, lv = raw[order], lv[order]
+    bands = [(0, 0.25), (0.25, 0.5), (0.5, 0.75), (0.75, 1.01)]
+    spread = [float(np.median(np.abs(raw[(lv >= a) & (lv < b), 0]))) for a, b in bands]
+    rep.add("", "Typical yearly change in polyarchy (median absolute change, logit points) by starting level: "
+                + ", ".join(f"{a:.2f}-{min(b, 1):.2f}: {v:.3f}" for (a, b), v in zip(bands, spread))
+                + ". The engine draws each country's yearly shock from the 150 real changes that started nearest to "
+                  "its own polyarchy (a nearest-neighbour bootstrap; Lall and Sharma 1996), centred on their mean.")
     return est, rep, {"indices": INDICES, "logit_eps": 0.005, "standardised_changes": np.round(sample, 3).tolist(),
+                      "changes_by_level": np.round(raw, 4).tolist(), "change_levels": np.round(lv, 4).tolist(),
                       "joint": jt}
 
 

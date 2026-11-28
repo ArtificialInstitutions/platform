@@ -43,7 +43,7 @@ class Economy(Module):
                        "channel:income_level", "channel:growth", "civil_war", "interstate_wars", "war_damage",
                        "fiscal_crisis_hit", "climate_damage"})
     writes = frozenset({"gdp_pc", "income_2011", "gdp_pc_growth", "gdp_pc_growth_recent", "growth_residual",
-                        "frontier_income",
+                        "frontier_income", "growth_spell", "passing_noise",
                         "income_shift_applied", "climate_damage_applied", "world_growth_shock"})
     event_types = frozenset({"shock"})
 
@@ -58,6 +58,10 @@ class Economy(Module):
                                   "How fast each country's 2025 gap between recent growth and the model fades into "
                                   "the model; calibrated starts are standard in long-run models (Hughes 2019, "
                                   "International Futures). Design choice.", "Half-life of the growth gap"),
+                           design("economy.spell_persistence", "share kept each year", 0.6, 0.8, 0.9,
+                                  "Growth spells last several years (Hausman, Pritchett and Rodrik 2005: growth "
+                                  "accelerations last at least eight years; Pritchett 2000). Design range.",
+                                  "How much of a growth spell carries into the next year", grade=Grade.MODERATE),
                            design("economy.world_shock_tail", "probability per year", 0.01, 0.03, 0.06,
                                   "Worldwide downturns like 1975, 1982, 2009 and 2020 are rarer and deeper than "
                                   "normal shocks; frequency set by design from those four in 60 years.",
@@ -95,8 +99,13 @@ class Economy(Module):
         if rng.random() < p["economy.world_shock_tail"]:
             world -= p["economy.world_shock_depth"]
             ctx.emit("shock", magnitude=world, data={"kind": "world_recession"})
+        # two kinds of country luck: passing ups and downs of the level, which later reverse, and growth spells
+        # (miracles, lost decades) that persist for years
         own_sd = np.sqrt(max(p["economy.country_noise_sd"] ** 2 - p["economy.world_shock_sd"] ** 2, 0.0))
-        noise = rng.normal(0.0, own_sd, n)
+        passing = rng.normal(0.0, own_sd / np.sqrt(2.0), n)
+        rho = p["economy.spell_persistence"]
+        spell = rho * st["growth_spell"] + rng.normal(0.0, p["economy.spell_sd"] * np.sqrt(1 - rho ** 2), n)
+        noise = spell + passing - st["passing_noise"]
 
         damage = st["climate_damage"]
         at_war = (st["civil_war"] > 0) | (st["interstate_wars"] > 0)
@@ -115,4 +124,5 @@ class Economy(Module):
         st["income_shift_applied"] = shift
         st["climate_damage_applied"] = np.full(n, float(damage))
         st["world_growth_shock"] = world
+        st["growth_spell"], st["passing_noise"] = spell, passing
         st["frontier_income"] = frontier * np.exp(g_f + world)

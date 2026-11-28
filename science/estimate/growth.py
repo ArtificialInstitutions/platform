@@ -109,7 +109,9 @@ def run(report_only=False):
                 f"(the literature's 'iron law' is about 2%).",
             f"Baseline growth term (average of periods 1995-2010): {base:.4f}. "
             f"Spread of world shocks between periods: {np.std(shocks):.4f} per year.",
-            f"Country noise: {annual_sd:.4f} per year. World income per person varies by {world_annual_sd:.4f} a year.", "",
+            f"Country noise: {annual_sd:.4f} per year around five-year averages (passing); five-year growth the model "
+            f"does not explain: {np.std(resid):.4f} per year (spells). World income per person varies by "
+            f"{world_annual_sd:.4f} a year.", "",
             "**Out of sample** (fitted on 1960-1995, tested on 2000-2020):", "",
             f"- Error of the growth forecast: {rmse(pred, test.g):.4f} per year, against {rmse(pred_naive, test.g):.4f} "
             f"for the average-growth guess and {rmse(persist, test.g):.4f} for 'same as the last five years'.",
@@ -152,7 +154,12 @@ def run(report_only=False):
                         "Collier (1999), On the economic consequences of civil war (general knowledge)",
                         "Growth lost per year while a country is at war"))
     est.append(Estimate("economy.country_noise_sd", "per year", annual_sd, annual_sd * 0.8, annual_sd * 1.2,
-                        "moderate", ev, "Spread of country-specific yearly growth shocks"))
+                        "moderate", ev, "Spread of yearly growth around each country's five-year average: "
+                                        "passing ups and downs that later reverse"))
+    spell = float(np.std(resid))
+    est.append(Estimate("economy.spell_sd", "per year", spell, spell * 0.8, spell * 1.2, "moderate", ev,
+                        "Spread of five-year growth that the model does not explain: growth spells (miracles, "
+                        "lost decades) that persist for years"))
     cols = [i for i, c in enumerate(X) if c in names]
     return est, rep, {"joint": {"economy.growth": joint([names[X[i]][0] for i in cols], draws[:, cols])}}
 

@@ -225,3 +225,13 @@ def test_ais_are_never_told_the_effects(cat):
             return set().union(*(keys(v) for v in x)) if x else set()
         return set()
     assert not keys(cat.briefing()) & {"effects", "effect", "channel", "low", "central", "high", "evidence", "grade"}
+
+
+def test_sensitivity_finds_a_real_driver_and_ignores_noise():
+    from world_engine.ensemble import first_order, noise_floor
+    rng = np.random.default_rng(0)
+    x, junk = rng.random(200), rng.random(200)
+    y = 3 * x + rng.normal(0, 0.3, 200)
+    floor = noise_floor(200)
+    assert first_order(x, y) > 0.8 > floor
+    assert first_order(junk, y) < floor

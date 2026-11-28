@@ -2,9 +2,13 @@
 
 Estimated in science/estimate/institutions.py. In logit space, each index has a
 latent level that returns slowly towards its 2025 anchor and takes yearly
-shocks. A shock is a whole row of real yearly changes from 1960-2025, rescaled
-per index: the heavy tails (coups, revolutions, sudden openings) and the way
-indices move together are those of history.
+shocks. A shock is a whole row of real yearly changes from 1960-2025, drawn
+from the 150 changes that started nearest to the country's own polyarchy (a
+nearest-neighbour bootstrap, Lall and Sharma 1996) and centred: consolidated
+democracies and closed autocracies move little, regimes in between move more,
+and the heavy tails (coups, revolutions, sudden openings) and the way indices
+move together are those of history. The volatility drawn for each world scales
+the shocks.
 
 Policy shifts the index itself, for as long as the policy holds (each block's
 ramp sets how fast): cancelling elections empties democracy at once, and
@@ -20,6 +24,8 @@ from ..policy.catalogue import INSTITUTION_INDICES
 from ..science import Science
 from .common import design, sigmoid
 
+NEIGHBOURS = 150
+
 
 class Institutions(Module):
     name = "institutions"
@@ -32,7 +38,14 @@ class Institutions(Module):
     def __init__(self, science: Science):
         t = science.tables["institutions"]
         order = [t["indices"].index(i) for i in INSTITUTION_INDICES]
-        self.rows = np.asarray(t["standardised_changes"], dtype=float)[:, order]
+        rows = np.asarray(t["changes_by_level"], dtype=float)[:, order]
+        self.levels = np.asarray(t["change_levels"], dtype=float)  # sorted
+        k = NEIGHBOURS
+        csum = np.vstack([np.zeros(len(order)), np.cumsum(rows, axis=0)])
+        starts = np.clip(np.arange(len(rows)) - k // 2, 0, len(rows) - k)
+        self.window_mean = (csum[starts + k] - csum[starts]) / k  # mean change of each row's neighbourhood
+        self.rows = rows
+        self.central_sd = {i: science[f"institutions.{i}_shock_sd"].central for i in INSTITUTION_INDICES}
         self.parameters = (*science.prefixed("institutions."),
                            design("institutions.war_physical_integrity", "logit points", -1.5, -0.8, -0.3,
                                   "Physical integrity falls during civil wars (V-Dem; to be estimated from the "
@@ -41,16 +54,20 @@ class Institutions(Module):
     def step(self, ctx):
         st, p, rng = ctx.state, ctx.params, ctx.rng
         n = len(st.countries)
-        pick = rng.integers(0, len(self.rows), n)
-        shocks = self.rows[pick]  # one row of real changes per country, shared by all its indices
+        m, k = len(self.rows), NEIGHBOURS
+        start = np.clip(np.searchsorted(self.levels, st["polyarchy"]) - k // 2, 0, m - k)
+        pick = start + rng.integers(0, k, n)
+        centre = np.clip(start + k // 2, 0, m - 1)
+        shocks = self.rows[pick] - self.window_mean[centre]  # one real row per country, shared by all its indices
         war = (st["civil_war"] > 0).astype(float)
-        for k, idx in enumerate(INSTITUTION_INDICES):
+        for j, idx in enumerate(INSTITUTION_INDICES):
             anchor = st[f"anchor:{idx}"]
             if idx == "physical_integrity":
                 anchor = anchor + p["institutions.war_physical_integrity"] * war
             z = st[f"latent:{idx}"]
             phi = p[f"institutions.{idx}_fade"]
-            z = np.clip(anchor + phi * (z - anchor) + p[f"institutions.{idx}_shock_sd"] * shocks[:, k], -6.0, 6.0)
+            scale = p[f"institutions.{idx}_shock_sd"] / self.central_sd[idx]
+            z = np.clip(anchor + phi * (z - anchor) + scale * shocks[:, j], -6.0, 6.0)
             st[f"latent:{idx}"] = z
             before = st[idx].copy()
             st[idx] = sigmoid(np.clip(z + st[f"channel:institution:{idx}"], -6.0, 6.0))

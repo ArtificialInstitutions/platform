@@ -7,13 +7,16 @@ name = "world-engine"
 version = "0.1.0"
 description = "The world engine of Artificial Institutions"
 requires-python = ">=3.11"
-dependencies = ["numpy>=2.0"]
+dependencies = ["numpy>=2.0", "scipy>=1.11"]
 
 [project.optional-dependencies]
 test = ["pytest>=8"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+world_engine = ["library/*.json", "policy/*.toml"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
