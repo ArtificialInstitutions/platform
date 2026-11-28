@@ -47,8 +47,11 @@ def build_engine(science: Science | str = DEFAULT, catalogue: Catalogue | None =
 
 def build_library(engine: Engine) -> ParameterLibrary:
     names = {p.name for p in engine.parameters()}
-    return ParameterLibrary(f"{engine.science.version}+{engine.catalogue.version}", engine.parameters(),
-                            engine.science.joint_for(names))
+    sci, cat = engine.science, engine.catalogue
+    # the version carries a fingerprint of both files, so a world saved with one library or catalogue is never
+    # continued or replayed with another that kept its name but changed its numbers
+    return ParameterLibrary(f"{sci.version}@{sci.digest}+{cat.version}@{cat.digest}", engine.parameters(),
+                            sci.joint_for(names))
 
 
 def starting_state(engine: Engine) -> tuple[WorldState, dict[str, FieldProvenance]]:

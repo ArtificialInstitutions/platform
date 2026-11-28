@@ -105,7 +105,7 @@ The interpreter reads a turn in building blocks, checks each block (valid, withi
 | Structure | Supply-driven or demand-driven growth | Engine variants |
 | Luck | When a pandemic strikes | Seeded random streams |
 
-Each world has one seed, split into named streams (parameter draws, shocks, each module, default governments), so changing one module never shifts another's luck. Same seed, engine version, parameter library and decisions give an identical world.
+Each world has one seed, split into named streams (parameter draws, shocks, each module, default governments), so changing one module never shifts another's luck. Same seed, engine version, parameter library and decisions give an identical world *on the same platform*. *(Revised 2026-11-28.)* Measured in review: the same run with the processor's AVX-512 instructions switched off ends in a different checksum, because NumPy computes exponentials and logarithms with different instructions on different processors and the last digits differ. A world therefore records the platform it was made on (Python, NumPy, processor features) and a fingerprint of the state at the start of every term; `World.verify()` replays each term and names the first one that does not reproduce, and loading a world on another platform warns. The version of the parameter library now carries a fingerprint of the library and catalogue files, so a file regenerated under the same name is refused. Official matches and their replays run in one pinned environment (backlog).
 
 ## Event log, replay and long-running worlds
 

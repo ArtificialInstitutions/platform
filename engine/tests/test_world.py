@@ -45,6 +45,26 @@ def test_turns_must_be_plain_data_for_a_known_country(make_world):
         world.submit("ITA", {"x": object()})
 
 
+def test_turns_are_bounded_finite_and_copied(make_world):
+    """A turn comes from a player's own AI: it cannot flood the log, break the log's JSON, or change afterwards."""
+    world = make_world([Policy()])
+    with pytest.raises(ValueError, match="bytes"):
+        world.submit("ITA", {"statement": "x" * 100_000})
+    with pytest.raises(ValueError):
+        world.submit("ITA", {"military_spending": float("nan")})
+    deep = here = {}
+    for _ in range(50_000):
+        here["a"] = {}
+        here = here["a"]
+    with pytest.raises(ValueError, match="deep"):
+        world.submit("ITA", deep)
+    turn = {"military_spending": 0.02}
+    world.submit("ITA", turn)
+    turn["military_spending"] = 0.99
+    world.step()
+    assert world.log.of_type("decision")[0].data["turn"] == {"military_spending": 0.02}
+
+
 def _scripted(make_world, seed=3):
     world = make_world([Policy(), Shocks(), Grow()], seed=seed)
     for year, country, value in [(2026, "ESP", 0.02), (2031, "EGY", 0.05), (2037, "TUR", 0.01)]:
@@ -59,6 +79,18 @@ def test_replay_from_a_snapshot_is_exact(make_world):
     replayed = full.replay_to(2043)
     assert replayed.checksum() == straight.checksum()
     assert list(replayed.log) == list(straight.log)
+
+
+def test_a_record_that_no_longer_replays_is_caught(make_world, tmp_path):
+    """Every term's fingerprint is kept with the world, so a changed snapshot, a changed turn or a platform that
+    computes differently is noticed instead of passing as the same match."""
+    world = _scripted(make_world).run_until(2050)
+    assert world.verify() is None
+    world.save(tmp_path)
+    loaded = World.load(tmp_path, world.engine, world.library)
+    assert loaded.checksums == world.checksums and loaded.verify() is None
+    loaded.inputs[2031]["EGY"] = {"military_spending": 0.5}  # history rewritten after the fact
+    assert loaded.verify() == 2033
 
 
 def test_snapshots_are_taken_at_the_start_of_every_term(make_world):

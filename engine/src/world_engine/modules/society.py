@@ -74,7 +74,7 @@ class PublicFinance(Module):
                    "How fast a country's 2025 real rate moves to the world rate as debt rolls over. Design range.",
                    "Half-life of the gap between a country's real rate and the world rate"),
             design("public_finance.risk_premium", "per year per point of debt above 2025", 0.0001, 0.0004, 0.0008,
-                   "Each point of debt raises long-term rates by about 3-5 basis points (Laubach 2009).",
+                   "Each point of projected debt raises long-term rates by 3 to 4 basis points (Laubach 2009, checked 2026-11-28).",
                    "Extra interest as debt rises above its 2025 level", grade=Grade.MODERATE),
             design("public_finance.crisis_margin", "% of GDP", 30.0, 60.0, 100.0,
                    "Rise in debt above the 2025 level, in a rich country, at which a crisis becomes as likely as not "

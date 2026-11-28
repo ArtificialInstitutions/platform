@@ -9,6 +9,7 @@ need no code; a new channel needs a module that reads it.
 """
 from __future__ import annotations
 
+import hashlib
 import tomllib
 
 import numpy as np
@@ -131,22 +132,39 @@ class Block:
         return b
 
 
+def plain(text: str) -> str:
+    """Letters and digits only, lower case: 'Carbon price', 'carbon_price' and 'CARBON-PRICE' are one name."""
+    return "".join(ch for ch in str(text).lower() if ch.isalnum())
+
+
 class Catalogue:
-    def __init__(self, version: str, blocks: list[Block]):
+    def __init__(self, version: str, blocks: list[Block], digest: str = ""):
         self.version = version
+        self.digest = digest  # fingerprint of the file's content: a changed file is a different catalogue
         self.blocks: dict[str, Block] = {}
         for b in blocks:
             if b.id in self.blocks:
                 raise CatalogueError(f"block defined twice: {b.id}")
             self.blocks[b.id] = b
         self.effects: tuple[Effect, ...] = tuple(e for b in self.blocks.values() for e in b.effects)
+        self._named: dict[str, str] = {}
+        for b in self.blocks.values():
+            for key in (plain(b.id), plain(b.name)):
+                if self._named.setdefault(key, b.id) != b.id:
+                    raise CatalogueError(f"two blocks answer to the name '{key}'")
 
     @classmethod
     def load(cls, path: Path | str | None = None) -> "Catalogue":
         path = Path(path) if path else HERE / "blocks-0.1.toml"
-        raw = tomllib.loads(path.read_text())
+        data = path.read_bytes()
+        raw = tomllib.loads(data.decode())
         blocks = [_block(b) for b in raw.get("block", [])]
-        return cls(raw.get("version", path.stem), blocks)
+        return cls(raw.get("version", path.stem), blocks, hashlib.sha256(data).hexdigest()[:12])
+
+    def find(self, name: str) -> str | None:
+        """The block with exactly this id or name. Aliases do not count: many of them name a direction
+        ('free press', 'tax cut', 'cancel elections'), and a direction cannot be read off a name."""
+        return self._named.get(plain(name))
 
     def __getitem__(self, block_id: str) -> Block:
         return self.blocks[block_id]

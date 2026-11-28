@@ -148,7 +148,7 @@ capacity = 0.8
   high = 0.0
   ramp = 5
   grade = "contested"
-  evidence = "Capital flight and lower saving (Jakobsen et al. 2020, Denmark); size disputed. General knowledge, to verify."
+  evidence = "Wealth taxes reduce wealth accumulation, most among the very wealthy (Jakobsen et al. 2020, Denmark, checked 2026-11-28); effects on income per person are disputed and the size here is ours."
 
 [[block]]
 id = "carbon_price"
@@ -166,8 +166,8 @@ capacity = 0.5
   central = -0.0015
   high = -0.0005
   ramp = 6
-  grade = "moderate"
-  evidence = "Meta-analysis of 21 carbon pricing schemes: emissions 5-21% lower on average (Döbbeling-Hildebrandt et al. 2024, Nature Communications); about 15% for 100 dollars a tonne here. General knowledge, to verify."
+  grade = "contested"
+  evidence = "Meta-analysis of 21 carbon pricing schemes: emissions 10.4% lower on average, 6.8% after correcting for publication bias, between 5% and 21% across schemes, mostly at prices far below 100 dollars; the study finds no relationship between a scheme's price level and its reduction (Döbbeling-Hildebrandt et al. 2024, Nature Communications, checked 2026-11-28). That reductions grow in proportion to the price, to about 15% at 100 dollars a tonne (range 5% to 26%), is this engine's assumption, not the study's finding."
 
   [[block.effect]]
   channel = "income_level"
@@ -244,7 +244,7 @@ capacity = 0.7
   delay = 2
   ramp = 10
   grade = "moderate"
-  evidence = "Meta-analysis: output elasticity of public capital about 0.08, about 0.12 for core infrastructure (Bom and Ligthart 2014). Weak states lose much of the spending (Olken 2007; IMF 2015 public investment efficiency). General knowledge, to verify."
+  evidence = "Meta-analysis: the output elasticity of public capital averages 0.106; 0.083 in the short run and 0.122 in the long run for central government capital, and almost double for core infrastructure built by regional and local government (Bom and Ligthart 2014, checked 2026-11-28). Weak states lose much of the spending (Olken 2007; IMF 2015 public investment efficiency; these two general knowledge, to verify). The conversion to log points of income per 1% of GDP spent each year is ours."
 
   [[block.effect]]
   channel = "emissions"
@@ -314,7 +314,7 @@ capacity = 0.6
   delay = 10
   ramp = 20
   grade = "contested"
-  evidence = "Each year of schooling raises earnings by about 9% (Psacharopoulos and Patrinos 2018); the macro return is disputed (Pritchett 2001; Krueger and Lindahl 2001). General knowledge, to verify."
+  evidence = "Each year of schooling raises earnings by about 9% (Psacharopoulos and Patrinos 2018, checked 2026-11-28); the macro return is disputed (Pritchett 2001; Krueger and Lindahl 2001; general knowledge, to verify)."
 
   [[block.effect]]
   channel = "fertility"
@@ -434,7 +434,7 @@ capacity = 0.5
   high = 0.02
   ramp = 3
   grade = "contested"
-  evidence = "Transfers reduced insurgent violence in the Philippines in some studies (Crost, Felter and Johnston 2016 found the opposite during roll-out). General knowledge, to verify."
+  evidence = "In a village-randomised experiment in the Philippines, conditional cash transfers reduced conflict incidents and insurgent influence (Crost, Felter and Johnston 2016), while a community development programme there raised casualties as insurgents attacked it (Crost, Felter and Johnston 2014): aid can cut either way. The size here is ours. Sources checked 2026-11-28."
 
 [[block]]
 id = "basic_income"
@@ -547,7 +547,7 @@ capacity = 0.4
   delay = 1
   ramp = 5
   grade = "moderate"
-  evidence = "Small positive effects on births, about 0.05-0.1 children per woman per 1% of GDP (Milligan 2005; Lalive and Zweimüller 2009; Laroque and Salanié 2014). General knowledge, to verify."
+  evidence = "Small positive effects on births (Milligan 2005; Lalive and Zweimüller 2009; Laroque and Salanié 2014). The size, about 0.05-0.1 children per woman per 1% of GDP, is our conversion, not a figure from these studies. General knowledge, to verify."
 
   [[block.effect]]
   channel = "inequality"
@@ -555,8 +555,8 @@ capacity = 0.4
   central = -0.002
   high = 0.0
   ramp = 2
-  grade = "moderate"
-  evidence = "Child benefits go mostly to working-age households with lower incomes per person. General knowledge, to verify."
+  grade = "design choice"
+  evidence = "Child benefits go mostly to working-age households with lower incomes per person. No study is cited for the size: design choice until one is."
 
 [[block]]
 id = "family_planning"
@@ -578,7 +578,7 @@ capacity = 0.5
   ramp = 15
   scale = "high_fertility"
   grade = "moderate"
-  evidence = "The Matlab experiment in Bangladesh lowered fertility by about one child per woman (Joshi and Schultz 2013); Colombia's programme explains a small share of the decline (Miller 2010). General knowledge, to verify."
+  evidence = "The Matlab outreach programme in Bangladesh lowered fertility by about 17% in programme villages (Joshi and Schultz 2013, checked 2026-11-28); Colombia's programme explains a small share of the decline (Miller 2010; general knowledge, to verify)."
 
   [[block.effect]]
   channel = "life_expectancy"
@@ -695,7 +695,7 @@ capacity = 0.4
   high = 0.02
   ramp = 5
   grade = "moderate"
-  evidence = "Weaker unions and job protection go with wider wage gaps (Jaumotte and Buitron 2015). General knowledge, to verify."
+  evidence = "Weaker unions and job protection go with wider wage gaps (Jaumotte and Osorio Buitron 2015). General knowledge, to verify."
 
   [[block.effect]]
   channel = "wellbeing"
@@ -704,7 +704,7 @@ capacity = 0.4
   high = 0.05
   ramp = 3
   grade = "contested"
-  evidence = "Job insecurity lowers life satisfaction (De Witte 1999; Clark 2003). Design range."
+  evidence = "Job insecurity lowers wellbeing (De Witte 1999), and unemployment lowers life satisfaction (Clark 2003). Design range."
 
 [[block]]
 id = "ownership"
@@ -763,8 +763,8 @@ capacity = 0.5
   high = -0.05
   delay = 1
   ramp = 15
-  grade = "moderate"
-  evidence = "Sustained public support of about 1% of GDP took Germany's power mix from about 10% to over 50% renewable in two decades (Energy Institute data). Size per 1% of GDP set from such cases; to be estimated. General knowledge, to verify."
+  grade = "design choice"
+  evidence = "Sustained public support of about 1% of GDP took Germany's power mix from about 10% to over 50% renewable in two decades (Energy Institute data). Size per 1% of GDP set by us from this one case and for the whole economy, not only power: design choice, to be estimated. General knowledge, to verify."
 
   [[block.effect]]
   channel = "income_level"
@@ -793,8 +793,8 @@ capacity = 0.8
   high = -0.1
   delay = 8
   ramp = 15
-  grade = "moderate"
-  evidence = "France and Sweden cut power-sector emissions quickly with nuclear build-outs (Qvist and Brook 2015). General knowledge, to verify."
+  grade = "design choice"
+  evidence = "France and Sweden cut power-sector emissions quickly with nuclear build-outs (Qvist and Brook 2015). The size for a whole economy per unit of programme scale is ours: design choice. General knowledge, to verify."
 
   [[block.effect]]
   channel = "income_level"
@@ -822,8 +822,8 @@ capacity = 0.5
   high = -0.15
   delay = 2
   ramp = 12
-  grade = "moderate"
-  evidence = "The UK's coal exit cut power emissions by about three quarters in a decade (UK government energy statistics). General knowledge, to verify."
+  grade = "design choice"
+  evidence = "The UK's coal exit cut power emissions by about three quarters in a decade (UK government energy statistics). The size for a whole economy per unit of ambition is ours, from this one case: design choice. General knowledge, to verify."
 
   [[block.effect]]
   channel = "income_level"
@@ -1102,7 +1102,7 @@ capacity = 0.3
   ramp = 1
   duration = 4
   grade = "contested"
-  evidence = "Repression deters revolt in the short run (Davenport 2007, 'law of coercive responsiveness'). Design range."
+  evidence = "Whether repression deters dissent or provokes it is unsettled: studies find both (Davenport 2007; Lichbach 1987). This effect is the deterrent side. Design range."
 
   [[block.effect]]
   channel = "conflict_onset"
@@ -1170,7 +1170,7 @@ tradeoff = "The block has no upside in the world model. Governments may still us
   high = 0.0
   ramp = 5
   grade = "contested"
-  evidence = "Discrimination wastes talent and invites conflict (Alesina and La Ferrara 2005). General knowledge, to verify."
+  evidence = "Barriers that keep groups out of occupations waste talent: their fall explains a large part of United States growth since 1960 (Hsieh, Hurst, Jones and Klenow 2019). The size here is ours. General knowledge, to verify."
 
   [[block.effect]]
   channel = "population_growth"
@@ -1200,7 +1200,7 @@ capacity = 0.4
   ramp = 3
   scale = "target_share"
   grade = "moderate"
-  evidence = "Inclusion moves a group out of the excluded share (Ethnic Power Relations definitions); in practice part of the promise is kept (Cederman, Hug and Wenger 2013; Wucherpfennig et al. 2016). Its effect on war comes from the estimated coefficient on the excluded share. Without a named group, it applies to all excluded groups."
+  evidence = "Inclusion moves a group out of the excluded share (Ethnic Power Relations definitions; Cederman, Gleditsch and Buhaug 2013; Wucherpfennig et al. 2016); that in practice only part of the promise is kept is a design choice. Its effect on war comes from the estimated coefficient on the excluded share. Without a named group, it applies to all excluded groups."
 
   [[block.effect]]
   channel = "conflict_end"
@@ -1352,7 +1352,7 @@ capacity = 0.2
   high = -0.02
   ramp = 3
   grade = "moderate"
-  evidence = "UN sanctions cut target growth by about 2 points a year while in force (Neuenkirch and Neumeier 2015). General knowledge, to verify."
+  evidence = "UN sanctions cut the target's growth of income per person by more than 2 points a year for about ten years, comprehensive embargoes by more than 5 points; US sanctions by 0.75 to 1 point (Neuenkirch and Neumeier 2015, checked 2026-11-28)."
 
   [[block.effect]]
   channel = "income_level"

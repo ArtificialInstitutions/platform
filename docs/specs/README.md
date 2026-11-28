@@ -28,6 +28,19 @@ The real data it must reproduce, and the pass criteria.
 What still needs a decision, and who decides.
 ```
 
+## Evidence grades (proposed 2026-11-28, awaiting approval)
+
+The four grades were never defined, so the same evidence could be graded two ways. Proposed rule: the grade is about the number the engine uses, in the engine's unit, not about whether an effect exists.
+
+| Grade | The number comes from |
+| --- | --- |
+| strong | several independent studies or a meta-analysis with designs that identify causes (experiments, natural experiments), agreeing within our range |
+| moderate | an estimate on data: ours with an out-of-sample test, or at least one meta-analysis or causal study; credible studies do not disagree on the sign |
+| contested | credible studies that disagree on the sign or by more than a factor of two; the range spans the disagreement |
+| design choice | us: no study gives this number in this unit, including sizes we converted ourselves from a study's result |
+
+Separately from its grade, every cited study has a status in `science/literature.json`: claim checked, exists, or unchecked.
+
 ## Planned for phase 0
 
 | Spec | Workstream | Status |
@@ -35,6 +48,6 @@ What still needs a decision, and who decides.
 | [Engine architecture](engine-architecture.md) | 1 | Approved 2026-11-28 |
 | [Policy language, version 0](policy-language.md) | 2 | Approved |
 | [Science modules, version 0](science-modules-v0.md) | 1 | Approved |
-| Evidence registry | 2 | Not started |
+| Evidence registry | 2 | Started without a spec: `science/literature.json` and its tests (2026-11-28); spec to follow |
 | Turn protocol | 4 | Not started |
 | Live match screen (mockup) | 6 | Design direction drafted ([canvas](https://claude.ai/artifact/91DMSAfnveVUCz3LJdgUNT)) |

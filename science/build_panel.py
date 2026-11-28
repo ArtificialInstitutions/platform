@@ -15,6 +15,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import pyreadr
+import raw_manifest
 
 HERE = Path(__file__).parent
 RAW = HERE / "raw"
@@ -56,6 +57,7 @@ DROP = {"PSG", "ZZB", "SML"}
 
 
 def main(start=1950):
+    raw_manifest.check()  # the raw files must be the recorded ones
     vdem = pyreadr.read_r(RAW / "vdem.RData")["vdem"]
     v = vdem[["country_text_id", "year", *VDEM]].rename(columns={"country_text_id": "code", **VDEM})
     v = v[(v.year >= start) & ~v.code.isin(DROP)].copy()

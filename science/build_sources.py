@@ -27,6 +27,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import raw_manifest
 
 SCIENCE = Path(__file__).resolve().parent
 RAW = SCIENCE / "raw" / "new"
@@ -180,6 +181,7 @@ def wpp_table_a2():
 
 
 def main():
+    raw_manifest.check()  # the raw files must be the recorded ones
     ged = pd.read_csv(RAW / "GEDEvent_v26_1.csv", low_memory=False,
                       usecols=["year", "type_of_violence", "country", "country_id", "best", "side_a", "side_b",
                                "gwnoa", "gwnob", "date_end", "latitude", "longitude"])

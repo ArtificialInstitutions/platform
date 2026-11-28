@@ -28,6 +28,11 @@ from ..params import Grade
 from ..science import Science
 from .common import design, sigmoid
 
+# No country loses more than this share of its people to battle in a year. In UCDP 1989-2025 the deadliest
+# country-year is Eritrea in 1999, at 0.8%. Without the cap, deaths drawn per side would not know the size of the
+# country: a micro-state at war lost most of its population in three years.
+MAX_BATTLE_DEATHS_SHARE = 0.01
+
 
 class Conflict(Module):
     name = "conflict"
@@ -80,10 +85,10 @@ class Conflict(Module):
                          + st["channel:conflict_end"])
         starts = (civil == 0) & (u < onset)
         ends = (civil > 0) & (u < ending)
-        # a new war's yearly deaths: a power law above 1,000 (UCDP), capped at 1% of the population a year
+        # a new war's yearly deaths: a power law above 1,000 (UCDP), capped as a share of the population
         intensity = st["war_intensity"].copy()
         size = 1000.0 * rng.random(n) ** (-1.0 / p["conflict.deaths_tail"])
-        size = np.minimum(size, 0.01 * st["population"])
+        size = np.minimum(size, MAX_BATTLE_DEATHS_SHARE * st["population"])
         intensity = np.where(starts, size / np.maximum(st["population"], 1.0) * 1e5, intensity)
         civil = np.where(starts, 1.0, np.where(ends, 0.0, civil))
         war_years = np.where(civil > 0, war_years + 1, 0.0)
@@ -117,6 +122,7 @@ class Conflict(Module):
         wars = inter.sum(axis=1)
         side_deaths = np.exp(rng.normal(p["conflict.interstate_deaths"], 0.8, n)) * wars
         deaths = deaths + side_deaths / np.maximum(st["population"], 1.0) * 1e5
+        deaths = np.minimum(deaths, MAX_BATTLE_DEATHS_SHARE * 1e5)  # all of a country's wars together
 
         struck = nuclear.any(axis=0)
         strikes = nuclear.sum(axis=0)

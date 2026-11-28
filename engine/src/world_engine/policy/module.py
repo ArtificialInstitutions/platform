@@ -186,8 +186,7 @@ class PolicyModule(Module):
                 if b.target == "group":
                     st[f"target_share:{b.id}"][i] = self._group_share(st, i, country, b, ch.target)
             ctx.emit("policy_change", country=country, magnitude=ch.setting - before, causes=[decision_id],
-                     data={"block": b.id, "setting": ch.setting, "before": before, "target": ch.target,
-                           **({"from_idea": ch.via_idea} if ch.via_idea else {})})
+                     data={"block": b.id, "setting": ch.setting, "before": before, "target": ch.target})
         for idea in plan.ideas:
             keys = [st[f"idea_key:{s}"] for s in range(IDEA_SLOTS)]
             slot = next((s for s in range(IDEA_SLOTS) if keys[s][i] == idea.key), None)

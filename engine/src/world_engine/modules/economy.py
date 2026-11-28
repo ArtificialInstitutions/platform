@@ -61,7 +61,7 @@ class Economy(Module):
                                   "the model; calibrated starts are standard in long-run models (Hughes 2019, "
                                   "International Futures). Design choice.", "Half-life of the growth gap"),
                            design("economy.spell_persistence", "share kept each year", 0.6, 0.8, 0.9,
-                                  "Growth spells last several years (Hausman, Pritchett and Rodrik 2005: growth "
+                                  "Growth spells last several years (Hausmann, Pritchett and Rodrik 2005: growth "
                                   "accelerations last at least eight years; Pritchett 2000). Design range.",
                                   "How much of a growth spell carries into the next year", grade=Grade.MODERATE),
                            design("economy.world_shock_tail", "probability per year", 0.01, 0.03, 0.06,
