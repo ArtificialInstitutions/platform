@@ -7,6 +7,10 @@ the demonstration match act every year. In the other, no country changes any pol
 difference in good life-years (life expectancy times life satisfaction from 0 to 1) is what those governments
 added or took away.
 
+A third run measures luck. In it each of the eight countries makes one change of no importance in the first
+year (education spending up by 0.01% of GDP) and nothing else. Whatever gain or loss follows is not the policy:
+it is the country's luck coming apart from its usual course once anything at all has changed.
+
 No AI has played. Each government is one fixed rule, so this says what the measure does, not what works.
 """
 from __future__ import annotations
@@ -20,19 +24,23 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 import demo_match as d  # noqa: E402
 from world_engine.build import build_engine, build_world  # noqa: E402
 
-YEARS, SPANS = 100, (24, 48, 100)
+YEARS, SPANS = 100, (24, 48, 72, 100)
+MATCH = 72      # the years a match counts: 48 of government and 24 after
 AHEAD = 0.005   # a gain smaller than this counts as no difference
+NUDGE = {"policies": [{"block": "education", "setting": 0.01}]}
 
 
-def century(engine, seed: int, governed: bool) -> dict[str, np.ndarray]:
-    """Good life-years of the eight countries, year by year."""
+def century(engine, seed: int, who: str) -> dict[str, np.ndarray]:
+    """Good life-years of the eight countries, year by year. who: "governments", "nobody" or "nudge"."""
     w = build_world(seed=seed, engine=engine, keep_snapshots=False)
     st = w.state
     idx = {c: st.index[c] for c in d.GOVERNMENTS}
     memory = {c: {} for c in d.GOVERNMENTS}
     out = {c: [] for c in idx}
+    for c in idx if who == "nudge" else ():
+        w.submit(c, NUDGE)
     for _ in range(YEARS):
-        if governed:
+        if who == "governments":
             for c, (_, _, rule) in d.GOVERNMENTS.items():
                 turn = rule(w.year, {f: float(st[f][idx[c]]) for f in d.VIEW}, memory[c])
                 if turn and (turn.get("policies") or turn.get("ideas")):
@@ -45,13 +53,17 @@ def century(engine, seed: int, governed: bool) -> dict[str, np.ndarray]:
 
 def report(worlds: int) -> str:
     engine = build_engine()
-    gain, usual = {c: [] for c in d.GOVERNMENTS}, {c: [] for c in d.GOVERNMENTS}
+    gain, usual, luck = ({c: [] for c in d.GOVERNMENTS} for _ in range(3))
     for seed in range(1, worlds + 1):
-        a, b = century(engine, seed, True), century(engine, seed, False)
+        a, b, n = (century(engine, seed, who) for who in ("governments", "nobody", "nudge"))
         for c in a:
             gain[c].append(a[c] - b[c])
             usual[c].append(b[c])
+            luck[c].append(float((n[c] - b[c])[:MATCH].mean()))
     gain = {c: np.array(v) for c, v in gain.items()}
+    lucky = np.abs(np.array([luck[c] for c in d.GOVERNMENTS]).ravel())
+    within = {q: float(np.percentile(lucky, q)) for q in (50, 80, 90, 95)}
+    beyond = {c: float(np.mean(np.abs(gain[c][:, :MATCH].mean(axis=1)) > within[90]) * 100) for c in d.GOVERNMENTS}
     acting = [c for c in d.GOVERNMENTS if c != "GRC"]
 
     def cell(c, span):
@@ -71,17 +83,34 @@ def report(worlds: int) -> str:
         "",
         f"{worlds} worlds, each played twice with the same seed and so the same luck. In one, the eight scripted "
         "governments of the demonstration match act every year. In the other no country changes any policy: the "
-        "usual course. The gain is the difference in good life-years, averaged over the first 24, 48 and 100 years.",
+        "usual course. The gain is the difference in good life-years, averaged over the first 24, 48, 72 and 100 "
+        "years. A match counts 72: 48 of government and 24 after.",
         "",
         f"Engine `{engine.signature}`. No AI has played and each government is one fixed rule: this shows what the "
         "measure does, not which policies work.",
         "",
-        "| Country | Scripted government | 24 years | 48 years | 100 years |",
-        "| --- | --- | --- | --- | --- |",
-        *(f"| {c} | {d.GOVERNMENTS[c][0]} | {cell(c, 24)} | {cell(c, 48)} | {cell(c, 100)} |" for c in d.GOVERNMENTS),
+        "| Country | Scripted government | 24 years | 48 years | 72 years | 100 years | Beyond luck at 72 |",
+        "| --- | --- | --- | --- | --- | --- | --- |",
+        *(f"| {c} | {d.GOVERNMENTS[c][0]} | {cell(c, 24)} | {cell(c, 48)} | {cell(c, 72)} | {cell(c, 100)} | "
+          f"{beyond[c]:.0f}% |" for c in d.GOVERNMENTS),
         "",
         "Median gain in good life-years; in brackets, the share of worlds in which the country ended ahead of its "
-        "usual course.",
+        "usual course. Last column: the share of worlds in which the gain or loss over 72 years was larger than "
+        f"luck alone gives in nine cases of ten ({within[90]:.2f}, see below).",
+        "",
+        "## How much of a gain is luck",
+        "",
+        "The usual course has the same seed, but the same luck only until something changes. Once a government "
+        "acts, its country's path separates from the usual course: chance events that depend on the state of the "
+        "country (a coup, an opening, a crisis) fall differently. To measure this, each country made one change "
+        f"of no importance in {worlds} worlds: education spending up by 0.01% of GDP in the first year, nothing "
+        "after. Over 72 years the gain or loss that followed, in good life-years, was below "
+        f"{max(within[50], 0.01):.2f} in half the cases, below {within[80]:.2f} in 80%, below {within[90]:.2f} in 90% and "
+        f"below {within[95]:.2f} in 95% ({len(lucky)} cases; the largest was {lucky.max():.2f}).",
+        "",
+        "A government that changes more separates sooner, so for a real programme this is the least luck to "
+        "expect, not the most. One match cannot tell a good government from a lucky one unless the gain is large; "
+        "a ranking needs the same government in many worlds.",
         "",
         "## What it shows",
         "",
@@ -102,6 +131,7 @@ def report(worlds: int) -> str:
         "",
         "- Seven fixed rules, one policy mix each. A government that learns, or an AI, may do better or worse.",
         "- The late losses of TUR and EGY have not been traced to their causes in the event log.",
+        "- These governments act every year, as in the first demonstration. In a match a government acts once a term.",
         "- One engine version. Climate uses the carbon-budget rule; countries are not yet linked by trade or migration.",
         "",
     ]
