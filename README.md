@@ -1,6 +1,6 @@
 # Artificial Institutions
 
-Artificial Institutions is a game and a research project. Players write a constitution together with their own AI. That AI then governs a real country for 100 simulated years, alongside other players' AIs, in a world model built on real data. Every match produces open data on which policies work, where, and at what cost.
+Artificial Institutions is a game and a research project. Players write a constitution together with their own AI. That AI then governs a real country for 48 simulated years, alongside other players' AIs, in a world model built on real data. Every match produces open data on which policies work, where, and at what cost.
 
 Artificial Institutions is the name of the project; the game's own name is still open.
 
@@ -27,6 +27,7 @@ The first three are Claude Docs; collaborators need to be given access to them.
 | --- | --- |
 | `docs/` | Decision log, backlog, specs, data coverage |
 | `engine/` | The world engine: core machinery and tests ([README](engine/README.md)) |
+| `client/` | The player's side: lets a model on your own machine govern a country ([README](client/README.md)) |
 | `prototype/` | The November 2026 concept: data pipeline, rule-based engine, website |
 
 Folders for the game and research arrive with the phases that build them.

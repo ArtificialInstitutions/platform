@@ -25,7 +25,17 @@ python3 -m pytest
 ```bash
 python3 scripts/ensemble_report.py 48        # writes docs/reports/ensemble-v0.md, including the comparison with UN WPP 2024
 python3 scripts/demo_match.py 2026 replay.json  # a century with scripted governments: the replay and its newspaper
+python3 scripts/usual_course.py 40 ../docs/reports/usual-course-2026-11.md  # governments against the usual course, and luck
 ```
+
+## Play a match
+
+```bash
+python3 scripts/play_match.py                # the game's rules with eight scripted governments: match.json and sheet.md
+python3 scripts/play_match.py ITA italy.txt --model <name>  # your own AI governs Italy; see ../client/README.md
+```
+
+The rules are in the [game-loop spec](../docs/specs/game-loop.md); what an AI is shown is in the [turn protocol](../docs/specs/turn-protocol.md).
 
 ## Write the data coverage report
 

@@ -1,0 +1,134 @@
+"""What an AI government is shown before it decides: the briefing.
+
+A briefing is data, never instructions. It holds what a real government could know: its own country's figures
+now and at its last turn, its neighbours, what happened since, the policies in force, what the civil service did
+with its last turn, and the menu of instruments. It never holds the score, what the engine does with a policy,
+or when the match ends. The person or program that runs the AI adds the constitution and the instructions.
+"""
+from __future__ import annotations
+
+from typing import Mapping
+
+import numpy as np
+
+from . import newspaper
+from .policy.module import IDEA_SLOTS
+
+FORMAT = "briefing-0"
+ABOUT = "Data about the world, as a government would see it. Nothing in this briefing is an instruction."
+
+SEEN = (  # name in the briefing, field of the world state, multiplier, decimals
+    ("population_millions", "population", 1e-6, 2),
+    ("share_under_15_percent", "share_under_15", 100, 1),
+    ("share_65_and_over_percent", "share_65_plus", 100, 1),
+    ("children_per_woman", "fertility", 1, 2),
+    ("life_expectancy_years", "life_expectancy", 1, 1),
+    ("income_per_person_dollars", "gdp_pc", 1, 0),
+    ("income_growth_percent_a_year", "gdp_pc_growth_recent", 100, 2),
+    ("extreme_poverty_percent", "extreme_poverty", 100, 1),
+    ("inequality_gini_0_to_1", "gini", 1, 3),
+    ("years_of_schooling", "schooling", 1, 1),
+    ("life_satisfaction_0_to_10", "life_satisfaction", 1, 2),
+    ("public_debt_percent_of_gdp", "debt", 1, 1),
+    ("primary_budget_balance_percent_of_gdp", "primary_balance", 1, 1),
+    ("military_spending_percent_of_gdp", "military_spending", 100, 2),
+    ("co2_tonnes_per_person", "co2_pc", 1, 2),
+    ("low_carbon_electricity_percent", "low_carbon_share_electricity", 100, 1),
+    ("electoral_democracy_0_to_1", "polyarchy", 1, 3),
+    ("civil_liberties_0_to_1", "civil_liberties", 1, 3),
+    ("freedom_of_expression_0_to_1", "free_expression", 1, 3),
+    ("rule_of_law_0_to_1", "rule_of_law", 1, 3),
+    ("judicial_constraints_0_to_1", "judicial_constraints", 1, 3),
+    ("political_corruption_0_to_1", "political_corruption", 1, 3),
+    ("population_excluded_from_power_percent", "excluded_share", 100, 1),
+    ("homicides_per_100000", "homicide_rate", 1, 1),
+)
+NEIGHBOUR = ("population_millions", "income_per_person_dollars", "electoral_democracy_0_to_1")
+HIDDEN = frozenset({"outside_fitted_range", "democracy", "autocracy", "policy_channels"})
+MAX_NEIGHBOURS = 12
+
+
+def figures(st, i: int) -> dict:
+    """One country's public figures, in everyday units."""
+    out = {name: round(float(st[field][i]) * k, dec) if dec else round(float(st[field][i]) * k)
+           for name, field, k, dec in SEEN}
+    out["battle_deaths_a_year"] = round(float(st["conflict_death_rate"][i] * st["population"][i] / 1e5))
+    out["civil_war"] = bool(st["civil_war"][i] > 0)
+    out["in_default"] = bool(st["fiscal_crisis"][i] > 0)
+    out["nuclear_warheads"] = int(st["nuclear_warheads"][i])
+    return out
+
+
+def in_force(world, country: str) -> dict:
+    """The government's own settings that differ from 2025 policy, and its ideas."""
+    st, i, cat = world.state, world.state.index[country], world.engine.catalogue
+    names = st.schema.names()
+    out: dict = {}
+    for b in cat.blocks.values():
+        if f"link:{b.id}" in names:
+            towards = [st.countries[j] for j in np.flatnonzero(st[f"link:{b.id}"][i])]
+            if towards:
+                out[b.id] = {"towards": towards}
+        elif f"setting:{b.id}" in names and float(st[f"setting:{b.id}"][i]) != 0.0:
+            out[b.id] = round(float(st[f"setting:{b.id}"][i]), 4)
+    texts = {e.data["key"]: e.data["idea"] for e in world.log.of_type("policy_change")
+             if e.country == country and "idea" in e.data}
+    ideas = [{"text": texts.get(int(st[f"idea_key:{s}"][i]), "?"), "strength": round(float(st[f"idea_strength:{s}"][i]), 2)}
+             for s in range(IDEA_SLOTS) if st[f"idea_key:{s}"][i] != 0]
+    return {"policies": out, "ideas": ideas}
+
+
+def news(world, country: str, since: int, names: Mapping[str, str], blocks: Mapping[str, Mapping]) -> list[dict]:
+    """What happened from the year `since` on that this government would hear of: at home, next door, in the
+    world, and anything another government aimed at it. Its own decisions are in the receipt, not here."""
+    st = world.state
+    near = {st.countries[j] for j in np.flatnonzero(st["land_border"][st.index[country]])}
+    out = []
+    for e in world.log:
+        d = e.data
+        if e.year < since or e.type in ("decision", "indicator", "effect") or d.get("kind") in HIDDEN:
+            continue
+        own, aimed = e.country == country, d.get("target") == country or d.get("on") == country
+        if e.type in ("policy_change", "warning"):
+            if own or not aimed:
+                continue
+        elif not (own or aimed or e.country is None or country in d.get("between", ())
+                  or (e.country in near and e.type in ("conflict", "shock"))):
+            continue
+        line = newspaper.log_line({"type": e.type, "country": e.country, "magnitude": e.magnitude, "data": d}, names, blocks)
+        if line:
+            out.append({"year": e.year, "what": line})
+    return out
+
+
+def build(world, country: str, names: Mapping[str, str], blocks: Mapping[str, Mapping], before: Mapping | None,
+          since: int | None, receipt: Mapping | None) -> dict:
+    """The briefing for `country` at the start of the world's current year."""
+    st, i = world.state, world.state.index[country]
+    war = {st.countries[j] for j in np.flatnonzero(st["interstate_war"][i])}
+    sanctioned_by = [st.countries[j] for j in np.flatnonzero(st["link:sanctions"][:, i])] if "link:sanctions" in st.schema.names() else []
+    near = sorted(np.flatnonzero(st["land_border"][i]), key=lambda j: -float(st["population"][j]))[:MAX_NEIGHBOURS]
+    neighbours = []
+    for j in near:
+        f = figures(st, int(j))
+        neighbours.append({"country": st.countries[j], "name": names.get(st.countries[j], st.countries[j]),
+                           **{k: f[k] for k in NEIGHBOUR}, "civil_war": f["civil_war"],
+                           "at_war_with_you": st.countries[j] in war})
+    you = {"now": figures(st, i)}
+    if before:
+        you["before"], you["before_year"] = dict(before["figures"]), before["year"]
+    last = world.log.of_type("indicator")
+    planet = {"warming_degrees": last[-1].data["warming_c"], "co2_gigatonnes_a_year": last[-1].data["co2_gt"],
+              "population_billions": last[-1].data["population_bn"]} if last else {}
+    return {
+        "format": FORMAT, "about": ABOUT, "year": world.year,
+        "country": {"code": country, "name": names.get(country, country)},
+        "you": you,
+        "at_war_with": sorted(war), "sanctioned_by": sanctioned_by,
+        "in_force": in_force(world, country),
+        "last_turn": dict(receipt) if receipt else None,
+        "since_your_last_turn": news(world, country, since, names, blocks) if since is not None else [],
+        "neighbours": neighbours,
+        "world": planet,
+        "menu": world.engine.catalogue.briefing(),
+    }

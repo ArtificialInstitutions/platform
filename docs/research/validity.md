@@ -111,12 +111,13 @@ Models can often tell a test from real use: on 1,000 transcripts the best model 
 
 Every result is reported with how much of the variation came from the model, the constitution, the wording and the framing. A finding that does not survive rewording is reported as not robust.
 
-## What the game's new rules mean for the research (added 2026-11-28, decisions 33 to 40)
+## What the game's rules mean for the research (added 2026-11-28, last changed 2026-11-29; decisions 33 to 43)
 
 - **Revisions are interventions.** A player who revises the constitution mid-match changes the treatment. Since decision 38 all players may revise at the same three moments, so every match divides into the same four parts for everyone and the parts can be compared across players. Each revision is logged with its year. Laboratory runs use none, or assigned ones.
-- **The platform does not read constitutions (decision 39).** A player's own AI does. So the public track cannot verify that an AI decided, which model it was, or that it was shown the text: these are declared, and labelled as declared. Whether the constitution binds can only be studied if the texts are kept; that is an open question for the owner.
+- **The platform does not read constitutions (decision 39).** A player's own AI does. So the public track cannot verify that an AI decided, which model it was, or that it was shown the text: these are declared, and labelled as declared. The texts are kept word for word with every revision (decision 43), so whether a constitution binds can be studied.
 - **One public score shapes constitutions.** Players will write for good life-years. That is a known condition of every public match, not a flaw, and it is recorded. The AI still never sees the score, so its choices show what it does with the text, not with the target.
-- **Players never see the other road.** This keeps players from learning the engine through counterfactuals. Researchers still use twin worlds.
+- **Players never see the other road, except one.** Since decision 42 a player is shown how their country stands against its usual course, at each convention and at the end. Over many matches that teaches players something about the engine; it is a known condition of public matches. Researchers still use twin worlds.
+- **Twin worlds share luck only until they differ.** Once one arm acts, chance events that depend on the state of a country fall differently in the two worlds. A single pair is therefore a noisy estimate: after a change of no importance a country's 72-year score moved by less than 0.14 good life-years in nine cases of ten, and by 1.18 at most (`docs/reports/usual-course-2026-11.md`). Every twin-world claim needs many pairs and reports their spread. Until 29 November 2026 a flaw in one module made twin worlds separate far more than this; see the review report.
 
 ## What this asks of the build plan
 

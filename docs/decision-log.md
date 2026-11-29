@@ -44,6 +44,9 @@ One line per decision: what was decided and why. The design doc explains each in
 | 38 | 2026-11-28 | The AI governs alone: a match never stops to ask a player. All players may revise their constitutions at three fixed moments, the same for everyone. Replaces the key moments of #34. | The owner played the prototype and did not like being stopped. The AI's decisions are the research; people set the direction and correct it now and then, not every time. A shared schedule also keeps players comparable. |
 | 39 | 2026-11-28 | The platform hosts the world and the engine, and nothing else. Each player's own AI reads that player's constitution and sends the decisions. The platform never needs an AI of its own to read a constitution or a revision. | The owner: "We just host the world and the engine running the simulation. The AI takes decision." It is what the single gate already assumes. |
 | 40 | 2026-11-28 | The aim of the game is to make a better world: to improve on the state the world starts in. How that is measured, and when a player wins or loses, is open. | The owner's words. The score of #35 stays; what it is compared with is the open part. |
+| 41 | 2026-11-29 | A match is 48 years of government in four parts of twelve, and the years after the last decision count in the score. | The owner's yes to the proposal of 28 November. A shorter match is easier to follow; counting the years after keeps the long term in it. Built with 24 years after; that number is open. |
+| 42 | 2026-11-29 | Winning and losing: each country is compared with itself in the same world on its usual course (same seed, no policy changed by anyone). Below it, the country has lost. If the world ends below its usual course, everyone has lost. If the world ends above it, the country that gained most has won. Amends #36: players are shown this one comparison and no other road. | The owner's yes. Levels of the score rank starting points, and a country that pays for a shared good scores worse at home (`docs/reports/usual-course-2026-11.md`). |
+| 43 | 2026-11-29 | The platform keeps the text of every constitution and every revision for the research data. It never interprets them. | The owner's yes. Without the texts nobody can study whether a constitution binds. |
 
 ## Open
 
@@ -56,13 +59,14 @@ One line per decision: what was decided and why. The design doc explains each in
   - Remove the population-group level until a module uses it?
   - World fertility in the engine (1.70 in 2050, 1.41 in 2100) is below both published forecasts (UN 2.07 in 2054 and 1.84 in 2100; Global Burden of Disease 1.83 and 1.59). Decisions 30 and 31 asked for a middle course. Re-centre fertility between the two forecasts, or keep it?
   - Rename the log's democracy-threshold and war-end events so they mean what they say?
-- The game loop, for the owner (evidence in `docs/reports/usual-course-2026-11.md`):
-  - How long is a match: 100 years, about 50, or no limit? A shorter match is easier to follow, but it changes who looks good.
-  - What is "better" compared with: the starting year, or the same world on its usual course (same luck, no policy changed)? The second is fair between countries but shows one number from a twin world, which #36 rules out as written.
-  - Does the world's result count in winning, or only a player's own country? A country that pays for a shared good scores worse at home.
-  - Does the score count the years after the last decision, so that nobody gains by leaving a wreck?
-  - May the platform keep the text of each constitution and each revision for the research data? It would never interpret them.
-  - Are AIs told when the match ends?
+- The game loop as built (`docs/specs/game-loop.md`), for the owner:
+  - One match's winner is partly lucky: once a government acts, its country's luck separates from the usual course. Accept that and rank only over many worlds (proposed), call more gains level, or play every match in several worlds?
+  - One turn per four-year term, plus one after a war or a default starts at home. Keep, or a turn every year?
+  - 24 years after the last decision count. Right length? Do wars and emergency measures stay in force through them?
+  - Countries are ranked by good life-years gained, not by percent. Keep?
+  - At a convention a player sees the gain so far. Also the newspaper?
+  - The AI is not told when the match ends. Keep?
+- The turn protocol as built (`docs/specs/turn-protocol.md`), for the owner: slow match on GitHub or live server first; are the AI's own words required; may an AI read other governments' statements (built: no); may players change the client's instructions.
 - The look, for the owner: the globe page reads as generic. A style of the project's own needs references chosen by the owner, then a few studies of one moment of a match to choose from.
 - Flows between countries (trade, money, people) would make the globe come alive, and they are the same links the research needs. Make the world-links module the next piece of engine work?
 - From the newspaper draft (`docs/specs/newspaper.md`), for the owner: may a language model ever rewrite the paper; do AI governments receive it; its name.

@@ -49,6 +49,7 @@ Separately from its grade, every cited study has a status in `science/literature
 | [Policy language, version 0](policy-language.md) | 2 | Approved |
 | [Science modules, version 0](science-modules-v0.md) | 1 | Approved |
 | Evidence registry | 2 | Started without a spec: `science/literature.json` and its tests (2026-11-28); spec to follow |
-| Turn protocol | 4 | Not started |
+| [Turn protocol, version 0](turn-protocol.md) | 4 | Draft; local play built ahead of approval at the owner's request (2026-11-29) |
+| [Game loop](game-loop.md) | 4, 6 | Draft; built ahead of approval at the owner's request (2026-11-29) |
 | [Match newspaper](newspaper.md) | 6 | Draft; prototype built ahead of approval (2026-11-28) |
-| Live match screen | 6 | New direction, decision 37: a living globe; playable prototype in `broadcast/globe/`. The earlier sea-chart canvas is superseded |
+| Live match screen | 6 | Direction set by the owner on 29 November (project note "Design brief": a hall, country models drawn like a comic, a seal for each governing AI). Not in the repository yet. `broadcast/globe/` and `broadcast/replay/` are earlier prototypes |
