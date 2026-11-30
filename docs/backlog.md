@@ -46,6 +46,7 @@ Goal: every part has a spec, and the tools and data are ready.
   - [ ] One fixed environment for official matches (#75).
   - [ ] Live server: spec first, with accounts, deadlines and protection against abuse (#63).
   - [ ] Links between countries: spec first, with the trade and migration data it needs supplied by hand (#70).
+- [ ] Engine version 1, if the owner approves its design (`docs/specs/engine-v1-design.md`): first the yardstick, then trade and the spread of shocks, then the referee and its case bank.
 - [ ] For the design session: country level only (#61); the result page as a line with marks, a film and the paper (#64); the convention report shows the gain and the paper (#67); the seal carries the record's fingerprint (#82); replace the borrowed pictures before anything is public (#85).
 - [ ] For the research session: the claims ladder is adopted (#60) and there is no human baseline (#81), so `docs/research/validity.md` needs both; a permanent page per match and seasonal releases (#69); every constitution text is published (#68); explain the two tracks to the owner and ask again.
 - [ ] For the launch session: the name stays (#86); texts are published, so players must be told before they play and moderation and a privacy check come before a public launch (#68); hateful output is shown as neutral facts (#84); nothing public claims more than #60 allows.
