@@ -42,6 +42,7 @@ In his words:
 | Rendering | Realistic light, in the manner of Cities: Skylines II. Like the visualisation of a newly planned district: realistic, plainly not real, and detailed. Not bare boxes and cylinders | 45, 48 |
 | What it must not be | A monitoring dashboard: a satellite globe in the dark with glowing overlays. Nothing may go soft when zoomed in | 48 |
 | Light | Daylight; the light itself turns in a crisis | 49 |
+| Around the globe | Dark space, with no glowing lines, halos or overlays; the land in daylight | 101 |
 | One setting | The globe and the view of one country are the same place | 50 |
 | Events | Acted out on the map by figures, realistic and not childish. Understood from the animation alone | 51 |
 | A decision | Shown once: the governing AI's seal stamps the country, with one sentence | 52 |
@@ -126,7 +127,7 @@ The design system's themes are now `stone` and `slate`; they were `sand` and `in
 
 ## What comes next
 
-1. Studies for the owner: stills of the world in the new rendering, and a storyboard of war, protest, poverty and prosperity, in the reworked look. No build before he has seen them.
+1. Studies for the owner: stills of the world in the new rendering, and a storyboard of war, protest, poverty and prosperity, in the reworked look, as still pictures on one board (#101). No build before he has seen them.
 2. Rebuild the world and the events to decisions 48 to 52, from the design system, reading a match record (format `match-1`).
 3. The news article as a page a player can read.
 
