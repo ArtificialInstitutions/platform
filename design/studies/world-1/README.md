@@ -31,7 +31,7 @@ Each event has its own direction of movement and its own light, as the working a
 
 - Checked: every still was looked at by the design session; names of places and the drawing of borders, coasts, rivers and towns follow the sources below.
 - Not checked: how any of it moves; a real laptop or phone; whether people who have not seen the brief understand an event from the picture alone. That is the question for the owner.
-- Known limits: the Nile in Cairo reads as a pale band, not as water; the towns are built from repeated blocks; the people in the war's last frame read as lines more than as people; the land cover has only a few classes, so forests and fields are partly drawn by rule.
+- Known limits: the Nile in Cairo reads as a pale band, not as water; the towns are built from repeated blocks; the people in the war's last frame read as lines more than as people; the middle frames of poverty and prosperity differ little from the first; the land cover has only a few classes, so forests and fields are partly drawn by rule.
 
 ## Sources and licences
 
