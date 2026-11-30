@@ -7,8 +7,9 @@ The record of the game's look: what the owner decided, what was built, how far i
 - The house style is chosen: direction 5, "Seal" (`design/house-style/`).
 - Two prototypes exist: the hall with its globe, and Italy as a miniature model (`broadcast/hall/`, `broadcast/italy-model/`).
 - On 30 November the owner judged both. The style of the interface holds. The globe, the events, the country view and the way decisions are shown do not.
-- The owner's first step after that verdict: a design system, more elaborate than the house style, that he can use for everything (`design/system/`, decisions 54 to 57). It is built; the mark is not chosen.
-- Next: the owner chooses the mark; then studies for him (stills and a storyboard of four events) before anything is rebuilt.
+- The owner's first step after that verdict: a design system, more elaborate than the house style, that he can use for everything (`design/system/`, decisions 54 to 57). It is built in the earlier look: black, sand, acid yellow and a hexagon seal.
+- The same day the owner chose the logo: an emblem, Janus, with the motto Lex scripta, in slate and silver (`design/emblem/`, decisions 87 to 92). The design system is to be reworked around it.
+- Next: the rework of the design system; then studies for him (stills and a storyboard of four events) before anything is rebuilt.
 
 ## The owner's verdict of 30 November
 
@@ -27,8 +28,14 @@ In his words:
 | --- | --- | --- |
 | What the pictures are for | To entertain and to draw people into the game. The research is the main purpose. So: pleasant to watch first | 45 |
 | House style | Direction 5, "Seal", for everything | 44 |
-| Design system | One style in two volumes: quiet for research and reports, loud for the game and marketing. The ground follows the place: reading on sand, blocks over the world and marketing on ink | 54, 55, 56 |
-| The mark | Not fixed. The seal idea stays; five candidates are drawn | 57 |
+| Design system | One style in two volumes: quiet for research and reports, loud for the game and marketing. The ground follows the place. To be reworked around the emblem: colours from the emblem, hexagon out, components kept and restyled | 54, 55, 56, 92 |
+| The logo | An emblem with detail and the feeling of a science-fiction faction, not a simple sign, and without the letters "AI" | 87, 88 |
+| The emblem | Janus: one head with a human face looking back and a machine face looking ahead, joined by a gold ball. Motto: Lex scripta. Slate and silver, the ball in gold; a light version on pale stone | 90, 91 |
+| The old republics | The elections of Venice and Genoa are a hint in the emblem, not a picture: the gold ball, two silver ones, a ring of nine arcs | 89 |
+| Country level | The game is shown at country level. No city models | 61 |
+| A finished match | Told by the score as a line with marks, a short film on top, and the paper below | 64 |
+| At a convention | The player sees the gain so far and the paper of the last twelve years | 67 |
+| The seal of a match | Carries the fingerprint of its record | 82 |
 | The look of the world | A living globe seen from orbit, facing the future | 37 |
 | Rendering | Realistic light, in the manner of Cities: Skylines II. Like the visualisation of a newly planned district: realistic, plainly not real, and detailed. Not bare boxes and cylinders | 45, 48 |
 | What it must not be | A monitoring dashboard: a satellite globe in the dark with glowing overlays. Nothing may go soft when zoomed in | 48 |
@@ -44,10 +51,9 @@ In his words:
 
 The design session works on these until the owner says otherwise:
 
-- **Country level only.** No cities. The Italy city model is parked.
 - **One thing at a time.** One event, one decision, one sentence on screen.
 - **Words for decisions, pictures for consequences.** A policy is abstract; a war is not.
-- **Sand and daylight carry a scene; ink black and acid yellow are accents.** Dark with glowing lines is what makes a dashboard.
+- **Daylight carries a scene.** Dark with glowing lines is what makes a dashboard. The colours of the interface change with the rework of the design system (#92).
 - **Each event has its own direction of movement,** so the four can be told apart at a glance: war goes across a border, a protest gathers and swells, poverty sinks and empties, prosperity rises and lights up.
 
 ## Still in force from 29 November
@@ -79,9 +85,12 @@ What the engine has today: a civil war per country, a war between two countries 
 | Seal stamps scattered on the map, then icons over cities (46) | "Too many symbols" |
 | A realistic Earth from satellite pictures (47) | Soft when zoomed; reads as a monitoring dashboard |
 | A glass case in a bright room for the country | A different place from the hall |
+| Five hexagon marks built on the letters AI | "Now everything is AI"; the letters are "over inflated" |
+| Simple marks without letters: a split seal, a half-built portico, a power sign, a meander, a black box; then marks made of balls and pillars | "I don't like any of them" |
 
 ## What exists
 
+- **The emblem**: `design/emblem/`. Seventeen files (the seal, the head alone, a plainer head for small sizes, the head beside the name; in silver and gold, slate and gold, and one ink) and the code that draws them. Three emblems were drawn for the owner to choose from; the other two are on the design canvas in Claude.
 - **The design system**: `design/system/`. Colours in two themes with measured contrast, 24 type styles, 20 components, a brand book of fourteen chapters, fourteen icons, the typefaces, five candidates for the mark. The same system is in Claude for the owner to build from.
 - **House style 5**, the choice it grew from, with the five directions as drawn: `design/house-style/`.
 - **The hall**: `broadcast/hall/`. A realistic Earth in a dark hall, the menu in orbit, Watch mode over 48 years. Kept as a record.
@@ -111,17 +120,15 @@ Not yet looked at: how any of them show poverty and prosperity for a whole count
 
 ## What comes next
 
-1. The owner chooses the mark. It is then set in the design system in one place.
+1. Rework the design system around the emblem (#92): colours from the emblem, hexagon out, the Lockup and the Seal redrawn, the components restyled. In Claude and in `design/system/`.
 2. Studies for the owner: stills of the world in the new rendering, and a storyboard of war, protest, poverty and prosperity. No build before he has seen them.
 3. Rebuild the world and the events to decisions 48 to 52, from the design system, reading a `match-0` record.
 4. The news article as a page a player can read.
 
 ## Open, for the owner
 
-- The mark: which of the five candidates, or what to mix (`design/system/marks/candidates.png`).
-- Cities: confirm that the game is shown at country level and the city model is dropped.
+- The reworked design system, when it is drawn: what stays of the two volumes and of the ground by place, and what the stamp looks like without the hexagon.
 - How realistic the figures are (51): to be settled on the studies.
 - The hall's menu must give "a nice overview of the options". What the options are is not written down yet.
-- From the proposal note: what tells the story of a finished match (a line with marks, a film, the paper), what the report at each convention shows, whether the seal carries the record's fingerprint, a permanent address per match.
 - Whether mountains at 3.5 times real height are right.
 - Two licence points in the prototypes' READMEs: ESA's GlobCover map limits commercial use, and the NASA pictures were taken from other people's packages.
