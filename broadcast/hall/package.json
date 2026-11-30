@@ -1,0 +1,15 @@
+{
+  "name": "hall",
+  "private": true,
+  "description": "Prototype of the hall: the menu, the globe and Watch mode",
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --minify --format=iife --outfile=app.js"
+  },
+  "dependencies": {
+    "d3-geo": "^3.1.2",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}
