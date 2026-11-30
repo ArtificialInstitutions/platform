@@ -105,25 +105,25 @@ One line per decision: what was decided and why. The design doc explains each in
 | 99 | 2026-11-30 | Which schools of thought the templates of #95 cover, and on what research their labels rest, is for the research session to work out and propose, rigorously. | The owner: "Do what you think best... be rigorous and scientific." |
 | 100 | 2026-11-30 | The reworked design system stands as drawn: two volumes, pale stone for the quiet one and slate for the loud one; the ground follows the place as in #56, stone where it said sand and slate where it said ink; the seal that stamps a decision (#52) and a finished match (#82) is round, with the emblem's broken ring of nine arcs; one gold thing per view; each strong colour has one job: gold for what is decided, crimson for war and loss, lagoon green for prosperity and gain, ember for unrest and crisis. Settles what #92 left open of #55 and #56. | The owner, in the design chat, chose all five points as drawn over keeping the interface to slate, silver and gold alone. Crimson and lagoon green stay signal colours; they are not colours of the emblem (#91). |
 | 101 | 2026-11-30 | Seen from orbit, the globe sits in dark space, with no glowing lines, halos or overlays; the land itself is in daylight. The first studies of the world and of the four events (war, protest, poverty, prosperity) are still pictures on one board, before anything is built. Keeps #48 and #49: what made the dashboard look was the glow laid over the dark, not the dark of space itself. | The owner, in the design chat, chose dark space without glow over a blue sky, a pale stone ground and a choice among three; and still pictures over a working 3D prototype. |
+| 102 | 2026-11-30 | The input gate never guesses. An instruction it does not recognise exactly is sent back to the AI with a hint. Approves the change to the policy-language spec made in the review of 28 November. | Before, it guessed and sometimes did the opposite of what was asked. |
+| 103 | 2026-11-30 | Data built from V-Dem is published under V-Dem's share-alike licence. The IMF is asked for permission later, or its series are replaced, before the project earns money. | V-Dem is the standard source on democracy; its condition is on sharing, not on use. |
+| 104 | 2026-11-30 | Prosperity and poverty events keep the lines built in record format `match-1` (`docs/specs/game-loop.md`). | Three to four such events per country in 48 years in test worlds. |
+| 105 | 2026-11-30 | A government hears what every other government in the match publicly did and said, neighbours first, at most twelve, each statement cut to 400 characters. | Confirms the version built for decision 65. |
+| 106 | 2026-11-30 | The owner pays for the live server at first. The launch session plans how the project pays for itself. | About 17 to 36 euros a month before tax, plus a domain name; nothing is spent before the server's spec is approved. |
 
 ## Open
 
 Answered on the owner's decision desk on 30 November 2026: decisions 58 to 86. Still open:
 
-- For the owner, asked again in plainer words on the desk:
-  - The input gate. When an AI writes an instruction the engine does not recognise exactly, the engine now sends it back with a hint instead of guessing what was meant. Before, it guessed and sometimes did the opposite. Built and merged; it changes an approved spec, so it needs a yes.
-  - Data built from V-Dem. The project may use V-Dem. The condition is on sharing: data we publish that is built from it must carry the same open licence and credit it. IMF series need the IMF's permission if the project ever earns money; ask, or replace them.
 - How often an AI decides. The owner wants to try once a term and once a year before deciding: more decisions give more research data, fewer are easier to follow. Both must be playable.
-- The live server (#63): what it costs and who pays. A first estimate is in `docs/specs/turn-protocol.md`; a spec with accounts, deadlines and protection against abuse comes before any code.
+- The live server (#63): a spec with accounts, deadlines and protection against abuse comes before any code; the owner pays at first (#106).
 - Following from the answers, proposals to confirm when they are built:
-  - Which lines make a prosperity or a poverty event (#62). Built as proposed in `docs/specs/game-loop.md`: income per person at 1.5, 2, 3 and 4 times its 2025 level, or 10%, 20%, 30% below its peak; extreme poverty halved, or half as high again as its low.
-  - Whose public words and acts a government is shown (#65). Built: every other government in the match, neighbours first, at most twelve. Not yet tested: whether a real model obeys an order hidden in another government's statement.
   - How texts are moderated, and the privacy check, before constitution texts are public (#68).
 - From the design session (`design/design-brief.md`):
   - How realistic the figures of #51 are: to be settled on studies before anything is rebuilt.
   - What the options are that the hall's menu must give an overview of (#48).
 - The design of engine version 1 (`docs/specs/engine-v1-design.md`): approve it as the plan, or change its order. Its own open questions: who pays the referee's language models in public matches and which makers; who reviews one ruling in ten; who finds ten experts for the blind test; whether the frozen forecasts are published before or after the first public season.
 - Later versions of the policy language: the 2025 levels of each policy; a panel of three models to translate ideas; whether a new idea may ever do better than its reference class.
-- The newspaper's name. The prototype's masthead says "The Record".
+- The newspaper's name. The owner wants a name from history, for example the reports of Venice's ambassadors to the Senate (Relazioni). Options on the desk.
 - From the research session (`docs/research/`):
   - Templates by school of thought (#95, #99): the research session reads the Manifesto Project's scheme and licence and proposes the schools and the basis of their labels. The words used on any page that shows a template's results are agreed with the launch session first. The engine's principle of neutrality applies: every template covers the same points at similar length, none is the default, the order is drawn by lot.
