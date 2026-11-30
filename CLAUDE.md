@@ -22,17 +22,30 @@ Artificial Institutions is a game and research project: players write a constitu
 
 ## Several sessions at once
 
-More than one Claude session works on this repository at the same time: one on the engine and the game's rules, one on the design. Each reads this file. To stay out of each other's way:
+Four Claude sessions work on this repository at the same time. Each reads this file.
+
+| Session | Its side of the project | Its folders | Its note in the Claude project |
+| --- | --- | --- | --- |
+| Main | The engine and the game's rules. It also oversees the whole project and coordinates the others | `engine/`, `science/`, `client/`, `docs/specs/`, `docs/reports/` | `claude/engine-v0-status.md` |
+| Design | What the game looks like | `broadcast/`, `design/` | `claude/design-brief.md` |
+| Research | The data a match produces for research: what is kept, how it is described and archived, the studies run on it, and the checking of every source the engine cites | `research/`, `docs/research/`, `docs/data/`, `science/literature.json` | `claude/research-status.md` |
+| Launch | Going live and bringing people in: who it is for, what is said in public, the site's words, the community, how the project pays for itself | `launch/` | `claude/launch-status.md` |
+
+To stay out of each other's way:
 
 - **Start every task from `main`.** Fetch, then branch from `origin/main`. Do not build on another session's unmerged branch unless the owner asks.
 - **One branch per task, one session per branch.** Never push to a branch another session opened.
-- **Lanes.** The engine session owns `engine/`, `science/`, `client/`, `docs/specs/`, `docs/reports/` and `docs/research/`. The design session owns `broadcast/` and `design/`. A change outside your lane goes in its own pull request and says why.
-- **The match record is the only thing the lanes share.** Screens read a match record (`docs/specs/game-loop.md`; `python3 engine/scripts/play_match.py` writes one) and nothing else from the engine. If a screen needs something the record does not hold, ask for it in `docs/backlog.md`; do not work it out in the page. If the engine changes the record, it changes the record's format name and says so in the pull request.
+- **Stay in your folders.** A change outside them goes in its own pull request and says why. If you need something from another session's side, ask for it in `docs/backlog.md`; do not build it yourself.
+- **The match record is what the engine gives everyone else.** Screens, studies and public pages read a match record (`docs/specs/game-loop.md`; `python3 engine/scripts/play_match.py` writes one) and nothing else from the engine. If the engine changes the record, it changes the record's format name and says so in the pull request.
+- **What is said in public follows the research.** Nothing public claims more than `docs/research/validity.md` allows, and nothing public promises what is not built.
 - **Shared files** (`docs/decision-log.md`, `docs/backlog.md`, `README.md`, this file): add lines, do not rewrite another session's. Take a decision's number from `main` when you open the pull request; if two pull requests took the same number, the later one renumbers.
 - **Every decision the owner makes goes in the decision log**, whichever chat it was made in.
-- **Small pull requests, merged often.** A stack of unmerged pull requests leaves the other session working on an old world.
-- **Every file brought in from outside** (maps, textures, models, fonts, sounds) is listed with its source and licence in a README beside it.
-- **Hand-over.** Each session keeps one status note in the Claude project and reads the other's before it starts: `claude/engine-v0-status.md` for the engine, `claude/design-brief.md` for the design. The repository is the record; the notes point to it.
+- **A question for the owner** goes in the "Open" list of the decision log, in your pull request, with the options and the one you propose. The main session puts it on the owner's decision desk (a private page of the owner) and writes the answers back into the log.
+- **Small pull requests, merged often.** A stack of unmerged pull requests leaves the other sessions working on an old world.
+- **Every file brought in from outside** (maps, textures, models, fonts, sounds, data) is listed with its source and licence in a README beside it.
+- **Hand-over.** Keep your note in the Claude project current and read the others' before you start. The repository is the record; the notes point to it.
+
+The main session, as coordinator: reads every pull request for what it means to the other sides; keeps the decision log and the backlog free of contradictions; tells the owner, when asked, what changed and what is waiting. It does not decide for the owner and does not do the other sessions' work.
 
 ## Engine principles (non-negotiable)
 
