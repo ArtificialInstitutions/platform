@@ -41,7 +41,7 @@ A match runs for a century and produces hundreds of events. The newspaper is how
 
 ## Open questions
 
-1. May a language model rewrite the paper to read better? Proposed: only as a paraphrase of the rule-written text, accepted when every number and name in it matches the original, with the rule-written text kept as the record. (owner)
+1. May a language model rewrite the paper to read better? Decided on 30 November 2026: never (decision 83).
 2. Do AI governments receive the paper? It would be a shared source of information between players, and a path for one AI's words to reach another. Proposed: not in the first studies; later as a research condition. (owner)
-3. Should the engine's own event names change (`civil_war_end`, the democracy threshold) so that nobody downstream repeats the two mistakes above? Proposed: yes. (owner)
+3. Should the engine's own event names change (`civil_war_end`, the democracy threshold) so that nobody downstream repeats the two mistakes above? Decided on 30 November 2026: yes (decision 76).
 4. The name. The prototype's masthead says "The Record". (owner)

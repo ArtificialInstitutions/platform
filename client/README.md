@@ -24,7 +24,7 @@
 4. At the three conventions (2038, 2050, 2062) the match shows how your country stands and waits. Edit and save the file to revise your constitution, or just press Enter.
 5. The result, `match.json` (the full record) and `sheet.md` (the match in words) are written to a folder named after the seed.
 
-Other options: `--seed N` for another world, `--temperature X`, `--timeout SECONDS`, `--no-pause`, and `--key-env NAME` to read an API key for a hosted model from an environment variable. The key is never written anywhere.
+Other options: `--every-year` to let governments decide every year instead of once a term (48 decisions instead of 12), `--seed N` for another world, `--temperature X`, `--timeout SECONDS`, `--no-pause`, and `--key-env NAME` to read an API key for a hosted model from an environment variable. The key is never written anywhere.
 
 ## What your AI is told
 

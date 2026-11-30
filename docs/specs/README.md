@@ -28,7 +28,7 @@ The real data it must reproduce, and the pass criteria.
 What still needs a decision, and who decides.
 ```
 
-## Evidence grades (proposed 2026-11-28, awaiting approval)
+## Evidence grades (approved by the owner on 2026-11-30, decision 74)
 
 The four grades were never defined, so the same evidence could be graded two ways. Proposed rule: the grade is about the number the engine uses, in the engine's unit, not about whether an effect exists.
 

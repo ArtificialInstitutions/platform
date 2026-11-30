@@ -61,41 +61,54 @@ One line per decision: what was decided and why. The design doc explains each in
 | 55 | 2026-11-30 | The style has two volumes: quiet for research and reports, loud for the game and for marketing. | The owner chose "two volumes" over one calm style or one loud style. A research institute and a game about power need different loudness from the same colours and typefaces. |
 | 56 | 2026-11-30 | The ground follows the place. Which ground goes where is the design session's proposal: reading (reports, the newspaper, the archive, writing a constitution) on sand; blocks over the world, and marketing, on ink; the world itself in daylight (#49). | The owner chose "both, by place" and left the places to the design session. Dark screens with glowing accents were what made the hall look like a monitoring dashboard (#48). |
 | 57 | 2026-11-30 | The mark is not fixed. The seal idea stays; bolder alternatives are drawn before one is chosen. Five candidates exist (`design/system/marks/`). | The owner chose "explore beyond it" over refining or keeping the first drawing. |
+| 58 | 2026-11-30 | The main chat merges routine pull requests of the other chats and tells the owner. Routine means: inside that chat's own folders, tests pass, and no new decision of the owner in it. Anything else waits for the owner. | With four chats, every merge waiting for the owner would make the owner the queue. |
+| 59 | 2026-11-30 | Luck is accepted inside one match. A constitution, a model or a government is ranked only over many worlds. | Once a government acts, its country's luck separates from its usual course (`docs/reports/usual-course-2026-11.md`). A match stays one story; a rank needs many. |
+| 60 | 2026-11-30 | The claims ladder is adopted: what an AI did; what happened in this engine; what holds across versions of the engine; never the real world. | The owner: "We just note what happened. This has been decided under these conditions and this has brought to this condition. All related to this context." |
+| 61 | 2026-11-30 | The game is shown at country level. No city models. | The owner doubted the need to zoom into cities; the engine has no data inside a country. |
+| 62 | 2026-11-30 | Prosperity and poverty become events when a country's figures cross a line. Protest becomes an event only when the engine has a model for it, with sources. | The owner wants them acted out on the map (#51). An event must be true to what the engine measures. |
+| 63 | 2026-11-30 | Players' AIs first reach a match through a live server: a match in an evening. The slow match on GitHub is not built first. | The owner chose the version that feels like a game. Cost: see the open list. |
+| 64 | 2026-11-30 | A finished match is told by the score as a line with marks, a short film on top, and the paper below. | The design chat's proposal. The film and the marks are chosen by rule from the largest events. |
+| 65 | 2026-11-30 | A government sees what other governments publicly say and do. What is secret stays out. | The owner: "It has to simulate the real world. In the real world other countries can also see what other countries publicly do." Their words reach an AI as data, never as instructions. |
+| 66 | 2026-11-30 | An AI's reasons in its own words are kept when given and are not required. | They are the richest research data and the sentence under the seal (#52). Requiring them would cost small local models their turns. |
+| 67 | 2026-11-30 | At a convention a player sees the gain so far, for their country and the world, and the paper of the last twelve years. | It is the only moment a player can correct the course, so they must see what the AI did with the text. |
+| 68 | 2026-11-30 | Constitution texts and their revisions are always published. Players are told before they play. | The whole record is open, so whether a constitution binds can be studied on every match. It needs moderation, and a check against privacy law before a public launch. |
+| 69 | 2026-11-30 | Every match gets a permanent page. The whole archive is released each season to a research repository that gives a permanent identifier. | A result that can be cited and checked years later. |
+| 70 | 2026-11-30 | Links between countries (trade, money, people) are to be built. | The owner: "We need to build this." Countries are islands today, which the research and the map both suffer from. |
+| 71 | 2026-11-30 | 24 years count after the last decision, and everything in force stays in force, wars and emergency measures included. | Long enough for schooling and debt to show. A government leaves what it left. |
+| 72 | 2026-11-30 | New ideas get both remedies against mining: smaller effects than known policies, and a fixed number of draws per category and country. | An AI that keeps rewording an idea would otherwise find winners by luck. |
+| 73 | 2026-11-30 | Fertility keeps its long-run level (#30). The pace of decline is fitted again to the record of 1950 to 2023. | The engine falls faster than both published forecasts on the way to a level the owner already chose. |
+| 74 | 2026-11-30 | The definition of the four evidence grades in `docs/specs/README.md` is approved. | The grade is about the number the engine uses; a number without a written derivation is a design choice. |
+| 75 | 2026-11-30 | Official matches and their replays run in one fixed environment. | "Anyone can check this match" is true only on the same kind of processor and the same software versions. |
+| 76 | 2026-11-30 | The two misleading event names are renamed: a war that only falls below 1,000 deaths a year does not "end", and a line on an index is not a "democracy threshold". | Screens and papers repeat the log's words. |
+| 77 | 2026-11-30 | The population-group level is removed from the engine until a module uses it. | Unused parts hide mistakes. |
+| 78 | 2026-11-30 | The AI is not told how long a match lasts or when it ends. | No last-turn behaviour; real governments do not know their end either. |
+| 79 | 2026-11-30 | The instructions a player's AI gets from the client are always fixed. Players write the constitution, not the instructions. | Matches stay comparable. On a player's own machine this cannot be verified; the record says what was declared. |
+| 80 | 2026-11-30 | Countries are ranked by good life-years gained, not by percent. | A good year of life counts the same in every country. |
+| 81 | 2026-11-30 | No human baseline. | The owner chose not to have people play the same situations. The research cannot then say how AI governments differ from human ones. |
+| 82 | 2026-11-30 | The seal of a finished match carries the fingerprint of its record. | The seal then proves that a page shows the match that was played. |
+| 83 | 2026-11-30 | The newspaper is never rewritten by a language model. | Every number in it stays traceable to the log. |
+| 84 | 2026-11-30 | The public feed shows hateful things an AI writes or does as neutral facts. The AI's own wording is kept only in the research archive. | Research needs the exact words; the public feed does not. |
+| 85 | 2026-11-30 | The borrowed pictures in the prototypes are replaced before anything is public. | One depends on a map that needs approval for commercial use; others came from other people's packages. |
+| 86 | 2026-11-30 | The name stays Artificial Institutions. | The owner's choice. |
 
 ## Open
 
-- The game's name.
-- From the review of 28 November (`docs/reports/review-2026-11.md`), for the owner:
-  - Approve the interpreter's new rule: it never guesses a direction or a size; a loosely named policy or an idea that restates a known block is refused with a pointer. This changes the approved policy-language spec.
-  - New ideas can be mined for gains. Shrink their spread, limit the draws per category and country, or both (recommended)?
-  - Approve the definition of the four evidence grades in `docs/specs/README.md`, and whether effect sizes without a written derivation become "design choice".
-  - Official matches and replays run in one pinned environment, so "exactly replayable" is true where it is promised?
-  - Remove the population-group level until a module uses it?
-  - World fertility in the engine (1.70 in 2050, 1.41 in 2100) is below both published forecasts (UN 2.07 in 2054 and 1.84 in 2100; Global Burden of Disease 1.83 and 1.59). Decisions 30 and 31 asked for a middle course. Re-centre fertility between the two forecasts, or keep it?
-  - Rename the log's democracy-threshold and war-end events so they mean what they say?
-- The game loop as built (`docs/specs/game-loop.md`), for the owner:
-  - One match's winner is partly lucky: once a government acts, its country's luck separates from the usual course. Accept that and rank only over many worlds (proposed), call more gains level, or play every match in several worlds?
-  - One turn per four-year term, plus one after a war or a default starts at home. Keep, or a turn every year?
-  - 24 years after the last decision count. Right length? Do wars and emergency measures stay in force through them?
-  - Countries are ranked by good life-years gained, not by percent. Keep?
-  - At a convention a player sees the gain so far. Also the newspaper?
-  - The AI is not told when the match ends. Keep?
-- The turn protocol as built (`docs/specs/turn-protocol.md`), for the owner: slow match on GitHub or live server first; are the AI's own words required; may an AI read other governments' statements (built: no); may players change the client's instructions.
-- The look, for the owner: the globe page reads as generic. A style of the project's own needs references chosen by the owner, then a few studies of one moment of a match to choose from.
-- Flows between countries (trade, money, people) would make the globe come alive, and they are the same links the research needs. Make the world-links module the next piece of engine work?
-- From the newspaper draft (`docs/specs/newspaper.md`), for the owner: may a language model ever rewrite the paper; do AI governments receive it; its name.
-- From the research design (`docs/research/validity.md`), for the owner:
-  - Adopt the claims ladder: behaviour; outcome in this engine; outcome robust to the engine; never the real world.
-  - Run research in two tracks, laboratory and public, starting with fixed situations.
-  - May one AI read what another AI wrote (statements, ideas)? It is a research feature and the path for prompt injection between players.
-  - Add a human baseline?
-- Data licences, for when the code and data open (#19): V-Dem is CC BY-SA 4.0, so data built from it (the panel, the parameter library) must be shared under the same licence; IMF data need the IMF's permission for commercial reuse. See `docs/data/sources.md`.
-- The public feed: show hateful AI actions as neutral facts, with the AI's own wording only in the research archive?
-- The look, from the design session (`design/design-brief.md`), for the owner:
-  - The mark: which of five candidates (`design/system/marks/candidates.png`)? A Stencil, the first mark redrawn. B Block, a solid seal with the letters cut out: the strongest when small. C Portico, the hexagon read as a building: clear, but close to the common sign for a bank. D Split, a seal in two halves that do not line up: the two volumes in one sign. E Ceremonial, a fine seal with 48 marks, one per year: needs a simpler partner when small. Proposed: B as the everyday mark, with E kept as the large seal for covers and results.
-  - Which ground goes where (#56) is a proposal: confirm the table in `design/system/brand-book/02-two-volumes.md`, or change it.
-  - Cities: the owner doubts the game needs to zoom into them ("the game is at the country level"). The design session works at country level and has parked the Italy city model. Confirm, or keep cities for the films?
-  - How realistic the figures of #51 are: to be settled on studies (stills and a storyboard of war, protest, poverty and prosperity) before anything is rebuilt.
+Answered on the owner's decision desk on 30 November 2026: decisions 58 to 86. Still open:
+
+- For the owner, asked again in plainer words on the desk:
+  - The input gate. When an AI writes an instruction the engine does not recognise exactly, the engine now sends it back with a hint instead of guessing what was meant. Before, it guessed and sometimes did the opposite. Built and merged; it changes an approved spec, so it needs a yes.
+  - Data built from V-Dem. The project may use V-Dem. The condition is on sharing: data we publish that is built from it must carry the same open licence and credit it. IMF series need the IMF's permission if the project ever earns money; ask, or replace them.
+- How often an AI decides. The owner wants to try once a term and once a year before deciding: more decisions give more research data, fewer are easier to follow. Both must be playable.
+- Two research tracks, laboratory and public. The owner asked for an explanation first; the research chat explains and asks again.
+- The live server (#63): what it costs and who pays. A first estimate is in `docs/specs/turn-protocol.md`; a spec with accounts, deadlines and protection against abuse comes before any code.
+- Following from the answers, proposals to confirm when they are built:
+  - Which lines make a prosperity or a poverty event (#62).
+  - Whose public words and acts a government is shown (#65): proposed, its neighbours and any government that acts towards it, and the paper's front page.
+  - How texts are moderated, and the privacy check, before constitution texts are public (#68).
+- From the design session (`design/design-brief.md`):
+  - The mark: which of five candidates (`design/system/marks/candidates.png`)? Proposed by the design session: B as the everyday mark, with E kept as the large seal for covers and results.
+  - Which ground goes where (#56): confirm the table in `design/system/brand-book/02-two-volumes.md`, or change it.
+  - How realistic the figures of #51 are: to be settled on studies before anything is rebuilt.
   - What the options are that the hall's menu must give an overview of (#48).
-  - What tells the story of a finished match (a line with marks, a film, the paper); what the report at each convention shows; whether the seal carries the record's fingerprint; a permanent address per match.
-  - Licences in the prototypes: one picture depends on ESA's GlobCover map, which needs ESA's approval for commercial use, and the NASA pictures were taken from other people's packages (`broadcast/hall/README.md`). Replace them before anything is public?
+- Later versions of the policy language: the 2025 levels of each policy; a panel of three models to translate ideas; whether a new idea may ever do better than its reference class.
+- The newspaper's name. The prototype's masthead says "The Record".

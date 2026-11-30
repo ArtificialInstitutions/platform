@@ -54,12 +54,21 @@ Not tested: any real model. The first match with one is the next step, on the ow
 
 A `join.txt` and one pasted line to claim a seat; seats as leases; sign-in; deadlines; the two transports of the draft (a slow match on GitHub alone, a live match on a small server).
 
+## Decided on 30 November 2026
+
+- Players' AIs first reach a match through a live server; the slow match on GitHub is not built first (decision 63).
+- An AI's own words are kept when given and are not required (66).
+- A government sees what other governments publicly say and do (65). Version 0 did not pass them on; the next version does, as data.
+- The client's instructions are always fixed (79).
+- Constitution texts are always published, and players are told before they play (68).
+
+## What a live server costs (first estimate, 30 November 2026)
+
+The server runs the world, not the AIs: each player's own machine runs their model. One match of 72 years with its usual course takes about five seconds of one processor core, so a small rented server is enough for thousands of matches a day. At one common European provider a server with 2 processor cores and 4 GB of memory costs 17 to 20 euros a month before tax, and one with 4 cores and 8 GB costs 30 to 36 (Hetzner's price page, read on 30 November 2026). A domain name is extra. The larger costs are not rent: accounts, protection against abuse, and moderation of published texts. A league in which the project itself runs models would add the price of those models' calls: about 100 calls of some 5,000 tokens per match with eight seats and one turn a term.
+
 ## Open questions (owner decides)
 
-1. Slow match on GitHub first, live server first, or both?
-2. The AI's own words: required, optional or forbidden? Built: kept when they come. They are the richest data and the easiest to fake.
-3. May an AI read other governments' statements? Built: no.
-4. Deadlines for a turn, live and slow.
-5. One seat per account, or several?
-6. The reference instructions are part of the instrument. Should players be free to change them? Built: fixed text, version recorded.
-7. Models with a small context window cut the question short without saying so. The client warns when the server reports far fewer tokens read than were sent. Should such a turn be refused?
+1. Deadlines for a turn on the live server.
+2. One seat per account, or several?
+3. Whose public words and acts a government is shown. Proposed: its neighbours and any government that acts towards it, and the paper's front page.
+4. Models with a small context window cut the question short without saying so. The client warns when the server reports far fewer tokens read than were sent. Should such a turn be refused?

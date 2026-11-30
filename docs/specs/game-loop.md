@@ -1,6 +1,6 @@
 # Game loop
 
-Status: draft, built as drafted at the owner's request · Date: 2026-11-29 · Workstreams: 4, 6
+Status: on `main`; rules decided by the owner (decisions 38 to 43, 59, 67, 71, 78, 80), one question open · Date: 2026-11-30 · Workstreams: 4, 6
 
 Code: `engine/src/world_engine/match.py`, played by `engine/scripts/play_match.py`. The owner answered the open questions of 28 November and asked for it to be built; this spec and its open questions are approved or changed with the pull request.
 
@@ -58,12 +58,16 @@ A rule set has no history to reproduce. What is tested (`engine/tests/test_match
 
 Not tested: a match with a real AI. None has been played.
 
+## Decided on 30 November 2026
+
+The owner answered the open questions of this spec on the decision desk:
+
+- Luck is accepted inside one match; anything is ranked only over many worlds (decision 59). Gains under 0.15 stay "level".
+- 24 years count after the last decision, and everything in force stays in force (71).
+- Countries are ranked by good life-years gained (80).
+- At a convention a player sees the gain so far and the paper of the last twelve years (67). The record holds the gain; the paper is still to be added to it.
+- The AI is not told when the match ends (78).
+
 ## Open questions (owner decides)
 
-1. **Luck in the verdict.** One match's winner is partly lucky. Options: (a) accept it, as in history, and never rank on one match; (b) call more gains level, for instance under 0.34, which luck alone stays below in 95% of cases; (c) play every match in several worlds at once, which multiplies each player's AI calls; (d) a league table that only counts governments played in many worlds. Proposed: (a) with (d).
-2. **One turn per term, plus the extra turn.** Twelve decisions are easy to follow and cheap for a model on a laptop. A turn every year would be 48. Keep it?
-3. **24 years after.** Long enough for schooling and debt to show, short of the years where the engine drifts from published forecasts. Right length?
-4. **In the years after**, wars and emergency measures stay in force like any other policy. Keep, or end them?
-5. **Absolute gain.** Countries are ranked by good life-years gained, not by percent. A poorer country has more room to gain. Keep?
-6. **What a player sees at a convention.** Built: the gain so far for their country and the world. Also the newspaper?
-7. **Not telling the AI when the match ends.** Built so, to avoid last-turn behaviour. It could also be an experimental arm.
+1. **How often an AI decides.** Built: once a term, plus the extra turn. The owner wants to try once a term and once a year before deciding: a turn every year gives four times the decisions for research and four times as much to follow. `Rules.turn_years` makes both playable.

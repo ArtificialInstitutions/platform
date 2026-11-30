@@ -4,7 +4,7 @@
 - A match is 48 years in four parts of twelve. Between the parts, at three moments that are the same for
   everyone, each player may revise their constitution.
 - A government decides at the start of every four-year term, and once more the year after a war or a default
-  starts at home.
+  starts at home. The owner wants to try a turn every year as well (Rules.turn_years = 1) before deciding.
 - After the last decision the world runs on for 24 years with every policy left as it stood. Those years count.
 - The score is good life-years: life expectancy times life satisfaction from 0 to 1, averaged over all 72 years.
 - Each country is compared with itself in the same world on its usual course: same seed, same luck, no policy
@@ -32,7 +32,7 @@ import numpy as np
 from . import briefing, newspaper
 from .build import FIRST_YEAR, build_engine, build_world
 from .data import PROTOTYPE
-from .world import TERM_YEARS, VersionMismatch, platform_fingerprint
+from .world import VersionMismatch, platform_fingerprint
 
 FORMAT = "match-0"
 KEEP = frozenset({"decision", "policy_change", "conflict", "shock", "threshold", "warning"})
@@ -44,6 +44,7 @@ MAX_RAW = 20_000  # characters of an AI's own words kept per turn
 @dataclass(frozen=True)
 class Rules:
     years: int = 48               # the years in which governments decide
+    turn_years: int = 4           # a government decides every this many years: 4 is once a term, 1 is every year
     part: int = 12                # constitutions may be revised between parts
     after: int = 24               # years the world runs on after the last decision; they count in the score
     emergency_turns: bool = True  # an extra turn the year after a war or a default starts at home
@@ -210,7 +211,7 @@ def play(seats: Sequence[Seat], seed: int = 2026, rules: Rules = Rules(), engine
     for t in range(total):
         year = w.year
         sent = []
-        shocks = w.log.in_year(year - 1) if t % TERM_YEARS and rules.emergency_turns else []
+        shocks = w.log.in_year(year - 1) if t % rules.turn_years and rules.emergency_turns else []
         if t < rules.years:
             if year in rules.conventions:
                 stand = _standing(g[:t], ug[:t], up[:t], idx, rules)
@@ -229,7 +230,7 @@ def play(seats: Sequence[Seat], seed: int = 2026, rules: Rules = Rules(), engine
             for s in seats:
                 c = s.country
                 why = emergencies(shocks, c)
-                if t % TERM_YEARS and not why:
+                if t % rules.turn_years and not why:
                     continue
                 b = briefing.build(w, c, names, blocks, before.get(c), since.get(c), receipts.get(c))
                 try:
