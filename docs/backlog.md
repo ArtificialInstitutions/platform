@@ -36,8 +36,10 @@ Goal: every part has a spec, and the tools and data are ready.
 - [x] Turn protocol, version 0, local play: the briefing and a client for a model on the player's machine (`docs/specs/turn-protocol.md`, `client/`). Tested against a stand-in server only. (4)
 - [ ] First match with a real model, on the owner's machine (`client/README.md`). Keep the record. (4)
 - [ ] From the owner's answers of 30 November (decisions 58 to 86), for the main session, in this order:
-  - [ ] Prosperity and poverty as events (#62), the two event names renamed (#76), other governments' public words and acts in the briefing (#65), the paper of each part in the match record (#67). One new format of the record.
-  - [ ] Both cadences playable: a turn a term or a turn a year, for the owner to try.
+  - [x] Prosperity and poverty as events (#62), the two event names renamed (#76), other governments' public words and acts in the briefing (#65): record format `match-1` (`docs/specs/game-loop.md`).
+  - [ ] The paper of each part in the match record (#67).
+  - [ ] Test with real models whether an order hidden in another government's statement is obeyed (#65). With the research session.
+  - [x] Both cadences playable: a turn a term or a turn a year, for the owner to try (`play_match.py --every-year`).
   - [ ] The same government in many worlds: a runner and a table (#59).
   - [ ] Remedies against mining new ideas (#72). Remove the population-group level (#77).
   - [ ] Fit the pace of fertility decline to the record of 1950 to 2023 and re-run the reports (#73).

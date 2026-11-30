@@ -34,7 +34,7 @@ from .build import FIRST_YEAR, build_engine, build_world
 from .data import PROTOTYPE
 from .world import VersionMismatch, platform_fingerprint
 
-FORMAT = "match-0"
+FORMAT = "match-1"
 KEEP = frozenset({"decision", "policy_change", "conflict", "shock", "threshold", "warning"})
 SERIES = (("le", "life_expectancy", 1, 2), ("sat", "life_satisfaction", 1, 2), ("gdp", "gdp_pc", 1, 0),
           ("debt", "debt", 1, 1), ("poly", "polyarchy", 1, 3), ("pop", "population", 1e-6, 3), ("co2", "co2_pc", 1, 2))

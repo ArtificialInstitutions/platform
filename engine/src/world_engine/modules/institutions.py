@@ -80,4 +80,4 @@ class Institutions(Module):
             if idx == "polyarchy":
                 for i in np.flatnonzero((before >= 0.5) != (st[idx] >= 0.5)):
                     ctx.emit("threshold", country=st.countries[i], magnitude=float(st[idx][i]),
-                             data={"kind": "democracy" if st[idx][i] >= 0.5 else "autocracy", "index": "polyarchy"})
+                             data={"kind": "polyarchy_above_half" if st[idx][i] >= 0.5 else "polyarchy_below_half", "index": "polyarchy"})

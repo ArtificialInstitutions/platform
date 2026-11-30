@@ -94,12 +94,12 @@ def _events(events: Sequence[Mapping], series, names, rates) -> list[Article]:
                       year=str(year)),
                     w("About {deaths} people were killed that year.", deaths=deaths)]
             out.append(Article("front", f"War in {name}", body, bits(rates["civil_war_start"]), [e["id"]], w.facts, c))
-        elif e["type"] == "conflict" and kind == "civil_war_end":
+        elif e["type"] == "conflict" and kind == "civil_war_subsides":
             n = int(e["data"].get("years", 1))
             body = [w("After {n} {unit} above {line} battle deaths a year, fighting in {name} fell below that level "
                       "in {year}.", n=n, unit=_plural(n, "year"), line=WAR_LINE, name=name, year=str(year)),
                     "That is fewer deaths, not a peace agreement."]
-            out.append(Article("front", f"Fighting in {name} subsides", body, bits(rates["civil_war_end"]),
+            out.append(Article("front", f"Fighting in {name} subsides", body, bits(rates["civil_war_subsides"]),
                                [e["id"]], w.facts, c))
         elif e["type"] == "shock" and kind == "debt_crisis":
             body = [w("{name} stopped paying part of its public debt in {year}, when the debt stood at {debt}% of a "
@@ -133,6 +133,10 @@ def _events(events: Sequence[Mapping], series, names, rates) -> list[Article]:
     return out
 
 
+GROWN_WORDS = {1.5: "has grown by half since 2025", 2.0: "has doubled since 2025", 3.0: "has tripled since 2025",
+               4.0: "is four times what it was in 2025"}
+
+
 def log_line(e: Mapping, names: Mapping[str, str], blocks: Mapping[str, Mapping]) -> str | None:
     """One short line for the running log beside the chart, in the same words as the paper. None: not shown."""
     kind, d, name = e["data"].get("kind"), e["data"], names.get(e.get("country"), e.get("country"))
@@ -148,7 +152,7 @@ def log_line(e: Mapping, names: Mapping[str, str], blocks: Mapping[str, Mapping]
     if e["type"] == "conflict":
         if kind == "civil_war_start":
             return f"War in {name}: fighting passes {WAR_LINE:,} battle deaths a year"
-        if kind == "civil_war_end":
+        if kind == "civil_war_subsides":
             return f"Fighting in {name} falls below {WAR_LINE:,} deaths a year"
         if kind in ("interstate_war_start", "interstate_war_end"):
             x, y = (names.get(c, c) for c in d["between"])
@@ -162,6 +166,14 @@ def log_line(e: Mapping, names: Mapping[str, str], blocks: Mapping[str, Mapping]
             return f"{names.get(d['by'], d['by'])} strikes {names.get(d['on'], d['on'])} with nuclear weapons"
     if e["type"] == "threshold" and kind == "warming":
         return f"The world passes {d['line']:g} degrees of warming"
+    if e["type"] == "threshold" and kind == "prosperity":
+        if d["measure"] == "income":
+            return f"Income per person in {name} {GROWN_WORDS.get(d['times'], 'has grown')}"
+        return f"Extreme poverty in {name} has halved since 2025, to {d['percent']:g}% of the people"
+    if e["type"] == "threshold" and kind == "poverty":
+        if d["measure"] == "income":
+            return f"Income per person in {name} has fallen {d['below_peak_percent']:g}% below its highest level"
+        return f"Extreme poverty in {name} is rising again: {d['percent']:g}% of the people, from a low of {d['low_percent']:g}%"
     return None
 
 

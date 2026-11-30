@@ -145,6 +145,9 @@ def starting_state(engine: Engine) -> tuple[WorldState, dict[str, FieldProvenanc
     outlook = np.array([np.nan if start[c]["growth_outlook"] is None else start[c]["growth_outlook"] for c in codes])
     fill("growth_outlook", outlook, f"{weo}: projected growth of income per person, 2025-2030")
     fill("record:democracy", (a["polyarchy"] >= 0.5).astype(float), "Derived")
+    for field, source in (("record:income_start", "gdp_pc"), ("record:income_peak", "gdp_pc"),
+                          ("record:poverty_start", "extreme_poverty"), ("record:poverty_low", "extreme_poverty")):
+        fill(field, a[source].copy(), "Derived")
     return state, prov
 
 

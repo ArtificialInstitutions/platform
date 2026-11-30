@@ -58,6 +58,24 @@ A rule set has no history to reproduce. What is tested (`engine/tests/test_match
 
 Not tested: a match with a real AI. None has been played.
 
+## The record, format `match-1` (30 November 2026)
+
+What changed from `match-0`, for everything that reads a record:
+
+- **Two event names** (decision 76). `civil_war_end` is now `civil_war_subsides`: fighting fell below 1,000 deaths a year, which is not peace. The two kinds `democracy` and `autocracy` are now `polyarchy_above_half` and `polyarchy_below_half`: a line on an index was crossed, nothing more.
+- **Prosperity and poverty are events** (decision 62), of type `threshold`, with a `measure` and a one-line account. They are read off figures the engine already has and change nothing in the world. The lines are design choices, to be confirmed by the owner:
+
+  | Event | When |
+  | --- | --- |
+  | `prosperity`, measure `income` | Income per person reaches 1.5, 2, 3 or 4 times its level of 2025. Each once |
+  | `prosperity`, measure `extreme_poverty` | The share of people in extreme poverty falls to half of its 2025 share, where that was at least 2%. Once |
+  | `poverty`, measure `income` | Income per person is 10%, 20% or 30% below its own highest level so far. Again after a new high |
+  | `poverty`, measure `extreme_poverty` | The share is half as high again as its lowest level so far, and at least 2 points higher. Again after a new low |
+
+  In three test worlds this gave three to four such events per country in 48 years.
+- **Each briefing kept in the record** now holds `other_governments`: what the other governments publicly did and said since that government's last turn (decision 65).
+- Protest is not in the record. The engine has no model of it (decision 62).
+
 ## Decided on 30 November 2026
 
 The owner answered the open questions of this spec on the decision desk:

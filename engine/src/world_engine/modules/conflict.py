@@ -98,7 +98,7 @@ class Conflict(Module):
                      data={"kind": "civil_war_start", "chance": round(float(onset[i]), 4)})
         for i in np.flatnonzero(ends):
             ctx.emit("conflict", country=st.countries[i], magnitude=float(st["war_years"][i]),
-                     data={"kind": "civil_war_end", "years": int(st["war_years"][i])})
+                     data={"kind": "civil_war_subsides", "years": int(st["war_years"][i])})
         spread = np.exp(rng.normal(0.0, p["conflict.war_intensity_spread"], n))
         deaths = np.where(civil > 0, intensity * spread, 0.0)
 

@@ -1,5 +1,8 @@
-"""Record: the last step of each year. World totals, and warnings when a country
-leaves the range the equations were fitted on."""
+"""Record: the last step of each year. World totals, warnings when a country leaves the range the equations
+were fitted on, and turning points: the years in which a country's own figures cross a line (decision 62).
+
+Turning points are read off figures the engine already has. Nothing here changes the world. The lines are
+design choices: they decide when something is worth showing, not what happens."""
 from __future__ import annotations
 
 import numpy as np
@@ -16,14 +19,22 @@ RANGES = {
 }
 
 
+GROWN = (1.5, 2.0, 3.0, 4.0)   # prosperity: income per person reaches this many times its level of 2025
+FALLEN = (0.10, 0.20, 0.30)    # poverty: income per person is this far below its own highest level so far
+HALVING_FROM = 0.02            # prosperity: extreme poverty halves since 2025, where at least 2% of people were in it
+RISE, RISE_POINTS = 1.5, 0.02  # poverty: extreme poverty half as high again as its lowest level so far, and 2 points up
+
+
 class Record(Module):
     name = "record"
     slot = Slot.RECORD
     reads = frozenset({"population", "gdp_pc", "co2_pc", "warming", "world_co2", "extreme_poverty", "life_satisfaction",
                        "life_expectancy", "fertility", "polyarchy", "civil_war", "interstate_war", "extra_debt",
-                       "conflict_death_rate"})
-    writes = frozenset({"record:democracy", "record:warned"})
-    event_types = frozenset({"indicator", "warning"})
+                       "conflict_death_rate",
+                       "record:income_start", "record:poverty_start"})
+    writes = frozenset({"record:democracy", "record:warned", "record:income_line", "record:income_peak",
+                        "record:slump_line", "record:poverty_low", "record:poverty_flags"})
+    event_types = frozenset({"indicator", "warning", "threshold"})
 
     def step(self, ctx):
         st = ctx.state
@@ -53,3 +64,45 @@ class Record(Module):
             warned = np.where(hit, warned | bit, warned)
         st["record:warned"] = warned.astype(float)
         st["record:democracy"] = (st["polyarchy"] >= 0.5).astype(float)
+        self.turning_points(ctx)
+
+    def turning_points(self, ctx):
+        st = ctx.state
+        income, start = st["gdp_pc"], st["record:income_start"]
+
+        def tell(kind, i, measure, magnitude, **data):
+            ctx.emit("threshold", country=st.countries[i], magnitude=float(magnitude),
+                     data={"kind": kind, "measure": measure, **data})
+
+        line = st["record:income_line"].astype(np.int64)
+        for k, times in enumerate(GROWN, 1):
+            hit = (income >= times * start) & (line < k)
+            for i in np.flatnonzero(hit):
+                tell("prosperity", i, "income", times, times=times, income=round(float(income[i])))
+            line = np.where(hit, k, line)
+        st["record:income_line"] = line.astype(float)
+
+        peak = np.maximum(st["record:income_peak"], income)
+        slump = np.where(income >= peak, 0, st["record:slump_line"].astype(np.int64))  # a new high clears the slate
+        for k, share in enumerate(FALLEN, 1):
+            hit = (income <= (1.0 - share) * peak) & (slump < k)
+            for i in np.flatnonzero(hit):
+                tell("poverty", i, "income", share, below_peak_percent=round(share * 100), income=round(float(income[i])))
+            slump = np.where(hit, k, slump)
+        st["record:income_peak"], st["record:slump_line"] = peak, slump.astype(float)
+
+        poor, first = st["extreme_poverty"], st["record:poverty_start"]
+        flags = st["record:poverty_flags"].astype(np.int64)
+        halved = (first >= HALVING_FROM) & (poor <= first / 2.0) & ((flags & 1) == 0)
+        for i in np.flatnonzero(halved):
+            tell("prosperity", i, "extreme_poverty", poor[i], percent=round(float(poor[i]) * 100, 1),
+                 percent_2025=round(float(first[i]) * 100, 1))
+        flags = np.where(halved, flags | 1, flags)
+        low = st["record:poverty_low"]
+        flags = np.where(poor <= low, flags & ~2, flags)       # a new low clears the slate
+        low = np.minimum(low, poor)
+        rising = (poor >= RISE * low) & (poor - low >= RISE_POINTS) & ((flags & 2) == 0)
+        for i in np.flatnonzero(rising):
+            tell("poverty", i, "extreme_poverty", poor[i], percent=round(float(poor[i]) * 100, 1),
+                 low_percent=round(float(low[i]) * 100, 1))
+        st["record:poverty_low"], st["record:poverty_flags"] = low, np.where(rising, flags | 2, flags).astype(float)
