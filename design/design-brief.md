@@ -1,0 +1,121 @@
+# Design brief
+
+The record of the game's look: what the owner decided, what was built, how far it was checked, and what is open. State of 30 November 2026. Decision numbers refer to `docs/decision-log.md`.
+
+## In short
+
+- The house style is chosen: direction 5, "Seal" (`design/house-style/`).
+- Two prototypes exist: the hall with its globe, and Italy as a miniature model (`broadcast/hall/`, `broadcast/italy-model/`).
+- On 30 November the owner judged both. The style of the interface holds. The globe, the events, the country view and the way decisions are shown do not.
+- Next: studies on paper for the owner (stills and a storyboard of four events) before anything is rebuilt.
+
+## The owner's verdict of 30 November
+
+In his words:
+
+- On the events: "still very similar to each other, just dots connecting"; war, protest, poverty and prosperity "say nothing to me about what is happening".
+- On the globe: "still very much pixelated".
+- On the country view: "the museum idea is very different from the context where the globe is, we need to blend them".
+- On decisions: "too many symbols"; "a bit too busy and difficult to follow".
+- On cities: "I am not sure if we need to zoom in cities, the game is at the country level."
+- On the whole: it looks "too much" like the monitoring dashboards made with AI this year. "Can we do something more original? It has to be cool, futuristic and give a nice overview of the options and what is happening."
+
+## Decisions that stand
+
+| Subject | Decision | No. |
+| --- | --- | --- |
+| What the pictures are for | To entertain and to draw people into the game. The research is the main purpose. So: pleasant to watch first | 45 |
+| House style | Direction 5, "Seal", for everything | 44 |
+| The look of the world | A living globe seen from orbit, facing the future | 37 |
+| Rendering | Realistic light, in the manner of Cities: Skylines II. Like the visualisation of a newly planned district: realistic, plainly not real, and detailed. Not bare boxes and cylinders | 45, 48 |
+| What it must not be | A monitoring dashboard: a satellite globe in the dark with glowing overlays. Nothing may go soft when zoomed in | 48 |
+| Light | Daylight; the light itself turns in a crisis | 49 |
+| One setting | The globe and the view of one country are the same place | 50 |
+| Events | Acted out on the map by figures, realistic and not childish. Understood from the animation alone | 51 |
+| A decision | Shown once: the governing AI's seal stamps the country, with one sentence | 52 |
+| The details | A news article that players can read (`docs/specs/newspaper.md` is the engine's draft of the paper) | 52 |
+| A match | 48 years (2026 to 2073) in four parts of twelve; conventions in 2038, 2050 and 2062; the 24 years after count in the score | 41 |
+| Winning | Each country against its own usual course; a worse world means everyone lost | 42 |
+
+## Working assumptions, not decided
+
+The design session works on these until the owner says otherwise:
+
+- **Country level only.** No cities. The Italy city model is parked.
+- **One thing at a time.** One event, one decision, one sentence on screen.
+- **Words for decisions, pictures for consequences.** A policy is abstract; a war is not.
+- **Sand and daylight carry a scene; ink black and acid yellow are accents.** Dark with glowing lines is what makes a dashboard.
+- **Each event has its own direction of movement,** so the four can be told apart at a glance: war goes across a border, a protest gathers and swells, poverty sinks and empties, prosperity rises and lights up.
+
+## Still in force from 29 November
+
+- Sharp at any zoom. Nothing on the map may be a stretched picture.
+- Natural land colours.
+- A short film is about 25 seconds in three acts (before, during, after), separated by time jumps, then free look.
+- Violence is dramatic and clearly stylised: explosions, burning blocks, columns of people leaving. Nothing gory.
+- The written account sits in a side panel. Place names only on hover or tap.
+- Sound: soft synthetic ambience.
+- Laptop first; the phone gets a lighter version later.
+
+The films the owner asked for: war (inside a country, and between two countries); good times (prosperity and advancement, with their costs visible); collapse (default, poverty); world recession; unrest; natural disaster; peace and treaties; short moments for an epidemic and for migration; warming on the globe.
+
+What the engine has today: a civil war per country, a war between two countries (it starts only when a government declares it), and default. It has no events for protest, poverty, prosperity, epidemics, disasters or migration. Which of these the match record can name is asked in `docs/backlog.md`.
+
+## Tried and rejected
+
+| What | The owner's reason |
+| --- | --- |
+| Flat interface chips on a drawn globe | "Looks very AI" |
+| A photo-wrapped globe (first version) | "Pixelated Google Earth" |
+| Animations of dots, rings and lines | "Just things popping up"; later "just dots connecting" |
+| A logo of thin nested hexagons; ivory, steel and sea-green palettes | "I want it to be coloured" |
+| A painted map | Shows its pixels close up |
+| Box-shaped miniatures | "Like a Pentium 4 game" |
+| A hexagon kaleidoscope as the governing AI | "Not really clear what they are" |
+| An inked comic look | "Still not what I'm looking for" |
+| Seal stamps scattered on the map, then icons over cities (46) | "Too many symbols" |
+| A realistic Earth from satellite pictures (47) | Soft when zoomed; reads as a monitoring dashboard |
+| A glass case in a bright room for the country | A different place from the hall |
+
+## What exists
+
+- **House style 5**, with the mark, a seal, the colours and typefaces, and the five directions as drawn: `design/house-style/`.
+- **The hall**: `broadcast/hall/`. A realistic Earth in a dark hall, the menu in orbit, Watch mode over 48 years. Kept as a record.
+- **The Italy model**: `broadcast/italy-model/`. A miniature with 40 cities and two film tests. Parked.
+- **A proposal** on goals, results and the archive: the note `claude/goals-results-archive.md` in the Claude project.
+
+Neither prototype reads the match record; both were built before it existed. Their READMEs say what in them is worth reusing: above all the way the Italy model draws land by rule from smooth fields, which is the cure for "pixelated".
+
+## How far it has been checked
+
+Checked: both prototypes as still frames in a software renderer, on a laptop-sized and a phone-sized screen; that the copies in this repository build and start without errors.
+
+Not checked: motion and smoothness, sound, speed and memory on a real laptop or phone, the typefaces (the test machine could not load them), the house-style boards.
+
+## First notes from comparable games
+
+The owner asked twice to look at how similar games do it. A first pass, to be continued in the studies:
+
+- **The map itself changes.** In Plague Inc. infected countries fill with red and the disease travels on visible ships and planes. One colour, one meaning. (https://casualgameguides.com/blog/plague-inc-review-aid-1273)
+- **A war is a line that moves.** Victoria 3 shows a war as a front along the border that pushes into one country or the other. A front alone was not enough: its makers later added soldiers on the map, so that players see their forces in a place. (https://forum.paradoxplaza.com/forum/threads/victoria-3-dev-diary-23-fronts-and-generals.1497106/, https://forum.paradoxplaza.com/forum/threads/victoria-3-dev-diary-93-military-improvements-in-open-beta.1596396/)
+- **A board with pieces.** Civilization VII was made to look like a tabletop game. Its players complain where cities grow out of scale and clutter the map, which supports staying at country level. (https://techradar.com/gaming/consoles-pc/civilization-7-interview-preview-gamescom-art-direction, https://forums.civfanatics.com/threads/does-anyone-else-think-the-map-just-looks-really-unpleasantly-cluttered.694601/)
+- **Icons do not explain themselves.** Democracy 4 is a web of icons. Its maker notes that some people dislike that, and a player on its forum writes that he cannot tell what the icons mean by looking. (https://www.positech.co.uk/cliffsblog/2023/02/, https://forums.positech.co.uk/t/my-recommendations-for-improvement-mostly-quality-of-life-items/15398)
+- **Lines on a dark map look like a command console.** DEFCON does this on purpose, to feel cold. It is the wrong feeling here. (https://giantbomb.com/wiki/Games/DEFCON_Everybody_Dies)
+- **The dashboard look, named.** World Monitor and dashboards like it show a photorealistic Earth with a day and night line and lay events over it. The hall did the same with the same kind of pictures. (https://github.com/koala73/worldmonitor, https://forklog.com/en/?p=106859)
+
+Not yet looked at: how any of them show poverty and prosperity for a whole country, and how realistic figures can stay readable at the size of a country.
+
+## What comes next
+
+1. Studies for the owner: stills of the world in the new rendering, and a storyboard of war, protest, poverty and prosperity. No build before he has seen them.
+2. Rebuild the world and the events to decisions 48 to 52, reading a `match-0` record.
+3. The news article as a page a player can read.
+
+## Open, for the owner
+
+- Cities: confirm that the game is shown at country level and the city model is dropped.
+- How realistic the figures are (51): to be settled on the studies.
+- The hall's menu must give "a nice overview of the options". What the options are is not written down yet.
+- From the proposal note: what tells the story of a finished match (a line with marks, a film, the paper), what the report at each convention shows, whether the seal carries the record's fingerprint, a permanent address per match.
+- Whether mountains at 3.5 times real height are right.
+- Two licence points in the prototypes' READMEs: ESA's GlobCover map limits commercial use, and the NASA pictures were taken from other people's packages.

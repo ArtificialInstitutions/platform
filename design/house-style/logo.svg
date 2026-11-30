@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" role="img" aria-label="Artificial Institutions: a hexagonal seal cut like a stencil, holding the letters A and I as a roof and a pillar">
+  <g fill="none" stroke="currentColor" stroke-width="22">
+    <line x1="163.5" y1="27.8" x2="249.1" y2="77.2"/>
+    <line x1="262.6" y1="100.6" x2="262.6" y2="199.4"/>
+    <line x1="249.1" y1="222.8" x2="163.5" y2="272.2"/>
+    <line x1="136.5" y1="272.2" x2="50.9" y2="222.8"/>
+    <line x1="37.4" y1="199.4" x2="37.4" y2="100.6"/>
+    <line x1="50.9" y1="77.2" x2="136.5" y2="27.8"/>
+  </g>
+  <g fill="none" stroke="currentColor" stroke-width="24" stroke-linejoin="bevel">
+    <polyline points="96,206 131,98 166,206"/>
+    <line x1="200" y1="94" x2="200" y2="206"/>
+  </g>
+</svg>

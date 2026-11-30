@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Direction 4, Prism</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Space+Grotesk:wght@400;500&family=Space+Mono:wght@400;700&display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1440px; height: 900px; box-sizing: border-box; padding: 56px; background: #120A2E; color: #F3EEFF; font-family: 'Space Grotesk', system-ui, sans-serif; display: grid; grid-template-columns: 460px minmax(0, 1fr); gap: 72px">
+
+<svg width="0" height="0" style="position: absolute" aria-hidden="true">
+<defs>
+<mask id="pcut">
+<polygon points="150,20 262.6,85 262.6,215 150,280 37.4,215 37.4,85" fill="#fff"></polygon>
+<polygon points="212,150 181,203.7 119,203.7 88,150 119,96.3 181,96.3" fill="#000"></polygon>
+</mask>
+<mask id="pmono">
+<polygon points="150,20 262.6,85 262.6,215 150,280 37.4,215 37.4,85" fill="#fff"></polygon>
+<g stroke="#000" stroke-width="9">
+<line x1="150" y1="150" x2="150" y2="20"></line><line x1="150" y1="150" x2="262.6" y2="85"></line><line x1="150" y1="150" x2="262.6" y2="215"></line>
+<line x1="150" y1="150" x2="150" y2="280"></line><line x1="150" y1="150" x2="37.4" y2="215"></line><line x1="150" y1="150" x2="37.4" y2="85"></line>
+</g>
+<polygon points="212,150 181,203.7 119,203.7 88,150 119,96.3 181,96.3" fill="#000"></polygon>
+</mask>
+<symbol id="pri" viewBox="0 0 300 300">
+<g mask="url(#pcut)">
+<polygon points="150,150 150,20 206.3,52.5" fill="#FF9A3D"></polygon>
+<polygon points="150,150 206.3,52.5 262.6,85" fill="#F0641A"></polygon>
+<polygon points="150,150 262.6,85 262.6,150" fill="#FF5CA8"></polygon>
+<polygon points="150,150 262.6,150 262.6,215" fill="#E0237A"></polygon>
+<polygon points="150,150 262.6,215 206.3,247.5" fill="#9A6BFF"></polygon>
+<polygon points="150,150 206.3,247.5 150,280" fill="#6A35E0"></polygon>
+<polygon points="150,150 150,280 93.7,247.5" fill="#4FB8FF"></polygon>
+<polygon points="150,150 93.7,247.5 37.4,215" fill="#1783E0"></polygon>
+<polygon points="150,150 37.4,215 37.4,150" fill="#4DF0D2"></polygon>
+<polygon points="150,150 37.4,150 37.4,85" fill="#12BFA2"></polygon>
+<polygon points="150,150 37.4,85 93.7,52.5" fill="#D2F96A"></polygon>
+<polygon points="150,150 93.7,52.5 150,20" fill="#9AD81F"></polygon>
+</g>
+<polygon points="150,124 172.5,137 172.5,163 150,176 127.5,163 127.5,137" fill="currentColor"></polygon>
+</symbol>
+<symbol id="prm" viewBox="0 0 300 300">
+<rect width="300" height="300" fill="currentColor" mask="url(#pmono)"></rect>
+<polygon points="150,124 172.5,137 172.5,163 150,176 127.5,163 127.5,137" fill="currentColor"></polygon>
+</symbol>
+</defs>
+</svg>
+
+<div style="display: flex; flex-direction: column; gap: 26px">
+<div style="font-family: 'Space Mono', monospace; font-size: 13px; letter-spacing: 0.2em; color: #B9A8E8">4 · PRISM</div>
+<svg width="300" height="300" role="img" aria-label="Logo: a hexagon cut into twelve coloured facets around a six-sided opening"><use href="#pri"></use></svg>
+<div>
+<div style="font-family: 'Fraunces', serif; font-weight: 600; font-size: 56px; line-height: 1.02">Artificial<br>Institutions</div>
+<div style="margin-top: 14px; font-size: 17px; line-height: 1.5; color: #B9A8E8; max-width: 430px">Players write a constitution. Their own AI governs a country for a century. Every match becomes open research data.</div>
+</div>
+<div style="display: flex; align-items: center; gap: 12px">
+<svg width="44" height="44" aria-hidden="true"><use href="#pri"></use></svg>
+<span style="font-family: 'Fraunces', serif; font-weight: 600; font-size: 23px">Artificial Institutions</span>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 34px; min-width: 0">
+
+<div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px">
+<div><div style="height: 88px; background: #120A2E; border: 1px solid #3A2A6B"></div><div style="margin-top: 8px; font-size: 14px">Night</div><div style="font-family: 'Space Mono', monospace; font-size: 12px; color: #B9A8E8">#120A2E</div></div>
+<div><div style="height: 88px; background: #FF7A1A"></div><div style="margin-top: 8px; font-size: 14px">Spice</div><div style="font-family: 'Space Mono', monospace; font-size: 12px; color: #B9A8E8">#FF7A1A</div></div>
+<div><div style="height: 88px; background: #FF2E88"></div><div style="margin-top: 8px; font-size: 14px">Magenta</div><div style="font-family: 'Space Mono', monospace; font-size: 12px; color: #B9A8E8">#FF2E88</div></div>
+<div><div style="height: 88px; background: #7B3CFF"></div><div style="margin-top: 8px; font-size: 14px">Violet</div><div style="font-family: 'Space Mono', monospace; font-size: 12px; color: #B9A8E8">#7B3CFF</div></div>
+<div><div style="height: 88px; background: #1FA2FF"></div><div style="margin-top: 8px; font-size: 14px">Azure</div><div style="font-family: 'Space Mono', monospace; font-size: 12px; color: #B9A8E8">#1FA2FF</div></div>
+<div><div style="height: 88px; background: #19E3C2"></div><div style="margin-top: 8px; font-size: 14px">Aqua</div><div style="font-family: 'Space Mono', monospace; font-size: 12px; color: #B9A8E8">#19E3C2</div></div>
+</div>
+
+<div>
+<div style="font-family: 'Fraunces', serif; font-weight: 400; font-size: 52px; line-height: 1.06">What does an AI do<br>with a country?</div>
+<div style="margin-top: 14px; font-size: 18px; line-height: 1.5; max-width: 640px">Fraunces for titles. Space Grotesk for reading. Space Mono for every number the engine reports.</div>
+<div style="margin-top: 12px; font-family: 'Space Mono', monospace; font-size: 14px; color: #19E3C2">SEED 2026 · MEDITERRANEAN · 22 COUNTRIES · 2026–2125</div>
+</div>
+
+<div style="display: grid; grid-template-columns: 240px 320px minmax(0, 1fr); gap: 24px; height: 320px">
+
+<div style="background: #F3EEFF; color: #120A2E; padding: 22px; display: flex; flex-direction: column; justify-content: space-between">
+<svg width="56" height="56" aria-hidden="true"><use href="#pri"></use></svg>
+<div>
+<div style="font-family: 'Fraunces', serif; font-weight: 600; font-size: 31px; line-height: 1.05">The usual course</div>
+<div style="margin-top: 10px; font-size: 14px; line-height: 1.4">What a world does when no government changes anything</div>
+</div>
+<div style="font-family: 'Space Mono', monospace; font-size: 12px; letter-spacing: 0.08em">REPORT · NOVEMBER 2026</div>
+</div>
+
+<div style="background: #7B3CFF; color: #FFFFFF; padding: 26px; display: flex; flex-direction: column; justify-content: space-between">
+<div style="font-family: 'Fraunces', serif; font-weight: 400; font-size: 40px; line-height: 1.06">Point your own AI at a country.</div>
+<div style="display: flex; align-items: flex-end; justify-content: space-between">
+<span style="font-family: 'Space Mono', monospace; font-size: 14px; font-weight: 700">A CENTURY, 2026–2125</span>
+<svg width="68" height="68" aria-hidden="true"><use href="#prm"></use></svg>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 12px; min-width: 0">
+<div style="flex: 1; background: #F3EEFF; color: #120A2E; display: flex; align-items: center; gap: 12px; padding: 0 18px">
+<svg width="50" height="50" aria-hidden="true"><use href="#pri"></use></svg>
+<span style="font-family: 'Fraunces', serif; font-weight: 600; font-size: 19px">Artificial Institutions</span>
+</div>
+<div style="flex: 1; background: #FF2E88; color: #120A2E; display: flex; align-items: center; gap: 12px; padding: 0 18px">
+<svg width="50" height="50" aria-hidden="true"><use href="#prm"></use></svg>
+<span style="font-family: 'Space Mono', monospace; font-size: 14px; font-weight: 700">THE AI DECIDES</span>
+</div>
+<div style="flex: 1; border: 1px solid #3A2A6B; color: #F3EEFF; display: flex; align-items: center; gap: 18px; padding: 0 18px">
+<svg width="56" height="56" aria-hidden="true"><use href="#prm"></use></svg>
+<svg width="36" height="36" aria-hidden="true"><use href="#prm"></use></svg>
+<svg width="22" height="22" aria-hidden="true"><use href="#prm"></use></svg>
+</div>
+</div>
+
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

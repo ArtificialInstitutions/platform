@@ -1,0 +1,25 @@
+/* House style 5, "Seal" (decision 44). Every page of the project takes its colours and type from here. */
+:root {
+  /* grounds */
+  --ink: #0c0b09;
+  --sand: #e6d3a8;
+
+  /* accents */
+  --acid: #f5e61b;      /* the main accent: marks, primary buttons, the current thing */
+  --spice: #e4631b;     /* the second accent */
+  --phosphor: #29f08a;  /* numbers that come from the engine */
+  --signal: #ff2b4e;    /* rare: war, alarm, loss */
+
+  /* quiet text on ink */
+  --dim: #a89a78;
+  --rule: rgba(230, 211, 168, 0.22);
+
+  /* type */
+  --font-title: "Saira Condensed", "Arial Narrow", sans-serif;                /* 700 and 800, upper case */
+  --font-stencil: "Saira Stencil One", "Stardos Stencil", sans-serif;         /* the mark and serial numbers only */
+  --font-text: "IBM Plex Sans", system-ui, sans-serif;
+  --font-number: "IBM Plex Mono", ui-monospace, monospace;                    /* every number the engine reports */
+
+  /* the slanted cut on blocks and buttons */
+  --cut: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
+}
