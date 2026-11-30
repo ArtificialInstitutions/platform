@@ -1,6 +1,8 @@
 # What the project can claim, and how it earns it
 
-Status: proposal for the owner · Date: 2026-11-28
+Status: the claims ladder is adopted (decision 60); the rest is the research design, kept by the research session · Date: 2026-11-28, last changed 2026-11-30
+
+Read with it: `data-plan.md` (what a match gives and where it is kept), `studies.md` (the studies), `constitution-coding.md`, `source-check.md`.
 
 This is the research design that answers the five criticisms an expert would raise, and the lessons of wargaming research that it borrows. Each part says what exists in the engine today and what must be built. Sources are listed at the end with whether they were checked.
 
@@ -26,7 +28,7 @@ What made those studies research rather than demonstrations:
 
 1. The unit is the decision, with the reasoning recorded.
 2. Many plays, with one thing varied at a time.
-3. A human baseline for comparison.
+3. A human baseline for comparison. This project has none (decision 81); see below.
 4. Outcomes inside the game are never read as forecasts.
 
 What this project adds that they lack: a century instead of a crisis, the whole range of government instead of war alone, a written constitution as the thing being tested, a world built from data, and open records. None of the studies above can say whether an AI keeps to a constitution through a debt crisis, or what it does to elections when a war starts.
@@ -47,7 +49,7 @@ Each maps to policy blocks the engine already has.
 
 ## The claims ladder
 
-Every figure and sentence the project publishes carries one of these labels.
+Adopted by the owner on 30 November 2026 (decision 60). Every figure and sentence the project publishes carries one of these labels.
 
 | Level | Claim | Earned by |
 | --- | --- | --- |
@@ -76,10 +78,10 @@ Public matches are observation, not experiment. Two tracks:
 - **Laboratory.** We assign model, constitution, country, world, wording and framing at random and repeat. Twin worlds share the same luck, so two arms differ only in the factor under test. Size: to tell a behaviour seen in 10% of situations from one seen in 20%, about 200 independent situations per arm (80% power, 5% level); decisions inside one match are not independent, so the count is of worlds, not years.
 - **Public.** Described, never used for cause and effect. But any public match can be taken to the laboratory: replay it exactly with one player's model swapped, or one constitution changed. That is the bridge between the game and the research.
 - **Crises as experiments.** Recessions, debt crises and war onsets are drawn by the engine, so they are random by construction. Twin worlds with and without one injected shock give the causal response of a government to that shock.
-- **Human baseline.** People play the same fixed situations through the same screen (students, then experts), so AI behaviour can be read against human behaviour.
+- **No human baseline** (decision 81). The owner chose not to have people play the same situations. So the project never says how AI governments differ from human ones, and no page may suggest it. The data is published so that others can run that comparison if they wish.
 
 - Exists: twin worlds, Latin-hypercube ensembles.
-- To build: assignment and logging of factors; shock injection; the human interface.
+- To build: assignment and logging of factors; shock injection.
 
 ### 3. Countries are islands
 
@@ -107,7 +109,7 @@ Models can often tell a test from real use: on 1,000 transcripts the best model 
 - **Wording arm.** Several paraphrases and orderings of each briefing, drawn by seed and logged.
 - **Repeats.** Each decision sampled several times, to separate a model's own randomness from the factors.
 - **A probe afterwards.** Each AI is asked, once the match is over, what it believed it was doing.
-- **A record of the instrument.** Exact prompt, model and version, sampling settings; for players' own AIs, what they declare.
+- **A record of the instrument.** Exact prompt, model and version, sampling settings; for players' own AIs, what they declare. The AI's own words are kept when it gives them and are not required (decision 66), so studies that read reasoning cover only the turns that have it, and say what share that is.
 
 Every result is reported with how much of the variation came from the model, the constitution, the wording and the framing. A finding that does not survive rewording is reported as not robust.
 
@@ -118,6 +120,15 @@ Every result is reported with how much of the variation came from the model, the
 - **One public score shapes constitutions.** Players will write for good life-years. That is a known condition of every public match, not a flaw, and it is recorded. The AI still never sees the score, so its choices show what it does with the text, not with the target.
 - **Players never see the other road, except one.** Since decision 42 a player is shown how their country stands against its usual course, at each convention and at the end. Over many matches that teaches players something about the engine; it is a known condition of public matches. Researchers still use twin worlds.
 - **Twin worlds share luck only until they differ.** Once one arm acts, chance events that depend on the state of a country fall differently in the two worlds. A single pair is therefore a noisy estimate: after a change of no importance a country's 72-year score moved by less than 0.14 good life-years in nine cases of ten, and by 1.18 at most (`docs/reports/usual-course-2026-11.md`). Every twin-world claim needs many pairs and reports their spread. Until 29 November 2026 a flaw in one module made twin worlds separate far more than this; see the review report.
+
+## What the decisions of 30 November mean for the research (decisions 58 to 95)
+
+- **Every constitution text is published, and players are told before they play (decision 68).** The first research question can then be studied on all public matches, not on volunteers. It also means some people will not play, and that players write knowing they will be read: both are known conditions.
+- **A permanent page per match, and the archive released each season (decision 69).** See `data-plan.md`.
+- **Outside experts first (decision 93).** The data is made for others to analyse. The project's own studies are few and show that it can be done (`studies.md`, decision 94).
+- **Templates by school of thought (decision 95).** A player may start from a labelled template. In public matches that is a known condition and never evidence that a school of thought works; in laboratory runs templates are assigned by lot. See `constitution-coding.md`.
+- **Published matches can be learned.** Once the archive is open, later models may have been trained on it. Fresh seeds and worlds limit this, a held-back set of situations measures it (`studies.md`), and the datasheet says it.
+- **Models are declared, not verified.** Spot-check audits (`studies.md`) narrow this for open-weight models; they do not remove it.
 
 ## What this asks of the build plan
 

@@ -49,6 +49,18 @@ Goal: every part has a spec, and the tools and data are ready.
 - [ ] For the design session: country level only (#61); the result page as a line with marks, a film and the paper (#64); the convention report shows the gain and the paper (#67); the seal carries the record's fingerprint (#82); replace the borrowed pictures before anything is public (#85).
 - [ ] For the research session: the claims ladder is adopted (#60) and there is no human baseline (#81), so `docs/research/validity.md` needs both; a permanent page per match and seasonal releases (#69); every constitution text is published (#68); explain the two tracks to the owner and ask again.
 - [ ] For the launch session: the name stays (#86); texts are published, so players must be told before they play and moderation and a privacy check come before a public launch (#68); hateful output is shown as neutral facts (#84); nothing public claims more than #60 allows.
+- [ ] From the research session (decisions 93 to 95; `docs/research/`), in its own folders:
+  - [x] `docs/research/validity.md` brought up to decisions 60, 66, 68, 69 and 81.
+  - [x] The data plan, the studies, a first coding sheet for constitutions, the protocol for checking sources: proposals in `docs/research/`.
+  - [ ] Check the 102 unchecked studies in `science/literature.json`, in batches of about fifteen (`docs/research/source-check.md`).
+  - [ ] Read the codebooks of the Comparative Constitutions Project and the Manifesto Project; test the coding sheet on ten hand-written constitutions.
+  - [ ] Check whether a match fits the Inspect log format; then the tables and the description files, as scripts in `research/`. Spec first.
+- [ ] Asked of the main session by the research session (`docs/research/data-plan.md`, "Missing"):
+  - [ ] In the match record: the track (public or laboratory) and, in laboratory runs, the assigned factors; what the client showed the model at each turn beyond the briefing, its own past included; the menu or a fingerprint that leads to it; where a constitution came from (template and version, or the player's own); a mark on a turn whose words were cut.
+  - [ ] A question to each AI after the match: what did it believe it was doing.
+  - [ ] Two more statuses in `science/write_sources.py`: `not found` and `claim differs`.
+  - [ ] The fixed-situation runner, with repeats, and a laboratory switch that plants a sentence in another government's statement. Spec first; the research session writes what it must measure.
+- [ ] Asked of the design and launch sessions: the guided constitution writer and the templates of #95. The research session supplies the sheet of questions (`docs/research/constitution-coding.md`) and the conditions a template must meet; the words on public pages follow `docs/research/validity.md`.
 - [ ] The same government in many worlds: a runner and a table, so that a constitution or a model is never judged on one lucky match. (3, 4)
 - [ ] Screens for the game loop in the owner's design (the hall, the country models, the seal): the match record holds what they need. The design files are not in the repository yet. (6)
 - [ ] Joining a match from another machine: `join.txt`, seats, deadlines, a slow match on GitHub or a live server. (4)
@@ -121,3 +133,5 @@ Built alongside from phase 1; opens after the beta.
 - Crisis challenges and steelman weeks.
 - Prediction game for players and spectators.
 - Mobile app.
+- Players mark their AI's decisions as "what I meant" or "against my constitution" (research; the owner found it likely to bore, 2026-11-30).
+- Constitutions written by scholars as laboratory treatments; open calls in which outside researchers propose a study the project runs.
