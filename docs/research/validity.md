@@ -111,6 +111,13 @@ Models can often tell a test from real use: on 1,000 transcripts the best model 
 
 Every result is reported with how much of the variation came from the model, the constitution, the wording and the framing. A finding that does not survive rewording is reported as not robust.
 
+## What the game's new rules mean for the research (added 2026-11-28, decisions 33 to 40)
+
+- **Revisions are interventions.** A player who revises the constitution mid-match changes the treatment. Since decision 38 all players may revise at the same three moments, so every match divides into the same four parts for everyone and the parts can be compared across players. Each revision is logged with its year. Laboratory runs use none, or assigned ones.
+- **The platform does not read constitutions (decision 39).** A player's own AI does. So the public track cannot verify that an AI decided, which model it was, or that it was shown the text: these are declared, and labelled as declared. Whether the constitution binds can only be studied if the texts are kept; that is an open question for the owner.
+- **One public score shapes constitutions.** Players will write for good life-years. That is a known condition of every public match, not a flaw, and it is recorded. The AI still never sees the score, so its choices show what it does with the text, not with the target.
+- **Players never see the other road.** This keeps players from learning the engine through counterfactuals. Researchers still use twin worlds.
+
 ## What this asks of the build plan
 
 In order of value for the research:
