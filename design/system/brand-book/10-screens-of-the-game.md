@@ -14,10 +14,11 @@ Each screen answers one question. Build it from the components named.
 
 ## The match view
 
-- Top left: the Lockup, on its block. Top right: the YearClock. Nothing else is fixed.
+- Top left: the Lockup, on its slate plate. Top right: the YearClock. Nothing else is fixed.
 - A CountryCard comes in from the right when a country is chosen.
 - An EventCard comes in bottom left while an event plays. One at a time.
 - A Stamp appears on the country, and its card where the EventCard would be.
+- Gold on this screen: the ball of the year clock, and the seal of a decision while it is stamped. Nothing else.
 - On a phone, cards take the lower third of the screen and the world keeps the rest.
 
 ## The convention report

@@ -5,7 +5,7 @@
 The set is in the asset group "Icons".
 
 - A 24px box (`icon`), 2px lines, square ends, sharp corners, no fills.
-- Lines run at 0, 45, 60 or 90 degrees: the angles of the hexagon.
+- Lines run at 0, 45 or 90 degrees, and circles are whole: the angles of the emblem's plates and its rings.
 - One idea per icon. If it needs a second glance, use a word.
 - The three state signs are the only solid ones: ▲ ahead, ■ level, ▼ behind.
 

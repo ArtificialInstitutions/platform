@@ -3,42 +3,61 @@
 .ai, .ai-surface { font-family: var(--font-text); font-size: 16px; line-height: 24px; color: var(--text); -webkit-font-smoothing: antialiased; }
 .ai-surface { background: var(--ground); padding: var(--space-5); box-sizing: border-box; }
 .ai *, .ai-surface * { box-sizing: border-box; }
-.ai-panel, .ai-event, .ai-stamp, .ai-clock, .ai-notice, .ai-menu, .ai-article, .ai-cite, .ai-standings, .ai-verdict, .ai-stat, .ai-table, .ai-field, .ai-lockup, .ai-tag { font-family: var(--font-text); color: var(--text); }
+.ai-panel, .ai-plate, .ai-country, .ai-event, .ai-stamp, .ai-clock, .ai-notice, .ai-menu, .ai-article, .ai-cite, .ai-standings, .ai-verdict, .ai-stat, .ai-table, .ai-field, .ai-lockup, .ai-tag { font-family: var(--font-text); color: var(--text); }
 .ai-label { font: 400 12px/16px var(--font-number); letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-quiet); }
 .ai-number { font-family: var(--font-number); font-weight: 600; font-variant-numeric: tabular-nums; }
 .ai-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
 .ai-stack { display: grid; gap: var(--space-4); }
 
+/* Five things taken from the emblem: plates, the seam, the cut, the nine-part rule, the ball. */
+.ai-plate { background: var(--ground-raised); border-radius: var(--radius-plate); padding: var(--space-5); }
+.ai-plates { display: grid; gap: var(--seam); }
+.ai-plates--row { grid-auto-flow: column; grid-auto-columns: auto 1fr; }
 /* The cut corner, bottom right. A gradient, not a clip, so the focus ring stays whole. */
 .ai-cut-s { --c: var(--cut-s); } .ai-cut-m { --c: var(--cut-m); } .ai-cut-l { --c: var(--cut-l); }
+.ai-cut { background: linear-gradient(315deg, transparent calc(var(--c) * 0.7071), var(--ground-raised) 0); }
+/* The nine-part rule: nine segments as long as the nine colleges of the doge's election. It takes the text colour. */
+.ai-nine { display: block; height: var(--line-heavy); border: 0; margin: 0; color: var(--text); background: linear-gradient(90deg, currentColor 0.00% 12.32%, transparent 12.32% 13.42%, currentColor 13.42% 17.12%, transparent 17.12% 18.22%, currentColor 18.22% 34.65%, transparent 34.65% 35.75%, currentColor 35.75% 40.68%, transparent 40.68% 41.78%, currentColor 41.78% 52.05%, transparent 52.05% 53.15%, currentColor 53.15% 56.85%, transparent 56.85% 57.95%, currentColor 57.95% 76.44%, transparent 76.44% 77.54%, currentColor 77.54% 82.06%, transparent 82.06% 83.16%, currentColor 83.16% 100.00%); }
+.ai-nine--gold { color: var(--accent); }
+/* The ball: the one gold thing. It marks "now" and the one thing that matters. The ring around it is the ground, as in the emblem. */
+.ai-ball { display: inline-block; flex: none; width: var(--ball-size); height: var(--ball-size); border-radius: var(--radius-full); background: var(--ball); }
+.ai-emblem { flex: none; }
+.ai-emblem__ball { fill: var(--ball); }
 
 /* Button */
-.ai-button { --c: var(--cut-m); --fill: var(--accent); display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: var(--control-m); padding: 0 var(--space-5); border: 0; border-radius: var(--radius-0); cursor: pointer; text-decoration: none;
-  background: linear-gradient(315deg, transparent calc(var(--c) * 0.7071), var(--fill) 0); color: var(--on-accent);
+.ai-button { --c: var(--cut-m); --fill: var(--text); display: inline-flex; align-items: center; justify-content: center; gap: var(--space-3); min-height: var(--control-m); padding: 0 var(--space-5); border: 0; border-radius: var(--radius-plate); cursor: pointer; text-decoration: none;
+  background: linear-gradient(315deg, transparent calc(var(--c) * 0.7071), var(--fill) 0); color: var(--ground);
   font: 800 16px/16px var(--font-display); letter-spacing: 0.04em; text-transform: uppercase; }
-.ai-button:hover { --fill: var(--text); color: var(--ground); }
+.ai-button::before { content: ""; flex: none; width: 10px; height: 10px; border-radius: var(--radius-full); background: var(--ball-on-text); }
+.ai-button:hover { --fill: var(--accent); color: var(--on-accent); }
+.ai-button:hover::before { background: var(--on-accent); }
 .ai-button:focus-visible, .ai-field__input:focus-visible, .ai-menu__item:focus-visible { outline: var(--line) solid var(--focus); outline-offset: 2px; }
-.ai-button--ink { --fill: var(--text); color: var(--ground); }
-.ai-button--ink:hover { --fill: var(--accent); color: var(--on-accent); }
+.ai-button--gold { --fill: var(--accent); color: var(--on-accent); }
+.ai-button--gold::before { background: var(--on-accent); }
+.ai-button--gold:hover { --fill: var(--text); color: var(--ground); }
+.ai-button--gold:hover::before { background: var(--ball-on-text); }
 .ai-button--quiet { background: none; color: var(--text); box-shadow: inset 0 0 0 var(--line) var(--text); }
+.ai-button--quiet::before { content: none; }
 .ai-button--quiet:hover { background: var(--text); color: var(--ground); }
 .ai-button--large { min-height: var(--control-l); padding: 0 var(--space-6); font-size: 20px; }
 .ai-button[disabled] { --fill: var(--ground-band); color: var(--text-quiet); cursor: default; }
+.ai-button[disabled]::before { content: none; }
 
 /* Tag */
-.ai-tag { display: inline-flex; align-items: center; gap: 6px; min-height: 24px; padding: 0 var(--space-3); background: var(--ground-band); color: var(--text); font: 400 12px/16px var(--font-number); letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }
+.ai-tag { display: inline-flex; align-items: center; gap: 6px; min-height: 24px; padding: 0 var(--space-3); border-radius: var(--radius-plate); background: var(--ground-band); color: var(--text); font: 400 12px/16px var(--font-number); letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }
 .ai-tag--decision { background: var(--event-decision); color: var(--on-event); }
-.ai-tag--war { background: var(--event-war); color: var(--on-event); }
+.ai-tag--war { background: var(--event-war); color: var(--on-event-dark); }
 .ai-tag--unrest { background: var(--event-unrest); color: var(--on-event); }
-.ai-tag--prosperity { background: var(--event-prosperity); color: var(--on-event); }
+.ai-tag--prosperity { background: var(--event-prosperity); color: var(--on-event-dark); }
 .ai-tag--accord { background: var(--event-accord); color: var(--on-event); }
 .ai-tag--poverty { background: var(--event-poverty); color: var(--on-event-dark); }
 .ai-tag--gain, .ai-tag--loss, .ai-tag--level { background: none; box-shadow: inset 0 0 0 1px currentColor; }
 .ai-tag--gain { color: var(--gain); } .ai-tag--loss { color: var(--loss); } .ai-tag--level { color: var(--level); }
 
-/* Panel and rows */
-.ai-panel { background: var(--ground-raised); color: var(--text); border-top: var(--line-heavy) solid var(--text); padding: var(--space-5); }
-.ai-panel--loud { border-top-color: var(--accent); }
+/* Panel and rows. The top edge is the nine-part rule. */
+.ai-panel { position: relative; background: var(--ground-raised); color: var(--text); border-radius: var(--radius-plate); padding: calc(var(--space-5) + var(--line-heavy)) var(--space-5) var(--space-5); overflow: hidden; }
+.ai-panel::before { content: ""; position: absolute; inset: 0 0 auto 0; height: var(--line-heavy); color: var(--text); background: linear-gradient(90deg, currentColor 0.00% 12.32%, transparent 12.32% 13.42%, currentColor 13.42% 17.12%, transparent 17.12% 18.22%, currentColor 18.22% 34.65%, transparent 34.65% 35.75%, currentColor 35.75% 40.68%, transparent 40.68% 41.78%, currentColor 41.78% 52.05%, transparent 52.05% 53.15%, currentColor 53.15% 56.85%, transparent 56.85% 57.95%, currentColor 57.95% 76.44%, transparent 76.44% 77.54%, currentColor 77.54% 82.06%, transparent 82.06% 83.16%, currentColor 83.16% 100.00%); }
+.ai-panel--loud::before { color: var(--accent); }
 .ai-panel__title { margin: 0; font: 800 30px/30px var(--font-display); letter-spacing: 0.02em; text-transform: uppercase; }
 .ai-rows { margin: var(--space-4) 0 0; }
 .ai-rows > div { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-4); padding: var(--space-3) 0; border-top: var(--line-hair) solid var(--rule); }
@@ -61,67 +80,74 @@
 
 /* Field */
 .ai-field { display: grid; gap: var(--space-2); }
-.ai-field__input { min-height: var(--control-m); padding: 0 var(--space-4); border: var(--line) solid var(--rule-strong); border-radius: var(--radius-0); background: var(--ground-raised); color: var(--text); font: 400 16px/24px var(--font-text); }
+.ai-field__input { min-height: var(--control-m); padding: 0 var(--space-4); border: var(--line) solid var(--rule-strong); border-radius: var(--radius-plate); background: var(--ground-raised); color: var(--text); font: 400 16px/24px var(--font-text); }
 textarea.ai-field__input { padding: var(--space-3) var(--space-4); font: 400 18px/30px var(--font-reading); resize: vertical; }
 .ai-field__help { font-size: 14px; line-height: 20px; color: var(--text-quiet); }
 .ai-field--error .ai-field__input { border-color: var(--loss); }
 .ai-field--error .ai-field__help { color: var(--loss); }
 
 /* Notice: the quiet one states a limit; the hazard band marks a crisis */
-.ai-notice { background: var(--ground-band); padding: var(--space-4) var(--space-5); display: grid; gap: var(--space-1); }
+.ai-notice { background: var(--ground-band); border-radius: var(--radius-plate); padding: var(--space-4) var(--space-5); display: grid; gap: var(--space-1); }
 .ai-notice p { margin: 0; font-size: 14px; line-height: 20px; }
-.ai-hazard { height: 12px; background: repeating-linear-gradient(135deg, var(--ink) 0 10px, var(--acid) 10px 20px); }
-.ai-notice--crisis { background: var(--ink); color: var(--sand); padding: 0; }
+.ai-hazard { height: 12px; background: repeating-linear-gradient(135deg, var(--slate) 0 10px, var(--ember) 10px 20px); }
+.ai-notice--crisis { background: var(--slate); color: var(--stone); padding: 0; overflow: hidden; }
 .ai-notice--crisis .ai-notice__body { padding: var(--space-4) var(--space-5); display: grid; gap: var(--space-1); }
-.ai-notice--crisis .ai-label { color: var(--acid); }
+.ai-notice--crisis .ai-label { color: var(--ember); }
 
-/* Mark and name */
+/* Emblem and name */
 .ai-lockup { display: inline-flex; align-items: center; gap: var(--space-3); color: var(--text); }
-.ai-lockup svg { width: 44px; height: 44px; flex: none; }
-.ai-lockup__name { font: 800 21px/20px var(--font-display); letter-spacing: 0.03em; text-transform: uppercase; }
-.ai-lockup--block { --c: var(--cut-m); padding: var(--space-2) var(--space-4) var(--space-2) var(--space-2); background: linear-gradient(315deg, transparent calc(var(--c) * 0.7071), var(--ink) 0); color: var(--acid); }
+.ai-lockup .ai-emblem { width: 48px; height: 48px; }
+.ai-lockup__name { font: 600 17px/20px var(--font-lettering); letter-spacing: 0.16em; text-transform: uppercase; }
+.ai-lockup--block { --c: var(--cut-m); --ball: var(--gold); padding: var(--space-2) var(--space-5) var(--space-2) var(--space-3); border-radius: var(--radius-plate); background: linear-gradient(315deg, transparent calc(var(--c) * 0.7071), var(--slate) 0); color: var(--stone); }
 
 /* Seal of a governing AI */
 .ai-seal { width: 128px; height: 128px; color: var(--text); flex: none; }
 .ai-seal text { fill: currentColor; }
 .ai-seal .code, .ai-seal .year { font-family: var(--font-number); font-weight: 600; }
-.ai-seal .serial { font-family: var(--font-stencil); }
-.ai-seal--impression { color: var(--crisis); transform: rotate(-8deg); }
+.ai-seal .serial { font-family: var(--font-lettering); font-weight: 600; }
+.ai-seal--impression { color: var(--accent-text); transform: rotate(-8deg); }
 .ai-seal--out { color: var(--text-quiet); }
 
-/* Decision stamp */
-.ai-stamp { display: flex; align-items: center; gap: var(--space-5); background: var(--ground-raised); padding: var(--space-4) var(--space-5); max-width: 560px; }
+/* Decision stamp: two plates and a seam */
+.ai-stamp { display: grid; grid-template-columns: auto 1fr; gap: var(--seam); max-width: 600px; }
+.ai-stamp > * { background: var(--ground-raised); border-radius: var(--radius-plate); padding: var(--space-4) var(--space-5); }
+.ai-stamp__seal { display: flex; align-items: center; }
 .ai-stamp__sentence { margin: var(--space-1) 0 var(--space-2); font: 400 18px/28px var(--font-text); }
 .ai-link { color: var(--accent-text); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 
-/* Year clock */
+/* Year clock: the ball marks now */
 .ai-clock { display: inline-grid; gap: var(--space-2); min-width: 260px; }
 .ai-clock__year { font: 800 64px/60px var(--font-display); font-variant-numeric: tabular-nums; }
-.ai-clock__bar { position: relative; height: 6px; background: var(--rule); }
-.ai-clock__fill { position: absolute; inset: 0 auto 0 0; background: var(--accent); }
+.ai-clock__bar { position: relative; height: 6px; margin: 4px 0; background: var(--rule); }
+.ai-clock__fill { position: absolute; inset: 0 auto 0 0; background: var(--text); }
+.ai-clock__fill::after { content: ""; position: absolute; right: -7px; top: -4px; width: 14px; height: 14px; border-radius: var(--radius-full); background: var(--ball); box-shadow: 0 0 0 3px var(--ground); }
 .ai-clock__bar i { position: absolute; top: -5px; width: 2px; height: 16px; background: var(--text); }
 
-/* Country card */
-.ai-country { width: 320px; }
-.ai-country__gov { margin-top: var(--space-5); display: grid; gap: var(--space-1); }
+/* Country card: plates and seams */
+.ai-country { width: 320px; display: grid; gap: var(--seam); }
+.ai-country__gov { background: var(--ground-raised); border-radius: var(--radius-plate); padding: var(--space-4) var(--space-5); display: grid; gap: var(--space-1); }
 .ai-country__gov b { font: 700 22px/24px var(--font-display); letter-spacing: 0.03em; text-transform: uppercase; }
 
-/* Event card */
-.ai-event { max-width: 520px; display: grid; gap: var(--space-3); background: var(--ground); padding: var(--space-5); }
+/* Event card: plates and seams */
+.ai-event { max-width: 520px; display: grid; gap: var(--seam); }
+.ai-event > * { background: var(--ground-raised); border-radius: var(--radius-plate); padding: var(--space-4) var(--space-5); }
+.ai-event__head { display: grid; gap: var(--space-2); padding-top: var(--space-5); }
+.ai-event__head .ai-label { color: inherit; }
 .ai-event__type { margin: 0; font: 800 96px/88px var(--font-display); letter-spacing: 0.01em; text-transform: uppercase; }
-.ai-event--war .ai-event__type { color: var(--event-war); } .ai-event--unrest .ai-event__type { color: var(--event-unrest); }
-.ai-event--prosperity .ai-event__type { color: var(--event-prosperity); } .ai-event--poverty .ai-event__type { color: var(--ash); }
-.ai-event__part { padding: var(--space-3) 0 0; border-top: var(--line-hair) solid var(--rule); display: grid; gap: var(--space-1); }
+.ai-event--war .ai-event__head { background: var(--event-war); color: var(--on-event-dark); } .ai-event--unrest .ai-event__head { background: var(--event-unrest); color: var(--on-event); }
+.ai-event--prosperity .ai-event__head { background: var(--event-prosperity); color: var(--on-event-dark); } .ai-event--poverty .ai-event__head { background: var(--event-poverty); color: var(--on-event-dark); }
+.ai-event__part { display: grid; gap: var(--space-1); }
 .ai-event__part p { margin: 0; }
 
 /* Standings and verdict */
 .ai-standings { display: grid; }
 .ai-standings__row { display: grid; grid-template-columns: 40px 1fr auto 96px; align-items: center; gap: var(--space-4); padding: var(--space-3) 0; border-top: var(--line-hair) solid var(--rule); }
 .ai-standings__row b { font: 800 22px/24px var(--font-display); letter-spacing: 0.03em; text-transform: uppercase; }
-.ai-standings__rank { font: 400 20px/20px var(--font-stencil); color: var(--text-quiet); }
+.ai-standings__rank { font: 500 18px/20px var(--font-lettering); letter-spacing: 0.06em; color: var(--text-quiet); }
 .ai-verdict { display: grid; gap: var(--space-3); }
 .ai-verdict__line { margin: 0; font: 800 64px/60px var(--font-display); letter-spacing: 0.01em; text-transform: uppercase; }
-.ai-mark-word { background: var(--accent); color: var(--on-accent); padding: 0 0.12em; }
+.ai-mark-word { background: var(--accent); color: var(--on-accent); padding: 0 0.12em; border-radius: var(--radius-plate); }
+.ai-mark-word--worse { background: var(--slate); color: var(--stone); }
 
 /* Menu */
 .ai-menu { display: grid; max-width: 520px; }
@@ -129,30 +155,30 @@ textarea.ai-field__input { padding: var(--space-3) var(--space-4); font: 400 18p
 .ai-menu__item b { display: block; font: 800 30px/30px var(--font-display); letter-spacing: 0.02em; text-transform: uppercase; }
 .ai-menu__item b { width: fit-content; }
 .ai-menu__item small { display: block; color: var(--text-quiet); font-size: 14px; line-height: 20px; }
-.ai-menu__item:hover b, .ai-menu__item[aria-current] b { background: var(--accent); color: var(--on-accent); padding: 0 6px; margin-left: -6px; }
-.ai-menu__n { font: 400 20px/30px var(--font-stencil); color: var(--text-quiet); }
+.ai-menu__item:hover b, .ai-menu__item[aria-current] b { background: var(--accent); color: var(--on-accent); padding: 0 6px; margin-left: -6px; border-radius: var(--radius-plate); }
+.ai-menu__n { font: 500 18px/30px var(--font-lettering); letter-spacing: 0.06em; color: var(--text-quiet); }
 
 /* News article */
 .ai-article { max-width: 640px; display: grid; gap: var(--space-4); }
-.ai-article__head { margin: 0; padding-top: var(--space-3); border-top: var(--line-heavy) solid var(--text); font: 800 44px/42px var(--font-display); letter-spacing: 0.01em; text-transform: uppercase; }
+.ai-article__head { margin: 0; font: 800 44px/42px var(--font-display); letter-spacing: 0.01em; text-transform: uppercase; }
 .ai-article__standfirst { margin: 0; font: 400 20px/32px var(--font-reading); }
 .ai-article__body { margin: 0; font: 400 18px/30px var(--font-reading); }
 .ai-article__quote { margin: 0; padding: 0 var(--space-5); font: italic 400 18px/30px var(--font-reading); }
 
 /* Report cover and social card */
-.ai-cover { --c: var(--cut-l); position: relative; width: 300px; height: 420px; padding: var(--space-5); display: flex; flex-direction: column; justify-content: space-between; background: linear-gradient(315deg, transparent calc(var(--c) * 0.7071), var(--sand) 0); color: var(--ink); overflow: hidden; }
+.ai-cover { --c: var(--cut-l); position: relative; width: 300px; height: 420px; padding: var(--space-5); display: flex; flex-direction: column; justify-content: space-between; border-radius: var(--radius-plate); background: linear-gradient(315deg, transparent calc(var(--c) * 0.7071), var(--ground-band) 0); color: var(--text); overflow: hidden; }
 .ai-cover__title { margin: 0; font: 800 44px/42px var(--font-display); letter-spacing: 0.01em; text-transform: uppercase; }
-.ai-social { --c: var(--cut-l); position: relative; width: 360px; height: 360px; padding: var(--space-6) var(--space-5) var(--space-5); display: flex; flex-direction: column; justify-content: space-between; background: linear-gradient(315deg, transparent calc(var(--c) * 0.7071), var(--acid) 0); color: var(--ink); overflow: hidden; }
-.ai-social .ai-hazard { position: absolute; inset: 0 0 auto 0; }
+.ai-social { --c: var(--cut-l); --ball: var(--gold); position: relative; width: 360px; height: 360px; padding: var(--space-5); display: flex; flex-direction: column; justify-content: space-between; border-radius: var(--radius-plate); background: linear-gradient(315deg, transparent calc(var(--c) * 0.7071), var(--slate) 0); color: var(--stone); overflow: hidden; }
+.ai-social .ai-nine { color: var(--stone); margin-bottom: var(--space-5); }
 .ai-social__line { margin: 0; font: 800 64px/60px var(--font-display); letter-spacing: 0.01em; text-transform: uppercase; }
 
 /* Citation */
-.ai-cite { background: var(--ground-raised); padding: var(--space-4) var(--space-5); display: grid; gap: var(--space-2); max-width: 640px; }
+.ai-cite { background: var(--ground-raised); border-radius: var(--radius-plate); padding: var(--space-4) var(--space-5); display: grid; gap: var(--space-2); max-width: 640px; }
 .ai-cite__text { margin: 0; font: 400 16px/26px var(--font-reading); }
 .ai-cite__print { font: 400 13px/18px var(--font-number); color: var(--text-quiet); word-break: break-all; }
 
-/* Scene: a flat stand-in for the world model, used only to show ink blocks in place */
-.ai-scene { background: linear-gradient(var(--scene-sky-zenith), var(--scene-sky-horizon) 70%, var(--sand) 70%); padding: var(--space-5); }
+/* Scene: a flat stand-in for the world model, used only to show slate blocks in place */
+.ai-scene { background: linear-gradient(var(--scene-sky-zenith), var(--scene-sky-horizon) 70%, var(--scene-land) 70%); padding: var(--space-5); }
 
 @media (prefers-reduced-motion: no-preference) {
   .ai-button, .ai-menu__item b { transition: background-color 160ms ease-out, color 160ms ease-out; }

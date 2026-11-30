@@ -19,9 +19,9 @@ One world, seen from far and from near. It looks like the visualisation of a new
 
 ## Colour of the world
 
-- Land in natural tones on a base of `sand`. Countries in the match are in full colour; the rest are pale.
+- Land in natural tones on a base of `scene-land`. Countries in the match are in full colour; the rest are pale.
 - A country's state shows on the country: it brightens and builds when it does well, greys and empties when it does not.
-- Blocks over the world are `ink`, solid, with `sand` type and `acid` for the one thing that matters now.
+- Plates over the world are `slate`, solid, with light type and one gold thing for what matters now.
 
 ## Not allowed
 

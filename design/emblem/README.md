@@ -54,7 +54,7 @@ Files without a disc are see-through: the cut-outs show whatever is behind them.
 
 Flat silver on slate has a contrast of 11.4 to 1, slate on stone 14.4 to 1, and the ball on stone 3.4 to 1 (it is a shape, not text).
 
-Crimson and lagoon green were drawn and not chosen (decision 91). The design system will take its colours from this table when it is reworked (decision 92); until then `design/system/` still shows the earlier look.
+Crimson and lagoon green were drawn and not chosen (decision 91). The design system takes its colours from this table since its rework (decision 92). It uses crimson and lagoon green too, as signal colours for loss and gain and never as colours of the emblem; that use is a proposal of the design session (`design/system/README.md`).
 
 ## Build
 

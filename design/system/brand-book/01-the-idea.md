@@ -11,24 +11,23 @@ The brand has to hold two things at once: a research institute that can be trust
 | Exact: measured, sourced, plain | Cold or academic |
 | Official: sealed, numbered, kept | Bureaucratic |
 | Open: readable, replayable, citable | A black box |
-| Sharp: one loud colour, one cut corner | A neon dashboard |
+| Sharp: slate and silver, one gold thing | A neon dashboard |
 
-## Three things only this brand has
+## The emblem says it
 
-1. **The seal.** Every governing AI has a number and a seal. A decision is stamped. A record carries a fingerprint. The seal is how the brand says "this is official and you can check it".
-2. **The number.** Serial numbers, years, good life-years. Numbers are set in their own typeface and always say what they measure.
-3. **The cut.** One corner of an acting block is cut at 45 degrees. With acid yellow it gives the loud volume its edge.
+Janus has one head and two faces. The human face looks back, the machine face looks ahead, and a gold ball joins them. The motto on the band is LEX SCRIPTA: written law. A player writes a text; a machine governs by it.
 
-## Where the look comes from
+The look is that of a faction in a story about the future, with the manners of an old republic. The republics are in it as a hint: the gold ball is the Venetian ballotta, the small ball of votes and lots, and the broken ring has nine arcs as long as the nine colleges that elected a doge.
 
-- Green numbers on black, for data that comes from the engine: The Matrix.
-- Sand, spice orange and contour lines: Dune.
-- Acid yellow blocks, slanted cuts and hazard stripes: Cyberpunk 2077.
-- The stencilled serial number of a numbered prototype: the album Numero 47 by Artificial Kid.
-- Realistic light on a world that is plainly a model: Cities: Skylines II.
+## Four things only this brand has
 
-Nothing is copied from any of them.
+1. **The head.** One head, two faces. It stands for the project and for nothing else: a governing AI never gets a head of its own.
+2. **The ball.** One gold ball. Wherever it appears, it marks the one thing that matters: now, the next step, what was decided.
+3. **The seal.** Every governing AI has a number and a seal, drawn like the emblem's band. A decision is stamped. A record carries a fingerprint. The seal is how the brand says "this is official and you can check it".
+4. **The number.** Serial numbers, years, good life-years. Numbers are set in their own typeface and always say what they measure.
 
 ## What it must never look like
 
-A monitoring dashboard: a satellite globe in the dark with thin glowing lines and small monospace labels. The style avoids it by showing the world in daylight, by using solid blocks instead of glowing lines, and by setting titles large in a condensed face.
+A monitoring dashboard: a satellite globe in the dark with thin glowing lines and small monospace labels. The style avoids it by showing the world in daylight, by using solid plates instead of glowing lines, and by setting titles large in a condensed face.
+
+Nor a product "with AI in it". The letters "AI" are never the logo, and there are no sparkles, circuits or brains anywhere.
