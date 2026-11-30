@@ -19,7 +19,7 @@ The house style is used for everything: the game, the site, reports, marketing. 
 
 What it takes from each of the owner's references: green monospace numbers for engine data (The Matrix); sand, spice orange and contour lines (Dune); acid yellow blocks, slanted cuts and hazard stripes (Cyberpunk 2077); the stencilled serial number and the numbered prototype (the album Numero 47 by Artificial Kid). The album's artwork was not seen, only read about. Nothing is copied from any of them.
 
-`tokens.css` holds the colours and typefaces as CSS variables.
+The design system that grew out of this choice is in `design/system/`: its `tokens.json` now holds every colour and typeface. The first, short `tokens.css` that was here is gone.
 
 ## A warning from the owner
 
@@ -35,9 +35,7 @@ Never checked on screen by the design session: the boards were written and publi
 
 ## Not done
 
-- A proper design system (components, spacing, states) that every page follows. This folder is only the start of it.
-- The logo has one drawing and no rules for small sizes, clear space or misuse.
-- Contrast was not measured.
+- The mark is not final: `logo.svg` here is the first drawing. Five candidates are in `design/system/marks/`.
 
 ## Sources and licences
 
