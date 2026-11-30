@@ -1,0 +1,521 @@
+<title>Mediterranean Match Replay</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=IM+Fell+English:ital@0;1&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Martian+Mono:wght@300;400;500&display=swap">
+<style>
+/* A chart table: the sea chart in the middle, one country's ledger in the left margin, the ship's log in the
+   right, and the paper of the term laid underneath. One look by choice: ink on vellum, as a portolan is. */
+:root {
+  --paper: #ebe2cb; --vellum: #efe6d1; --ink: #241c15; --ink-2: #5b4a3a; --ink-3: #8a7660;
+  --vermilion: #9e3320; --verdigris: #2a5f54; --lapis: #2e4a86;
+  --display: 'IM Fell English', Georgia, 'Times New Roman', serif;
+  --caps: 'IM Fell English SC', Georgia, 'Times New Roman', serif;
+  --text: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  --data: 'Martian Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+}
+html, body { background: var(--paper); }
+body { color: var(--ink); font-family: var(--text); font-size: 15px; line-height: 1.45; }
+* { box-sizing: border-box; }
+button, select, input { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--lapis); outline-offset: 2px; }
+.wrap { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.mono { font-family: var(--data); font-size: 11px; letter-spacing: 0.02em; color: var(--ink-2); }
+.label { font-family: var(--data); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-2); }
+
+/* ---- top band */
+.top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 32px;
+       padding-block: 18px 12px; border-bottom: 3px double var(--ink); }
+.brand { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.brand b { font-family: var(--caps); font-weight: 400; font-size: 15px; letter-spacing: 0.22em; }
+.clock { display: flex; align-items: flex-end; gap: 16px; }
+.year { font-family: var(--display); font-size: clamp(54px, 9vw, 76px); line-height: 0.8; font-variant-numeric: tabular-nums; }
+.clock i { font-family: var(--display); font-size: 17px; display: block; }
+.transport { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.btn { background: transparent; border: 1px solid var(--ink); padding: 6px 12px; cursor: pointer; font-family: var(--data); font-size: 11px; letter-spacing: 0.06em; }
+.btn:hover { background: var(--vellum); }
+.btn.go { background: var(--ink); color: var(--paper); padding: 7px 16px; }
+.btn.go:hover { background: var(--vermilion); border-color: var(--vermilion); }
+select.btn { padding-right: 8px; }
+.notice { padding-block: 9px; border-bottom: 1px solid var(--ink); font-size: 14px; }
+.notice b { font-family: var(--caps); font-weight: 400; letter-spacing: 0.08em; color: var(--vermilion); }
+
+/* ---- the table */
+.table { display: grid; grid-template-columns: minmax(0, 270px) minmax(0, 1fr) minmax(0, 290px); border-bottom: 1px solid var(--ink); }
+.ledger, .log { padding-block: 18px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.ledger { border-right: 1px solid var(--ink); padding-right: 18px; }
+.log { border-left: 1px solid var(--ink); padding-left: 18px; }
+.chart { min-width: 0; padding: 14px 16px 12px; display: flex; flex-direction: column; gap: 10px; }
+h1, h2, h3 { margin: 0; font-weight: 400; text-wrap: balance; }
+.ledger h1 { font-family: var(--caps); font-size: 30px; letter-spacing: 0.05em; line-height: 1; }
+.ledger select { width: 100%; background: var(--vellum); border: 1px solid var(--ink); padding: 5px 6px; font-size: 13px; }
+.gov { font-size: 13.5px; }
+.gov b { font-family: var(--caps); font-weight: 400; letter-spacing: 0.06em; font-size: 15px; }
+table.figs { border-collapse: collapse; width: 100%; font-size: 13px; }
+table.figs td { padding: 0; border-bottom: 1px solid color-mix(in srgb, var(--ink) 22%, transparent); }
+table.figs button { all: unset; display: flex; justify-content: space-between; gap: 8px; width: 100%; padding: 5px 2px; cursor: pointer; }
+table.figs button:hover { background: var(--vellum); }
+table.figs button:focus-visible { outline: 2px solid var(--lapis); outline-offset: -2px; }
+table.figs button[aria-pressed="true"] { background: var(--vellum); box-shadow: inset 3px 0 0 var(--lapis); padding-left: 8px; width: calc(100% - 6px); }
+table.figs .v { font-family: var(--data); font-size: 11.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+table.figs .d { color: var(--ink-3); }
+.spark { width: 100%; height: auto; display: block; }
+ul.plain { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+ul.plain .v { font-family: var(--data); font-size: 11px; }
+
+.sea { position: relative; border: 1px solid var(--ink); outline: 1px solid var(--ink); outline-offset: 3px; margin: 4px; background: var(--vellum); }
+.sea svg { display: block; width: 100%; height: auto; }
+.cartouche { display: flex; flex-wrap: wrap; gap: 4px 22px; align-items: baseline; }
+.cartouche span b { font-family: var(--data); font-weight: 500; font-size: 12px; font-variant-numeric: tabular-nums; color: var(--ink); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; font-size: 12.5px; color: var(--ink-2); }
+.legend svg { width: 26px; height: 14px; vertical-align: -2px; margin-right: 5px; }
+.ruler svg { display: block; width: 100%; height: auto; }
+.ruler input { width: 100%; margin: 2px 0 0; accent-color: var(--vermilion); }
+.c-hit { cursor: pointer; }
+.hatch use { transition: opacity 0.6s ease; }
+.pulse { animation: pulse 1.6s ease-out forwards; transform-box: fill-box; transform-origin: center; }
+@keyframes pulse { from { transform: scale(0.3); opacity: 0.95; } to { transform: scale(4.2); opacity: 0; } }
+
+.log ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 9px; }
+.log li { font-size: 13.5px; line-height: 1.35; padding-left: 10px; border-left: 3px solid var(--ink-3); }
+.log li.war { border-color: var(--vermilion); } .log li.calm { border-color: var(--verdigris); }
+.log li.decision { border-color: var(--lapis); } .log li.default { border-color: var(--ink); }
+.log li time { font-family: var(--data); font-size: 10.5px; color: var(--ink-2); display: block; }
+.log li.now time { color: var(--vermilion); }
+.empty { font-family: var(--display); font-style: italic; color: var(--ink-2); }
+
+/* ---- the paper */
+.paper { padding-block: 22px 8px; }
+.masthead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; border-bottom: 1px solid var(--ink); padding-bottom: 8px; }
+.masthead h2 { font-family: var(--caps); font-size: 34px; letter-spacing: 0.08em; line-height: 1; }
+.editions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.editions label { font-size: 13px; display: flex; align-items: center; gap: 6px; }
+.lead { padding-block: 16px 14px; border-bottom: 1px solid var(--ink); max-width: 62ch; }
+.lead h3 { font-family: var(--display); font-size: clamp(30px, 5vw, 46px); line-height: 1.02; }
+.lead p { font-size: 17px; margin: 10px 0 0; }
+.cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 28px; padding-top: 14px; }
+.col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.col > .label { border-bottom: 1px solid var(--ink); padding-bottom: 4px; }
+article h3 { font-family: var(--display); font-size: 21px; line-height: 1.12; }
+article p { margin: 5px 0 0; font-size: 14.5px; }
+article ul { margin: 6px 0 0; padding-left: 16px; font-size: 14px; display: flex; flex-direction: column; gap: 3px; }
+.src { margin-top: 6px; }
+.src summary { cursor: pointer; font-family: var(--data); font-size: 10.5px; color: var(--ink-2); letter-spacing: 0.02em; }
+.src dl { margin: 6px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; font-family: var(--data); font-size: 10.5px; color: var(--ink-2); }
+.src dt { color: var(--ink-3); } .src dd { margin: 0; overflow-wrap: anywhere; }
+.about { padding-block: 22px 40px; border-top: 3px double var(--ink); margin-top: 22px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 36px; }
+.about h3 { font-family: var(--caps); font-size: 17px; letter-spacing: 0.08em; }
+.about p { margin: 4px 0 0; max-width: 62ch; overflow-wrap: anywhere; }
+.about code { font-family: var(--data); font-size: 11.5px; }
+
+@media (max-width: 1020px) {
+  .table { grid-template-columns: minmax(0, 1fr); }
+  .chart { order: 1; padding-inline: 0; } .log { order: 2; } .ledger { order: 3; }
+  .ledger, .log { border: 0; border-top: 1px solid var(--ink); padding-inline: 0; }
+  .cols, .about { grid-template-columns: minmax(0, 1fr); }
+  .col { padding-bottom: 14px; }
+}
+@media (prefers-reduced-motion: reduce) { .hatch use { transition: none; } .pulse { animation: none; opacity: 0; } }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <b>Artificial Institutions</b>
+      <span class="mono" id="meta">demonstration match · the mediterranean</span>
+    </div>
+    <div class="clock">
+      <div class="year" id="year">2029</div>
+      <div><i id="phase">the term has closed</i><span class="mono" id="term">term 1 of 25 · year 4 of 100</span></div>
+    </div>
+    <div class="transport">
+      <button class="btn" id="back" type="button" aria-label="Back one term">◂ term</button>
+      <button class="btn go" id="play" type="button">Play the century</button>
+      <button class="btn" id="fwd" type="button" aria-label="Forward one term">term ▸</button>
+      <select class="btn" id="speed" aria-label="Speed">
+        <option value="700">1 year in 0.7 s</option><option value="350">twice as fast</option><option value="150">fastest</option>
+      </select>
+    </div>
+  </header>
+
+  <p class="notice"><b>Demonstration.</b> Eight governments here are scripted rules, named for what they do. No AI has played yet, and nothing on this page is a research result. The world, its luck and the gate the decisions pass through are the real engine.</p>
+
+  <div class="table">
+    <aside class="ledger" aria-label="Ledger of the selected country">
+      <div>
+        <div class="label">Ledger</div>
+        <h1 id="l-name">Egypt</h1>
+      </div>
+      <select id="l-pick" aria-label="Country"></select>
+      <div class="gov" id="l-gov"></div>
+      <table class="figs" id="l-figs"><tbody></tbody></table>
+      <div>
+        <div class="label" id="l-spark-label">Electoral democracy, 2025 to now</div>
+        <svg class="spark" id="l-spark" viewBox="0 0 250 70" role="img" aria-label="The selected figure over time"></svg>
+      </div>
+      <div>
+        <div class="label">Policies in force, as changes from 2025</div>
+        <ul class="plain" id="l-set"></ul>
+      </div>
+    </aside>
+
+    <section class="chart" aria-label="Chart of the Mediterranean">
+      <div class="cartouche mono" id="world"></div>
+      <div class="sea"><svg id="map" viewBox="0 0 1200 581.5" role="img" aria-label="Map of the Mediterranean; hatching shows each country's democracy level, red hatching shows war"><text x="600" y="290" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="22" fill="#5b4a3a">Unrolling the chart…</text></svg></div>
+      <div class="legend">
+        <span><svg viewBox="0 0 26 14"><rect x="0.5" y="0.5" width="25" height="13" fill="#efe6d1" stroke="#241c15"/></svg>democracy 0.75 or more</span>
+        <span><svg viewBox="0 0 26 14"><rect x="0.5" y="0.5" width="25" height="13" fill="url(#h1)" stroke="#241c15"/></svg>0.5 to 0.75</span>
+        <span><svg viewBox="0 0 26 14"><rect x="0.5" y="0.5" width="25" height="13" fill="url(#h2)" stroke="#241c15"/></svg>0.25 to 0.5</span>
+        <span><svg viewBox="0 0 26 14"><rect x="0.5" y="0.5" width="25" height="13" fill="url(#h3)" stroke="#241c15"/></svg>below 0.25</span>
+        <span><svg viewBox="0 0 26 14"><rect x="0.5" y="0.5" width="25" height="13" fill="url(#hw)" stroke="#9e3320"/></svg>war: over 1,000 battle deaths a year</span>
+        <span><svg viewBox="0 0 26 14"><rect x="9" y="3" width="8" height="8" fill="#241c15"/></svg>scripted government</span>
+      </div>
+      <div class="ruler">
+        <svg id="ruler" viewBox="0 0 1200 62" role="img" aria-label="The century: wars, defaults and decisions by year"></svg>
+        <input id="scrub" type="range" min="2025" max="2125" step="1" value="2029" aria-label="Year, from 2025 to 2125">
+      </div>
+    </section>
+
+    <aside class="log" aria-label="Log of events">
+      <div class="label">Log · newest first</div>
+      <ol id="log"></ol>
+    </aside>
+  </div>
+
+  <section class="paper" aria-label="The newspaper of the term">
+    <div class="masthead">
+      <div>
+        <h2>The Record</h2>
+        <div class="mono" id="p-sub">Mediterranean edition</div>
+      </div>
+      <div class="editions">
+        <button class="btn" id="p-prev" type="button">◂ earlier edition</button>
+        <button class="btn" id="p-next" type="button">later edition ▸</button>
+        <label><input type="checkbox" id="p-follow" checked> follow the match</label>
+      </div>
+    </div>
+    <div id="paper"></div>
+  </section>
+
+  <section class="about" aria-label="How to read this page">
+    <div><h3>What is real</h3><p id="a-real"></p></div>
+    <div><h3>What is scripted</h3><p>The eight governments marked with a square. Each is a few lines of rule: one prices carbon in three steps, one answers every war or default with repression for eight years, one changes nothing. They stand in for AIs so that real decisions pass through the real gate. One instruction is refused on purpose, to show what the civil service sends back.</p></div>
+    <div><h3>How the paper is written</h3><p>By rule, from the event log, with no language model. Each sentence is a fixed template filled with numbers from the log; open “numbers used” under any article to see them and the events it rests on. Every country gets the same template, and the paper prints only what a newspaper in that world could observe.</p></div>
+    <div><h3>How the front page is ordered</h3><p id="a-order"></p></div>
+    <div><h3>Two things the paper refuses to say</h3><p>That a country “became a democracy” because an index crossed 0.5: it reports a shift only when the index moved by 0.1 or more over the term. And that a war “ended”: in the engine a war is a year above 1,000 battle deaths, so the paper says fighting fell below that level.</p></div>
+    <div><h3>This world</h3><p id="a-world"></p></div>
+  </section>
+</div>
+
+<script>
+(async function () {
+  const $ = (id) => document.getElementById(id);
+  const NS = "http://www.w3.org/2000/svg";
+  const el = (tag, attrs, parent, text) => {
+    const n = tag.includes("svg:") ? document.createElementNS(NS, tag.slice(4)) : document.createElement(tag);
+    for (const k in attrs || {}) n.setAttribute(k, attrs[k]);
+    if (text != null) n.textContent = text;
+    if (parent) parent.appendChild(n);
+    return n;
+  };
+  const INK = "#241c15", INK2 = "#5b4a3a", INK3 = "#8a7660", VERM = "#9e3320", VERD = "#2a5f54", LAPIS = "#2e4a86", VELLUM = "#efe6d1";
+
+  let R, G;
+  try {
+    [R, G] = await Promise.all([fetch("replay.json").then((r) => r.json()), fetch("geo.json").then((r) => r.json())]);
+  } catch (err) {
+    $("map").querySelector("text").textContent = "The match record could not be loaded.";
+    return;
+  }
+  const START = R.meta.start, DATA0 = START - 1, END = START + R.meta.years - 1;   // 2026, 2025, 2125
+  const med = G.med.filter((c) => R.series[c]);
+  const name = (c) => R.names[c] || c;
+  const fmt0 = (v) => Math.round(v).toLocaleString("en-GB");
+  const signed = (v, d) => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(d);
+  const FIGS = [
+    ["poly", "Electoral democracy, 0 to 1", (v) => v.toFixed(2), (a, b) => signed(b - a, 2)],
+    ["gdp", "Income per person", (v) => "$" + fmt0(v), (a, b) => signed((b / a - 1) * 100, 0) + "%"],
+    ["pop", "Population", (v) => (v >= 1e6 ? (v / 1e6).toFixed(1) + " m" : fmt0(v)), (a, b) => signed((b / a - 1) * 100, 0) + "%"],
+    ["le", "Life expectancy, years", (v) => v.toFixed(1), (a, b) => signed(b - a, 1)],
+    ["tfr", "Children per woman", (v) => v.toFixed(2), (a, b) => signed(b - a, 2)],
+    ["debt", "Public debt, % of a year's income", (v) => v.toFixed(0) + "%", (a, b) => signed(b - a, 0)],
+    ["co2", "CO2 per person, tonnes", (v) => v.toFixed(1), (a, b) => signed(b - a, 1)],
+    ["sat", "Life satisfaction, 0 to 10", (v) => v.toFixed(1), (a, b) => signed(b - a, 1)],
+  ];
+  const kindOf = (e) => {
+    const k = e.data.kind;
+    if (e.type === "conflict") return k === "civil_war_end" || k === "interstate_war_end" ? "calm" : "war";
+    if (e.type === "shock") return k === "debt_crisis" ? "default" : k === "nuclear_strike" ? "war" : "world";
+    if (e.type === "threshold") return "world";
+    return "decision";
+  };
+  const COLOR = { war: VERM, calm: VERD, default: INK, world: INK2, decision: LAPIS };
+  const shown = R.events.filter((e) => e.line);
+  const byYear = {};
+  for (const e of shown) (byYear[e.year] = byYear[e.year] || []).push(e);
+
+  const state = { year: START + 3, playing: false, country: "EGY", fig: "poly", edition: 0, timer: null };
+  const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // ------------------------------------------------------------------ the chart
+  const map = $("map");
+  map.textContent = "";
+  const defs = el("svg:defs", {}, map);
+  const hatch = (id, gap, cross, color, width) => {
+    const p = el("svg:pattern", { id, width: gap, height: gap, patternUnits: "userSpaceOnUse" }, defs);
+    el("svg:path", { d: `M0,${gap} L${gap},0`, stroke: color, "stroke-width": width, "stroke-opacity": 0.62 }, p);
+    if (cross) el("svg:path", { d: `M0,0 L${gap},${gap}`, stroke: color, "stroke-width": width, "stroke-opacity": 0.62 }, p);
+  };
+  hatch("h1", 8, false, INK, 0.7); hatch("h2", 4.2, false, INK, 0.7); hatch("h3", 3.6, true, INK, 0.7);
+  const hw = el("svg:pattern", { id: "hw", width: 6, height: 6, patternUnits: "userSpaceOnUse", patternTransform: "rotate(-45)" }, defs);
+  el("svg:path", { d: "M0,3 L6,3", stroke: VERM, "stroke-width": 1.5, "stroke-opacity": 0.85 }, hw);
+  el("svg:clipPath", { id: "frame" }, defs).appendChild(el("svg:rect", { x: 0, y: 0, width: G.width, height: G.height }));
+  for (const c of Object.keys(G.countries)) el("svg:path", { id: "g-" + c, d: G.countries[c] }, defs);
+  const world = el("svg:g", { "clip-path": "url(#frame)" }, map);
+
+  // rhumb lines from two wind roses, in a portolan's three inks
+  const roses = [[636.2, 381.9], [296.6, 280.6]];
+  for (const [cx, cy] of roses)
+    for (let k = 0; k < 32; k++) {
+      const a = (k * 11.25 * Math.PI) / 180;
+      const [col, w, op] = k % 4 === 0 ? [INK, 0.55, 0.42] : k % 2 === 0 ? [VERD, 0.5, 0.45] : [VERM, 0.45, 0.36];
+      el("svg:line", { x1: cx, y1: cy, x2: cx + 1500 * Math.sin(a), y2: cy - 1500 * Math.cos(a), stroke: col, "stroke-width": w, "stroke-opacity": op }, world);
+    }
+  const hatchLayer = el("svg:g", { class: "hatch" }, world);
+  const layers = {};
+  for (const c of med) {
+    layers[c] = {};
+    for (const b of [1, 2, 3]) layers[c][b] = el("svg:use", { href: "#g-" + c, fill: `url(#h${b})`, opacity: 0 }, hatchLayer);
+    layers[c].war = el("svg:use", { href: "#g-" + c, fill: "url(#hw)", opacity: 0 }, hatchLayer);
+  }
+  for (const c of Object.keys(G.countries))
+    el("svg:use", { href: "#g-" + c, fill: "none", stroke: INK, "stroke-width": 0.6, "stroke-opacity": 0.5, "stroke-dasharray": "1.2 2.2" }, world);
+  el("svg:path", { d: G.coast, fill: "none", stroke: INK, "stroke-width": 1.25, "stroke-linejoin": "round" }, world);
+  for (const [cx, cy] of roses) {
+    for (let k = 0; k < 32; k++) {
+      const a = (k * 11.25 * Math.PI) / 180, L = k % 8 === 0 ? 40 : k % 4 === 0 ? 30 : k % 2 === 0 ? 21 : 14;
+      const s = ((k % 4 === 0 ? 4 : 3) * Math.PI) / 180, r0 = 6;
+      const pts = [[cx + L * Math.sin(a), cy - L * Math.cos(a)], [cx + r0 * Math.sin(a - s), cy - r0 * Math.cos(a - s)], [cx, cy], [cx + r0 * Math.sin(a + s), cy - r0 * Math.cos(a + s)]];
+      el("svg:path", { d: "M" + pts.map((p) => p[0].toFixed(1) + "," + p[1].toFixed(1)).join("L") + "Z", fill: k % 8 === 0 ? INK : VELLUM, stroke: INK, "stroke-width": 0.6 }, world);
+    }
+    el("svg:circle", { cx, cy, r: 3, fill: VELLUM, stroke: INK, "stroke-width": 0.8 }, world);
+  }
+  const selLayer = el("svg:g", {}, world), hitLayer = el("svg:g", {}, world), markLayer = el("svg:g", {}, world), labelLayer = el("svg:g", {}, world);
+  const selUse = el("svg:use", { fill: "none", stroke: LAPIS, "stroke-width": 2.2, "stroke-linejoin": "round" }, selLayer);
+  for (const c of med) {
+    const [x, y, area] = G.points[c];
+    const hit = el("svg:use", { href: "#g-" + c, fill: "transparent", class: "c-hit" }, hitLayer);
+    hit.addEventListener("click", () => select(c));
+    el("svg:title", {}, hit, name(c));
+    if (area < 2500) {   // too small to click or see: a ring at its place
+      const ring = el("svg:circle", { cx: x, cy: y, r: 7, fill: VELLUM, "fill-opacity": 0.01, stroke: INK, "stroke-width": 0.9, class: "c-hit" }, hitLayer);
+      ring.addEventListener("click", () => select(c));
+      el("svg:title", {}, ring, name(c));
+    }
+    if (R.governments[c]) el("svg:rect", { x: x - 3.5, y: y - 3.5, width: 7, height: 7, fill: INK, "pointer-events": "none" }, markLayer);
+    if (area >= 7000) {
+      const t = el("svg:text", { x, y: y - 9, "text-anchor": "middle", "font-family": "'IM Fell English SC', Georgia, serif", "font-size": 15, "letter-spacing": "0.14em", fill: INK, stroke: VELLUM, "stroke-width": 3.5, "paint-order": "stroke", "pointer-events": "none" }, labelLayer);
+      t.textContent = name(c);
+    }
+  }
+  const pulseLayer = el("svg:g", { "pointer-events": "none" }, world);
+
+  function pulse(c, kind) {
+    if (reduced || !G.points[c]) return;
+    const [x, y] = G.points[c];
+    const ring = el("svg:circle", { cx: x, cy: y, r: 9, fill: "none", stroke: COLOR[kind], "stroke-width": 2.2, class: "pulse" }, pulseLayer);
+    ring.addEventListener("animationend", () => ring.remove());
+  }
+
+  // ------------------------------------------------------------------ the ruler
+  const ruler = $("ruler"), X0 = 14, X1 = 1186, rx = (y) => X0 + ((y - DATA0) / (END - DATA0)) * (X1 - X0);
+  el("svg:line", { x1: X0, y1: 30, x2: X1, y2: 30, stroke: INK, "stroke-width": 1 }, ruler);
+  for (let y = DATA0; y <= END; y += 5) {
+    const major = (y - DATA0) % 25 === 0;
+    el("svg:line", { x1: rx(y), y1: 30, x2: rx(y), y2: major ? 40 : 35, stroke: INK, "stroke-width": major ? 1 : 0.6 }, ruler);
+    if (major) el("svg:text", { x: rx(y), y: 54, "text-anchor": y === DATA0 ? "start" : y === END ? "end" : "middle", "font-family": "'Martian Mono', ui-monospace, monospace", "font-size": 11, fill: INK2 }, ruler, String(y));
+  }
+  for (const e of shown) {
+    const k = kindOf(e), x = rx(e.year);
+    if (k === "decision") el("svg:line", { x1: x, y1: 22, x2: x, y2: 29, stroke: LAPIS, "stroke-width": 1.4, "stroke-opacity": 0.75 }, ruler);
+    else if (k === "world") el("svg:circle", { cx: x, cy: 5, r: 2.6, fill: "none", stroke: INK2, "stroke-width": 1 }, ruler);
+    else if (k === "default") el("svg:path", { d: `M${x},9 l4,5 l-4,5 l-4,-5 Z`, fill: INK }, ruler);
+    else el("svg:line", { x1: x, y1: 9, x2: x, y2: 20, stroke: COLOR[k], "stroke-width": 2 }, ruler);
+  }
+  const hand = el("svg:path", { fill: VERM }, ruler);
+
+  // ------------------------------------------------------------------ rendering
+  const band = (p) => (p >= 0.75 ? 0 : p >= 0.5 ? 1 : p >= 0.25 ? 2 : 3);
+  const at = (c, key, year) => R.series[c][key][year - DATA0];
+
+  function renderChart() {
+    for (const c of med) {
+      const b = band(at(c, "poly", state.year));
+      for (const k of [1, 2, 3]) layers[c][k].setAttribute("opacity", k === b ? 1 : 0);
+      layers[c].war.setAttribute("opacity", at(c, "war", state.year) ? 1 : 0);
+    }
+    selUse.setAttribute("href", "#g-" + state.country);
+    const x = rx(state.year);
+    hand.setAttribute("d", `M${x - 5},60 L${x + 5},60 L${x},41 Z`);
+    const i = Math.max(state.year, START) - START, w = R.world, first = state.year < START;
+    $("world").innerHTML = "";
+    const put = (label, value) => { const s = el("span", {}, $("world")); s.append(label + " "); el("b", {}, s, value); };
+    put("the world" + (first ? ", end of " + START : ""), "");
+    put("people", w.population_bn[i].toFixed(2) + " bn");
+    put("warming", w.warming_c[i].toFixed(2) + " °C");
+    put("CO2", w.co2_gt[i].toFixed(1) + " Gt a year");
+    put("countries at war", String(w.civil_wars[i]));
+    put("above 0.5 on democracy", String(w.democracies[i]) + " of 195");
+  }
+
+  function renderClock() {
+    $("year").textContent = state.year;
+    $("scrub").value = state.year;
+    if (state.year < START) { $("phase").textContent = "the starting point"; $("term").textContent = "the data for " + DATA0; return; }
+    const k = state.year - START + 1, term = Math.ceil(k / 4), closing = k % 4 === 0;
+    $("phase").textContent = state.playing ? "the century is running" : closing ? "the term has closed" : "mid-term";
+    $("term").textContent = `term ${term} of ${R.meta.years / 4} · year ${k} of ${R.meta.years}`;
+  }
+
+  function renderLedger() {
+    const c = state.country, g = R.governments[c];
+    $("l-name").textContent = name(c);
+    $("l-pick").value = c;
+    const gov = $("l-gov"); gov.textContent = "";
+    if (g) { el("b", {}, gov, "“" + g.label + "”"); gov.append(" Scripted rule. " + g.does); }
+    else gov.append("No government in this demonstration: its 2025 policies stay as they are.");
+    const body = $("l-figs").tBodies[0]; body.textContent = "";
+    for (const [key, label, show, diff] of FIGS) {
+      const a = at(c, key, DATA0), b = at(c, key, state.year);
+      const td = el("td", {}, el("tr", {}, body)), btn = el("button", { type: "button", "aria-pressed": String(state.fig === key) }, td);
+      el("span", {}, btn, label);
+      const v = el("span", { class: "v" }, btn, show(b) + " ");
+      el("span", { class: "d" }, v, state.year > DATA0 ? diff(a, b) : "");
+      btn.addEventListener("click", () => { state.fig = key; renderLedger(); });
+    }
+    // the chosen figure from 2025 to now, on the scale of its whole century so the picture does not jump
+    const key = state.fig, s = R.series[c][key], lo = Math.min(...s), hi = Math.max(...s), sp = $("l-spark");
+    sp.textContent = "";
+    const px = (i) => 4 + (i / (s.length - 1)) * 242, py = (v) => 62 - ((v - lo) / (hi - lo || 1)) * 52;
+    el("svg:line", { x1: 4, y1: 64, x2: 246, y2: 64, stroke: INK, "stroke-width": 0.8 }, sp);
+    for (let i = 0; i < s.length; i += 25) el("svg:line", { x1: px(i), y1: 64, x2: px(i), y2: 68, stroke: INK, "stroke-width": 0.8 }, sp);
+    const n = state.year - DATA0;
+    let d = ""; for (let i = 0; i <= n; i++) d += (i ? "L" : "M") + px(i).toFixed(1) + "," + py(s[i]).toFixed(1);
+    el("svg:path", { d, fill: "none", stroke: INK, "stroke-width": 1.4, "stroke-linejoin": "round" }, sp);
+    el("svg:circle", { cx: px(n), cy: py(s[n]), r: 3, fill: VERM }, sp);
+    const lab = FIGS.find((f) => f[0] === key);
+    $("l-spark-label").textContent = lab[1] + ", " + DATA0 + " to " + state.year;
+    sp.setAttribute("aria-label", `${lab[1]} in ${name(c)}: ${lab[2](s[0])} in ${DATA0}, ${lab[2](s[n])} in ${state.year}`);
+    // policies in force
+    const list = $("l-set"); list.textContent = "";
+    const hist = (R.settings[c] || {}), years = Object.keys(hist).map(Number).filter((y) => y <= state.year).sort((a, b) => a - b);
+    const now = years.length ? hist[years[years.length - 1]] : {};
+    const ids = Object.keys(now);
+    if (!ids.length) el("li", { class: "empty" }, list, "none");
+    for (const id of ids) {
+      const li = el("li", {}, list); li.append(R.blocks[id].name + " ");
+      el("span", { class: "v" }, li, signed(now[id], Math.abs(now[id]) % 1 ? 1 : 0) + " (" + R.blocks[id].unit + ")");
+    }
+  }
+
+  function renderLog() {
+    const ol = $("log"); ol.textContent = "";
+    const past = shown.filter((e) => e.year <= state.year).slice(-13).reverse();
+    if (!past.length) { el("li", { class: "empty" }, ol, "Nothing has happened yet. The first year is " + START + "."); return; }
+    for (const e of past) {
+      const li = el("li", { class: kindOf(e) + (e.year === state.year ? " now" : "") }, ol);
+      el("time", {}, li, String(e.year));
+      li.append(e.line + ".");
+    }
+  }
+
+  // ------------------------------------------------------------------ the paper
+  const SECTIONS = [["front", "The front page"], ["decisions", "What governments changed"], ["civil service", "From the civil service"], ["figures", "In figures"], ["world", "The world"]];
+  const printed = () => R.editions.filter((ed) => ed.to <= state.year).length;   // editions that have gone to print
+
+  function article(a, lead) {
+    const art = el("article", lead ? { class: "lead" } : {});
+    el("h3", {}, art, a.headline);
+    if (a.section === "decisions" || a.section === "figures") { const ul = el("ul", {}, art); for (const b of a.body) el("li", {}, ul, b); }
+    else for (const b of a.body) el("p", {}, art, b);
+    const det = el("details", { class: "src" }, art);
+    const worth = a.section === "front" ? `news value ${a.value.toFixed(1)} bits · ` : a.section === "decisions" ? `moved ${a.value.toFixed(2)} of its scales · ` : "";
+    el("summary", {}, det, worth + "numbers used" + (a.events.length ? ` · rests on ${a.events.length === 1 ? "event " + a.events[0] : a.events.length + " events"}` : ""));
+    const dl = el("dl", {}, det);
+    if (a.events.length) { el("dt", {}, dl, "events"); el("dd", {}, dl, a.events.join(", ")); }
+    for (const k in a.facts) { el("dt", {}, dl, k); el("dd", {}, dl, a.facts[k]); }
+    return art;
+  }
+
+  function renderPaper() {
+    const n = printed(), box = $("paper");
+    if ($("p-follow").checked) state.edition = Math.max(n - 1, 0);
+    state.edition = Math.min(state.edition, Math.max(n - 1, 0));
+    box.textContent = "";
+    $("p-prev").disabled = state.edition <= 0; $("p-next").disabled = state.edition >= n - 1;
+    if (!n) {
+      $("p-sub").textContent = "Mediterranean edition · nothing printed yet";
+      el("p", { class: "empty lead" }, box, `The first term is under way. Its edition goes to print when ${START + 3} closes.`);
+      return;
+    }
+    const ed = R.editions[state.edition];
+    $("p-sub").textContent = `Mediterranean edition · no. ${state.edition + 1} of ${R.editions.length} · the term ${ed.from} to ${ed.to} · written by rule from the event log`;
+    const front = ed.articles.filter((a) => a.section === "front");
+    const leadA = front[0] || ed.articles.find((a) => a.section === "decisions");
+    if (leadA) box.appendChild(article(leadA, true));
+    else el("p", { class: "empty lead" }, box, "A quiet term: no wars, defaults or shifts, and no government changed course.");
+    const cols = el("div", { class: "cols" }, box);
+    const groups = [[["front", "More from the front page"]], [["decisions", "What governments changed"], ["civil service", "From the civil service"]], [["figures", "In figures"], ["world", "The world"]]];
+    for (const g of groups) {
+      const col = el("div", { class: "col" }, cols);
+      for (const [sec, title] of g) {
+        const items = ed.articles.filter((a) => a.section === sec && a !== leadA);
+        if (!items.length) continue;
+        el("div", { class: "label" }, col, title);
+        for (const a of items) col.appendChild(article(a, false));
+      }
+      if (!col.children.length) { el("div", { class: "label" }, col, g[0][1]); el("p", { class: "empty" }, col, "Nothing this term."); }
+    }
+  }
+
+  // ------------------------------------------------------------------ time
+  function render() { renderClock(); renderChart(); renderLedger(); renderLog(); renderPaper(); }
+  function setYear(y, announce) {
+    y = Math.max(DATA0, Math.min(END, y));
+    const forward = y === state.year + 1;
+    state.year = y;
+    if (announce && forward) for (const e of byYear[y] || []) if (e.country) pulse(e.country, kindOf(e));
+    render();
+  }
+  function stop() { state.playing = false; clearInterval(state.timer); $("play").textContent = state.year >= END ? "Play again" : "Play"; renderClock(); }
+  function play() {
+    if (state.year >= END) setYear(DATA0);
+    state.playing = true; $("play").textContent = "Pause";
+    clearInterval(state.timer);
+    state.timer = setInterval(() => { if (state.year >= END) stop(); else setYear(state.year + 1, true); }, Number($("speed").value));
+    renderClock();
+  }
+  function select(c) { state.country = c; renderLedger(); renderChart(); }
+
+  $("play").addEventListener("click", () => (state.playing ? stop() : play()));
+  $("speed").addEventListener("change", () => state.playing && play());
+  $("back").addEventListener("click", () => { stop(); setYear(DATA0 + Math.max(Math.ceil((state.year - DATA0) / 4) - 1, 0) * 4); });
+  $("fwd").addEventListener("click", () => { stop(); setYear(DATA0 + (Math.floor((state.year - DATA0) / 4) + 1) * 4); });
+  $("scrub").addEventListener("input", (ev) => { const y = Number(ev.target.value); stop(); setYear(y); });
+  $("p-prev").addEventListener("click", () => { $("p-follow").checked = false; state.edition--; renderPaper(); });
+  $("p-next").addEventListener("click", () => { $("p-follow").checked = false; state.edition++; renderPaper(); });
+  $("p-follow").addEventListener("change", renderPaper);
+  const pick = $("l-pick");
+  for (const c of med.slice().sort((a, b) => name(a).localeCompare(name(b)))) el("option", { value: c }, pick, name(c) + (R.governments[c] ? " ■" : ""));
+  pick.addEventListener("change", () => select(pick.value));
+
+  // ------------------------------------------------------------------ the notes
+  const bits = (r) => -Math.log2(r), rt = R.rates;
+  $("meta").textContent = `demonstration match · the mediterranean · seed ${R.meta.seed} · ${R.meta.years} years from ${START} · replay verified term by term`;
+  $("a-real").textContent = `The world: 195 countries simulated by the engine from the data for ${DATA0}, with this world's own draw of every uncertain number (seed ${R.meta.seed}). The wars, defaults, recessions and drifts of democracy are the engine's. The record was replayed term by term and reproduced exactly before this page was made. Library ${R.meta.library}.`;
+  $("a-order").textContent = `By surprise, not by taste. An event's news value is how unlikely it was, in bits: minus the base-2 logarithm of how often it happens per country and year in ${R.meta.baseline_worlds} worlds without governments. A war starting carries ${bits(rt.civil_war_start).toFixed(1)} bits, a default ${bits(rt.debt_crisis).toFixed(1)}, a world recession ${bits(rt.world_recession).toFixed(1)}, a shift of democracy about ${bits(rt.shift_up).toFixed(1)}. Decisions are ranked by how far they move each policy across its scale.`;
+  const w2100 = R.world.warming_c[2100 - START];
+  $("a-world").textContent = `Each world has its own truth. This one drew a sensitive climate: ${w2100.toFixed(1)} degrees of warming by 2100. Across 48 worlds without governments the middle one reaches 2.9 degrees, and 19 in 20 stay below 3.5. One world shows what can happen, never what will.`;
+
+  render();
+})();
+</script>

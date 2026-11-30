@@ -27,6 +27,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import raw_manifest
 
 SCIENCE = Path(__file__).resolve().parent
 RAW = SCIENCE / "raw" / "new"
@@ -179,7 +180,30 @@ def wpp_table_a2():
     return b
 
 
+def wpp_indicators() -> pd.DataFrame:
+    """UN WPP 2024, medium variant, 2024-2100: mid-year population, fertility, life expectancy and net migration
+    for every country, from the compact demographic indicators workbook (CC BY 3.0 IGO)."""
+    import openpyxl
+    wb = openpyxl.load_workbook(RAW / "WPP2024_GEN_F01_DEMOGRAPHIC_INDICATORS_COMPACT.xlsx", read_only=True)
+    rows = []
+    for i, r in enumerate(wb["Medium variant"].iter_rows(values_only=True)):
+        if i < 17 or r[10] is None:
+            continue
+        code = "WLD" if r[2] == "World" else r[5]
+        if not code or (r[8] != "Country/Area" and code != "WLD"):
+            continue
+        num = lambda v: float(v) if isinstance(v, (int, float)) else float("nan")
+        rows.append({"code": code, "year": int(r[10]), "population": round(num(r[12]) * 1000), "fertility": num(r[26]),
+                     "life_expectancy": num(r[34]), "net_migration_rate": num(r[64])})
+    out = pd.DataFrame(rows).sort_values(["code", "year"])
+    BENCH.mkdir(exist_ok=True)
+    out.to_csv(BENCH / "wpp2024_medium.csv", index=False)
+    print(f"WPP 2024 medium variant: {out.code.nunique()} countries and the world, {out.year.min()}-{out.year.max()}")
+    return out
+
+
 def main():
+    raw_manifest.check()  # the raw files must be the recorded ones
     ged = pd.read_csv(RAW / "GEDEvent_v26_1.csv", low_memory=False,
                       usecols=["year", "type_of_violence", "country", "country_id", "best", "side_a", "side_b",
                                "gwnoa", "gwnob", "date_end", "latitude", "longitude"])
@@ -189,6 +213,7 @@ def main():
     ep = epr(e, gw)
     wo = weo(pd.read_csv(RAW / "IMF-WEO.csv", low_memory=False))
     wpp = wpp_table_a2()
+    wpp_indicators()
     print(f"UCDP: {len(cy)} country-years, {cy.code.nunique()} countries, {cy.year.min()}-{cy.year.max()}; "
           f"{len(pairs)} interstate pair-years")
     print(f"EPR: {len(ep)} country-years, {ep.code.nunique()} countries, to {ep.year.max()}")

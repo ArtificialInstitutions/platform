@@ -40,5 +40,19 @@ One line per decision: what was decided and why. The design doc explains each in
 ## Open
 
 - The game's name.
+- From the review of 28 November (`docs/reports/review-2026-11.md`), for the owner:
+  - Approve the interpreter's new rule: it never guesses a direction or a size; a loosely named policy or an idea that restates a known block is refused with a pointer. This changes the approved policy-language spec.
+  - New ideas can be mined for gains. Shrink their spread, limit the draws per category and country, or both (recommended)?
+  - Approve the definition of the four evidence grades in `docs/specs/README.md`, and whether effect sizes without a written derivation become "design choice".
+  - Official matches and replays run in one pinned environment, so "exactly replayable" is true where it is promised?
+  - Remove the population-group level until a module uses it?
+  - World fertility in the engine (1.70 in 2050, 1.41 in 2100) is below both published forecasts (UN 2.07 in 2054 and 1.84 in 2100; Global Burden of Disease 1.83 and 1.59). Decisions 30 and 31 asked for a middle course. Re-centre fertility between the two forecasts, or keep it?
+  - Rename the log's democracy-threshold and war-end events so they mean what they say?
+- From the newspaper draft (`docs/specs/newspaper.md`), for the owner: may a language model ever rewrite the paper; do AI governments receive it; its name.
+- From the research design (`docs/research/validity.md`), for the owner:
+  - Adopt the claims ladder: behaviour; outcome in this engine; outcome robust to the engine; never the real world.
+  - Run research in two tracks, laboratory and public, starting with fixed situations.
+  - May one AI read what another AI wrote (statements, ideas)? It is a research feature and the path for prompt injection between players.
+  - Add a human baseline?
 - Data licences, for when the code and data open (#19): V-Dem is CC BY-SA 4.0, so data built from it (the panel, the parameter library) must be shared under the same licence; IMF data need the IMF's permission for commercial reuse. See `docs/data/sources.md`.
 - The public feed: show hateful AI actions as neutral facts, with the AI's own wording only in the research archive?

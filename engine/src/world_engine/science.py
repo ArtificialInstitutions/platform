@@ -4,6 +4,7 @@ The file is produced by science/estimate/run_all.py and never edited by hand.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 from functools import lru_cache
 from pathlib import Path
@@ -17,8 +18,9 @@ DEFAULT = "science-0.2"
 
 
 class Science:
-    def __init__(self, data: dict):
+    def __init__(self, data: dict, digest: str = ""):
         self.version: str = data["version"]
+        self.digest = digest  # fingerprint of the file's content: a regenerated library is a different library
         self.params: dict[str, Parameter] = {}
         for raw in data["parameters"]:
             lo, c, hi = float(raw["low"]), float(raw["central"]), float(raw["high"])
@@ -42,7 +44,8 @@ class Science:
 
 @lru_cache(maxsize=4)
 def load_science(version: str = DEFAULT) -> Science:
-    return Science(json.loads((LIBRARY_DIR / f"{version}.json").read_text()))
+    data = (LIBRARY_DIR / f"{version}.json").read_bytes()
+    return Science(json.loads(data), hashlib.sha256(data).hexdigest()[:12])
 
 
 @lru_cache(maxsize=4)

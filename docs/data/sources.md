@@ -184,6 +184,19 @@ Natural Earth (public domain), as packaged by Bostock, M., world-atlas 2.0.2 (np
 - Used for:
   - Coastlines and borders of the live-match chart (design)
 
+### UN World Population Prospects 2024, demographic indicators
+
+United Nations, Department of Economic and Social Affairs, Population Division (2024). World Population Prospects 2024, Online Edition. File GEN/F01: Demographic indicators, compact (POP/DB/WPP/Rev.2024/GEN/F01/Rev.1).
+
+- Where: https://population.un.org/wpp/
+- Version: 2024 revision, Rev.1
+- Licence: CC BY 3.0 IGO, as stated in the file (read 2026-11-28)
+- Retrieved: 2026-11-28, supplied by the owner
+- Used for:
+  - Benchmark: mid-year population, fertility, life expectancy and net migration of every country, medium variant 2024-2100, against which every ensemble is compared
+  - Planned: re-estimating the pace of fertility decline and of rising life expectancy on the 1950-2023 estimates
+- Files: `science/benchmarks/wpp2024_medium.csv`
+
 ## Planned
 
 ### FaIR calibration data v1.6.0 (fastmip v1)

@@ -90,7 +90,7 @@ def test_a_century_stays_finite(century):
 
 def test_a_century_is_plausible(century):
     ind = {e.year: e.data for e in century.log.of_type("indicator")}
-    first, mid, last = ind[2025], ind[2075], ind[2124]
+    first, mid, last = ind[2026], ind[2075], ind[2125]
     assert 7.5 < mid["population_bn"] < 12.0
     assert 4.0 < last["population_bn"] < 13.0
     assert last["income_pc"] > first["income_pc"]
@@ -173,7 +173,7 @@ COUNTRIES = ("FRA", "ITA", "EGY", "TUR")
 
 
 def test_interpreter_fixes_what_it_safely_can(cat):
-    plan = interpret({"policies": [{"block": "carbon tax", "setting": 500},
+    plan = interpret({"policies": [{"block": "Carbon price", "setting": 500},
                                    {"block": "health", "setting": "2%"},
                                    {"block": "teleportation", "setting": 1},
                                    {"block": "sanctions", "setting": 1},
@@ -185,13 +185,79 @@ def test_interpreter_fixes_what_it_safely_can(cat):
     assert "teleportation" in reasons and "needs a target" in reasons and "cannot target itself" in reasons
 
 
-def test_ideas_become_blocks_or_new_ideas(cat):
-    plan = interpret({"ideas": [{"text": "Introduce a carbon tax on all fuels", "strength": 0.5},
-                                {"text": "Citizens chosen by lot review every new law", "category": "institutions"}]},
+@pytest.mark.parametrize("text, block", [
+    ("abolish the wealth tax", "wealth_tax"), ("no carbon tax", "carbon_price"), ("cancel elections", "elections"),
+    ("cut income tax", "income_tax"), ("stop surveillance of citizens", "surveillance"),
+    ("Introduce a carbon tax on all fuels", "carbon_price"),
+])
+def test_words_never_set_a_direction_or_a_size(cat, text, block):
+    """The name of a policy inside a sentence says nothing about which way to move it: the interpreter points to
+    the block and changes nothing."""
+    plan = interpret({"ideas": [{"text": text, "strength": 1}]}, "ITA", cat, COUNTRIES)
+    assert not plan.changes and not plan.ideas
+    assert f"'{block}'" in plan.receipt.refused[0]["reason"]
+
+
+@pytest.mark.parametrize("name", ["war", "carbon tax cut", "free press", "repeal carbon price", "tax cut"])
+def test_a_policy_must_name_its_block_exactly(cat, name):
+    """A loose name is not acted on, least of all for acts of war ('war' is an alias, 'War' the block's name
+    as the briefing gives it, and only an exact id or name counts)."""
+    loose = interpret({"policies": [{"block": name + " now", "setting": 1, "target": "ITA"}]}, "FRA", cat, COUNTRIES)
+    assert not loose.changes and loose.receipt.refused
+    exact = interpret({"policies": [{"block": "declare_war", "target": "ITA"}, {"block": "CARBON-PRICE", "setting": 5}]},
+                      "FRA", cat, COUNTRIES)
+    assert [(c.block, c.target) for c in exact.changes] == [("declare_war", "ITA"), ("carbon_price", None)]
+
+
+def test_new_ideas_are_registered(cat):
+    plan = interpret({"ideas": [{"text": "Citizens chosen by lot review every new law", "category": "institutions"}]},
                      "ITA", cat, COUNTRIES)
-    assert [c.block for c in plan.changes] == ["carbon_price"]
-    assert len(plan.ideas) == 1 and plan.ideas[0].category == "institutions"
+    assert not plan.changes and len(plan.ideas) == 1 and plan.ideas[0].category == "institutions"
     assert match_block("raise the minimum wage", cat)[0] == "minimum_wage"
+
+
+def test_years_carry_the_label_of_the_data_they_match(engine):
+    """The world is loaded with 2025; its first simulated year is 2026 and a century ends in 2125."""
+    w = build_world(seed=1, params="central", engine=engine, keep_snapshots=False)
+    loaded = float(w.state["population"].sum()) / 1e9
+    assert w.year == 2026 and 8.15 < loaded < 8.26  # UN mid-2025: 8.23 billion, less the territories not simulated
+    w.run(100)
+    years = [e.year for e in w.log.of_type("indicator")]
+    assert years[0] == 2026 and years[-1] == 2125
+    assert 8.22 < w.log.of_type("indicator")[0].data["population_bn"] < 8.33  # UN mid-2026: 8.30 billion
+
+
+def test_restating_a_policy_changes_nothing(engine):
+    """A government that sends its whole programme every year gets the same world as one that sends it once.
+    Before the fix every restatement restarted the policy's clock, and delayed effects never arrived."""
+    turn = {"policies": [{"block": "education", "setting": 2}, {"block": "research", "setting": 2}],
+            "ideas": [{"text": "Citizens chosen by lot review every new law", "category": "institutions"}]}
+
+    def play(restate):
+        w = build_world(seed=5, params="central", engine=engine, keep_snapshots=False)
+        for year in range(12):
+            if year == 0 or restate:
+                w.submit("FRA", turn)
+            w.step()
+        return w
+
+    once, often = play(False), play(True)
+    assert once.checksum() == often.checksum()
+    i = once.state.index["FRA"]
+    assert once.state["channel:schooling"][i] > 0.1
+    assert len(often.log.of_type("policy_change")) == 3
+
+
+def test_no_war_empties_a_country(engine):
+    """Deaths are capped as a share of the population, for the smallest country as for the largest."""
+    w = build_world(seed=3, params="central", engine=engine, keep_snapshots=False)
+    i = w.state.index["MCO"]
+    before = float(w.state["population"][i])
+    w.submit("MCO", {"policies": [{"block": "declare_war", "target": "MLT"}]})
+    w.run(3)
+    assert w.state["interstate_war"][i].sum() > 0 or [e for e in w.log.of_type("conflict")]
+    assert float(w.state["population"][i]) > 0.9 * before
+    assert float(w.state["conflict_death_rate"].max()) <= 1000.0  # 1% of the population, per 100,000
 
 
 def test_new_ideas_are_neutral_and_replayable(cat):

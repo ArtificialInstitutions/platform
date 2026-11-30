@@ -3,10 +3,12 @@
 The engine is meant to receive things nobody has tried. An idea goes through
 two steps, and its text never reaches a world module:
 
-1. Translation. If the idea is a known block in other words ("a levy on
-   carbon"), it becomes that block. Version 0 matches words against each
-   block's name and aliases; version 1 adds a panel of language models that
-   must agree, with its reasoning logged.
+1. Known or new. If the idea restates a known block ("introduce a carbon
+   tax"), it is refused with a pointer to that block: the government sets the
+   block itself, with a number, because words do not carry a direction or a
+   size ("abolish the wealth tax" names the wealth tax and means its opposite).
+   Version 0 matches words against each block's name and aliases; version 1
+   adds a panel of language models that must agree, with its reasoning logged.
 2. Reference class. An idea that matches nothing is new. It gets effects on the
    channels its category touches, drawn from that category's own effect sizes
    (reference-class forecasting, Kahneman and Tversky 1977; Flyvbjerg 2008):

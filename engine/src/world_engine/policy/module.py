@@ -170,6 +170,9 @@ class PolicyModule(Module):
 
     # ----------------------------------------------------------------- helpers
     def _apply(self, ctx, i, country, plan, decision_id) -> None:
+        """Carry out a checked turn. Only a setting that really changes counts as a change: a government that
+        restates its whole programme every year must not restart the clock of its own policies (delays and
+        phase-ins run from the year of the last change), nor fill the log with changes that are none."""
         st, year, cat = ctx.state, ctx.year, self.catalogue
         for ch in plan.changes:
             b = cat[ch.block]
@@ -177,20 +180,26 @@ class PolicyModule(Module):
                 j = st.index[ch.target]
                 lf = st[link_field(b)]
                 before = float(lf[i, j])
+                if ch.setting == before and b.link is None:
+                    continue  # war, strike and ceasefire are acts: each one counts, even when repeated
                 lf[i, j] = ch.setting
                 st[f"since_link:{b.id}"][i, j] = year
             else:
                 before = float(st[setting_field(b)][i])
+                share = self._group_share(st, i, country, b, ch.target) if b.target == "group" else None
+                if ch.setting == before and (share is None or share == float(st[f"target_share:{b.id}"][i])):
+                    continue
                 st[setting_field(b)][i] = ch.setting
                 st[f"since:{b.id}"][i] = year
-                if b.target == "group":
-                    st[f"target_share:{b.id}"][i] = self._group_share(st, i, country, b, ch.target)
+                if share is not None:
+                    st[f"target_share:{b.id}"][i] = share
             ctx.emit("policy_change", country=country, magnitude=ch.setting - before, causes=[decision_id],
-                     data={"block": b.id, "setting": ch.setting, "before": before, "target": ch.target,
-                           **({"from_idea": ch.via_idea} if ch.via_idea else {})})
+                     data={"block": b.id, "setting": ch.setting, "before": before, "target": ch.target})
         for idea in plan.ideas:
             keys = [st[f"idea_key:{s}"] for s in range(IDEA_SLOTS)]
             slot = next((s for s in range(IDEA_SLOTS) if keys[s][i] == idea.key), None)
+            if slot is not None and float(st[f"idea_strength:{slot}"][i]) == idea.strength:
+                continue  # the same idea at the same strength: nothing changes
             replaced = None
             if slot is None:
                 slot = next((s for s in range(IDEA_SLOTS) if keys[s][i] == 0), None)

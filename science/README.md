@@ -12,7 +12,10 @@ build_start.py        data/ -> engine/src/world_engine/library/start-2025.json (
 estimate/             one script per part of the world, plus run_all.py
 reports/validation.md methods, results and out-of-sample tests, regenerated each run
 sources.json          every dataset: citation, DOI, version, licence, retrieval date, use
-write_sources.py      sources.json and the engine's evidence -> docs/data/sources.md and literature.md
+literature.json       every study the engine cites: found or not, claim checked or not, what the check found
+write_sources.py      the two files above and the engine's evidence -> docs/data/sources.md and literature.md
+raw_manifest.py       fingerprints of the raw inputs (raw.sha256); the build scripts stop if a file differs
+requirements.txt      the package versions the estimates were last made with
 ```
 
 To rebuild everything from scratch:
@@ -51,11 +54,22 @@ Files supplied by hand, in `raw/new/` (the shell cannot reach their sites):
 | `EPR-2021.csv` | Ethnic Power Relations 2021 | `data/epr_groups.csv`, `data/epr_country.csv` |
 | `IMF-WEO.csv` | IMF World Economic Outlook, October 2026 | `data/imf_weo.csv` |
 | `WPP2024_Summary-of-Results.pdf` | UN World Population Prospects 2024, Summary of Results (Annex Table A.2) | `benchmarks/wpp2024_population.csv` |
+| `WPP2024_GEN_F01_DEMOGRAPHIC_INDICATORS_COMPACT.xlsx` | UN World Population Prospects 2024, demographic indicators | `benchmarks/wpp2024_medium.csv` |
+| `fair/*.csv` | FaIR calibration v1.6.0: the eleven small files | not used yet |
 | `fair-calibration-record.json` | FaIR calibration v1.6.0, Zenodo record (metadata only) | not used yet |
 
 Country codes: UCDP and EPR use Gleditsch-Ward numbers, mapped to ISO codes by
 name in `build_sources.py` (`data/gw_to_iso3.csv`), with explicit overrides and
 a check that no two countries collapse into one.
+
+## Citations
+
+A study cited in the engine's evidence needs an entry in `literature.json`; a test in the engine fails without one.
+An entry is `unchecked` until the publication has been found (`exists`) and the figure or finding we attribute to it
+has been read there (`claim checked`), with the date and the address. The checker should not be the writer: the
+checks of 28 November 2026 were made by Claude against abstracts on the web, on evidence Claude had written, and
+are to be spot-checked by a person. Of the first fifteen checked, seven were wrong in some way; see
+`docs/data/literature.md`.
 
 ## Known gaps
 

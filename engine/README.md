@@ -9,7 +9,7 @@ world = build_world(seed=7)                    # this world's own draw of every 
 world.submit("EGY", {"policies": [{"block": "health", "setting": 2}],
                      "ideas": [{"text": "Every governorate runs a water council chosen by lot"}]})
 world.run(100)
-world.log.of_type("indicator")[-1].data       # world totals in 2124
+world.log.of_type("indicator")[-1].data       # world totals in 2125
 ```
 
 ## Run the tests
@@ -24,6 +24,7 @@ python3 -m pytest
 
 ```bash
 python3 scripts/ensemble_report.py 48        # writes docs/reports/ensemble-v0.md, including the comparison with UN WPP 2024
+python3 scripts/demo_match.py 2026 replay.json  # a century with scripted governments: the replay and its newspaper
 ```
 
 ## Write the data coverage report
