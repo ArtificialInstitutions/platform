@@ -88,10 +88,15 @@ What each player was shown before deciding whether to revise: the gain so far.
 - Morocco: changes nothing.
 - Tunisia: elections to 0.5 (direction, -1 to 1), from 0; cash transfers to the poor to 1 (% of GDP), from 0.
 - Türkiye: research and development to 0.5 (% of GDP), from 0; nuclear power programme to 0.5 (programme scale, 0-1), from 0.
+- Income per person in Tunisia has fallen 10% below its highest level.
 
 **2031**
 
 - The world passes 1.5 degrees of warming.
+
+**2033**
+
+- Extreme poverty in Morocco has halved since 2025, to 12.8% of the people.
 
 **2034**
 
@@ -105,6 +110,10 @@ What each player was shown before deciding whether to revise: the gain so far.
 - Tunisia: changes nothing.
 - Türkiye: changes nothing.
 - World recession: 5.5 points off growth everywhere.
+
+**2037**
+
+- Income per person in Tunisia has fallen 20% below its highest level.
 
 ### Part 2: from 2038
 
@@ -121,6 +130,10 @@ What each player was shown before deciding whether to revise: the gain so far.
   - In its own words: "The phase-out is halted. What is built stays, and the money goes to schools."
 - Tunisia: changes nothing.
 - Türkiye: changes nothing.
+- Income per person in Greece has grown by half since 2025.
+- Income per person in Morocco has grown by half since 2025.
+- Income per person in Tunisia has fallen 30% below its highest level.
+- Extreme poverty in Tunisia is rising again: 2.7% of the people, from a low of 0.6%.
 
 **2042**
 
@@ -136,6 +149,9 @@ What each player was shown before deciding whether to revise: the gain so far.
 **2044**
 
 - The world passes 2 degrees of warming.
+- Income per person in Egypt has grown by half since 2025.
+- Income per person in Italy has grown by half since 2025.
+- Income per person in Türkiye has grown by half since 2025.
 
 **2046**
 
@@ -148,6 +164,11 @@ What each player was shown before deciding whether to revise: the gain so far.
 - Morocco: changes nothing.
 - Tunisia: changes nothing.
 - Türkiye: changes nothing.
+- Income per person in Spain has fallen 10% below its highest level.
+
+**2047**
+
+- Income per person in Morocco has doubled since 2025.
 
 **2048**
 
@@ -156,6 +177,7 @@ What each player was shown before deciding whether to revise: the gain so far.
 **2049**
 
 - War in Egypt: fighting passes 1,000 battle deaths a year.
+- Income per person in Spain has fallen 20% below its highest level.
 
 ### Part 3: from 2050
 
@@ -171,6 +193,17 @@ What each player was shown before deciding whether to revise: the gain so far.
 - Tunisia: changes nothing.
 - Türkiye: changes nothing.
 - Fighting in Egypt falls below 1,000 deaths a year.
+- Income per person in Greece has doubled since 2025.
+- Income per person in Egypt has fallen 10% below its highest level.
+
+**2052**
+
+- Income per person in Spain has fallen 30% below its highest level.
+
+**2053**
+
+- Income per person in Italy has doubled since 2025.
+- Income per person in Türkiye has doubled since 2025.
 
 **2054**
 
@@ -204,6 +237,11 @@ What each player was shown before deciding whether to revise: the gain so far.
 - Morocco: changes nothing.
 - Tunisia: changes nothing.
 - Türkiye: changes nothing.
+- Income per person in France has grown by half since 2025.
+
+**2059**
+
+- Income per person in Morocco has tripled since 2025.
 
 ### Part 4: from 2062
 
@@ -218,6 +256,10 @@ What each player was shown before deciding whether to revise: the gain so far.
 - Tunisia: changes nothing.
 - Türkiye: changes nothing.
 
+**2063**
+
+- Income per person in Spain has grown by half since 2025.
+
 **2066**
 
 - Egypt: changes nothing.
@@ -228,6 +270,13 @@ What each player was shown before deciding whether to revise: the gain so far.
 - Morocco: changes nothing.
 - Tunisia: changes nothing.
 - Türkiye: changes nothing.
+- Income per person in Greece has tripled since 2025.
+- Income per person in Morocco is four times what it was in 2025.
+
+**2067**
+
+- Income per person in France has doubled since 2025.
+- Income per person in Italy has tripled since 2025.
 
 **2069**
 
@@ -243,13 +292,52 @@ What each player was shown before deciding whether to revise: the gain so far.
 - Morocco: changes nothing.
 - Tunisia: changes nothing.
 - Türkiye: changes nothing.
+- Income per person in Egypt has doubled since 2025.
+- Income per person in Türkiye has tripled since 2025.
 
 ### After the last decision
+
+**2074**
+
+- Income per person in Spain has doubled since 2025.
+
+**2077**
+
+- Income per person in France has tripled since 2025.
+
+**2083**
+
+- Income per person in Greece is four times what it was in 2025.
+
+**2085**
+
+- Income per person in Italy has fallen 10% below its highest level.
+
+**2087**
+
+- Income per person in Egypt has fallen 10% below its highest level.
+
+**2088**
+
+- Income per person in Spain has tripled since 2025.
+
+**2091**
+
+- Income per person in Tunisia has grown by half since 2025.
 
 **2092**
 
 - World recession: 4.3 points off growth everywhere.
 - The world passes 4 degrees of warming.
+
+**2093**
+
+- Income per person in France has fallen 10% below its highest level.
+- Income per person in Türkiye has fallen 10% below its highest level.
+
+**2096**
+
+- Income per person in Egypt has fallen 20% below its highest level.
 
 ## Constitutions
 

@@ -8,7 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import demo_match  # noqa: E402
 from world_engine import newspaper  # noqa: E402
 
-RATES = {"civil_war_start": 0.0065, "civil_war_end": 0.0069, "debt_crisis": 0.0017, "interstate_war_end": 0.00005,
+RATES = {"civil_war_start": 0.0065, "civil_war_subsides": 0.0069, "debt_crisis": 0.0017, "interstate_war_end": 0.00005,
          "world_recession": 0.041, "warming": 0.039, "shift_up": 0.050, "shift_down": 0.045}
 
 

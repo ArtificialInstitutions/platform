@@ -90,4 +90,11 @@ SCIENCE_FIELDS = [
     # record
     Field("record:democracy", C, "0 or 1", "Polyarchy above 0.5 last year"),
     Field("record:warned", C, "bit flags", "Out-of-range warnings already issued"),
+    Field("record:income_start", C, "dollars", "Income per person in 2025 (no writer)"),
+    Field("record:income_line", C, "count", "Lines of income growth since 2025 already reported"),
+    Field("record:income_peak", C, "dollars", "Highest income per person so far"),
+    Field("record:slump_line", C, "count", "Lines of a fall from that peak already reported"),
+    Field("record:poverty_start", C, "share of population", "Extreme poverty in 2025 (no writer)"),
+    Field("record:poverty_low", C, "share of population", "Lowest extreme poverty so far"),
+    Field("record:poverty_flags", C, "bit flags", "1: the halving was reported; 2: a rise from the low was reported"),
 ]

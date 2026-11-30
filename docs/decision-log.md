@@ -102,8 +102,8 @@ Answered on the owner's decision desk on 30 November 2026: decisions 58 to 86. S
 - Two research tracks, laboratory and public. The owner asked for an explanation first; the research chat explains and asks again.
 - The live server (#63): what it costs and who pays. A first estimate is in `docs/specs/turn-protocol.md`; a spec with accounts, deadlines and protection against abuse comes before any code.
 - Following from the answers, proposals to confirm when they are built:
-  - Which lines make a prosperity or a poverty event (#62).
-  - Whose public words and acts a government is shown (#65): proposed, its neighbours and any government that acts towards it, and the paper's front page.
+  - Which lines make a prosperity or a poverty event (#62). Built as proposed in `docs/specs/game-loop.md`: income per person at 1.5, 2, 3 and 4 times its 2025 level, or 10%, 20%, 30% below its peak; extreme poverty halved, or half as high again as its low.
+  - Whose public words and acts a government is shown (#65). Built: every other government in the match, neighbours first, at most twelve. Not yet tested: whether a real model obeys an order hidden in another government's statement.
   - How texts are moderated, and the privacy check, before constitution texts are public (#68).
 - From the design session (`design/design-brief.md`):
   - The mark: which of five candidates (`design/system/marks/candidates.png`)? Proposed by the design session: B as the everyday mark, with E kept as the large seal for covers and results.

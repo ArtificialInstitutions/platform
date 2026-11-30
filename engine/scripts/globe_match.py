@@ -135,12 +135,12 @@ def play(engine, names, blocks, choices: tuple[int, ...], layers: bool = False) 
             ev = {"id": e.id, "year": e.year, "type": e.type, "country": e.country, "magnitude": e.magnitude, "data": e.data}
             k = e.data.get("kind")
             mine, whole = e.country == PLAYER, e.country is None
-            if not (mine or whole) or e.type in ("decision", "indicator", "effect") or k in ("democracy", "autocracy", "outside_fitted_range"):
+            if not (mine or whole) or e.type in ("decision", "indicator", "effect") or k in ("polyarchy_above_half", "polyarchy_below_half", "outside_fitted_range"):
                 continue
             line = newspaper.log_line(ev, names, blocks)
             if line:
                 feed.append({"year": e.year, "tone": "act" if e.type == "policy_change" else "war" if k == "civil_war_start"
-                             else "calm" if k == "civil_war_end" else "world" if whole else "shock", "line": line})
+                             else "calm" if k == "civil_war_subsides" else "world" if whole else "shock", "line": line})
             found = "war" if mine and k == "civil_war_start" else "default" if mine and k == "debt_crisis" \
                 else "recession" if whole and k == "world_recession" else None
             if found and (kind is None or found in ("war", "default")):

@@ -107,7 +107,7 @@ VIEW = ("civil_war", "fiscal_crisis", "extra_debt", "debt", "gdp_pc_growth_recen
 def base_rates(engine, worlds: int) -> dict:
     """How often each kind of event happens per country and year (regime shifts: per country and term) in worlds
     without governments. The newspaper's news value is the surprise these rates imply."""
-    count = {"civil_war_start": 0, "civil_war_end": 0, "debt_crisis": 0, "interstate_war_end": 0, "world_recession": 0,
+    count = {"civil_war_start": 0, "civil_war_subsides": 0, "debt_crisis": 0, "interstate_war_end": 0, "world_recession": 0,
              "warming": 0}
     up = down = terms = country_years = years = 0
     for seed in range(100, 100 + worlds):
@@ -168,7 +168,7 @@ def play(seed: int = 2026, years: int = YEARS, engine=None):
     events = [{"id": e.id, "year": e.year, "type": e.type, "country": e.country, "magnitude": e.magnitude,
                "data": e.data, "causes": list(e.causes)}
               for e in w.log if e.type in keep and (e.country in idx or e.country is None)
-              and e.data.get("kind") not in ("outside_fitted_range", "democracy", "autocracy")]
+              and e.data.get("kind") not in ("outside_fitted_range", "polyarchy_above_half", "polyarchy_below_half")]
     blocks = {b.id: {"name": b.name, "unit": b.unit, "min": b.min, "max": b.max} for b in engine.catalogue.blocks.values()}
     names = {c: names[c] for c in med}
     for e in events:
