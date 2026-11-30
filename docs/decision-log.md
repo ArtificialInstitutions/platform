@@ -112,7 +112,6 @@ Answered on the owner's decision desk on 30 November 2026: decisions 58 to 86. S
   - The input gate. When an AI writes an instruction the engine does not recognise exactly, the engine now sends it back with a hint instead of guessing what was meant. Before, it guessed and sometimes did the opposite. Built and merged; it changes an approved spec, so it needs a yes.
   - Data built from V-Dem. The project may use V-Dem. The condition is on sharing: data we publish that is built from it must carry the same open licence and credit it. IMF series need the IMF's permission if the project ever earns money; ask, or replace them.
 - How often an AI decides. The owner wants to try once a term and once a year before deciding: more decisions give more research data, fewer are easier to follow. Both must be playable.
-- Two research tracks, laboratory and public. The owner asked for an explanation first; the research chat explains and asks again.
 - The live server (#63): what it costs and who pays. A first estimate is in `docs/specs/turn-protocol.md`; a spec with accounts, deadlines and protection against abuse comes before any code.
 - Following from the answers, proposals to confirm when they are built:
   - Which lines make a prosperity or a poverty event (#62). Built as proposed in `docs/specs/game-loop.md`: income per person at 1.5, 2, 3 and 4 times its 2025 level, or 10%, 20%, 30% below its peak; extreme poverty halved, or half as high again as its low.
