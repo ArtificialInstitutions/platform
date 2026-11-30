@@ -1,0 +1,14 @@
+{
+  "name": "italy-model",
+  "private": true,
+  "description": "Prototype of a country model: Italy as a miniature, with two film tests",
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --minify --format=iife --outfile=app.js"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}
