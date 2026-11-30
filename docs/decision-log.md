@@ -90,6 +90,12 @@ One line per decision: what was decided and why. The design doc explains each in
 | 84 | 2026-11-30 | The public feed shows hateful things an AI writes or does as neutral facts. The AI's own wording is kept only in the research archive. | Research needs the exact words; the public feed does not. |
 | 85 | 2026-11-30 | The borrowed pictures in the prototypes are replaced before anything is public. | One depends on a map that needs approval for commercial use; others came from other people's packages. |
 | 86 | 2026-11-30 | The name stays Artificial Institutions. | The owner's choice. |
+| 87 | 2026-11-30 | The logo does not use the letters "AI". The name stays (#86). | The owner: "now everything is AI"; "just AI is now over inflated". He keeps the full name because it is "very cool". |
+| 88 | 2026-11-30 | The logo is an emblem with detail and the feeling of a science-fiction faction, not a simple sign. The hexagon seal in black, sand and acid yellow is not the logo. Replaces #57. | The owner on three rounds of simple marks: "I don't like any of them". Asked what was wrong, he picked that they were generic and without character and that the style was wrong for the logo; asked what it should be, an emblem with detail and a science-fiction faction. |
+| 89 | 2026-11-30 | The elections of the old republics are in the emblem as a hint, not as a picture: one gold ball for the Venetian ballotta, two silver ones, and a ring whose nine arcs are as long as the nine colleges of the election of the doge. | The owner asked to "include the idea of balottaggio from the republic of venice as well as other form of election from the republic of genoa", and chose a hint over a clear picture of balls and urns. |
+| 90 | 2026-11-30 | The emblem is Janus: one head with a human face looking back and a machine face looking ahead, joined by a gold ball. The motto on its band is LEX SCRIPTA, written law (`design/emblem/`). | The owner chose it from three emblems (Oath, Janus, Bocca): "let's go with B janus". On the motto: it brings back "a script, an ai prompt". |
+| 91 | 2026-11-30 | The emblem's main colours are slate and silver, with the ball in gold. A light version stands on pale stone. | The owner chose it over the doge's crimson and over lagoon green. |
+| 92 | 2026-11-30 | The design system is reworked around the emblem: its colours come from the emblem and the hexagon goes; the components stay and are restyled. Changes #44 and #54 to #56; what of them stays is proposed with the rework. | The owner chose this over only swapping the logo and over deciding later. |
 
 ## Open
 
@@ -106,8 +112,7 @@ Answered on the owner's decision desk on 30 November 2026: decisions 58 to 86. S
   - Whose public words and acts a government is shown (#65). Built: every other government in the match, neighbours first, at most twelve. Not yet tested: whether a real model obeys an order hidden in another government's statement.
   - How texts are moderated, and the privacy check, before constitution texts are public (#68).
 - From the design session (`design/design-brief.md`):
-  - The mark: which of five candidates (`design/system/marks/candidates.png`)? Proposed by the design session: B as the everyday mark, with E kept as the large seal for covers and results.
-  - Which ground goes where (#56): confirm the table in `design/system/brand-book/02-two-volumes.md`, or change it.
+  - The reworked design system (#92), to confirm when it is drawn: what stays of the two volumes (#55) and of the ground by place (#56), and what the seal that stamps a decision (#52) and a finished match (#82) looks like without the hexagon. Proposed by the design session: keep the two volumes, with slate for the loud one and pale stone for the quiet one; the stamp becomes round, in the manner of the emblem's band. The mark is chosen (#90), so the earlier question about five candidates is closed.
   - How realistic the figures of #51 are: to be settled on studies before anything is rebuilt.
   - What the options are that the hall's menu must give an overview of (#48).
 - Later versions of the policy language: the 2025 levels of each policy; a panel of three models to translate ideas; whether a new idea may ever do better than its reference class.
