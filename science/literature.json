@@ -12,13 +12,19 @@
  },
  "Acemoglu, Naidu, Restrepo and Robinson (2019)": {
   "title": "Democracy does cause growth",
-  "where": "Journal of Political Economy 127(1)",
-  "status": "unchecked"
+  "where": "Journal of Political Economy 127(1), 47-100",
+  "status": "claim checked",
+  "checked": "2026-11-30",
+  "url": "https://doi.org/10.1086/700936",
+  "note": "Abstract: democracy has a positive effect on GDP per capita, with country fixed effects and the dynamics of GDP controlled. The working-paper abstract (NBER 20004) puts it at about 20% in the long run. The engine cites it as the positive finding against its own pooled estimate."
  },
  "Arnold et al. (2011)": {
   "title": "Tax policy for economic recovery and growth",
-  "where": "Economic Journal 121(550)",
-  "status": "unchecked"
+  "where": "Economic Journal 121(550), F59-F80",
+  "status": "exists",
+  "checked": "2026-11-30",
+  "url": "https://doi.org/10.1111/j.1468-0297.2010.02415.x",
+  "note": "Authors: Arnold, Brys, Heady, Johansson, Schwellnus and Vartia. The ranking of taxes was not in the part of the abstract read. To check: the engine says corporate taxes are 'the most harmful to investment'; the ranking this work is known for is by effect on growth. A later paper disputes the ranking (Baiardi, Profeta, Puglisi and Scabrosetti 2017, CESifo Working Paper 6343), which fits the grade 'contested'."
  },
  "Autor, Dorn and Hanson (2013)": {
   "title": "The China syndrome: local labor market effects of import competition in the United States",
@@ -42,8 +48,11 @@
  },
  "Barro and Lee (2013)": {
   "title": "A new data set of educational attainment in the world, 1950-2010",
-  "where": "Journal of Development Economics 104",
-  "status": "unchecked"
+  "where": "Journal of Development Economics 104, 184-198",
+  "status": "exists",
+  "checked": "2026-11-30",
+  "url": "https://doi.org/10.1016/j.jdeveco.2012.10.001",
+  "note": "146 countries, 1950 to 2010. The two figures the engine takes from it (world mean schooling up by about 0.08 years a year; the most schooled countries at 13 to 14 years) are not in the abstract; they are to be read off the paper's tables 3 and 4."
  },
  "Black, Kraakman and Tarassova (2000)": {
   "title": "Russian privatization and corporate governance: what went wrong?",
@@ -62,8 +71,11 @@
  },
  "Bohn (1998)": {
   "title": "The behavior of U.S. public debt and deficits",
-  "where": "Quarterly Journal of Economics 113(3)",
-  "status": "unchecked"
+  "where": "Quarterly Journal of Economics 113(3), 949-963",
+  "status": "claim checked",
+  "checked": "2026-11-30",
+  "url": "https://econpapers.repec.org/RePEc:oup:qjecon:v:113:y:1998:i:3:p:949-963",
+  "note": "Abstract: the U.S. primary surplus is an increasing function of the debt-GDP ratio. The engine takes the form of the rule from it and estimates the numbers itself on IMF data for all countries; the paper is about the United States only."
  },
  "Bokhari, Gai and Gottret (2007)": {
   "title": "Government health expenditures and health outcomes",
@@ -118,8 +130,11 @@
  },
  "Cederman, Wimmer and Min (2010)": {
   "title": "Why do ethnic groups rebel? New data and analysis",
-  "where": "World Politics 62(1)",
-  "status": "unchecked"
+  "where": "World Politics 62(1), 87-119",
+  "status": "exists",
+  "checked": "2026-11-30",
+  "url": "https://doi.org/10.1017/S0043887109990219",
+  "note": "Abstract read: ethnic groups are more likely to start a conflict with the government the more they are excluded from state power. The study's unit is the ethnic group; the engine uses a country's excluded share of population, estimated on its own panel. The direction agrees; whether a country-level study is the better citation is to settle before this counts as checked."
  },
  "Cengiz et al. (2019)": {
   "title": "The effect of minimum wages on low-wage jobs",
@@ -154,8 +169,11 @@
  },
  "Collier and Hoeffler (2004)": {
   "title": "Greed and grievance in civil war",
-  "where": "Oxford Economic Papers 56(4)",
-  "status": "unchecked"
+  "where": "Oxford Economic Papers 56(4), 563-595",
+  "status": "exists",
+  "checked": "2026-11-30",
+  "url": "https://doi.org/10.1093/oep/gpf064",
+  "note": "Abstract read: economic variables explain civil war better than variables for grievance, which have little explanatory power. Income as such is not named in the abstract. Note for the conflict model: this paper finds little for political rights and ethnic division, the very predictors taken from the other papers cited beside it."
  },
  "Copeland, Shapiro and Taylor (2022)": {
   "title": "Globalization and the environment",
@@ -231,8 +249,11 @@
  },
  "Fearon and Laitin (2003)": {
   "title": "Ethnicity, insurgency, and civil war",
-  "where": "American Political Science Review 97(1)",
-  "status": "unchecked"
+  "where": "American Political Science Review 97(1), 75-90",
+  "status": "exists",
+  "checked": "2026-11-30",
+  "url": "https://doi.org/10.1017/S0003055403000534",
+  "note": "Found in the Crossref register. Abstract not read."
  },
  "Finkelstein et al. (2012)": {
   "title": "The Oregon health insurance experiment: evidence from the first year",
@@ -321,8 +342,11 @@
  },
  "Hegre et al. (2001)": {
   "title": "Toward a democratic civil peace? Democracy, political change, and civil war, 1816-1992",
-  "where": "American Political Science Review 95(1)",
-  "status": "unchecked"
+  "where": "American Political Science Review 95(1), 33-48",
+  "status": "claim checked",
+  "checked": "2026-11-30",
+  "url": "https://doi.org/10.1017/S0003055401000119",
+  "note": "Abstract: coherent democracies and harshly authoritarian states have few civil wars; intermediate regimes are the most prone, 152 countries, 1816-1992. The engine's onset model has democracy and its square with signs that give the same shape. The paper's measure of democracy is not V-Dem's polyarchy."
  },
  "Helbling and Leblang (2019)": {
   "title": "Controlling immigration? How regulations affect migration flows",
@@ -408,8 +432,11 @@
  },
  "Lichbach (1987)": {
   "title": "Deterrence or escalation? The puzzle of aggregate studies of repression and dissent",
-  "where": "Journal of Conflict Resolution 31(2)",
-  "status": "unchecked"
+  "where": "Journal of Conflict Resolution 31(2), 266-297",
+  "status": "exists",
+  "checked": "2026-11-30",
+  "url": "https://doi.org/10.1177/0022002787031002003",
+  "note": "Abstract read. It supports the first use (policy: repression, effect 3): aggregate studies find that repression may either increase or decrease dissent. It does not support the second (effect 4, 'sustained repression breeds backlash and armed opposition'): the abstract says consistent repressive policies reduce dissent and inconsistent ones increase it. Reported to the main session."
  },
  "Lipset (1959)": {
   "title": "Some social requisites of democracy: economic development and political legitimacy",
@@ -501,8 +528,11 @@
  },
  "Olken (2007)": {
   "title": "Monitoring corruption: evidence from a field experiment in Indonesia",
-  "where": "Journal of Political Economy 115(2)",
-  "status": "unchecked"
+  "where": "Journal of Political Economy 115(2), 200-249",
+  "status": "exists",
+  "checked": "2026-11-30",
+  "url": "https://doi.org/10.1086/517935",
+  "note": "Abstract read: raising the chance of an audit from 4% to 100% cut missing expenditures in over 600 Indonesian village road projects by 8 percentage points. The engine cites it for how large leakage is; the level of missing expenditure is not in the abstract."
  },
  "Olshansky et al. (2024)": {
   "title": "Implausibility of radical life extension in humans in the twenty-first century",

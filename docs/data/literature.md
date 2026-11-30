@@ -8,23 +8,23 @@ Most of these citations were first written from memory, which is how wrong ones 
 - **exists**: the publication was found; the attributed claim is still to check;
 - **unchecked**: written from memory, title and venue included.
 
-116 studies: 9 claim checked, 5 exist, 102 unchecked. No result should be published as resting on an unchecked study.
+116 studies: 12 claim checked, 12 exist, 92 unchecked. No result should be published as resting on an unchecked study.
 
 | Study | Title and venue | Status | Used in |
 | --- | --- | --- | --- |
 | Acemoglu et al. (2005) | From education to democracy?. American Economic Review 95(2) | unchecked | policy: education |
 | Acemoglu et al. (2012) | The environment and directed technical change. American Economic Review 102(1) | unchecked | policy: research |
-| Acemoglu, Naidu, Restrepo and Robinson (2019) | Democracy does cause growth. Journal of Political Economy 127(1) | unchecked | economy |
-| Arnold et al. (2011) | Tax policy for economic recovery and growth. Economic Journal 121(550) | unchecked | policy: consumption_tax, policy: corporate_tax |
+| Acemoglu, Naidu, Restrepo and Robinson (2019) | [Democracy does cause growth](https://doi.org/10.1086/700936). Journal of Political Economy 127(1), 47-100 | claim checked, 2026-11-30 | economy |
+| Arnold et al. (2011) | [Tax policy for economic recovery and growth](https://doi.org/10.1111/j.1468-0297.2010.02415.x). Economic Journal 121(550), F59-F80 | exists, 2026-11-30 | policy: consumption_tax, policy: corporate_tax |
 | Autor, Dorn and Hanson (2013) | The China syndrome: local labor market effects of import competition in the United States. American Economic Review 103(6) | unchecked | policy: tariffs |
 | Autor, Manning and Smith (2016) | The contribution of the minimum wage to US wage inequality over three decades: a reassessment. American Economic Journal: Applied Economics 8(1) | unchecked | policy: minimum_wage |
 | Baird et al. (2014) | Conditional, unconditional and everything in between: a systematic review of the effects of cash transfer programmes on schooling outcomes. Journal of Development Effectiveness 6(1) | unchecked | policy: cash_transfers |
 | Banerjee et al. (2017) | Debunking the stereotype of the lazy welfare recipient: evidence from cash transfer programs. World Bank Research Observer 32(2) | unchecked | policy: cash_transfers |
-| Barro and Lee (2013) | A new data set of educational attainment in the world, 1950-2010. Journal of Development Economics 104 | unchecked | education |
+| Barro and Lee (2013) | [A new data set of educational attainment in the world, 1950-2010](https://doi.org/10.1016/j.jdeveco.2012.10.001). Journal of Development Economics 104, 184-198 | exists, 2026-11-30 | education |
 | Black, Kraakman and Tarassova (2000) | Russian privatization and corporate governance: what went wrong?. Stanford Law Review 52(6) | unchecked | policy: ownership |
 | Bloom and Williamson (1998) | Demographic transitions and economic miracles in emerging Asia. World Bank Economic Review 12(3) | unchecked | policy: family_planning |
 | Bloom, Schankerman and Van Reenen (2013) | Identifying technology spillovers and product market rivalry. Econometrica 81(4) | unchecked | policy: research |
-| Bohn (1998) | The behavior of U.S. public debt and deficits. Quarterly Journal of Economics 113(3) | unchecked | public_finance |
+| Bohn (1998) | [The behavior of U.S. public debt and deficits](https://econpapers.repec.org/RePEc:oup:qjecon:v:113:y:1998:i:3:p:949-963). Quarterly Journal of Economics 113(3), 949-963 | claim checked, 2026-11-30 | public_finance |
 | Bokhari, Gai and Gottret (2007) | Government health expenditures and health outcomes. Health Economics 16(3) | unchecked | policy: health |
 | Boldrin, De Nardi and Jones (2015) | Fertility and social security. Journal of Demographic Economics 81(3) | unchecked | policy: pensions |
 | Bom and Ligthart (2014) | [What have we learned from three decades of research on the productivity of public capital?](https://econpapers.repec.org/RePEc:bla:jecsur:v:28:y:2014:i:5:p:889-916). Journal of Economic Surveys 28(5), 889-916 | claim checked, 2026-11-28 | policy: public_investment |
@@ -34,13 +34,13 @@ Most of these citations were first written from memory, which is how wrong ones 
 | Card (2005) | Is the new immigration really so bad?. Economic Journal 115(507) | unchecked | policy: migration |
 | Causa and Hermansen (2017) | Income redistribution through taxes and transfers across OECD countries. OECD Economics Department Working Paper 1453 | unchecked | policy: income_tax |
 | Cederman, Gleditsch and Buhaug (2013) | [Inequality, Grievances, and Civil War](https://www.cambridge.org/core/books/inequality-grievances-and-civil-war/39F26D12EFEE2D7D621A59DF74DED496). Cambridge University Press | exists, 2026-11-28 | policy: power_sharing |
-| Cederman, Wimmer and Min (2010) | Why do ethnic groups rebel? New data and analysis. World Politics 62(1) | unchecked | conflict, policy: group_exclusion |
+| Cederman, Wimmer and Min (2010) | [Why do ethnic groups rebel? New data and analysis](https://doi.org/10.1017/S0043887109990219). World Politics 62(1), 87-119 | exists, 2026-11-30 | conflict, policy: group_exclusion |
 | Cengiz et al. (2019) | [The effect of minimum wages on low-wage jobs](https://econpapers.repec.org/RePEc:oup:qjecon:v:134:y:2019:i:3:p:1405-1454.). Quarterly Journal of Economics 134(3), 1405-1454 | exists, 2026-11-28 | policy: minimum_wage |
 | Chalfin and McCrary (2018) | Are U.S. cities underpoliced? Theory and evidence. Review of Economics and Statistics 100(1) | unchecked | policy: justice |
 | Clark (2003) | Unemployment as a social norm: psychological evidence from panel data. Journal of Labor Economics 21(2) | unchecked | policy: labour_rules |
 | Cleland et al. (2012) | Contraception and health. The Lancet 380(9837) | unchecked | policy: family_planning |
 | Collier (1999) | [On the economic consequences of civil war](https://econpapers.repec.org/RePEc:oup:oxecpp:v:51:y:1999:i:1:p:168-83). Oxford Economic Papers 51(1), 168-83 | exists, 2026-11-28 | economy |
-| Collier and Hoeffler (2004) | Greed and grievance in civil war. Oxford Economic Papers 56(4) | unchecked | conflict |
+| Collier and Hoeffler (2004) | [Greed and grievance in civil war](https://doi.org/10.1093/oep/gpf064). Oxford Economic Papers 56(4), 563-595 | exists, 2026-11-30 | conflict |
 | Copeland, Shapiro and Taylor (2022) | Globalization and the environment. Handbook of International Economics, volume 5 | unchecked | policy: tariffs |
 | Crost, Felter and Johnston (2014) | [Aid under fire: development projects and civil conflict](https://www.rand.org/pubs/external_publications/EP51839.html). American Economic Review 104(6), 1833-56 | claim checked, 2026-11-28 | policy: cash_transfers |
 | Crost, Felter and Johnston (2016) | [Conditional cash transfers, civil conflict and insurgent influence: experimental evidence from the Philippines](https://www.rand.org/pubs/external_publications/EP50954.html). Journal of Development Economics 118, 171-182 | claim checked, 2026-11-28 | policy: cash_transfers |
@@ -53,7 +53,7 @@ Most of these citations were first written from memory, which is how wrong ones 
 | Estevadeordal and Taylor (2013) | Is the Washington Consensus dead? Growth, openness, and the great liberalization, 1970s-2000s. Review of Economics and Statistics 95(5) | unchecked | policy: tariffs |
 | Estrin and Pelletier (2018) | Privatization in developing countries: what are the lessons of recent experience?. World Bank Research Observer 33(1) | unchecked | policy: ownership |
 | Fajgelbaum and Khandelwal (2016) | Measuring the unequal gains from trade. Quarterly Journal of Economics 131(3) | unchecked | policy: tariffs |
-| Fearon and Laitin (2003) | Ethnicity, insurgency, and civil war. American Political Science Review 97(1) | unchecked | conflict |
+| Fearon and Laitin (2003) | [Ethnicity, insurgency, and civil war](https://doi.org/10.1017/S0003055403000534). American Political Science Review 97(1), 75-90 | exists, 2026-11-30 | conflict |
 | Finkelstein et al. (2012) | The Oregon health insurance experiment: evidence from the first year. Quarterly Journal of Economics 127(3) | unchecked | policy: health |
 | Fisman and Gatti (2002) | Decentralization and corruption: evidence across countries. Journal of Public Economics 83(3) | unchecked | policy: decentralisation |
 | Fiszbein and Schady (2009) | Conditional cash transfers: reducing present and future poverty. World Bank Policy Research Report | unchecked | policy: cash_transfers |
@@ -71,7 +71,7 @@ Most of these citations were first written from memory, which is how wrong ones 
 | Haushofer and Shapiro (2016) | The short-term impact of unconditional cash transfers to the poor: experimental evidence from Kenya. Quarterly Journal of Economics 131(4) | unchecked | policy: cash_transfers |
 | Hausmann, Pritchett and Rodrik (2005) | Growth accelerations. Journal of Economic Growth 10(4) | unchecked | economy |
 | Heeks and Mathisen (2012) | Understanding success and failure of anti-corruption initiatives. Crime, Law and Social Change 58(5) | unchecked | policy: anti_corruption |
-| Hegre et al. (2001) | Toward a democratic civil peace? Democracy, political change, and civil war, 1816-1992. American Political Science Review 95(1) | unchecked | conflict |
+| Hegre et al. (2001) | [Toward a democratic civil peace? Democracy, political change, and civil war, 1816-1992](https://doi.org/10.1017/S0003055401000119). American Political Science Review 95(1), 33-48 | claim checked, 2026-11-30 | conflict |
 | Helbling and Leblang (2019) | Controlling immigration? How regulations affect migration flows. European Journal of Political Research 58(1) | unchecked | policy: migration |
 | Herndon, Ash and Pollin (2014) | Does high public debt consistently stifle economic growth? A critique of Reinhart and Rogoff. Cambridge Journal of Economics 38(2) | unchecked | public_finance |
 | Howard and Sterner (2017) | Few and not so far between: a meta-analysis of climate damage estimates. Environmental and Resource Economics 68(1) | unchecked | climate |
@@ -86,7 +86,7 @@ Most of these citations were first written from memory, which is how wrong ones 
 | Lalive and Zweimüller (2009) | How does parental leave affect fertility and return to work? Evidence from two natural experiments. Quarterly Journal of Economics 124(3) | unchecked | policy: family_benefits |
 | Laroque and Salanié (2014) | Identifying the response of fertility to financial incentives. Journal of Applied Econometrics 29(2) | unchecked | policy: family_benefits |
 | Laubach (2009) | [New evidence on the interest rate effects of budget deficits and debt](https://econpapers.repec.org/RePEc:tpr:jeurec:v:7:y:2009:i:4:p:858-885). Journal of the European Economic Association 7(4), 858-885 | claim checked, 2026-11-28 | public_finance |
-| Lichbach (1987) | Deterrence or escalation? The puzzle of aggregate studies of repression and dissent. Journal of Conflict Resolution 31(2) | unchecked | policy: repression |
+| Lichbach (1987) | [Deterrence or escalation? The puzzle of aggregate studies of repression and dissent](https://doi.org/10.1177/0022002787031002003). Journal of Conflict Resolution 31(2), 266-297 | exists, 2026-11-30 | policy: repression |
 | Lipset (1959) | Some social requisites of democracy: economic development and political legitimacy. American Political Science Review 53(1) | unchecked | policy: education |
 | Lovering, Yip and Nordhaus (2016) | Historical construction costs of global nuclear power reactors. Energy Policy 91 | unchecked | policy: nuclear_power |
 | Lustig (2016) | Inequality and fiscal redistribution in middle income countries: Brazil, Chile, Colombia, Indonesia, Mexico, Peru and South Africa. Journal of Globalization and Development 7(1) | unchecked | policy: cash_transfers |
@@ -104,7 +104,7 @@ Most of these citations were first written from memory, which is how wrong ones 
 | Neumark and Shirley (2022) | Myth or measurement: what does the new minimum wage research say about minimum wages and job loss in the United States?. Industrial Relations 61(4) | unchecked | policy: minimum_wage |
 | Oeppen and Vaupel (2002) | Broken limits to life expectancy. Science 296(5570) | unchecked | demography |
 | Ohlendorf et al. (2021) | Distributional impacts of carbon pricing: a meta-analysis. Environmental and Resource Economics 78(1) | unchecked | policy: carbon_price |
-| Olken (2007) | Monitoring corruption: evidence from a field experiment in Indonesia. Journal of Political Economy 115(2) | unchecked | policy: public_investment, policy: weak_state_penalty |
+| Olken (2007) | [Monitoring corruption: evidence from a field experiment in Indonesia](https://doi.org/10.1086/517935). Journal of Political Economy 115(2), 200-249 | exists, 2026-11-30 | policy: public_investment, policy: weak_state_penalty |
 | Olshansky et al. (2024) | Implausibility of radical life extension in humans in the twenty-first century. Nature Aging 4 | unchecked | demography |
 | Osili and Long (2008) | Does female schooling reduce fertility? Evidence from Nigeria. Journal of Development Economics 87(1) | unchecked | policy: education |
 | Peksen and Drury (2010) | Coercive or corrosive: the negative impact of economic sanctions on democracy. International Interactions 36(3) | unchecked | policy: sanctions |
@@ -131,17 +131,27 @@ Most of these citations were first written from memory, which is how wrong ones 
 
 ## What the checks found
 
+- **Acemoglu, Naidu, Restrepo and Robinson (2019).** Abstract: democracy has a positive effect on GDP per capita, with country fixed effects and the dynamics of GDP controlled. The working-paper abstract (NBER 20004) puts it at about 20% in the long run. The engine cites it as the positive finding against its own pooled estimate.
+- **Arnold et al. (2011).** Authors: Arnold, Brys, Heady, Johansson, Schwellnus and Vartia. The ranking of taxes was not in the part of the abstract read. To check: the engine says corporate taxes are 'the most harmful to investment'; the ranking this work is known for is by effect on growth. A later paper disputes the ranking (Baiardi, Profeta, Puglisi and Scabrosetti 2017, CESifo Working Paper 6343), which fits the grade 'contested'.
+- **Barro and Lee (2013).** 146 countries, 1950 to 2010. The two figures the engine takes from it (world mean schooling up by about 0.08 years a year; the most schooled countries at 13 to 14 years) are not in the abstract; they are to be read off the paper's tables 3 and 4.
+- **Bohn (1998).** Abstract: the U.S. primary surplus is an increasing function of the debt-GDP ratio. The engine takes the form of the rule from it and estimates the numbers itself on IMF data for all countries; the paper is about the United States only.
 - **Bom and Ligthart (2014).** Abstract: average output elasticity 0.106; 0.083 short run and 0.122 long run for central government capital; almost double for core infrastructure at regional or local level. Our earlier text gave 0.12 as the figure for core infrastructure: corrected.
 - **Cederman, Gleditsch and Buhaug (2013).** Replaces 'Cederman, Hug and Wenger (2013)', which we could not find: no such publication on power sharing turned up, so it was most likely a mix-up of names.
+- **Cederman, Wimmer and Min (2010).** Abstract read: ethnic groups are more likely to start a conflict with the government the more they are excluded from state power. The study's unit is the ethnic group; the engine uses a country's excluded share of population, estimated on its own panel. The direction agrees; whether a country-level study is the better citation is to settle before this counts as checked.
 - **Cengiz et al. (2019).** Abstract confirms no net loss of low-wage jobs over five years. The threshold we quote (about 60% of the median wage) is not in the abstract and is still to check in the text.
 - **Collier (1999).** The figure usually quoted from it (income per person falls 2.2% a year faster during civil war) is not in the abstract and is still to check in the text.
+- **Collier and Hoeffler (2004).** Abstract read: economic variables explain civil war better than variables for grievance, which have little explanatory power. Income as such is not named in the abstract. Note for the conflict model: this paper finds little for political rights and ethnic division, the very predictors taken from the other papers cited beside it.
 - **Crost, Felter and Johnston (2014).** Municipalities barely eligible for a large development programme in the Philippines saw a large rise in conflict casualties, mostly from insurgent attacks during preparation.
 - **Crost, Felter and Johnston (2016).** Cash transfers caused a substantial decrease in conflict incidents in treated villages and reduced insurgent influence. Our earlier text said this study found the opposite: wrong, corrected. The opposite finding is the 2014 study of a different programme.
 - **Davenport (2007).** Davenport's 'law' says that governments answer dissent with repression; the effect of repression on dissent is the unsettled part. Our earlier text used the law for the claim that repression deters revolt: corrected. The review itself is still to read; the link is to a later paper by the author that restates the law.
 - **Döbbeling-Hildebrandt et al. (2024).** 21 schemes; average reduction 10.4% (6.8% after correcting for publication bias); 5% to 21% across schemes; no relationship found between price level and reduction. The engine's slope per dollar is therefore our assumption; grade changed from moderate to contested.
+- **Fearon and Laitin (2003).** Found in the Crossref register. Abstract not read.
+- **Hegre et al. (2001).** Abstract: coherent democracies and harshly authoritarian states have few civil wars; intermediate regimes are the most prone, 152 countries, 1816-1992. The engine's onset model has democracy and its square with signs that give the same shape. The paper's measure of democracy is not V-Dem's polyarchy.
 - **Hsieh, Hurst, Jones and Klenow (2019).** Replaces Alesina and La Ferrara (2005), which is about ethnic diversity, not discrimination. The share of growth it attributes to falling barriers is still to check.
 - **Jakobsen et al. (2020).** Clear effects of wealth taxes on wealth accumulation, larger for the very wealthy. It does not study capital flight, which our earlier text attributed to it: corrected.
 - **Joshi and Schultz (2013).** Programme villages experienced a decline in fertility of about 17%. Our earlier text said 'about one child per woman': replaced by the published figure.
 - **Laubach (2009).** Long-term rates rise about 25 basis points per point of projected deficit and 3 to 4 per point of debt. Our earlier text said 3-5: corrected.
+- **Lichbach (1987).** Abstract read. It supports the first use (policy: repression, effect 3): aggregate studies find that repression may either increase or decrease dissent. It does not support the second (effect 4, 'sustained repression breeds backlash and armed opposition'): the abstract says consistent repressive policies reduce dissent and inconsistent ones increase it. Reported to the main session.
 - **Neuenkirch and Neumeier (2015).** UN sanctions: more than 2 points off yearly growth of income per person for about 10 years (25.5% in total), more than 5 points for comprehensive embargoes; US sanctions 0.75 to 1 point for about 7 years.
+- **Olken (2007).** Abstract read: raising the chance of an audit from 4% to 100% cut missing expenditures in over 600 Indonesian village road projects by 8 percentage points. The engine cites it for how large leakage is; the level of missing expenditure is not in the abstract.
 - **Psacharopoulos and Patrinos (2018).** The private average global return to a year of schooling is 9% a year.
