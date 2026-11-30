@@ -1,0 +1,138 @@
+/* Artificial Institutions — generated from tokens.json */
+:root, [data-theme="sand"] {
+  --ground: #F5EDDA;
+  --ground-raised: #FBF7EC;
+  --ground-band: #E6D3A8;
+  --text: #0C0B09;
+  --text-quiet: #5C543F;
+  --rule: #D2C39B;
+  --rule-strong: #6F6548;
+  --focus: #0C0B09;
+  --accent: #F5E61B;
+  --on-accent: #0C0B09;
+  --accent-text: #A33A05;
+  --gain: #00606B;
+  --loss: #B3122E;
+  --level: var(--text-quiet);
+  --crisis: #A33A05;
+  --ink: #0C0B09;
+  --sand: #E6D3A8;
+  --paper: #F5EDDA;
+  --acid: #F5E61B;
+  --spice: #E4631B;
+  --phosphor: #29F08A;
+  --signal: #FF2B4E;
+  --ash: #A89A78;
+  --tide: #1F4FBF;
+  --event-decision: var(--acid);
+  --event-war: var(--signal);
+  --event-unrest: var(--spice);
+  --event-prosperity: var(--phosphor);
+  --event-accord: #5B8CFF;
+  --event-poverty: #6B6557;
+  --on-event: #0C0B09;
+  --on-event-dark: #F5EDDA;
+  --data-1: #0C0B09;
+  --data-2: var(--tide);
+  --data-3: #A33A05;
+  --data-4: #00606B;
+  --data-5: #6E3391;
+  --data-6: #5C543F;
+  --scene-sky-zenith: #3F7FD9;
+  --scene-sky-horizon: #D6E4EE;
+  --scene-sun: #FFF3DA;
+  --scene-shade: #33415E;
+  --scene-sea: #1D4F7A;
+  --scene-crisis-sky: #7A3B2E;
+  --scene-crisis-sun: #FF9A5A;
+}
+[data-theme="ink"] {
+  --ground: #0C0B09;
+  --ground-raised: #1A1814;
+  --ground-band: #24211A;
+  --text: #E6D3A8;
+  --text-quiet: #A89A78;
+  --rule: #3A352A;
+  --rule-strong: #857958;
+  --focus: #F5E61B;
+  --accent-text: #F5E61B;
+  --gain: #8CFFC4;
+  --loss: #FF2B4E;
+  --crisis: #E4631B;
+  --tide: #5B8CFF;
+  --data-1: #E6D3A8;
+  --data-3: #E4631B;
+  --data-4: #29F08A;
+  --data-5: #C08BE0;
+  --data-6: #A89A78;
+}
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+  --radius-0: 0px;
+  --radius-full: 999px;
+  --cut-s: 6px;
+  --cut-m: 10px;
+  --cut-l: 16px;
+  --line-hair: 1px;
+  --line: 2px;
+  --line-heavy: 4px;
+  --control-s: 32px;
+  --control-m: 44px;
+  --control-l: 56px;
+  --icon: 24px;
+  --seal-min: 64px;
+  --mark-min: 20px;
+  --grid-columns: 12;
+  --grid-gutter: 24px;
+  --measure: 66ch;
+  --page-max: 1200px;
+  --font-display: "Saira Condensed", "Arial Narrow", sans-serif;
+  --font-stencil: "Saira Stencil One", "Saira Condensed", sans-serif;
+  --font-text: "IBM Plex Sans", system-ui, sans-serif;
+  --font-reading: "IBM Plex Serif", Georgia, serif;
+  --font-number: "IBM Plex Mono", ui-monospace, monospace;
+}
+.display-xl { font-family: var(--font-display); font-size: 96px; line-height: 88px; font-weight: 800; letter-spacing: 0.01em; }
+.display-l { font-family: var(--font-display); font-size: 64px; line-height: 60px; font-weight: 800; letter-spacing: 0.01em; }
+.display-m { font-family: var(--font-display); font-size: 44px; line-height: 42px; font-weight: 800; letter-spacing: 0.01em; }
+.display-s { font-family: var(--font-display); font-size: 30px; line-height: 30px; font-weight: 800; letter-spacing: 0.02em; }
+.title { font-family: var(--font-display); font-size: 22px; line-height: 24px; font-weight: 700; letter-spacing: 0.03em; }
+.button { font-family: var(--font-display); font-size: 16px; line-height: 16px; font-weight: 800; letter-spacing: 0.04em; }
+.body-l { font-family: var(--font-text); font-size: 18px; line-height: 28px; font-weight: 400; }
+.body { font-family: var(--font-text); font-size: 16px; line-height: 24px; font-weight: 400; }
+.body-s { font-family: var(--font-text); font-size: 14px; line-height: 20px; font-weight: 400; }
+.body-strong { font-family: var(--font-text); font-size: 16px; line-height: 24px; font-weight: 600; }
+.caption { font-family: var(--font-text); font-size: 12px; line-height: 16px; font-weight: 500; }
+.reading-l { font-family: var(--font-reading); font-size: 20px; line-height: 32px; font-weight: 400; }
+.reading { font-family: var(--font-reading); font-size: 18px; line-height: 30px; font-weight: 400; }
+.reading-quote { font-family: var(--font-reading); font-size: 18px; line-height: 30px; font-weight: 400; font-style: italic; }
+.reading-strong { font-family: var(--font-reading); font-size: 18px; line-height: 30px; font-weight: 600; }
+.number-xl { font-family: var(--font-number); font-size: 64px; line-height: 64px; font-weight: 600; letter-spacing: -0.02em; }
+.number-l { font-family: var(--font-number); font-size: 32px; line-height: 36px; font-weight: 600; }
+.number { font-family: var(--font-number); font-size: 16px; line-height: 24px; font-weight: 600; }
+.number-s { font-family: var(--font-number); font-size: 13px; line-height: 18px; font-weight: 400; }
+.label { font-family: var(--font-number); font-size: 12px; line-height: 16px; font-weight: 400; letter-spacing: 0.08em; }
+.label-s { font-family: var(--font-number); font-size: 11px; line-height: 14px; font-weight: 400; letter-spacing: 0.1em; }
+.serial-l { font-family: var(--font-stencil); font-size: 58px; line-height: 58px; font-weight: 400; }
+.serial { font-family: var(--font-stencil); font-size: 34px; line-height: 34px; font-weight: 400; }
+.serial-s { font-family: var(--font-stencil); font-size: 20px; line-height: 20px; font-weight: 400; }
+@font-face { font-family: "Saira Condensed"; src: url("fonts/saira-condensed-latin-500-normal.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "Saira Condensed"; src: url("fonts/saira-condensed-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Saira Condensed"; src: url("fonts/saira-condensed-latin-800-normal.woff2") format("woff2"); font-weight: 800; font-style: normal; font-display: swap; }
+@font-face { font-family: "Saira Stencil One"; src: url("fonts/saira-stencil-one-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "IBM Plex Sans"; src: url("fonts/ibm-plex-sans-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "IBM Plex Sans"; src: url("fonts/ibm-plex-sans-latin-500-normal.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "IBM Plex Sans"; src: url("fonts/ibm-plex-sans-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "IBM Plex Serif"; src: url("fonts/ibm-plex-serif-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "IBM Plex Serif"; src: url("fonts/ibm-plex-serif-latin-400-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "IBM Plex Serif"; src: url("fonts/ibm-plex-serif-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url("fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url("fonts/ibm-plex-mono-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
