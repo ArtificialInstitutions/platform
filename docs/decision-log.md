@@ -120,7 +120,7 @@ Answered on the owner's decision desk on 30 November 2026: decisions 58 to 86. S
 - Following from the answers, proposals to confirm when they are built:
   - How texts are moderated, and the privacy check, before constitution texts are public (#68).
 - From the design session (`design/design-brief.md`):
-  - How realistic the figures of #51 are: to be settled on studies before anything is rebuilt.
+  - How realistic the figures of #51 are: to be settled on studies before anything is rebuilt. First studies: `design/studies/world-1/`, figures at board scale in simple, realistic shapes. Proposed by the design session: keep board scale; judge the shapes on the stills.
   - What the options are that the hall's menu must give an overview of (#48).
 - The design of engine version 1 (`docs/specs/engine-v1-design.md`): approve it as the plan, or change its order. Its own open questions: who pays the referee's language models in public matches and which makers; who reviews one ruling in ten; who finds ten experts for the blind test; whether the frozen forecasts are published before or after the first public season.
 - Later versions of the policy language: the 2025 levels of each policy; a panel of three models to translate ideas; whether a new idea may ever do better than its reference class.

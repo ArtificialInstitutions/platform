@@ -71,7 +71,7 @@ Goal: every part has a spec, and the tools and data are ready.
 - [x] Design system, first version: tokens in two themes, 20 components, a brand book, the typefaces, five candidates for the mark (`design/system/`; decisions 54 to 57). (6)
 - [x] The owner chose the logo: the Janus emblem with the motto Lex scripta, in slate and silver (`design/emblem/`; decisions 87 to 92). (6)
 - [x] Rework the design system around the emblem (#92): colours from the emblem, hexagon out, the Lockup and the Seal redrawn, components restyled; the five hexagon candidates are gone from `design/system/`. What stays of #55 and #56 is proposed to the owner in the decision log's "Open" list. (6)
-- [ ] Studies for the owner before any rebuild: stills of the world in the rendering of #48, and a storyboard of war, protest, poverty and prosperity (#51). (6)
+- [ ] Studies for the owner before any rebuild: stills of the world in the rendering of #48, and a storyboard of war, protest, poverty and prosperity (#51). First round drawn (`design/studies/world-1/`); waiting for the owner's verdict. (6)
 - [ ] Rebuild the world, the events and the decision stamp to decisions 48 to 52, reading a match record instead of the prototypes' own data files. (6)
 - [ ] The news article as a page a player can read (#52). (6)
 - [ ] Asked of the engine by the design session: which of protest, poverty and prosperity can the match record name as events, with a one-line account each? The owner wants them shown (#51); the record has war and default. Answered by the owner (#62): prosperity and poverty from the figures, protest when the engine has a model for it. To build. (1, 6)

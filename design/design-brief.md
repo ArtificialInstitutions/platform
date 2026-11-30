@@ -10,7 +10,7 @@ The record of the game's look: what the owner decided, what was built, how far i
 - The owner's first step after that verdict: a design system, more elaborate than the house style, that he can use for everything (`design/system/`, decisions 54 to 57). It was first built in the earlier look: black, sand, acid yellow and a hexagon seal.
 - The same day the owner chose the logo: an emblem, Janus, with the motto Lex scripta, in slate and silver (`design/emblem/`, decisions 87 to 92), and asked for the design system to be given "the right twist" with it, without starting again.
 - That rework is done, in Claude and in `design/system/`: pale stone and slate with silver, one gold thing per view, plates and seams, a rule in nine parts, a round seal. The owner confirmed it as drawn (#100).
-- Next: studies for him (stills and a storyboard of four events) before anything is rebuilt.
+- The first studies of the world are drawn (`design/studies/world-1/`, and on a design canvas in Claude): the globe in dark space, the Mediterranean, Italy with a decision, and the four events in three frames each. They wait for his verdict; nothing is rebuilt before it.
 
 ## The owner's verdict of 30 November
 
@@ -94,6 +94,7 @@ What the engine has today: a civil war per country, a war between two countries 
 ## What exists
 
 - **The emblem**: `design/emblem/`. Seventeen files (the seal, the head alone, a plainer head for small sizes, the head beside the name; in silver and gold, slate and gold, and one ink) and the code that draws them. Three emblems were drawn for the owner to choose from; the other two are on the design canvas in Claude.
+- **The first studies of the world**: `design/studies/world-1/`. Fifteen stills rendered in Blender: the Earth from orbit in dark space, the Mediterranean at a slant, Italy with the round seal of a decision, and war, protest, poverty and prosperity in three frames each. The land is drawn by rule; borders are seams between country plates; figures are at board scale. The same stills with the interface on a design canvas: https://claude.ai/artifact/WqCYumTbYAczfCAwFtZFsZ
 - **The design system**: `design/system/`, reworked around the emblem. Colours in two themes (stone and slate) with measured contrast, 26 type styles, 20 components, a brand book of fourteen chapters, fourteen icons, the typefaces. The same system is in Claude for the owner to build from.
 - **House style 5**, the choice it grew from, with the five directions as drawn: `design/house-style/`.
 - **The hall**: `broadcast/hall/`. A realistic Earth in a dark hall, the menu in orbit, Watch mode over 48 years. Kept as a record.
@@ -106,7 +107,7 @@ Neither prototype reads the match record; both were built before it existed. The
 
 Checked: both prototypes as still frames in a software renderer, on a laptop-sized and a phone-sized screen; that the copies in this repository build and start without errors. The reworked design system: every component as a still frame in both themes, with its typefaces, and the contrast of every text pair.
 
-Not checked: motion and smoothness, sound, speed and memory on a real laptop or phone, the typefaces in the prototypes (the test machine could not load them), the house-style boards. Nobody has yet looked at the reworked design system on a real phone or laptop, and its page in Claude was published without being opened.
+Not checked: motion and smoothness, sound, speed and memory on a real laptop or phone, the typefaces in the prototypes (the test machine could not load them), the house-style boards. Nobody has yet looked at the reworked design system on a real phone or laptop, and its page in Claude was published without being opened. The first studies of the world were looked at as still pictures by the design session; the design canvas that shows them with the interface was published without being opened.
 
 ## First notes from comparable games
 
@@ -127,13 +128,14 @@ The design system's themes are now `stone` and `slate`; they were `sand` and `in
 
 ## What comes next
 
-1. Studies for the owner: stills of the world in the new rendering, and a storyboard of war, protest, poverty and prosperity, in the reworked look, as still pictures on one board (#101). No build before he has seen them.
+1. Studies for the owner: stills of the world in the new rendering, and a storyboard of war, protest, poverty and prosperity, in the reworked look, as still pictures on one board (#101). First board drawn (`design/studies/world-1/`); next round after his verdict. No build before he has seen them.
 2. Rebuild the world and the events to decisions 48 to 52, from the design system, reading a match record (format `match-1`).
 3. The news article as a page a player can read.
 
 ## Open, for the owner
 
-- How realistic the figures are (51): to be settled on the studies.
+- How realistic the figures are (51): to be settled on the studies. The first studies show figures at board scale (a tank drawn about a hundred times its size, people a few hundred times) in simple, realistic shapes.
+- What the first studies get right and wrong: the look of the world from orbit to a country, the borders as seams, and whether each event is understood from its picture alone.
 - The hall's menu must give "a nice overview of the options". What the options are is not written down yet.
 - Whether mountains at 3.5 times real height are right.
 - Two licence points in the prototypes' READMEs: ESA's GlobCover map limits commercial use, and the NASA pictures were taken from other people's packages.
