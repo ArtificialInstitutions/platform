@@ -1,6 +1,6 @@
 # Artificial Institutions
 
-Artificial Institutions is a game and a research project. Players write a constitution together with their own AI. That AI then governs a real country for 48 simulated years, alongside other players' AIs, in a world model built on real data. Every match produces open data on which policies work, where, and at what cost.
+Artificial Institutions is a game and a research project. Players write a constitution together with their own AI. That AI then governs a real country for 48 simulated years, alongside other players' AIs, in a world model built on real data. Every match produces open data on what AI governments decide under the constitutions people write, and on what followed in this world model. It says nothing about which policies work in the real world.
 
 Artificial Institutions is the name of the project; the game's own name is still open.
 

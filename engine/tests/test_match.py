@@ -115,6 +115,12 @@ def test_a_country_where_nothing_changes_is_its_usual_course(engine):
     assert r["world"]["gain"] == 0 and r["winners"] == []
 
 
+def test_a_government_can_also_decide_every_year(engine):
+    yearly = m.play([m.Seat("GRC", "Change nothing.")], seed=5, rules=m.Rules(turn_years=1), engine=engine)
+    assert [t["year"] for t in yearly["turns"]] == list(range(2026, 2074))
+    assert {t["kind"] for t in yearly["turns"]} == {"term"} and yearly["rules"]["turn_years"] == 1
+
+
 def test_who_wins_and_who_loses():
     rules = m.Rules(level=0.1)
     won = m.judge({"A": 0.5, "B": 0.3, "C": -0.4, "D": 0.02}, 0.2, rules)

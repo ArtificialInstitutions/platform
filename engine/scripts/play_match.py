@@ -197,6 +197,7 @@ def main() -> None:
     p.add_argument("--out", type=Path, default=None, help="folder for match.json and sheet.md")
     p.add_argument("--alone", action="store_true", help="no scripted governments in the other seats")
     p.add_argument("--no-pause", action="store_true", help="do not wait at the conventions")
+    p.add_argument("--every-year", action="store_true", help="governments decide every year instead of once a term")
     a = p.parse_args()
 
     seats: dict[str, Seat] = {} if a.alone else {c: Scripted(c, *v) for c, v in SCRIPTED.items()}
@@ -207,7 +208,8 @@ def main() -> None:
                                              os.environ.get(a.key_env) if a.key_env else None, a.temperature,
                                              a.timeout, not a.no_pause)
     engine = build_engine()
-    record = match.play(list(seats.values()), seed=a.seed, engine=engine, say=lambda line: print(line, flush=True))
+    record = match.play(list(seats.values()), seed=a.seed, rules=match.Rules(turn_years=1 if a.every_year else 4),
+                        engine=engine, say=lambda line: print(line, flush=True))
     out = a.out or Path(f"match-{a.seed}")
     out.mkdir(parents=True, exist_ok=True)
     (out / "match.json").write_text(json.dumps(record, ensure_ascii=False, allow_nan=False))

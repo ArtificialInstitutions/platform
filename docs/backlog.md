@@ -35,6 +35,18 @@ Goal: every part has a spec, and the tools and data are ready.
 - [x] Game loop: spec drafted and built at the owner's request (`docs/specs/game-loop.md`, `engine/src/world_engine/match.py`; decisions 38-43). A match record replays exactly. (4, 6)
 - [x] Turn protocol, version 0, local play: the briefing and a client for a model on the player's machine (`docs/specs/turn-protocol.md`, `client/`). Tested against a stand-in server only. (4)
 - [ ] First match with a real model, on the owner's machine (`client/README.md`). Keep the record. (4)
+- [ ] From the owner's answers of 30 November (decisions 58 to 86), for the main session, in this order:
+  - [ ] Prosperity and poverty as events (#62), the two event names renamed (#76), other governments' public words and acts in the briefing (#65), the paper of each part in the match record (#67). One new format of the record.
+  - [ ] Both cadences playable: a turn a term or a turn a year, for the owner to try.
+  - [ ] The same government in many worlds: a runner and a table (#59).
+  - [ ] Remedies against mining new ideas (#72). Remove the population-group level (#77).
+  - [ ] Fit the pace of fertility decline to the record of 1950 to 2023 and re-run the reports (#73).
+  - [ ] One fixed environment for official matches (#75).
+  - [ ] Live server: spec first, with accounts, deadlines and protection against abuse (#63).
+  - [ ] Links between countries: spec first, with the trade and migration data it needs supplied by hand (#70).
+- [ ] For the design session: country level only (#61); the result page as a line with marks, a film and the paper (#64); the convention report shows the gain and the paper (#67); the seal carries the record's fingerprint (#82); replace the borrowed pictures before anything is public (#85).
+- [ ] For the research session: the claims ladder is adopted (#60) and there is no human baseline (#81), so `docs/research/validity.md` needs both; a permanent page per match and seasonal releases (#69); every constitution text is published (#68); explain the two tracks to the owner and ask again.
+- [ ] For the launch session: the name stays (#86); texts are published, so players must be told before they play and moderation and a privacy check come before a public launch (#68); hateful output is shown as neutral facts (#84); nothing public claims more than #60 allows.
 - [ ] The same government in many worlds: a runner and a table, so that a constitution or a model is never judged on one lucky match. (3, 4)
 - [ ] Screens for the game loop in the owner's design (the hall, the country models, the seal): the match record holds what they need. The design files are not in the repository yet. (6)
 - [ ] Joining a match from another machine: `join.txt`, seats, deadlines, a slow match on GitHub or a live server. (4)
@@ -46,7 +58,7 @@ Goal: every part has a spec, and the tools and data are ready.
 - [ ] Studies for the owner before any rebuild: stills of the world in the rendering of #48, and a storyboard of war, protest, poverty and prosperity (#51). (6)
 - [ ] Rebuild the world, the events and the decision stamp to decisions 48 to 52, reading a match record instead of the prototypes' own data files. (6)
 - [ ] The news article as a page a player can read (#52). (6)
-- [ ] Asked of the engine by the design session: which of protest, poverty and prosperity can the match record name as events, with a one-line account each? The owner wants them shown (#51); the record has war and default. (1, 6)
+- [ ] Asked of the engine by the design session: which of protest, poverty and prosperity can the match record name as events, with a one-line account each? The owner wants them shown (#51); the record has war and default. Answered by the owner (#62): prosperity and poverty from the figures, protest when the engine has a model for it. To build. (1, 6)
 - [ ] Make the data of the prototypes rebuildable from the repository, from sources whose terms are recorded (`broadcast/hall/tools/`, `broadcast/italy-model/tools/`). (6)
 - [ ] Turn protocol spec: briefing format, answer format, deadlines, structured output, the diary. (4)
 - [x] Choose the pilot region: all 22 countries on the Mediterranean coast. (owner)
