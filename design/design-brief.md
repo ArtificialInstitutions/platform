@@ -9,7 +9,7 @@ The record of the game's look: what the owner decided, what was built, how far i
 - On 30 November the owner judged both. The style of the interface holds. The globe, the events, the country view and the way decisions are shown do not.
 - The owner's first step after that verdict: a design system, more elaborate than the house style, that he can use for everything (`design/system/`, decisions 54 to 57). It was first built in the earlier look: black, sand, acid yellow and a hexagon seal.
 - The same day the owner chose the logo: an emblem, Janus, with the motto Lex scripta, in slate and silver (`design/emblem/`, decisions 87 to 92), and asked for the design system to be given "the right twist" with it, without starting again.
-- That rework is done, in Claude and in `design/system/`: pale stone and slate with silver, one gold thing per view, plates and seams, a rule in nine parts, a round seal. What in it is a proposal and not yet a decision is listed under "Open, for the owner".
+- That rework is done, in Claude and in `design/system/`: pale stone and slate with silver, one gold thing per view, plates and seams, a rule in nine parts, a round seal. The owner confirmed it as drawn (#100).
 - Next: studies for him (stills and a storyboard of four events) before anything is rebuilt.
 
 ## The owner's verdict of 30 November
@@ -31,6 +31,7 @@ In his words:
 | House style | Direction 5, "Seal", for everything | 44 |
 | Design system | One style in two volumes: quiet for research and reports, loud for the game and marketing. The ground follows the place. Reworked around the emblem: colours from the emblem, hexagon out, components kept and restyled | 54, 55, 56, 92 |
 | The logo | An emblem with detail and the feeling of a science-fiction faction, not a simple sign, and without the letters "AI" | 87, 88 |
+| The reworked system | Two volumes: pale stone quiet, slate loud. The ground follows the place. A round seal stamps a decision and a finished match. One gold thing per view. Gold for what is decided, crimson for war and loss, lagoon green for prosperity and gain, ember for unrest and crisis | 100 |
 | The emblem | Janus: one head with a human face looking back and a machine face looking ahead, joined by a gold ball. Motto: Lex scripta. Slate and silver, the ball in gold; a light version on pale stone | 90, 91 |
 | The old republics | The elections of Venice and Genoa are a hint in the emblem, not a picture: the gold ball, two silver ones, a ring of nine arcs | 89 |
 | Country level | The game is shown at country level. No city models | 61 |
@@ -55,7 +56,6 @@ The design session works on these until the owner says otherwise:
 - **One thing at a time.** One event, one decision, one sentence on screen.
 - **Words for decisions, pictures for consequences.** A policy is abstract; a war is not.
 - **Daylight carries a scene.** Dark with glowing lines is what makes a dashboard. In a scene the interface is a few slate plates on the daylight, never a dark screen.
-- **One gold thing per view.** Gold is the ball of the emblem: it marks what is decided or what is now, once.
 - **Each event has its own direction of movement,** so the four can be told apart at a glance: war goes across a border, a protest gathers and swells, poverty sinks and empties, prosperity rises and lights up.
 
 ## Still in force from 29 November
@@ -132,7 +132,6 @@ The design system's themes are now `stone` and `slate`; they were `sand` and `in
 
 ## Open, for the owner
 
-- The reworked design system is drawn as the design session proposed. To confirm or change: the two volumes stay, as pale stone (quiet) and slate (loud); the ground follows the place as before; the stamp of a decision is a round seal with the broken ring; one gold thing per view; and crimson, lagoon green and ember as signal colours (war and loss, prosperity and gain, unrest and crisis), although crimson and lagoon were not chosen for the emblem itself.
 - How realistic the figures are (51): to be settled on the studies.
 - The hall's menu must give "a nice overview of the options". What the options are is not written down yet.
 - Whether mountains at 3.5 times real height are right.

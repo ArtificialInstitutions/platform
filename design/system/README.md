@@ -34,7 +34,7 @@ Each strong colour has one job: gold for what is decided, crimson for war and lo
 
 ## Where it stands
 
-- **Proposed, not yet confirmed by the owner:** that the two volumes stay as stone (quiet) and slate (loud); that the ground follows the place as before, with stone where decision 56 says sand and slate where it says ink; that the seal that stamps a decision is round; the rule of one gold thing per view; and the job of each strong colour. Crimson and lagoon green were not chosen for the emblem (decision 91); here they are signal colours only. The question is in the "Open" list of the decision log.
+- **Decided by the owner (decision 100):** the two volumes stay as stone (quiet) and slate (loud); the ground follows the place as before, with stone where decision 56 says sand and slate where it says ink; the seal that stamps a decision is round; one gold thing per view; and one job for each strong colour. Crimson and lagoon green were not chosen for the emblem (decision 91); here they are signal colours only.
 - **Not seen in the browser of a phone or a laptop by a person yet.** Every component was checked as a still frame in a headless browser, in both themes. Contrast was measured for every text pair (`tools/check_contrast.py`).
 - **Gold does not carry text on stone.** It is too faint there. On stone the primary button is a slate plate with a gold ball; links and gold text use a darker gold (`accent-text`).
 - **Gain and loss on slate differ in lightness by 2.15 to 1,** less than the 3 to 1 of the earlier look. They never rely on colour alone: every gain or loss also carries a triangle and a word.
