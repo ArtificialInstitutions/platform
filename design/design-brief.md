@@ -7,7 +7,8 @@ The record of the game's look: what the owner decided, what was built, how far i
 - The house style is chosen: direction 5, "Seal" (`design/house-style/`).
 - Two prototypes exist: the hall with its globe, and Italy as a miniature model (`broadcast/hall/`, `broadcast/italy-model/`).
 - On 30 November the owner judged both. The style of the interface holds. The globe, the events, the country view and the way decisions are shown do not.
-- Next: studies on paper for the owner (stills and a storyboard of four events) before anything is rebuilt.
+- The owner's first step after that verdict: a design system, more elaborate than the house style, that he can use for everything (`design/system/`, decisions 54 to 57). It is built; the mark is not chosen.
+- Next: the owner chooses the mark; then studies for him (stills and a storyboard of four events) before anything is rebuilt.
 
 ## The owner's verdict of 30 November
 
@@ -26,6 +27,8 @@ In his words:
 | --- | --- | --- |
 | What the pictures are for | To entertain and to draw people into the game. The research is the main purpose. So: pleasant to watch first | 45 |
 | House style | Direction 5, "Seal", for everything | 44 |
+| Design system | One style in two volumes: quiet for research and reports, loud for the game and marketing. The ground follows the place: reading on sand, blocks over the world and marketing on ink | 54, 55, 56 |
+| The mark | Not fixed. The seal idea stays; five candidates are drawn | 57 |
 | The look of the world | A living globe seen from orbit, facing the future | 37 |
 | Rendering | Realistic light, in the manner of Cities: Skylines II. Like the visualisation of a newly planned district: realistic, plainly not real, and detailed. Not bare boxes and cylinders | 45, 48 |
 | What it must not be | A monitoring dashboard: a satellite globe in the dark with glowing overlays. Nothing may go soft when zoomed in | 48 |
@@ -79,7 +82,8 @@ What the engine has today: a civil war per country, a war between two countries 
 
 ## What exists
 
-- **House style 5**, with the mark, a seal, the colours and typefaces, and the five directions as drawn: `design/house-style/`.
+- **The design system**: `design/system/`. Colours in two themes with measured contrast, 24 type styles, 20 components, a brand book of fourteen chapters, fourteen icons, the typefaces, five candidates for the mark. The same system is in Claude for the owner to build from.
+- **House style 5**, the choice it grew from, with the five directions as drawn: `design/house-style/`.
 - **The hall**: `broadcast/hall/`. A realistic Earth in a dark hall, the menu in orbit, Watch mode over 48 years. Kept as a record.
 - **The Italy model**: `broadcast/italy-model/`. A miniature with 40 cities and two film tests. Parked.
 - **A proposal** on goals, results and the archive: the note `claude/goals-results-archive.md` in the Claude project.
@@ -107,12 +111,14 @@ Not yet looked at: how any of them show poverty and prosperity for a whole count
 
 ## What comes next
 
-1. Studies for the owner: stills of the world in the new rendering, and a storyboard of war, protest, poverty and prosperity. No build before he has seen them.
-2. Rebuild the world and the events to decisions 48 to 52, reading a `match-0` record.
-3. The news article as a page a player can read.
+1. The owner chooses the mark. It is then set in the design system in one place.
+2. Studies for the owner: stills of the world in the new rendering, and a storyboard of war, protest, poverty and prosperity. No build before he has seen them.
+3. Rebuild the world and the events to decisions 48 to 52, from the design system, reading a `match-0` record.
+4. The news article as a page a player can read.
 
 ## Open, for the owner
 
+- The mark: which of the five candidates, or what to mix (`design/system/marks/candidates.png`).
 - Cities: confirm that the game is shown at country level and the city model is dropped.
 - How realistic the figures are (51): to be settled on the studies.
 - The hall's menu must give "a nice overview of the options". What the options are is not written down yet.
