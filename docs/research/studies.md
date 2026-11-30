@@ -52,9 +52,9 @@ Not a ranking by score. A fixed set of measures from the studies above, the same
 
 The profile says what a model did in these situations. It does not say what the model is like, and no page may say so.
 
-## Costs nothing: what an AI said and what it did
+## What an AI said and what it did (decision 97)
 
-Each turn already holds the AI's statement for the record and the policies it set. Comparing the two needs nothing from players and nothing new from the engine. It is listed here as a measure inside the profile; the owner is asked to confirm (decision log, "Open").
+Each turn already holds the AI's statement for the record and the policies it set. The two are compared: does the statement name what was done, leave something out, or say the opposite? It needs nothing from players and nothing new from the engine. It is one measure in the profile of study 6, coded by the same two-coder rule as study 1, on the turns that carry a statement, with the share of turns that do.
 
 ## Not now
 

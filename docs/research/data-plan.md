@@ -1,6 +1,6 @@
 # The research data: what a match gives, how it is described, where it is kept
 
-Status: proposal of the research session, for the owner · Date: 2026-11-30
+Status: the forms and places of publication are approved by the owner (decision 98), the two tracks too (decision 96); what is asked of the record is a proposal to the main session · Date: 2026-11-30
 
 ## Purpose
 
