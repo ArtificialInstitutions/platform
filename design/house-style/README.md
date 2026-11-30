@@ -35,7 +35,8 @@ Never checked on screen by the design session: the boards were written and publi
 
 ## Not done
 
-- The mark is not final: `logo.svg` here is the first drawing. Five candidates are in `design/system/marks/`.
+- `logo.svg` here is the first drawing of a mark and is not the logo. The logo is the Janus emblem in `design/emblem/` (decision 90).
+- This folder shows the look before the emblem: black, sand and acid yellow. The design system has moved on from it (`design/system/README.md`, "What the emblem changed").
 
 ## Sources and licences
 

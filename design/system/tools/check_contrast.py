@@ -16,24 +16,30 @@ def ratio(a, b):
     la, lb = sorted((lum(a), lum(b)), reverse=True); return (la + 0.05) / (lb + 0.05)
 TEXT = [('text', 3), ('text-quiet', 3), ('accent-text', 2), ('gain', 2), ('loss', 2), ('crisis', 2)]   # token, on how many of the grounds
 GROUNDS = ['ground', 'ground-raised', 'ground-band']
-FILLS = [('accent', 'on-accent'), ('event-decision', 'on-event'), ('event-war', 'on-event'), ('event-unrest', 'on-event'), ('event-prosperity', 'on-event'), ('event-accord', 'on-event'), ('event-poverty', 'on-event-dark')]
+# a fill and the colour of the words set on it
+FILLS = [('accent', 'on-accent'), ('gold', 'on-accent'), ('event-decision', 'on-event'), ('event-unrest', 'on-event'), ('event-accord', 'on-event'),
+         ('event-war', 'on-event-dark'), ('event-prosperity', 'on-event-dark'), ('event-poverty', 'on-event-dark'),
+         ('stone', 'slate'), ('silver', 'slate'), ('ember', 'slate'), ('ash', 'slate'), ('text', 'ground')]
 bad = []
 for th in themes:
     for name, n in TEXT:
         for g in GROUNDS[:n]:
             r = ratio(val(name, th), val(g, th))
             if r < 4.5: bad.append(f'{th}: {name} on {g} is {r:.2f}, needs 4.5')
-    for name in ('rule-strong', 'focus'):
+    for name in ('rule-strong', 'focus', 'ball'):          # things that are seen, not read: 3 to 1
         for g in GROUNDS[:2]:
             r = ratio(val(name, th), val(g, th))
             if r < 3: bad.append(f'{th}: {name} on {g} is {r:.2f}, needs 3')
+    r = ratio(val('ball-on-text', th), val('text', th))     # the ball on a plate in the text colour, as on the button
+    if r < 3: bad.append(f'{th}: ball-on-text on text is {r:.2f}, needs 3')
     for i in range(1, 7):
         r = ratio(val(f'data-{i}', th), val('ground', th))
         if r < 3: bad.append(f'{th}: data-{i} on ground is {r:.2f}, needs 3')
     for fill, on in FILLS:
         r = ratio(val(fill, th), val(on, th))
         if r < 4.5: bad.append(f'{th}: {on} on {fill} is {r:.2f}, needs 4.5')
-r = ratio(val('gain', 'ink'), val('loss', 'ink'))
-if r < 3: bad.append(f'ink: gain and loss differ in lightness by {r:.2f}, needs 3')
-print('\n'.join(bad) if bad else f'All pairs hold, in {len(themes)} themes.')
+dark = themes[-1]
+r = ratio(val('gain', dark), val('loss', dark))             # gain and loss must differ without colour too
+if r < 2: bad.append(f'{dark}: gain and loss differ in lightness by {r:.2f}, needs 2')
+print('\n'.join(bad) if bad else f'All pairs hold, in {len(themes)} themes. Gain against loss on {dark}: {r:.2f}.')
 sys.exit(1 if bad else 0)

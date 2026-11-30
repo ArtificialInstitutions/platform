@@ -15,7 +15,11 @@ Movement starts fast and settles: cubic-bezier(0.2, 0.8, 0.2, 1). Nothing bounce
 
 ## The stamp
 
-A decision is the brand's signature movement. The seal drops in 120 ms, lands with no bounce, and the ink spreads for 200 ms. Then the sentence appears. In the loud volume the picture may shake by 2px, once. A stamp is never repeated for effect.
+A decision is the brand's signature movement. The seal drops in 120 ms, lands with no bounce, and its ring draws itself arc by arc for 200 ms. Then the sentence appears. In the loud volume the picture may shake by 2px, once. A stamp is never repeated for effect.
+
+## The ball
+
+The gold ball moves along a line, never through the air: along the bar of the year clock as the years pass, at the pace of the bar. It does not pulse, blink or glow.
 
 ## Rules
 

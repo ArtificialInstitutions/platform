@@ -2,22 +2,25 @@
 
 ## The brand's colours
 
+The first five come straight from the emblem.
+
 | Name | Value | Role |
 | --- | --- | --- |
-| `ink` | #0C0B09 | Black, slightly warm. Type on light; blocks in the loud volume |
-| `paper` | #F5EDDA | The reading ground |
-| `sand` | #E6D3A8 | Bands, covers, type on ink, the land of the world |
-| `acid` | #F5E61B | The one loud colour. Fills only |
-| `spice` | #E4631B | Unrest and crisis |
-| `phosphor` | #29F08A | Prosperity and gain |
-| `signal` | #FF2B4E | War and loss. Rare |
-| `ash` | #A89A78 | Quiet type on ink; "level"; what is not in play |
+| `slate` | #0F1A22 | The ground of the emblem. Type on light; plates in the loud volume |
+| `stone` | #ECE8DD | The light ground: everything that is read |
+| `paper` | #F6F3EB | Raised plates on stone |
+| `silver` | #C9D1D6 | The emblem's metal. Accord and peace |
+| `gold` | #E9B23B | The ball. What is decided. Rare |
+| `cremisi` | #A1152B | Crimson. War and loss. Rare |
+| `laguna` | #0B5E63 | Lagoon green. Prosperity and gain |
+| `ember` | #E4631B | Unrest and crisis; the hazard stripe |
+| `ash` | #8794A0 | The shade of the silver. "Level"; what is not in play |
 
 ## How much of each
 
-In the quiet volume a page is nine parts paper and ink to one part of everything else. `acid` appears once.
+In the quiet volume a page is nine parts stone and slate to one part of everything else. Gold appears once.
 
-In the loud volume `ink` and `acid` share the picture with the world. `spice`, `phosphor` and `signal` appear only when they mean something.
+In the loud volume slate plates share the picture with the world. Gold appears once. `cremisi`, `laguna` and `ember` appear only when they mean something.
 
 ## Meaning
 
@@ -34,9 +37,10 @@ The six event colours (`event-decision`, `event-war`, `event-unrest`, `event-pro
 
 Every text token holds at least 4.5 to 1 on the grounds its note names, in both themes. The pairs were measured, not judged by eye.
 
-- `accent` on paper is too faint for text. It is a fill. `on-accent` on it holds 15 to 1.
-- On sand, gain and loss are told apart by more than hue: gain is a blue-green and loss a red, and each carries its sign and word.
-- On ink, gain is three times as light as loss.
+- Gold on stone is too faint for text and for the edge of a control. On stone the primary button is a slate plate with a gold ball; `accent-text` is the deep gold for links.
+- The ball on stone is the deeper gold of `ball`. It holds 3.4 to 1: enough for a shape, not for text.
+- On stone, gain and loss are told apart by more than hue: gain is a blue-green and loss a red, and each carries its sign and word.
+- On slate, gain is twice as light as loss.
 - `accent-text` reads on `ground` and `ground-raised`, not on `ground-band`.
 
 ## Charts

@@ -6,7 +6,7 @@ What the game looks like, and why. This folder and `broadcast/` belong to the de
 | --- | --- |
 | `design-brief.md` | Every design decision of the owner, what was built, how far it was checked, what is open. Start here |
 | `emblem/` | The logo: the Janus emblem with the motto Lex scripta, every file and the code that draws it |
-| `system/` | The design system: tokens, components, the brand book, the typefaces. It still shows the earlier look (black, sand, acid yellow, a hexagon seal with five candidate marks) and is reworked around the emblem next (decision 92) |
+| `system/` | The design system: tokens, components, the brand book, the typefaces. Reworked around the emblem (decision 92): pale stone and slate with silver, one gold thing per view, plates and seams, a round seal |
 | `house-style/` | The choice it grew from: house style 5, "Seal", and the five directions the owner chose from |
 | `../broadcast/hall/` | Prototype of the hall: the menu, the globe, Watch mode |
 | `../broadcast/italy-model/` | Prototype of a country model, with two film tests |
