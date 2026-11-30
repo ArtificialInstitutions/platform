@@ -56,7 +56,13 @@ class Institutions(Module):
         n = len(st.countries)
         m, k = len(self.rows), NEIGHBOURS
         start = np.clip(np.searchsorted(self.levels, st["polyarchy"]) - k // 2, 0, m - k)
-        pick = start + rng.integers(0, k, n)
+        # Each country draws one of its k rows with equal chance. The draw names the row by its position modulo
+        # k, not by its place in the window, so when a country's level moves a little and the window slides by
+        # a few rows, the same draw still names the same row (unless that row left the window). Two worlds with
+        # the same seed then stay together until something real separates them. Before 29 November 2026 the
+        # draw was a place in the window: a change of 0.0001 in the index gave an unrelated row of history, and
+        # a twin world could lose a coup or gain one for no reason.
+        pick = start + (rng.integers(0, k, n) - start) % k
         centre = np.clip(start + k // 2, 0, m - 1)
         shocks = self.rows[pick] - self.window_mean[centre]  # one real row per country, shared by all its indices
         war = (st["civil_war"] > 0).astype(float)
