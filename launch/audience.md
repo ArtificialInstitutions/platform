@@ -6,9 +6,9 @@ The owner does not rank the audiences (decision 107). This file is about the one
 
 ## Pass line (written before the collecting was finished)
 
-At least 30 sentences, from at least 25 different people, on at least 5 different pages, each with its link; at least 8 of them about what stops people; none from a seller's own page. Written after the first two pages had been read (24 sentences), before the other seven.
+At least 30 sentences, from at least 25 different people, on at least 5 different pages, each with its link; at least 8 of them about what stops people; none from a seller's own page. Written after the first two pages had been read (24 sentences), before the other eight.
 
-**Result: 43 sentences, 41 named people and 2 unnamed, 9 pages, 16 about what stops them. Passed.**
+**Result: 43 sentences, 39 named people and 4 unnamed, 10 pages, 17 about what stops them. Passed.**
 
 ## The sentences
 
@@ -109,5 +109,5 @@ Pages:
 
 - **[U] Whether anyone wants this game.** No page read here asks for a government game. The sentences show a public with models and time, not a demand.
 - **[U] How many such people there are.** Nothing here counts them.
-- **[I] The sample leans one way.** English only; six of nine pages are Hacker News or its mirrors; only people who comment; pages picked by me from search results. Reddit, where most of this public talks, was read on two mirrors for two sentences.
-- **[I] Check "1" is the weakest part.** 17 sentences were read twice and 9 stood in a search result; 17 were read once through the tool. Before any of them is used in public, open the page and read the line.
+- **[I] The sample leans one way.** English only; six of ten pages are Hacker News or its mirrors; only people who comment; pages picked by me from search results. Reddit, where most of this public talks, was read on two mirrors for two sentences.
+- **[I] Check "1" is the weakest part.** 15 sentences were read twice and 9 stood in a search result; 19 were read once through the tool. Before any of them is used in public, open the page and read the line.
