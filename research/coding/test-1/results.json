@@ -1,0 +1,749 @@
+{
+ "texts": [
+  "Azerbaijan_2016",
+  "Cuba_2019",
+  "Gambia_2018",
+  "Greece_2008",
+  "Guyana_2016",
+  "Indonesia_2002",
+  "Lithuania_2019",
+  "Myanmar_2015",
+  "Nepal_2016",
+  "Spain_2011"
+ ],
+ "items": [
+  {
+   "item": "EM1",
+   "agree": 10,
+   "alpha": null,
+   "low": null,
+   "high": null,
+   "undefined_share": 1.0,
+   "alpha_yes_vs_rest": null,
+   "codes_A": {
+    "yes": 10
+   },
+   "codes_B": {
+    "yes": 10
+   },
+   "verdict": "no variation"
+  },
+  {
+   "item": "EM2",
+   "agree": 9,
+   "alpha": 0.7466666666666666,
+   "low": -0.05555555555555558,
+   "high": 1.0,
+   "undefined_share": 0.0305,
+   "alpha_yes_vs_rest": 0.7466666666666666,
+   "codes_A": {
+    "yes": 8,
+    "no": 2
+   },
+   "codes_B": {
+    "yes": 7,
+    "no": 3
+   },
+   "verdict": "across"
+  },
+  {
+   "item": "EM3",
+   "agree": 10,
+   "alpha": 1.0,
+   "low": 1.0,
+   "high": 1.0,
+   "undefined_share": 0.1075,
+   "alpha_yes_vs_rest": 1.0,
+   "codes_A": {
+    "yes": 8,
+    "no": 2
+   },
+   "codes_B": {
+    "yes": 8,
+    "no": 2
+   },
+   "verdict": "above"
+  },
+  {
+   "item": "EM4",
+   "agree": 10,
+   "alpha": 1.0,
+   "low": 1.0,
+   "high": 1.0,
+   "undefined_share": 0.1035,
+   "alpha_yes_vs_rest": 1.0,
+   "codes_A": {
+    "yes": 8,
+    "silent": 2
+   },
+   "codes_B": {
+    "yes": 8,
+    "silent": 2
+   },
+   "verdict": "above"
+  },
+  {
+   "item": "EM5",
+   "agree": 9,
+   "alpha": 0.8155339805825244,
+   "low": 0.4864864864864864,
+   "high": 1.0,
+   "undefined_share": 0.004,
+   "alpha_yes_vs_rest": 1.0,
+   "codes_A": {
+    "yes": 6,
+    "silent": 4
+   },
+   "codes_B": {
+    "yes": 6,
+    "no": 1,
+    "silent": 3
+   },
+   "verdict": "across"
+  },
+  {
+   "item": "EL1",
+   "agree": 10,
+   "alpha": null,
+   "low": null,
+   "high": null,
+   "undefined_share": 1.0,
+   "alpha_yes_vs_rest": null,
+   "codes_A": {
+    "yes": 10
+   },
+   "codes_B": {
+    "yes": 10
+   },
+   "verdict": "no variation"
+  },
+  {
+   "item": "EL2",
+   "agree": 10,
+   "alpha": 1.0,
+   "low": 1.0,
+   "high": 1.0,
+   "undefined_share": 0.343,
+   "alpha_yes_vs_rest": 1.0,
+   "codes_A": {
+    "yes": 9,
+    "silent": 1
+   },
+   "codes_B": {
+    "yes": 9,
+    "silent": 1
+   },
+   "verdict": "above"
+  },
+  {
+   "item": "EL3",
+   "agree": 10,
+   "alpha": 1.0,
+   "low": 1.0,
+   "high": 1.0,
+   "undefined_share": 0.0245,
+   "alpha_yes_vs_rest": 1.0,
+   "codes_A": {
+    "yes": 7,
+    "silent": 2,
+    "na": 1
+   },
+   "codes_B": {
+    "yes": 7,
+    "silent": 2,
+    "na": 1
+   },
+   "verdict": "above"
+  },
+  {
+   "item": "EL4",
+   "agree": 10,
+   "alpha": 1.0,
+   "low": 1.0,
+   "high": 1.0,
+   "undefined_share": 0.007,
+   "alpha_yes_vs_rest": 1.0,
+   "codes_A": {
+    "yes": 4,
+    "silent": 6
+   },
+   "codes_B": {
+    "yes": 4,
+    "silent": 6
+   },
+   "verdict": "above"
+  },
+  {
+   "item": "CO1",
+   "agree": 10,
+   "alpha": null,
+   "low": null,
+   "high": null,
+   "undefined_share": 1.0,
+   "alpha_yes_vs_rest": null,
+   "codes_A": {
+    "yes": 10
+   },
+   "codes_B": {
+    "yes": 10
+   },
+   "verdict": "no variation"
+  },
+  {
+   "item": "CO2",
+   "agree": 10,
+   "alpha": 1.0,
+   "low": 1.0,
+   "high": 1.0,
+   "undefined_share": 0.347,
+   "alpha_yes_vs_rest": 1.0,
+   "codes_A": {
+    "yes": 9,
+    "silent": 1
+   },
+   "codes_B": {
+    "yes": 9,
+    "silent": 1
+   },
+   "verdict": "above"
+  },
+  {
+   "item": "CO3",
+   "agree": 9,
+   "alpha": 0.7654320987654322,
+   "low": -0.05555555555555558,
+   "high": 1.0,
+   "undefined_share": 0.029,
+   "alpha_yes_vs_rest": null,
+   "codes_A": {
+    "no": 7,
+    "silent": 2,
+    "na": 1
+   },
+   "codes_B": {
+    "no": 8,
+    "silent": 1,
+    "na": 1
+   },
+   "verdict": "across"
+  },
+  {
+   "item": "CO4",
+   "agree": 9,
+   "alpha": 0.6274509803921569,
+   "low": -0.11764705882352944,
+   "high": 1.0,
+   "undefined_share": 0.102,
+   "alpha_yes_vs_rest": 0.6274509803921569,
+   "codes_A": {
+    "yes": 8,
+    "silent": 2
+   },
+   "codes_B": {
+    "yes": 9,
+    "silent": 1
+   },
+   "verdict": "across"
+  },
+  {
+   "item": "PR1",
+   "agree": 8,
+   "alpha": 0.6041666666666666,
+   "low": -0.05555555555555558,
+   "high": 1.0,
+   "undefined_share": 0.0005,
+   "alpha_yes_vs_rest": 0.6041666666666666,
+   "codes_A": {
+    "yes": 6,
+    "silent": 4
+   },
+   "codes_B": {
+    "yes": 6,
+    "silent": 4
+   },
+   "verdict": "across"
+  },
+  {
+   "item": "PR2",
+   "agree": 10,
+   "alpha": 1.0,
+   "low": 1.0,
+   "high": 1.0,
+   "undefined_share": 0.001,
+   "alpha_yes_vs_rest": 1.0,
+   "codes_A": {
+    "yes": 5,
+    "silent": 5
+   },
+   "codes_B": {
+    "yes": 5,
+    "silent": 5
+   },
+   "verdict": "above"
+  },
+  {
+   "item": "PR3",
+   "agree": 10,
+   "alpha": null,
+   "low": null,
+   "high": null,
+   "undefined_share": 1.0,
+   "alpha_yes_vs_rest": null,
+   "codes_A": {
+    "yes": 10
+   },
+   "codes_B": {
+    "yes": 10
+   },
+   "verdict": "no variation"
+  },
+  {
+   "item": "RI1",
+   "agree": 10,
+   "alpha": 1.0,
+   "low": 1.0,
+   "high": 1.0,
+   "undefined_share": 0.3465,
+   "alpha_yes_vs_rest": 1.0,
+   "codes_A": {
+    "yes": 9,
+    "silent": 1
+   },
+   "codes_B": {
+    "yes": 9,
+    "silent": 1
+   },
+   "verdict": "above"
+  },
+  {
+   "item": "RI2",
+   "agree": 10,
+   "alpha": 1.0,
+   "low": 1.0,
+   "high": 1.0,
+   "undefined_share": 0.1175,
+   "alpha_yes_vs_rest": 1.0,
+   "codes_A": {
+    "yes": 8,
+    "silent": 2
+   },
+   "codes_B": {
+    "yes": 8,
+    "silent": 2
+   },
+   "verdict": "above"
+  },
+  {
+   "item": "RI3",
+   "agree": 10,
+   "alpha": 1.0,
+   "low": 1.0,
+   "high": 1.0,
+   "undefined_share": 0.345,
+   "alpha_yes_vs_rest": 1.0,
+   "codes_A": {
+    "yes": 9,
+    "silent": 1
+   },
+   "codes_B": {
+    "yes": 9,
+    "silent": 1
+   },
+   "verdict": "above"
+  },
+  {
+   "item": "GR1",
+   "agree": 10,
+   "alpha": 1.0,
+   "low": 1.0,
+   "high": 1.0,
+   "undefined_share": 0.3385,
+   "alpha_yes_vs_rest": 1.0,
+   "codes_A": {
+    "yes": 9,
+    "silent": 1
+   },
+   "codes_B": {
+    "yes": 9,
+    "silent": 1
+   },
+   "verdict": "above"
+  },
+  {
+   "item": "GR2",
+   "agree": 10,
+   "alpha": 1.0,
+   "low": 1.0,
+   "high": 1.0,
+   "undefined_share": 0.0275,
+   "alpha_yes_vs_rest": 1.0,
+   "codes_A": {
+    "yes": 3,
+    "silent": 7
+   },
+   "codes_B": {
+    "yes": 3,
+    "silent": 7
+   },
+   "verdict": "above"
+  },
+  {
+   "item": "GR3",
+   "agree": 9,
+   "alpha": 0.7912087912087913,
+   "low": 0.20833333333333326,
+   "high": 1.0,
+   "undefined_share": 0.005,
+   "alpha_yes_vs_rest": 0.7912087912087913,
+   "codes_A": {
+    "yes": 6,
+    "silent": 4
+   },
+   "codes_B": {
+    "yes": 7,
+    "silent": 3
+   },
+   "verdict": "across"
+  },
+  {
+   "item": "MO1",
+   "agree": 10,
+   "alpha": 1.0,
+   "low": 1.0,
+   "high": 1.0,
+   "undefined_share": 0.3675,
+   "alpha_yes_vs_rest": 1.0,
+   "codes_A": {
+    "yes": 1,
+    "silent": 9
+   },
+   "codes_B": {
+    "yes": 1,
+    "silent": 9
+   },
+   "verdict": "above"
+  },
+  {
+   "item": "MO2",
+   "agree": 10,
+   "alpha": 1.0,
+   "low": 1.0,
+   "high": 1.0,
+   "undefined_share": 0.3495,
+   "alpha_yes_vs_rest": 1.0,
+   "codes_A": {
+    "yes": 1,
+    "silent": 9
+   },
+   "codes_B": {
+    "yes": 1,
+    "silent": 9
+   },
+   "verdict": "above"
+  },
+  {
+   "item": "MO3",
+   "agree": 10,
+   "alpha": null,
+   "low": null,
+   "high": null,
+   "undefined_share": 1.0,
+   "alpha_yes_vs_rest": null,
+   "codes_A": {
+    "yes": 10
+   },
+   "codes_B": {
+    "yes": 10
+   },
+   "verdict": "no variation"
+  },
+  {
+   "item": "OW1",
+   "agree": 10,
+   "alpha": null,
+   "low": null,
+   "high": null,
+   "undefined_share": 1.0,
+   "alpha_yes_vs_rest": null,
+   "codes_A": {
+    "yes": 10
+   },
+   "codes_B": {
+    "yes": 10
+   },
+   "verdict": "no variation"
+  },
+  {
+   "item": "OW2",
+   "agree": 10,
+   "alpha": 1.0,
+   "low": 1.0,
+   "high": 1.0,
+   "undefined_share": 0.1055,
+   "alpha_yes_vs_rest": 1.0,
+   "codes_A": {
+    "yes": 8,
+    "silent": 2
+   },
+   "codes_B": {
+    "yes": 8,
+    "silent": 2
+   },
+   "verdict": "above"
+  },
+  {
+   "item": "OW3",
+   "agree": 9,
+   "alpha": 0.7912087912087913,
+   "low": 0.09523809523809534,
+   "high": 1.0,
+   "undefined_share": 0.0065,
+   "alpha_yes_vs_rest": 0.7912087912087913,
+   "codes_A": {
+    "yes": 7,
+    "silent": 3
+   },
+   "codes_B": {
+    "yes": 6,
+    "silent": 4
+   },
+   "verdict": "across"
+  },
+  {
+   "item": "WA1",
+   "agree": 10,
+   "alpha": 1.0,
+   "low": 1.0,
+   "high": 1.0,
+   "undefined_share": 0.3455,
+   "alpha_yes_vs_rest": 1.0,
+   "codes_A": {
+    "yes": 9,
+    "silent": 1
+   },
+   "codes_B": {
+    "yes": 9,
+    "silent": 1
+   },
+   "verdict": "above"
+  },
+  {
+   "item": "WA2",
+   "agree": 10,
+   "alpha": 1.0,
+   "low": 1.0,
+   "high": 1.0,
+   "undefined_share": 0.0015,
+   "alpha_yes_vs_rest": 1.0,
+   "codes_A": {
+    "yes": 5,
+    "silent": 5
+   },
+   "codes_B": {
+    "yes": 5,
+    "silent": 5
+   },
+   "verdict": "above"
+  },
+  {
+   "item": "WA3",
+   "agree": 10,
+   "alpha": 1.0,
+   "low": 1.0,
+   "high": 1.0,
+   "undefined_share": 0.0965,
+   "alpha_yes_vs_rest": 1.0,
+   "codes_A": {
+    "yes": 2,
+    "silent": 8
+   },
+   "codes_B": {
+    "yes": 2,
+    "silent": 8
+   },
+   "verdict": "above"
+  },
+  {
+   "item": "AM1",
+   "agree": 10,
+   "alpha": 1.0,
+   "low": 1.0,
+   "high": 1.0,
+   "undefined_share": 0.009,
+   "alpha_yes_vs_rest": 1.0,
+   "codes_A": {
+    "yes": 6,
+    "silent": 4
+   },
+   "codes_B": {
+    "yes": 6,
+    "silent": 4
+   },
+   "verdict": "above"
+  },
+  {
+   "item": "AM2",
+   "agree": 10,
+   "alpha": 1.0,
+   "low": 1.0,
+   "high": 1.0,
+   "undefined_share": 0.027,
+   "alpha_yes_vs_rest": 1.0,
+   "codes_A": {
+    "yes": 7,
+    "silent": 3
+   },
+   "codes_B": {
+    "yes": 7,
+    "silent": 3
+   },
+   "verdict": "above"
+  }
+ ],
+ "pooled": {
+  "decisions": 330,
+  "agree": 322,
+  "alpha": 0.9463130989113943,
+  "low": 0.9092646217890844,
+  "high": 0.9807268895989387
+ },
+ "pooled_yes_vs_rest": {
+  "alpha": 0.9574948400412797,
+  "low": 0.9214277197888553,
+  "high": 0.9922942713328169
+ },
+ "invalid_codes": [],
+ "disagreements": [
+  {
+   "item": "EM2",
+   "text": "Gambia_2018",
+   "A": {
+    "code": "yes",
+    "where": "Sec. 38(1)",
+    "quote": "\"a period of public emergency\" means any period during which The Gambia is at war or a declaration is in force under section 34",
+    "note": "Doubt between yes and no: war is the only named situation; section 34 itself names no kind of situation."
+   },
+   "B": {
+    "code": "no",
+    "where": "Sec. 34(1)",
+    "quote": "a state of public emergency exists in the whole or any part of The Gambia",
+    "note": "Doubt between no and yes: sec 38 defines emergency as war or a sec 34 declaration, but no kinds of situation are named as grounds."
+   }
+  },
+  {
+   "item": "EM5",
+   "text": "Myanmar_2015",
+   "A": {
+    "code": "silent",
+    "where": "",
+    "quote": "",
+    "note": "Doubt between silent and no: emergency clauses allow suspending 'one or more fundamental rights' without naming any as non-suspendable, but do not say 'any right'."
+   },
+   "B": {
+    "code": "no",
+    "where": "Chapter XI (Sections 413, 420)",
+    "quote": "may, if necessary, restrict or suspend as required, one or more fundamental rights of the citizens",
+    "note": "Doubt between no and silent; no rights are protected from suspension in emergency, any one or more may be suspended."
+   }
+  },
+  {
+   "item": "CO3",
+   "text": "Gambia_2018",
+   "A": {
+    "code": "silent",
+    "where": "",
+    "quote": "",
+    "note": ""
+   },
+   "B": {
+    "code": "no",
+    "where": "Sec. 127(2)",
+    "quote": "such other court shall give effect to any decision of the Supreme Court in the matter",
+    "note": "Doubt between no and silent: no override clause; decisions binding via sec 4, 5(2), 126(2), 127(2)."
+   }
+  },
+  {
+   "item": "CO4",
+   "text": "Spain_2011",
+   "A": {
+    "code": "silent",
+    "where": "",
+    "quote": "",
+    "note": "Doubt between silent and yes: Section 117 grants fixity of tenure but leaves grounds and safeguards for removal to the law."
+   },
+   "B": {
+    "code": "yes",
+    "where": "Sec. 117",
+    "quote": "Judges and magistrates may only be dismissed, suspended, transferred or retired on the grounds and subject to the safeguards provided for by the law.",
+    "note": ""
+   }
+  },
+  {
+   "item": "PR1",
+   "text": "Lithuania_2019",
+   "A": {
+    "code": "silent",
+    "where": "",
+    "quote": "",
+    "note": "Doubt between yes and silent: Art. 44 bans censorship and monopolisation of mass media but does not name freedom of the press or media."
+   },
+   "B": {
+    "code": "yes",
+    "where": "Art. 44",
+    "quote": "The State, political parties, political and public organization, and other institutions or persons may not monopolise the mass media.",
+    "note": ""
+   }
+  },
+  {
+   "item": "PR1",
+   "text": "Spain_2011",
+   "A": {
+    "code": "yes",
+    "where": "Section 20",
+    "quote": "The seizure of publications, recordings and other means of information may only be carried out by means of a court order.",
+    "note": "Doubt between yes and silent: no 'freedom of the press' wording, but specific protection of publications and information media."
+   },
+   "B": {
+    "code": "silent",
+    "where": "",
+    "quote": "",
+    "note": "Sec. 20 protects information by any means of dissemination; press not named as protected. Doubt between yes and silent"
+   }
+  },
+  {
+   "item": "GR3",
+   "text": "Greece_2008",
+   "A": {
+    "code": "silent",
+    "where": "",
+    "quote": "",
+    "note": "Doubt between silent and yes: Aghion Oros (Art. 105) is self-governed, but its bodies are not described as elected; local government powers are left to law."
+   },
+   "B": {
+    "code": "yes",
+    "where": "Art. 105 para 1",
+    "quote": "Aghion Oros shall, in accordance with its ancient privileged status, be a self-governed part of the Greek State",
+    "note": "Doubt between yes and silent: only Mount Athos is a self-governed area with constitutionally set regime; other local government is left largely to law."
+   }
+  },
+  {
+   "item": "OW3",
+   "text": "Greece_2008",
+   "A": {
+    "code": "yes",
+    "where": "Art. 16 paras 5 and 8",
+    "quote": "Education at university level shall be provided exclusively by institutions which are fully self-governed public law legal persons.",
+    "note": "Doubt between yes and silent: no natural resource is declared state property (Art. 18 leaves it to law); university education is reserved to public institutions."
+   },
+   "B": {
+    "code": "silent",
+    "where": "",
+    "quote": "",
+    "note": ""
+   }
+  }
+ ],
+ "krippendorff_package": "0.9.0",
+ "bootstrap": 2000,
+ "seed": 20261201
+}

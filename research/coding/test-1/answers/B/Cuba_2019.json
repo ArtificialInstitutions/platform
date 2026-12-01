@@ -1,0 +1,204 @@
+{
+ "constitution": "Cuba_2019",
+ "read_whole_text": true,
+ "answers": {
+  "EM1": {
+   "code": "yes",
+   "where": "Art. 222",
+   "quote": "extraordinary situations—the State of War, War, General Mobilization, or the State of Emergency—may be temporarily decreed",
+   "note": ""
+  },
+  "EM2": {
+   "code": "yes",
+   "where": "Art. 222",
+   "quote": "foreign military aggression, the imminent threat of such aggression, or other circumstances that affect the nation's security and defense",
+   "note": ""
+  },
+  "EM3": {
+   "code": "no",
+   "where": "Art. 222; Art. 225",
+   "quote": "may be temporarily decreed",
+   "note": "No maximum duration or time-limited approval stated; only a later report (Art. 225). Doubt between no and yes."
+  },
+  "EM4": {
+   "code": "yes",
+   "where": "Art. 105",
+   "quote": "extended by the Assembly itself ... in cases of exceptional circumstances that impede the normal process of elections",
+   "note": "Doubt: 'exceptional circumstances' not explicitly emergency or war."
+  },
+  "EM5": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": "Art. 224 lets law regulate rights differently; names no non-suspendable right. Doubt between silent and no."
+  },
+  "EL1": {
+   "code": "yes",
+   "where": "Art. 104",
+   "quote": "composed of representatives elected through a free, equal, direct, and secret vote of the electors",
+   "note": ""
+  },
+  "EL2": {
+   "code": "yes",
+   "where": "Art. 105",
+   "quote": "selected for a period of five years",
+   "note": ""
+  },
+  "EL3": {
+   "code": "yes",
+   "where": "Art. 126",
+   "quote": "may exercise the role for two consecutive periods, after which a person may not run for office again",
+   "note": ""
+  },
+  "EL4": {
+   "code": "yes",
+   "where": "Art. 211-212",
+   "quote": "guarantees the veracity, transparency, efficiency, publicity, authenticity, and impartiality ... functional independence with respect to any other organ",
+   "note": ""
+  },
+  "CO1": {
+   "code": "yes",
+   "where": "Art. 148; Art. 150",
+   "quote": "The courts constitute a system of State organs, structured with functional independence from any other",
+   "note": ""
+  },
+  "CO2": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": ""
+  },
+  "CO3": {
+   "code": "na",
+   "where": "",
+   "quote": "",
+   "note": ""
+  },
+  "CO4": {
+   "code": "yes",
+   "where": "Art. 150",
+   "quote": "they are irremovable from their position as long as there are no concurrent legal actions for the cessation of their duties",
+   "note": ""
+  },
+  "PR1": {
+   "code": "yes",
+   "where": "Art. 55",
+   "quote": "People's freedom of press is recognized.",
+   "note": ""
+  },
+  "PR2": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": ""
+  },
+  "PR3": {
+   "code": "yes",
+   "where": "Art. 45; Art. 55",
+   "quote": "only limited by the rights of others, collective security, general well-being, respect for public order",
+   "note": ""
+  },
+  "RI1": {
+   "code": "yes",
+   "where": "Art. 51",
+   "quote": "People may not be subject to forced disappearance, torture, or cruel, inhumane, or degrading treatment or punishment.",
+   "note": ""
+  },
+  "RI2": {
+   "code": "yes",
+   "where": "Art. 96",
+   "quote": "has the right to submit a writ of Habeas Corpus to a competent court",
+   "note": ""
+  },
+  "RI3": {
+   "code": "yes",
+   "where": "Art. 50",
+   "quote": "Correspondence and other forms of communication between persons are inviolable.",
+   "note": ""
+  },
+  "GR1": {
+   "code": "yes",
+   "where": "Art. 42",
+   "quote": "without any discrimination for reasons of sex ... ethnic origin, skin color, religious belief",
+   "note": ""
+  },
+  "GR2": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": ""
+  },
+  "GR3": {
+   "code": "yes",
+   "where": "Arts. 168-169, 175, 191",
+   "quote": "municipality enjoys autonomy ... election or designation of its authorities, the ability to decide how to use its resources",
+   "note": "Doubt between yes and silent: unitary state, local units with constitutionally listed powers (Arts. 179, 184, 191)."
+  },
+  "MO1": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": ""
+  },
+  "MO2": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": ""
+  },
+  "MO3": {
+   "code": "yes",
+   "where": "Art. 73",
+   "quote": "guarantees free, accessible, and quality education services to its citizens ... from preschool until the postgraduate level",
+   "note": ""
+  },
+  "OW1": {
+   "code": "yes",
+   "where": "Art. 58",
+   "quote": "All people have the right to enjoy their personal property. The State guarantees its use, enjoyment, and free disposal",
+   "note": ""
+  },
+  "OW2": {
+   "code": "yes",
+   "where": "Art. 58",
+   "quote": "expropriation of goods is solely authorized ... of public utility or social interest with the required indemnity",
+   "note": ""
+  },
+  "OW3": {
+   "code": "yes",
+   "where": "Art. 23",
+   "quote": "socialist property of the people: ... the subterranean areas, mineral deposits, the mines, the forests, the waters, the beaches",
+   "note": ""
+  },
+  "WA1": {
+   "code": "yes",
+   "where": "Art. 108",
+   "quote": "To declare the State of War or to declare War in the case of military aggression and to approve peace treaties",
+   "note": ""
+  },
+  "WA2": {
+   "code": "yes",
+   "where": "Art. 16",
+   "quote": "Classifies wars of aggression or conquest as an international crime ... the peaceful resolution of controversies",
+   "note": ""
+  },
+  "WA3": {
+   "code": "yes",
+   "where": "Art. 16",
+   "quote": "rejects the existence, proliferation, or use of nuclear weapons, weapons of mass destruction",
+   "note": ""
+  },
+  "AM1": {
+   "code": "yes",
+   "where": "Art. 229",
+   "quote": "In no case will the pronouncements be reformed regarding the irrevocability of the socialism system established in Article 4",
+   "note": ""
+  },
+  "AM2": {
+   "code": "yes",
+   "where": "Art. 228",
+   "quote": "a favorable vote of the majority of the electors within the nation during a referendum held for this purpose will also be required",
+   "note": ""
+  }
+ }
+}

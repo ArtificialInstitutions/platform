@@ -1,0 +1,204 @@
+{
+ "constitution": "Nepal_2016",
+ "read_whole_text": true,
+ "answers": {
+  "EM1": {
+   "code": "yes",
+   "where": "Art. 273(1)",
+   "quote": "the President may, by Proclamation or Order, declare a state of emergency",
+   "note": ""
+  },
+  "EM2": {
+   "code": "yes",
+   "where": "Art. 273(1)",
+   "quote": "whether by war, external attack, armed revolt, extreme economic breakdown, natural calamity or epidemic outbreak",
+   "note": ""
+  },
+  "EM3": {
+   "code": "yes",
+   "where": "Art. 273(3)-(4)",
+   "quote": "presented before the meetings of both houses of federal legislature for approval within a month; continue in force for a period of three months",
+   "note": ""
+  },
+  "EM4": {
+   "code": "yes",
+   "where": "Art. 85(2)",
+   "quote": "when such state of emergency exists, the term of House of Representatives may be extended, not exceeding one year",
+   "note": ""
+  },
+  "EM5": {
+   "code": "yes",
+   "where": "Art. 273(10)",
+   "quote": "Article 16, ... 18, 19 (2), 20, 21, 22, 24, 26 (1), 29 ... and the right to habeas corpus ... shall not be suspended",
+   "note": ""
+  },
+  "EL1": {
+   "code": "yes",
+   "where": "Art. 84(1)",
+   "quote": "One hundred and sixty five members to be elected through the first past the post electoral system",
+   "note": ""
+  },
+  "EL2": {
+   "code": "yes",
+   "where": "Art. 85(1)",
+   "quote": "the term of House of Representatives shall be five years",
+   "note": ""
+  },
+  "EL3": {
+   "code": "yes",
+   "where": "Art. 64(2)",
+   "quote": "a person who has already been elected President for two terms, shall not be eligible to be a Presidential candidate",
+   "note": ""
+  },
+  "EL4": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": "Election Commission exists (Art. 245) but is not described as independent, autonomous or impartial"
+  },
+  "CO1": {
+   "code": "yes",
+   "where": "Preamble; Art. 20",
+   "quote": "an independent, impartial and competent judiciary",
+   "note": "Also Art. 20: fair hearing from an impartial, independent and competent court"
+  },
+  "CO2": {
+   "code": "yes",
+   "where": "Art. 133(1)",
+   "quote": "petition in the Supreme Court to have any law or any part thereof declared void on the ground of inconsistency with this Constitution",
+   "note": ""
+  },
+  "CO3": {
+   "code": "no",
+   "where": "Art. 128(4)",
+   "quote": "The interpretation of constitution and law ... by the Supreme Court in relation to court cases must be followed by all",
+   "note": "Art. 126(2) also: all must adhere to the court's order; no override provision"
+  },
+  "CO4": {
+   "code": "yes",
+   "where": "Art. 131; Art. 142",
+   "quote": "Chief Justice or Judge ... will cease to hold office in the following situations; removed by the Judicial Council for reasons of incompetence, misbehavior",
+   "note": ""
+  },
+  "PR1": {
+   "code": "yes",
+   "where": "Art. 19(2); Preamble",
+   "quote": "no radio, television, online publication ... or press, or other kind of media outlet, shall be closed, seized, or their registration cancelled",
+   "note": ""
+  },
+  "PR2": {
+   "code": "yes",
+   "where": "Art. 19(1)",
+   "quote": "There shall be no prior censorship of publications and broadcasting, or information dissemination",
+   "note": ""
+  },
+  "PR3": {
+   "code": "yes",
+   "where": "Art. 19(1) proviso; Art. 17(2)(a)",
+   "quote": "reasonable restriction on any act which may undermine the nationality, sovereignty ... or defamation ... or contrary to decent public behavior and morality",
+   "note": ""
+  },
+  "RI1": {
+   "code": "yes",
+   "where": "Art. 22(1)",
+   "quote": "No person in detention shall be subjected to physical or mental torture, or be treated in a cruel, inhuman or degrading manner",
+   "note": ""
+  },
+  "RI2": {
+   "code": "yes",
+   "where": "Art. 20(3)",
+   "quote": "Every person who is arrested shall be produced before a judicial authority within a period of twenty-four hours after such arrest",
+   "note": ""
+  },
+  "RI3": {
+   "code": "yes",
+   "where": "Art. 28",
+   "quote": "privacy in relation to the person, and their residence, property, documents, records, statistics and correspondence ... are inviolable",
+   "note": ""
+  },
+  "GR1": {
+   "code": "yes",
+   "where": "Art. 18(2)",
+   "quote": "no discrimination ... on the grounds of origin, religion, race, caste, tribe, sex ... language",
+   "note": ""
+  },
+  "GR2": {
+   "code": "yes",
+   "where": "Art. 84(2)",
+   "quote": "closed list of women, Dalit, Adibasi Janajati, Khas Arya, Madhesi, Tharu, Muslim, and backward regions",
+   "note": ""
+  },
+  "GR3": {
+   "code": "yes",
+   "where": "Art. 56; Art. 57; Schedule 6",
+   "quote": "The power of the province shall be relating to the subjects mentioned in Schedule-6; unicameral Provincial Assembly (Art. 175)",
+   "note": ""
+  },
+  "MO1": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": "Art. 59(7) leaves deficit management to federal law; Art. 115(2) only requires loans in accordance with law"
+  },
+  "MO2": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": ""
+  },
+  "MO3": {
+   "code": "yes",
+   "where": "Art. 31(2)",
+   "quote": "Every citizen shall have the right to compulsory and free basic education, and free education up to the secondary level",
+   "note": ""
+  },
+  "OW1": {
+   "code": "yes",
+   "where": "Art. 25(1)",
+   "quote": "Every citizen shall, subject to laws, have the right to acquire, enjoy own, sell, have professional gains, and otherwise utilize, or dispose of property",
+   "note": ""
+  },
+  "OW2": {
+   "code": "yes",
+   "where": "Art. 25(3)",
+   "quote": "In the case when the land of a person is acquisitioned by the State ... the basis of compensation and the relevant procedure shall be as prescribed by Act",
+   "note": "Doubt between yes and silent: compensation required for land only, basis left to Act; coded yes"
+  },
+  "OW3": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": "Art. 59(4) and Art. 51 policies only speak of distribution of benefits and conservation of natural resources, not ownership by state or people"
+  },
+  "WA1": {
+   "code": "yes",
+   "where": "Art. 267(6)",
+   "quote": "Mobilization of Nepal Army shall be declared by the President according to the decision by Council of Ministers ... approved by the House of Representatives within a month",
+   "note": "Doubt between yes and silent: text covers mobilization during wars, not an explicit declaration of war"
+  },
+  "WA2": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": "Art. 51 policy refers to UN Charter, Panchasheel and non-alignment but no renunciation of war or explicit peaceful settlement; doubt between yes and silent"
+  },
+  "WA3": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": ""
+  },
+  "AM1": {
+   "code": "yes",
+   "where": "Art. 274(1)",
+   "quote": "This Constitution shall not be amended in way that contravenes with self-rule of Nepal, sovereignty, territorial integrity and sovereignty vested in people",
+   "note": ""
+  },
+  "AM2": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": "Art. 275 referendum is optional (two-thirds of legislature may decide); Art. 274 amendments need legislature and sometimes provincial assemblies, no referendum"
+  }
+ }
+}

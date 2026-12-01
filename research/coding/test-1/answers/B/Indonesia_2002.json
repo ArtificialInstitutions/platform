@@ -1,0 +1,204 @@
+{
+ "constitution": "Indonesia_2002",
+ "read_whole_text": true,
+ "answers": {
+  "EM1": {
+   "code": "yes",
+   "where": "Art. 12",
+   "quote": "The President may declare a state of emergency.",
+   "note": ""
+  },
+  "EM2": {
+   "code": "no",
+   "where": "Art. 12",
+   "quote": "The conditions for such a declaration and the subsequent measures regarding a state of emergency shall be regulated by law.",
+   "note": ""
+  },
+  "EM3": {
+   "code": "no",
+   "where": "Art. 12",
+   "quote": "The conditions for such a declaration and the subsequent measures regarding a state of emergency shall be regulated by law.",
+   "note": ""
+  },
+  "EM4": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": ""
+  },
+  "EM5": {
+   "code": "yes",
+   "where": "Art. 28I",
+   "quote": "rights to life, freedom from torture, freedom of thought and conscience, freedom of religion ... cannot be limited under any circumstances",
+   "note": ""
+  },
+  "EL1": {
+   "code": "yes",
+   "where": "Art. 19",
+   "quote": "Members of the DPR shall be elected through a general election.",
+   "note": ""
+  },
+  "EL2": {
+   "code": "yes",
+   "where": "Art. 22E",
+   "quote": "General elections shall be conducted in a direct, general, free, secret, honest, and fair manner once every five years.",
+   "note": "Doubt between yes and silent: five-year election cycle, no explicit term wording."
+  },
+  "EL3": {
+   "code": "yes",
+   "where": "Art. 7",
+   "quote": "may subsequently be reelected to the same office for one further term only",
+   "note": ""
+  },
+  "EL4": {
+   "code": "yes",
+   "where": "Art. 22E",
+   "quote": "general election commission of a national, permanent, and independent character",
+   "note": ""
+  },
+  "CO1": {
+   "code": "yes",
+   "where": "Art. 24",
+   "quote": "The judicial power shall be independent",
+   "note": ""
+  },
+  "CO2": {
+   "code": "yes",
+   "where": "Art. 24C",
+   "quote": "final power of decision in reviewing laws against the Constitution",
+   "note": ""
+  },
+  "CO3": {
+   "code": "no",
+   "where": "Art. 24C",
+   "quote": "shall have the final power of decision in reviewing laws against the Constitution",
+   "note": "Final decision; no override provision."
+  },
+  "CO4": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": "Art. 25 only says dismissal regulated by law."
+  },
+  "PR1": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": ""
+  },
+  "PR2": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": ""
+  },
+  "PR3": {
+   "code": "yes",
+   "where": "Art. 28J",
+   "quote": "restrictions ... based upon considerations of morality, religious values, security and public order",
+   "note": ""
+  },
+  "RI1": {
+   "code": "yes",
+   "where": "Art. 28G",
+   "quote": "right to be free from torture or inhumane and degrading treatment",
+   "note": ""
+  },
+  "RI2": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": ""
+  },
+  "RI3": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": ""
+  },
+  "GR1": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": "Art. 28I bans discrimination on any grounds without naming race, religion or language; doubt between yes and silent."
+  },
+  "GR2": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": ""
+  },
+  "GR3": {
+   "code": "yes",
+   "where": "Art. 18",
+   "quote": "regional authorities shall exercise wide-ranging autonomy ... DPRD whose members shall be elected through general elections",
+   "note": "Doubt between yes and silent: powers partly left to law."
+  },
+  "MO1": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": ""
+  },
+  "MO2": {
+   "code": "yes",
+   "where": "Art. 31",
+   "quote": "a minimum of 20% of the State Budget and of the Regional Budgets",
+   "note": ""
+  },
+  "MO3": {
+   "code": "yes",
+   "where": "Art. 31",
+   "quote": "Every citizen has the obligation to undertake basic education, and the government has the obligation to fund this.",
+   "note": ""
+  },
+  "OW1": {
+   "code": "yes",
+   "where": "Art. 28H",
+   "quote": "Every person shall have the right to own personal property",
+   "note": ""
+  },
+  "OW2": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": ""
+  },
+  "OW3": {
+   "code": "yes",
+   "where": "Art. 33",
+   "quote": "The land, the waters and the natural resources within shall be under the powers of the State",
+   "note": ""
+  },
+  "WA1": {
+   "code": "yes",
+   "where": "Art. 11",
+   "quote": "The President with the approval of the DPR may declare war",
+   "note": ""
+  },
+  "WA2": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": "Preamble only mentions participating in world order of perpetual peace."
+  },
+  "WA3": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": ""
+  },
+  "AM1": {
+   "code": "yes",
+   "where": "Art. 37",
+   "quote": "Provisions relating to the form of the unitary state of the Republic of Indonesia may not be amended.",
+   "note": ""
+  },
+  "AM2": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": ""
+  }
+ }
+}

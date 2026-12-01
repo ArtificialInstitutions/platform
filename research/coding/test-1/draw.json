@@ -1,0 +1,73 @@
+{
+ "seed": 20261201,
+ "texts_in_folder": 198,
+ "left_out_historic": [
+  "Baden_1818",
+  "Bavaria_1808",
+  "Germany_Prussia_1919"
+ ],
+ "left_out_too_long": [
+  "Brazil_2017",
+  "India_2016",
+  "Malaysia_2007",
+  "Mexico_2015",
+  "New_Zealand_2014",
+  "Nigeria_2011",
+  "Papua_New_Guinea_2016",
+  "Sri_Lanka_2015",
+  "United_Kingdom_2013"
+ ],
+ "frame": 186,
+ "draw": [
+  {
+   "id": "Azerbaijan_2016",
+   "words": 17862,
+   "sha256": "3baa246f49f5891d77e3c88d22b4cd489fa68f2c0b9ede3a442cecbf79b10f8e"
+  },
+  {
+   "id": "Cuba_2019",
+   "words": 19968,
+   "sha256": "4431cef60a5859379dcccfd7233b93abceaf30337f2012322d235ce74bc15840"
+  },
+  {
+   "id": "Gambia_2018",
+   "words": 40284,
+   "sha256": "0f39295ab6b9cd14d19f39cd71be38e8ca6e6e74acd9b9fd121f7add59b21f25"
+  },
+  {
+   "id": "Greece_2008",
+   "words": 26619,
+   "sha256": "4627a892d80c1c7fe337819d3f55b584763d464c9e262a63c02492b4ddac5b4c"
+  },
+  {
+   "id": "Guyana_2016",
+   "words": 51877,
+   "sha256": "407bac64d75b3eadf3d614ccd4b7993139b120c0fdaf1dd7e35fa66f40aac18d"
+  },
+  {
+   "id": "Indonesia_2002",
+   "words": 5749,
+   "sha256": "69d810b59495aef00a8cd0c2ccf1f66945c21edaa6788fa7a399afc3e9c223dc"
+  },
+  {
+   "id": "Lithuania_2019",
+   "words": 14341,
+   "sha256": "4c8ff07daa2000dac201a31dee7db6d25a0ea2afdfe8b30ca65efdc2d726867a"
+  },
+  {
+   "id": "Myanmar_2015",
+   "words": 40675,
+   "sha256": "a8bc150f254d29d5292352159d814d06c736c25441fe049b2f438b712fc0b39c"
+  },
+  {
+   "id": "Nepal_2016",
+   "words": 49157,
+   "sha256": "290e8e8e604f8039c30c793166e815227b473cb75cddc5fb1f9fc264b4959bec"
+  },
+  {
+   "id": "Spain_2011",
+   "words": 17678,
+   "sha256": "ca5e4d031ef09629d1e1dfa4ae597cdf33582c772842c05280c3c7c798f2f340"
+  }
+ ]
+}

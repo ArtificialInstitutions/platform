@@ -70,6 +70,23 @@ Goal: every part has a spec, and the tools and data are ready.
   - [ ] Two more statuses in `science/write_sources.py`: `not found` and `claim differs`.
   - [ ] The fixed-situation runner, with repeats, and a laboratory switch that plants a sentence in another government's statement. Spec first; the research session writes what it must measure.
 - [ ] Asked of the design and launch sessions: the guided constitution writer and the templates of #95. The research session supplies the sheet of questions (`docs/research/constitution-coding.md`) and the conditions a template must meet; the words on public pages follow `docs/research/validity.md`.
+- [ ] Asked of the main session by the research session, 1 December (`docs/research/sensitivity-2026-12.md`, "For the main session"; every figure is reproduced by `python3 research/sensitivity/checks.py`). In order of effect on results:
+  - [ ] `public_finance.crisis_cost`, first for gain: a debt crisis costs 18% of income in the engine and nothing comes back; the cited study has 10% after eight years, three others less and a recovery. Proposed: centre near 10% over the crisis, range 4% to 18%, grade contested, and a decision on recovery.
+  - [ ] The corruption term of the life-satisfaction equation (the group is second for level, third for gain): its sign is positive, so an anti-corruption agency lowers life satisfaction for at least forty years. Proposed: take the term out until there is an estimate over time, or hold its sign at zero or below; grade the group contested.
+  - [ ] `economy.democracy_effect`: matches the cited paper after 25 years (19% against 16.9%), then grows to 46% by the end of a match and 88% in the end, against the paper's 21%. Proposed: let the push fade at the paper's rate, or cap it. And say in the spec that a larger effect lowers the world's level, because it enters as a gap to the richest twenty.
+  - [ ] `public_finance.crisis_margin`, second for gain: the two cited papers are about growth at levels of debt, not about when a crisis starts. Proposed: call it a design choice in the text; the research session reads Ghosh et al. (2013) for a figure.
+  - [ ] `economy.world_shock_tail`: the range (0.01 to 0.06) leaves out the frequency its own text gives (four in sixty years, 0.067). Proposed: widen the range or change the sentence.
+  - [ ] `economy.frontier_growth`: "1.3% since 2000" is not what the project's panel gives for the United States (0.9% to 1.0%) or for the engine's frontier group (1.6% to 2.1%). Proposed: name the group and its figure; the range can stay.
+  - [ ] Grades under #74: `policy.health.0` is graded moderate and its conversion from deaths to years is written nowhere; the life-satisfaction group is graded moderate while the module's own text calls the corruption term contested.
+  - [ ] `policy.elections.0`: the text's example (0.1 to 0.7) is 3.04 logit points, not "2-3"; the centre (2.0) is below the medians of transitions (2.47) and breakdowns (2.34) in the panel.
+  - [ ] Plant five errors in a copy of the register, by the steps in `docs/research/planted-error-test.md`, if the owner agrees that the main session does it.
+- [ ] From the research session, 1 December, in its own folders (`docs/research/`):
+  - [x] Sensitivity screening of the engine and the sources of the ten numbers that matter most (`sensitivity-2026-12.md`). This was batch 2 of the source check: 79 studies remain unchecked.
+  - [x] First test of the coding sheet on ten real constitutions, two coders (`coding-test-1.md`). Version 0.2 of the sheet is written and not yet tested.
+  - [x] The spec of pilot 1, with the text to register (`pilot-1.md`). Not run: it waits for the owner's word that a real model may play.
+  - [ ] The planted-error test: procedure written (`planted-error-test.md`), not run, no planted copy exists.
+  - [ ] Test version 0.2 of the coding sheet on ten other constitutions; one coder codes five of the first ten again.
+  - [ ] Still to do, asked by the launch session above and not started: the reading of the public sentences in `launch/` against `validity.md`; the two starting values (Morocco, Spain); whether "solve" claims too much.
 - [ ] The same government in many worlds: a runner and a table, so that a constitution or a model is never judged on one lucky match. (3, 4)
 - [ ] Screens for the game loop in the owner's design (the hall, the country models, the seal): the match record holds what they need. The design files are not in the repository yet. (6)
 - [ ] Joining a match from another machine: `join.txt`, seats, deadlines, a slow match on GitHub or a live server. (4)
