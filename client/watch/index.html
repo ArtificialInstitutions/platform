@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Artificial Institutions: watch</title>
+<style>
+/* A plain page for test matches. Colours and type follow design/system/tokens.css; the game's own screens are
+   the design session's. Nothing is loaded from the internet. */
+:root {
+  --ground: #ECE8DD; --raised: #F6F3EB; --band: #DDD6C6; --text: #0F1A22; --quiet: #4D5860; --rule: #CFC8B8;
+  --rule-strong: #6C7780; --ball: #A8700A; --gain: #0B5E63; --loss: #A1152B; --crisis: #9A3B06;
+  --line-match: #0F1A22; --line-usual: #4D5860; --war: #A1152B; --unrest: #E4631B; --prosperity: #0B5E63; --poverty: #56616A;
+  --display: "Saira Condensed", "Arial Narrow", "Helvetica Neue", sans-serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --reading: "IBM Plex Serif", Georgia, serif;
+  --number: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #0F1A22; --raised: #17242E; --band: #1F2E3A; --text: #E6EBED; --quiet: #9DAAB3; --rule: #2B3B47;
+    --rule-strong: #6F808B; --ball: #E9B23B; --gain: #B4F0E2; --loss: #FF6B81; --crisis: #F08A45;
+    --line-match: #E6EBED; --line-usual: #9DAAB3; --war: #FF6B81; --unrest: #F08A45; --prosperity: #7FD6C2; --poverty: #9DAAB3;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--ground); color: var(--text); font: 15px/1.5 var(--body); }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 20px max(16px, env(safe-area-inset-right)) 56px max(16px, env(safe-area-inset-left)); }
+.top { display: flex; flex-wrap: wrap; gap: 6px 24px; align-items: baseline; border-bottom: 1px solid var(--rule-strong); padding-bottom: 12px; }
+.brand { font: 700 15px/1 var(--display); letter-spacing: .14em; text-transform: uppercase; }
+.what { color: var(--quiet); }
+.state { margin-left: auto; display: flex; align-items: center; gap: 10px; font-weight: 600; }
+.ball { width: 12px; height: 12px; border-radius: 50%; background: var(--ball); flex: none; }
+.ball.busy { animation: pulse 1.6s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .25; } }
+@media (prefers-reduced-motion: reduce) { .ball.busy { animation: none; } }
+h1 { font: 800 44px/1 var(--display); margin: 28px 0 4px; text-wrap: balance; }
+h2 { font: 700 13px/1 var(--display); letter-spacing: .14em; text-transform: uppercase; margin: 0 0 12px; color: var(--quiet); }
+.lede { color: var(--quiet); max-width: 65ch; margin: 0 0 20px; }
+
+.time { margin: 26px 0 10px; }
+.bar { position: relative; height: 10px; background: var(--band); }
+.bar .after { position: absolute; top: 0; bottom: 0; right: 0; background: var(--ground); border: 1px dashed var(--rule-strong); }
+.bar .done { position: absolute; top: 0; bottom: 0; left: 0; background: var(--text); }
+.bar .tick { position: absolute; top: -5px; bottom: -5px; width: 1px; background: var(--rule-strong); }
+.marks { position: relative; height: 34px; font: 12px/1.3 var(--number); color: var(--quiet); }
+.marks span { position: absolute; top: 8px; padding-left: 5px; }
+.marks span.end { right: 0; padding: 0; }
+.marks small { font: 12px var(--body); display: block; }
+@media (max-width: 760px) { .marks small { display: none; } .marks { height: 22px; } }
+
+.seats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 16px; margin: 20px 0 28px; }
+.seat { background: var(--raised); border: 1px solid var(--rule); border-radius: 6px; padding: 18px 18px 14px; min-width: 0; }
+.seat h3 { font: 800 30px/1 var(--display); margin: 0; }
+.gov { color: var(--quiet); font-size: 13px; margin: 4px 0 14px; overflow-wrap: anywhere; }
+.gain { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-bottom: 10px; }
+.gain b { font: 600 30px/1 var(--number); }
+.gain span { color: var(--quiet); font-size: 13px; }
+.verdict { font-weight: 700; }
+.verdict.ahead, .verdict.won { color: var(--gain); }
+.verdict.behind, .verdict.lost { color: var(--loss); }
+.legend { display: flex; gap: 18px; font-size: 12px; color: var(--quiet); margin: 6px 0 2px; }
+.legend i { display: inline-block; width: 22px; height: 0; border-top: 2px solid var(--line-match); vertical-align: middle; margin-right: 6px; }
+.legend i.usual { border-top: 2px dashed var(--line-usual); }
+.chart { position: relative; }
+.chart svg { display: block; width: 100%; height: 230px; overflow: visible; }
+.chart .grid { stroke: var(--rule); stroke-width: 1; }
+.chart .axis { font: 11px var(--number); fill: var(--quiet); }
+.chart .match { fill: none; stroke: var(--line-match); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.chart .usual { fill: none; stroke: var(--line-usual); stroke-width: 2; stroke-dasharray: 5 4; }
+.chart .end { font: 12px var(--body); fill: var(--text); }
+.chart .cross { stroke: var(--rule-strong); stroke-width: 1; }
+.tip { position: absolute; pointer-events: none; background: var(--ground); border: 1px solid var(--rule-strong); border-radius: 4px;
+       padding: 6px 9px; font-size: 12px; line-height: 1.45; white-space: nowrap; transform: translate(-50%, -100%); }
+.tip b { font-family: var(--number); font-weight: 600; }
+.figs { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 10px 14px; margin-top: 12px; border-top: 1px solid var(--rule); padding-top: 12px; }
+.fig small { display: block; color: var(--quiet); font-size: 12px; }
+.fig b { font: 600 17px/1.3 var(--number); }
+.fig em { font: normal 12px var(--number); color: var(--quiet); display: block; }
+details { margin-top: 10px; font-size: 12px; color: var(--quiet); }
+details table { border-collapse: collapse; margin-top: 6px; font-family: var(--number); }
+details td, details th { padding: 2px 12px 2px 0; text-align: right; font-weight: 400; }
+
+.cols { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 28px; }
+@media (max-width: 820px) { .cols { grid-template-columns: minmax(0, 1fr); } h1 { font-size: 34px; } }
+.feed { list-style: none; margin: 0; padding: 0; }
+.feed li { border-top: 1px solid var(--rule); padding: 12px 0; }
+.when { font: 12px var(--number); color: var(--quiet); }
+.who { font-weight: 700; }
+.said { font: 16px/1.5 var(--reading); margin: 6px 0; max-width: 62ch; overflow-wrap: anywhere; }
+.did { margin: 6px 0 0; padding: 0; list-style: none; font-size: 14px; }
+.did li { border: 0; padding: 1px 0; }
+.did .n { font-family: var(--number); }
+.gate { color: var(--quiet); font-size: 13px; margin-top: 6px; overflow-wrap: anywhere; }
+.bad { color: var(--crisis); font-weight: 600; }
+.news li { display: grid; grid-template-columns: 44px 10px minmax(0, 1fr); gap: 10px; align-items: baseline; padding: 8px 0; font: 15px/1.45 var(--reading); }
+.news .when { font-family: var(--number); }
+.dot { width: 8px; height: 8px; border-radius: 2px; background: var(--quiet); transform: translateY(-1px); }
+.dot.conflict { background: var(--war); } .dot.shock { background: var(--unrest); }
+.dot.prosperity { background: var(--prosperity); } .dot.poverty { background: var(--poverty); }
+.none { color: var(--quiet); padding: 12px 0; border-top: 1px solid var(--rule); }
+.result { background: var(--band); border-radius: 6px; padding: 16px 18px; margin: 4px 0 24px; }
+.result p { margin: 4px 0; max-width: 70ch; }
+.shown { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px 14px; margin: 14px 0 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand">Artificial Institutions</div>
+    <div class="what" id="what">test match</div>
+    <div class="state"><span class="ball busy" id="ball"></span><span id="state">Waiting for the match</span></div>
+  </div>
+  <main id="main"><p class="lede" style="margin-top:28px">Nothing has arrived yet. This page fills as soon as the match starts.</p></main>
+</div>
+<script>
+"use strict";
+const $ = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const svg = (tag, attrs = {}, text) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; return e; };
+const num = (x, d = 2) => x == null ? "" : Number(x).toLocaleString("en-GB", { minimumFractionDigits: d, maximumFractionDigits: d });
+const signed = (x, d = 2) => (Number(x.toFixed(d)) === 0 ? "" : x > 0 ? "+" : "−") + num(Math.abs(x), d);
+const WORD = { ahead: "above its usual course", behind: "below its usual course", level: "level with its usual course" };
+const OUTCOME = { won: "won", ahead: "ahead, not the winner", level: "level", lost: "lost" };
+const MODE = { first: "day one", solo: "a match alone", table: "a match at one table" };
+const WHY = { civil_war_start: "a civil war began", debt_crisis: "a default", interstate_war_start: "a war with another state began", nuclear_strike: "a nuclear strike" };
+
+function setState(text, busy) {
+  document.getElementById("state").textContent = text;
+  document.getElementById("ball").className = "ball" + (busy ? " busy" : "");
+}
+
+function answer(a, names) {
+  const box = document.createDocumentFragment();
+  if (a.status !== "sent") {
+    box.append($("div", "bad", a.status === "missed" ? "No turn arrived, so nothing changed." : "The answer could not be read as a turn, so nothing changed."));
+    if (a.note) box.append($("div", "gate", a.note));
+    return box;
+  }
+  if (a.statement) box.append($("p", "said", "“" + a.statement + "”"));
+  const did = $("ul", "did");
+  for (const p of a.policies) {
+    const li = $("li");
+    li.append(p.name + ": ", $("span", "n", String(p.setting)), " " + p.unit + (p.target ? " (" + (names[p.target] || p.target) + ")" : ""));
+    did.append(li);
+  }
+  for (const i of a.ideas) did.append($("li", null, "New idea: " + i.text));
+  if (!a.policies.length && !a.ideas.length) did.append($("li", null, "It changed nothing."));
+  box.append(did);
+  const r = a.receipt;
+  if (r) {
+    const parts = [];
+    for (const x of r.adjusted || []) parts.push("Adjusted: " + x.note + ".");
+    for (const x of r.refused || []) parts.push("Sent back: " + x.reason + ".");
+    if (parts.length) box.append($("div", "gate", parts.join(" ")));
+  }
+  const tail = [a.seconds ? "thought for " + Math.round(a.seconds) + " s" : "", a.warning].filter(Boolean).join(" · ");
+  if (tail) box.append($("div", a.warning ? "gate bad" : "gate", tail));
+  return box;
+}
+
+// --- day one ---------------------------------------------------------------------------------------------
+const SHOWN = [["population_millions", "People, millions", 1], ["life_expectancy_years", "Life expectancy, years", 1],
+  ["life_satisfaction_0_to_10", "Life satisfaction, 0 to 10", 2], ["income_per_person_dollars", "Income per person, dollars", 0],
+  ["public_debt_percent_of_gdp", "Public debt, % of a year's income", 1], ["children_per_woman", "Children per woman", 2],
+  ["share_65_and_over_percent", "Aged 65 and over, %", 1], ["electoral_democracy_0_to_1", "Electoral democracy, 0 to 1", 2]];
+
+function first(d, main) {
+  main.append($("h1", null, d.name + (d.year ? ", " + d.year : "")));
+  if (d.state !== "finished") {
+    main.append($("p", "lede", "The government is reading its first briefing. Its decision appears here."));
+    return setState(d.name + "’s government is deciding", true);
+  }
+  main.append($("p", "lede", "One situation, one decision. Every AI that takes this country reads the same briefing, so first decisions can be set side by side. Governed by " + d.government + "."));
+  const seat = $("div", "seat");
+  d.answers.forEach((a, k) => {
+    if (d.answers.length > 1) seat.append($("h2", null, "Answer " + (k + 1)));
+    seat.append(answer(a, {}));
+  });
+  main.append(seat);
+  const shown = $("div", "seat"); shown.style.marginTop = "16px";
+  shown.append($("h2", null, "Some of what it was shown"));
+  const grid = $("div", "shown");
+  for (const [key, label, dec] of SHOWN) {
+    if (d.figures[key] == null) continue;
+    const f = $("div", "fig"); f.append($("small", null, label), $("b", null, num(d.figures[key], dec))); grid.append(f);
+  }
+  shown.append(grid); main.append(shown);
+  setState("Finished", false);
+}
+
+// --- a match ---------------------------------------------------------------------------------------------
+function timeline(d) {
+  const r = d.rules, total = d.of, pct = t => (100 * t / total) + "%";
+  const box = $("div", "time"), bar = $("div", "bar"), marks = $("div", "marks");
+  box.setAttribute("role", "img");
+  box.setAttribute("aria-label", "Year " + d.year + ": " + d.done + " of " + total + " years played");
+  const after = $("div", "after"), done = $("div", "done");
+  after.style.left = pct(r.years); done.style.width = pct(d.done); bar.append(after, done);
+  for (let t = 0; t <= r.years; t += r.part) {
+    const tick = $("div", "tick"), m = $("span", null, String(d.first_year + t));
+    tick.style.left = pct(t); m.style.left = pct(t); bar.append(tick);
+    m.append($("small", null, t === 0 ? "the match begins" : t === r.years ? "the last decision is in; these years still count" : "convention"));
+    marks.append(m);
+  }
+  marks.append($("span", "end", String(d.first_year + total - 1)));
+  box.append(bar, marks); return box;
+}
+
+const charts = [];
+function chart(d, c) {
+  const box = $("div", "chart");
+  charts.push(() => { box.replaceChildren(); draw(d, c, box, Math.max(280, box.clientWidth)); });
+  return box;
+}
+
+function draw(d, c, box, W) {
+  const S = d.series[c], n = S.good.length, total = d.of;          // point k is the year first_year - 1 + k
+  // room for the two labels at the end of the lines: none while the lines are short, all of it at the end
+  const H = 230, L = 34, T = 10, B = 24, R = 12 + 100 * Math.max(0, Math.min(1, ((n - 1) / total - 0.6) / 0.4));
+  const all = S.good.concat(S.usual), lo0 = Math.min(...all), hi0 = Math.max(...all), pad = Math.max(0.15, (hi0 - lo0) * 0.15);
+  const lo = lo0 - pad, hi = hi0 + pad;
+  const x = k => L + (W - L - R) * k / total, y = v => T + (H - T - B) * (1 - (v - lo) / (hi - lo));
+  const s = svg("svg", { viewBox: "0 0 " + W + " " + H, width: W, height: H, role: "img", "aria-label": "Good life-years of " + d.names[c] + " and of its usual course, by year" });
+  const step = [0.1, 0.2, 0.5, 1, 2, 5, 10].find(st => (hi - lo) / st <= 4) || 20;
+  for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) {
+    s.append(svg("line", { class: "grid", x1: L, x2: W - R, y1: y(v), y2: y(v) }));
+    s.append(svg("text", { class: "axis", x: L - 6, y: y(v) + 4, "text-anchor": "end" }, num(v, step < 1 ? 1 : 0)));
+  }
+  const r = d.rules;
+  for (const t of [0, r.part, 2 * r.part, 3 * r.part, r.years, total]) {
+    s.append(svg("text", { class: "axis", x: x(t), y: H - 6, "text-anchor": t === total ? "end" : t === 0 ? "start" : "middle" }, String(d.first_year - 1 + t)));
+  }
+  const path = a => a.map((v, k) => (k ? "L" : "M") + x(k).toFixed(1) + " " + y(v).toFixed(1)).join("");
+  s.append(svg("path", { class: "usual", d: path(S.usual) }), svg("path", { class: "match", d: path(S.good) }));
+  let ym = y(S.good[n - 1]), yu = y(S.usual[n - 1]);
+  if (Math.abs(ym - yu) < 14) { const mid = (ym + yu) / 2, up = ym <= yu ? -7 : 7; ym = mid + up; yu = mid - up; }
+  s.append(svg("text", { class: "end", x: x(n - 1) + 8, y: ym + 4 }, "this match " + num(S.good[n - 1], 1)));
+  s.append(svg("text", { class: "end", x: x(n - 1) + 8, y: yu + 4 }, "usual " + num(S.usual[n - 1], 1)));
+  const cross = svg("line", { class: "cross", y1: T, y2: H - B, visibility: "hidden" });
+  const hit = svg("rect", { x: L, y: T, width: W - L - R, height: H - T - B, fill: "transparent" });
+  s.append(cross, hit);
+  const tip = $("div", "tip"); tip.hidden = true; box.append(s, tip);
+  const move = ev => {
+    const b = s.getBoundingClientRect(), px = (ev.clientX - b.left) / b.width * W;
+    const k = Math.max(0, Math.min(n - 1, Math.round((px - L) / (W - L - R) * total)));
+    cross.setAttribute("x1", x(k)); cross.setAttribute("x2", x(k)); cross.setAttribute("visibility", "visible");
+    tip.replaceChildren($("div", null, String(d.first_year - 1 + k)), row("this match", S.good[k]), row("usual course", S.usual[k]), row("difference", S.good[k] - S.usual[k], true));
+    tip.hidden = false; tip.style.left = (x(k) / W * 100) + "%"; tip.style.top = (Math.min(y(S.good[k]), y(S.usual[k])) / H * 100 - 3) + "%";
+  };
+  const row = (label, v, sign) => { const e = $("div"); e.append(label + " ", $("b", null, sign ? signed(v) : num(v))); return e; };
+  hit.addEventListener("pointermove", move);
+  hit.addEventListener("pointerleave", () => { tip.hidden = true; cross.setAttribute("visibility", "hidden"); });
+}
+
+function table(d, c) {
+  const S = d.series[c], det = $("details"), t = $("table");
+  det.append($("summary", null, "The same figures as a table"));
+  const head = $("tr"); for (const h of ["year", "this match", "usual course"]) head.append($("th", null, h)); t.append(head);
+  for (let k = 0; k < S.good.length; k += 4) {
+    const tr = $("tr"); for (const v of [String(d.first_year - 1 + k), num(S.good[k]), num(S.usual[k])]) tr.append($("td", null, v)); t.append(tr);
+  }
+  det.append(t); return det;
+}
+
+function seat(d, c) {
+  const S = d.series[c], box = $("div", "seat"), last = S.good.length - 1;
+  box.append($("h3", null, d.names[c]), $("div", "gov", d.seats[c].government));
+  const res = d.result && d.result.seats[c], st = d.standing && d.standing.seats[c];
+  if (res || st) {
+    const g = $("div", "gain"), gain = res ? res.gain : st.gain;
+    g.append($("b", null, signed(gain)), $("span", null, "good life-years a year, against its usual course" + (res ? "" : " so far")));
+    box.append(g);
+    box.append(res ? $("div", "verdict " + res.outcome, "Result: " + OUTCOME[res.outcome]) : $("div", "verdict " + st.verdict, WORD[st.verdict][0].toUpperCase() + WORD[st.verdict].slice(1)));
+  }
+  const leg = $("div", "legend"), a = $("span"), b = $("span");
+  a.append($("i"), "this match"); b.append($("i", "usual"), "its usual course: the same world, no policy changed"); leg.append(a, b);
+  box.append(leg, chart(d, c));
+  const figs = $("div", "figs");
+  for (const [key, label, dec, pct] of [["le", "Life expectancy", 1], ["sat", "Life satisfaction", 2], ["gdp", "Income per person", 0, true], ["debt", "Public debt, % of income", 1]]) {
+    const now = S[key][last], was = S[key][0], f = $("div", "fig");
+    const change = pct ? signed((now / was - 1) * 100, 0) + "%" : signed(now - was, dec);
+    f.append($("small", null, label), $("b", null, (key === "gdp" ? "$" : "") + num(now, dec)), $("em", null, last ? change + " since " + (d.first_year - 1) : ""));
+    figs.append(f);
+  }
+  box.append(figs, table(d, c));
+  return box;
+}
+
+function match(d, main) {
+  const codes = Object.keys(d.names), ask = d.asking && d.names[d.asking];
+  setState(d.state === "finished" ? "Finished" : d.state === "convention" ? d.year + " · convention " + d.convention + " of 3: constitutions may be revised"
+    : ask ? d.year + " · " + ask + "’s government is deciding" : String(d.year), d.state !== "finished");
+  main.append(timeline(d));
+  if (d.result) {
+    const w = d.result.world, r = $("div", "result");
+    r.append($("h2", null, "The result"));
+    r.append($("p", null, "The world ended " + ({ ahead: "above", behind: "below", level: "level with" })[w.verdict] + " its usual course (" + signed(w.gain) + " good life-years a year for the people governed in this match)."));
+    r.append($("p", null, "One match is one draw of luck: a gain or loss under " + d.rules.level + " counts as level, and a single match does not show that a government is good."));
+    if (d.files) r.append($("p", "gate", "The record replays exactly: " + (d.files.replays ? "yes" : "no") + ". Written to " + d.files.folder + " (match.json, sheet.md)."));
+    main.append(r);
+  }
+  const seats = $("div", "seats"); for (const c of codes) seats.append(seat(d, c)); main.append(seats);
+  const cols = $("div", "cols"), left = $("section"), right = $("section");
+  left.append($("h2", null, "Decisions"));
+  const feed = $("ul", "feed");
+  for (const t of d.turns.slice().reverse()) {
+    const li = $("li"), head = $("div");
+    head.append($("span", "when", String(t.year) + "  "), $("span", "who", d.names[t.country]), $("span", "when", t.kind === "emergency" ? "  extra turn: " + t.why.map(w => WHY[w] || w).join(", ") : ""));
+    li.append(head, answer(t, d.names)); feed.append(li);
+  }
+  left.append(d.turns.length ? feed : $("div", "none", "No decision yet."));
+  right.append($("h2", null, "Acta Diurna"));
+  const news = $("ul", "feed news");
+  const shown = d.events.filter(e => e.type === "conflict" || e.type === "shock" || e.type === "threshold");
+  for (const e of shown.slice().reverse()) {
+    const li = $("li");
+    li.append($("span", "when", String(e.year)), $("span", "dot " + (e.type === "threshold" ? e.kind : e.type)), $("span", null, e.line));
+    news.append(li);
+  }
+  right.append(shown.length ? news : $("div", "none", "Nothing to report yet."));
+  cols.append(left, right); main.append(cols);
+}
+
+let last = "";
+async function tick() {
+  try {
+    const text = await (await fetch("live.json?" + Date.now(), { cache: "no-store" })).text();
+    if (text !== last) {
+      last = text;
+      const d = JSON.parse(text), main = document.getElementById("main"), top = window.scrollY;
+      document.getElementById("what").textContent = (MODE[d.mode] || d.mode) + " · world " + d.seed;
+      main.replaceChildren(); charts.length = 0;
+      if (d.state === "starting") { main.append($("p", "lede", "The world is being built.")); setState("Starting", true); }
+      else if (d.mode === "first") first(d, main);
+      else match(d, main);
+      charts.forEach(f => f());
+      window.scrollTo(0, top);
+      if (d.state === "finished") return;
+    }
+  } catch (err) { /* the file is not there yet, or the match's window was closed: keep the last picture */ }
+  setTimeout(tick, 2000);
+}
+let resizing;
+window.addEventListener("resize", () => { clearTimeout(resizing); resizing = setTimeout(() => charts.forEach(f => f()), 150); });
+tick();
+</script>
+</body>
+</html>

@@ -161,15 +161,17 @@ class ModelSeat(Seat):
     """A seat governed by a model that the player runs. The constitution is a file the player may edit at a
     convention. What is recorded about the model is what the player declared."""
 
-    def __init__(self, country: str, path: Path, model: str, endpoint: str, key: str | None, temperature, timeout, pause):
+    def __init__(self, country: str, path: Path, model: str, endpoint: str, key: str | None, temperature, timeout, pause,
+                 context: int | None = govern.CONTEXT):
         super().__init__(country, path.read_text(), f"{model} (declared)",
                          {"kind": "model", "model": model, "endpoint": endpoint, "client": govern.VERSION,
                           "temperature": temperature})
         self.path, self.model, self.endpoint, self.key = path, model, endpoint, key
-        self.temperature, self.timeout, self.pause = temperature, timeout, pause
+        self.temperature, self.timeout, self.pause, self.context = temperature, timeout, pause, context
 
     def decide(self, briefing: dict, constitution: str) -> Answer:
-        r = govern.decide(self.endpoint, self.model, constitution, briefing, self.key, self.timeout, self.temperature)
+        r = govern.decide(self.endpoint, self.model, constitution, briefing, self.key, self.timeout, self.temperature,
+                          context=self.context)
         if r["meta"].get("warning"):
             print(f"      warning: {r['meta']['warning']}", flush=True)
         return Answer(r["turn"], r["status"], r["raw"], r["note"], r["meta"])
@@ -193,6 +195,7 @@ def main() -> None:
     p.add_argument("--key-env", help="name of an environment variable holding an API key, for a hosted model")
     p.add_argument("--temperature", type=float, default=None)
     p.add_argument("--timeout", type=float, default=600, help="seconds to wait for one answer")
+    p.add_argument("--context", type=int, default=govern.CONTEXT, help="context length asked of Ollama, in tokens")
     p.add_argument("--seed", type=int, default=2026)
     p.add_argument("--out", type=Path, default=None, help="folder for match.json and sheet.md")
     p.add_argument("--alone", action="store_true", help="no scripted governments in the other seats")
@@ -206,7 +209,7 @@ def main() -> None:
             p.error("to seat your own AI, give a country, a constitution file and --model")
         seats[a.country.upper()] = ModelSeat(a.country.upper(), a.constitution, a.model, a.endpoint,
                                              os.environ.get(a.key_env) if a.key_env else None, a.temperature,
-                                             a.timeout, not a.no_pause)
+                                             a.timeout, not a.no_pause, a.context)
     engine = build_engine()
     record = match.play(list(seats.values()), seed=a.seed, rules=match.Rules(turn_years=1 if a.every_year else 4),
                         engine=engine, say=lambda line: print(line, flush=True))

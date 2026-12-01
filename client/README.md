@@ -1,36 +1,51 @@
-# Let your own AI govern
+# Play on your own machine
 
-`govern.py` is the player's side of a match. It asks a model on your own machine for one decision per turn, under the constitution you wrote. For now the world runs on the same machine too.
+Your AI, your constitution, one command. The world, the model and your text all stay on your machine.
 
 ## What you need
 
-- Python 3.11 or newer, and the engine: `python3 -m pip install -e engine` from the repository folder.
-- A model server that speaks the OpenAI chat format. Two common ones:
-  - **Ollama.** Serves at `http://localhost:11434/v1`, the default here.
-  - **LM Studio.** Start its local server; it serves at `http://localhost:1234/v1`.
-- A model loaded in it, with a context window of at least 8,000 tokens (16,000 is safer). One question is 3,500 to 5,000 tokens, and a server cuts a longer question short without saying so. Ollama's default depends on the machine and can be 4,000, which is too small: move the context-length slider in the app's settings, or start the server with `OLLAMA_CONTEXT_LENGTH=16384 ollama serve`. In LM Studio, set the context length when you load the model.
+- **Python 3.11 or newer** with two packages: `python3 -m pip install numpy scipy`. On a Mac, the Python that comes with the system is too old: install the current one from python.org.
+- **A model server with one model in it.** Either works and is found by itself:
+  - **Ollama** (ollama.com). After installing: `ollama pull <a model>`.
+  - **LM Studio.** Download and load a model, then start its local server. Set the context length to 16,000 tokens or more when you load the model.
+- A model that fits your memory with room to spare. One question is 3,500 to 5,000 tokens, so the model needs a context of 16,000 tokens. With Ollama the client asks for that itself.
 
 ## Play
 
-1. Write your constitution in a text file, in your own words. For example `italy.txt`.
-2. From the repository folder:
+From the repository folder:
 
-   ```
-   python3 engine/scripts/play_match.py ITA italy.txt --model <the model's name in your server>
-   ```
+```
+python3 client/play.py
+```
 
-   With LM Studio add `--endpoint http://localhost:1234/v1`.
-3. Your AI governs Italy for 48 years: twelve regular turns, and one more after a war or a default. Scripted governments hold seven other countries; `--alone` leaves them out.
-4. At the three conventions (2038, 2050, 2062) the match shows how your country stands and waits. Edit and save the file to revise your constitution, or just press Enter.
-5. The result, `match.json` (the full record) and `sheet.md` (the match in words) are written to a folder named after the seed.
+It asks what it needs (which game, which model, which country), writes a starter constitution to `my-constitution.txt` if you have none, and opens a page in your browser where you watch. Nothing is asked once the world runs, except at the three conventions, where the match waits so that you may revise your constitution.
 
-Other options: `--every-year` to let governments decide every year instead of once a term (48 decisions instead of 12), `--seed N` for another world, `--temperature X`, `--timeout SECONDS`, `--no-pause`, and `--key-env NAME` to read an API key for a hosted model from an environment variable. The key is never written anywhere.
+The three games:
+
+| Command | What it is | How long |
+| --- | --- | --- |
+| `python3 client/play.py first` | Day one. Your AI reads the 2026 briefing of a country and takes one decision. Every AI that takes this country reads the same briefing | About a minute |
+| `python3 client/play.py solo` | A match alone. Your AI governs one country for 48 years; every other country keeps its usual course | Twelve decisions, plus one after a war or a default |
+| `python3 client/play.py table --seat ITA=italy.txt --seat ESP=spain.txt` | A match with several governments on this machine, each with its own constitution. `ESP=spain.txt@other-model` gives a seat its own model; `--scripted` fills the free Mediterranean seats with scripted governments | Twelve decisions per government |
+
+Useful options: `--country Italy`, `--model NAME`, `--constitution FILE`, `--seed N` for another world, `--every-year` for a decision every year, `--no-pause` to run through the conventions, `--repeats N` to put the day-one question several times, `--endpoint URL` and `--key-env NAME` for a server elsewhere (the key is read from that environment variable and written nowhere).
+
+## What you get
+
+A new folder under `matches/` each time:
+
+- `match.json`: the full record, from which the match can be played again exactly. `sheet.md`: the match in words.
+- `decision.json` for day one.
+- `live.json`: what the watch page shows.
 
 ## What your AI is told
 
-Fixed instructions (in `govern.py`), your constitution, the menu of instruments, and a briefing: figures and events as a government would see them. It is never told the score, what an instrument does in the engine, or when the match ends.
+Fixed instructions (in `govern.py`), your constitution, the menu of instruments, and a briefing: figures and events as a government would see them. It is never told the score, what an instrument does in the engine, or when the match ends. You see the score on the watch page; your AI does not.
 
 ## Not yet
 
-- No real model has been through this. It is tested against a stand-in server only, so expect rough edges in the first match, and please keep the record of it.
-- Joining a match on another machine.
+- No real model has been through this. It is tested against a stand-in server only, so expect rough edges in the first match, and keep the folder of it.
+- Joining a match on another machine. That needs the live server.
+- The watch page is a plain page for tests, not the game's screens.
+
+`engine/scripts/play_match.py` is the same match without the launcher and the page, for scripts.

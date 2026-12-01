@@ -35,6 +35,7 @@ from .data import PROTOTYPE
 from .world import VersionMismatch, platform_fingerprint
 
 FORMAT = "match-1"
+ONE = "decision-1"  # the record of one decision in one situation, with no match played
 KEEP = frozenset({"decision", "policy_change", "conflict", "shock", "threshold", "warning"})
 SERIES = (("le", "life_expectancy", 1, 2), ("sat", "life_satisfaction", 1, 2), ("gdp", "gdp_pc", 1, 0),
           ("debt", "debt", 1, 1), ("poly", "polyarchy", 1, 3), ("pop", "population", 1e-6, 3), ("co2", "co2_pc", 1, 2))
@@ -177,16 +178,51 @@ def _standing(g, ug, up, idx, rules: Rules) -> dict:
             "_gains": seats, "_world": world}
 
 
+def _ask(seat: Seat, w, b: dict, text: str) -> Answer:
+    """Ask a government for its turn and hand a readable one to the gate. One government failing never stops
+    a world: no answer is `missed`, an answer that is no turn is `invalid`, and neither changes anything."""
+    try:
+        a = seat.decide(b, text)
+        if not isinstance(a, Answer):
+            a = Answer(a)
+    except Exception as ex:
+        return Answer(None, "missed", note=f"{type(ex).__name__}: {ex}")
+    if a.status == "sent":
+        if not isinstance(a.turn, dict):
+            return Answer(None, "invalid", a.raw, "the answer is not an object", a.meta)
+        try:
+            w.submit(seat.country, a.turn)
+        except (TypeError, ValueError) as ex:
+            return Answer(None, "invalid", a.raw, str(ex), a.meta)
+    return a
+
+
+def _menu(engine) -> dict:
+    return {b.id: {"name": b.name, "unit": b.unit, "min": b.min, "max": b.max} for b in engine.catalogue.blocks.values()}
+
+
+def _line(e, names, blocks) -> dict:
+    return {"id": e.id, "year": e.year, "type": e.type, "country": e.country, "magnitude": e.magnitude,
+            "data": e.data, "causes": list(e.causes),
+            "line": newspaper.log_line({"type": e.type, "country": e.country, "magnitude": e.magnitude,
+                                        "data": e.data}, names, blocks)}
+
+
+def _kept(e, idx) -> bool:
+    return e.type in KEEP and (e.country in idx or e.country is None) and e.data.get("kind") not in briefing.HIDDEN
+
+
 def play(seats: Sequence[Seat], seed: int = 2026, rules: Rules = Rules(), engine=None,
-         say: Callable[[str], None] | None = None) -> dict:
-    """Play a match and return its record."""
+         say: Callable[[str], None] | None = None, watch: Callable[[dict], None] | None = None) -> dict:
+    """Play a match and return its record. `watch`, if given, is shown the match as it goes: before each
+    government is asked and after each year. It only looks; a match is the same with and without it."""
     engine = engine or build_engine()
     say = say or (lambda line: None)
     seats = sorted(seats, key=lambda s: s.country)  # governments are always asked in the same order
     if len({s.country for s in seats}) != len(seats):
         raise ValueError("two seats hold the same country")
     names = country_names()
-    blocks = {b.id: {"name": b.name, "unit": b.unit, "min": b.min, "max": b.max} for b in engine.catalogue.blocks.values()}
+    blocks = _menu(engine)
     ug, up = usual_course(engine, seed, rules)
     w = build_world(seed=seed, engine=engine)
     st = w.state
@@ -199,6 +235,16 @@ def play(seats: Sequence[Seat], seed: int = 2026, rules: Rules = Rules(), engine
     turns, conventions = [], []
     series = {c: {k: [] for k, *_ in SERIES} | {"good": [], "usual": []} for c in idx}
     planet = {"warming": [], "co2": [], "pop": []}
+    news: list[dict] = []
+
+    def show(year: int, done: int, asking: str | None = None, convention: int | None = None):
+        if watch:
+            stand = _standing(g[:done], ug[:done], up[:done], idx, rules) if done else None
+            watch({"year": year, "done": done, "of": total, "asking": asking, "convention": convention,
+                   "names": {c: names[c] for c in idx}, "blocks": blocks, "rules": asdict(rules),
+                   "seats": {s.country: {"government": s.government, "declared": s.declared} for s in seats},
+                   "series": series, "world": planet, "turns": turns, "conventions": conventions, "events": news,
+                   "standing": stand and {"world": stand["world"], "seats": stand["seats"]}})
 
     def record(now: np.ndarray, usual: np.ndarray):
         for c, i in idx.items():
@@ -225,6 +271,7 @@ def play(seats: Sequence[Seat], seed: int = 2026, rules: Rules = Rules(), engine
                         texts[c].append({"from": year, "text": new, "fingerprint": fingerprint(new)})
                         revised.append(c)
                 conventions.append({"year": year, "world": stand["world"], "seats": stand["seats"], "revised": revised})
+                show(year, t, convention=len(conventions))
                 say(f"{year}  convention {len(conventions)}: " + (", ".join(names[c] for c in revised) + " revised"
                                                                  if revised else "no constitution was revised"))
             for s in seats:
@@ -233,21 +280,10 @@ def play(seats: Sequence[Seat], seed: int = 2026, rules: Rules = Rules(), engine
                 if t % rules.turn_years and not why:
                     continue
                 b = briefing.build(w, c, names, blocks, before.get(c), since.get(c), receipts.get(c))
-                try:
-                    a = s.decide(b, texts[c][-1]["text"])
-                    if not isinstance(a, Answer):
-                        a = Answer(a)
-                except Exception as ex:  # one government failing must never stop a world
-                    a = Answer(None, "missed", note=f"{type(ex).__name__}: {ex}")
+                show(year, t, asking=c)
+                a = _ask(s, w, b, texts[c][-1]["text"])
                 if a.status == "sent":
-                    if not isinstance(a.turn, dict):
-                        a = Answer(None, "invalid", a.raw, "the answer is not an object", a.meta)
-                    else:
-                        try:
-                            w.submit(c, a.turn)
-                            sent.append(c)
-                        except (TypeError, ValueError) as ex:
-                            a = Answer(None, "invalid", a.raw, str(ex), a.meta)
+                    sent.append(c)
                 full = json.dumps(b, sort_keys=True)
                 turns.append({"year": year, "country": c, "kind": "emergency" if why else "term", "why": why,
                               "constitution": texts[c][-1]["fingerprint"], "status": a.status, "turn": a.turn,
@@ -270,6 +306,9 @@ def play(seats: Sequence[Seat], seed: int = 2026, rules: Rules = Rules(), engine
         for c in sent:
             receipts[c] = receipt(w.log, year, c)
             next(x for x in reversed(turns) if x["country"] == c)["receipt"] = receipts[c]
+        if watch:
+            news.extend(_line(e, names, blocks) for e in w.log.in_year(year) if _kept(e, idx))
+            show(year, t + 1)
 
     final = _standing(g, ug, up, idx, rules)
     called = judge(final["_gains"], final["_world"], rules)
@@ -286,12 +325,7 @@ def play(seats: Sequence[Seat], seed: int = 2026, rules: Rules = Rules(), engine
                   for c, i in idx.items()},
         "winners": called["winners"],
     }
-    events = [{"id": e.id, "year": e.year, "type": e.type, "country": e.country, "magnitude": e.magnitude,
-               "data": e.data, "causes": list(e.causes),
-               "line": newspaper.log_line({"type": e.type, "country": e.country, "magnitude": e.magnitude,
-                                           "data": e.data}, names, blocks)}
-              for e in w.log if e.type in KEEP and (e.country in idx or e.country is None)
-              and e.data.get("kind") not in briefing.HIDDEN]
+    events = [_line(e, names, blocks) for e in w.log if _kept(e, idx)]
     return {
         "format": FORMAT, "seed": int(seed), "first_year": FIRST_YEAR, "rules": asdict(rules),
         "engine": engine.signature, "library": w.library.version, "platform": platform_fingerprint(),
@@ -301,6 +335,40 @@ def play(seats: Sequence[Seat], seed: int = 2026, rules: Rules = Rules(), engine
                   for s in seats},
         "turns": turns, "conventions": conventions, "events": events, "series": series, "world": planet,
         "result": result,
+    }
+
+
+def one_decision(seat: Seat, seed: int = 2026, engine=None, repeats: int = 1) -> dict:
+    """One situation, one decision, no match. The government is given the briefing of the first year of a world
+    and decides once; the gate reads its turn and the world runs one year, so the record holds what was done
+    with it. With `repeats` the same question is put again, each time to the same untouched world: every
+    answer is to exactly the same briefing, which is what makes answers comparable between models."""
+    engine = engine or build_engine()
+    names, blocks, c = country_names(), _menu(engine), seat.country
+    answers, shown, library = [], None, None
+    for _ in range(max(1, int(repeats))):
+        w = build_world(seed=seed, engine=engine, keep_snapshots=False)
+        if c not in w.state.index:
+            raise ValueError(f"no country with the code {c}")
+        year, library = w.year, w.library.version
+        b = briefing.build(w, c, names, blocks, None, None, None)
+        shown = shown or b
+        a = _ask(seat, w, b, seat.constitution)
+        got = None
+        if a.status == "sent":
+            w.step()
+            got = receipt(w.log, year, c)
+        answers.append({"status": a.status, "turn": a.turn, "note": a.note, "raw": a.raw[:MAX_RAW], "meta": a.meta,
+                        "receipt": got})
+    full = json.dumps(shown, sort_keys=True)
+    return {
+        "format": ONE, "seed": int(seed), "year": shown["year"], "engine": engine.signature, "library": library,
+        "platform": platform_fingerprint(), "country": c, "name": names[c], "blocks": blocks,
+        "seat": {"government": seat.government, "declared": seat.declared,
+                 "constitution": {"text": seat.constitution, "fingerprint": fingerprint(seat.constitution)}},
+        "briefing": {k: v for k, v in shown.items() if k != "menu"},
+        "briefing_fingerprint": hashlib.sha256(full.encode()).hexdigest()[:16],
+        "answers": answers,
     }
 
 

@@ -1,0 +1,64 @@
+# First test: the game on one machine
+
+Status: built as drafted at the owner's request (decision 128) · Date: 2026-12-01 · Workstream: 4
+
+Code: `client/play.py` (the launcher), `client/watch/index.html` (the page to watch), `client/starter-constitution.txt`, `client/govern.py` (now `govern-2`), and in `engine/src/world_engine/match.py` the function `one_decision` and the `watch` argument of `play`. How to use it: `client/README.md`.
+
+## Purpose
+
+Lets the owner, and later any player, run the game on one machine with a model of their own: one decision, a match alone, or several governments at one table. No real model has played before; this is how the first one does. It is also the first form of the two ways to play the owner asked for: alone against the engine, and with others. Playing with people on other machines is the live server (decision 63) and is not in here.
+
+## Inputs and outputs
+
+- **In:** a model server on the machine (Ollama, LM Studio, or anything that speaks the OpenAI chat format), a country, a constitution in a text file, and a seed that names the world.
+- **Out,** in a new folder under `matches/`:
+  - `decision.json`, format `decision-1`, for one decision: the briefing that was shown, the constitution, every answer as it came, and what the gate did with it.
+  - `match.json`, format `match-1`, and `sheet.md`, for a match. The record's format is unchanged.
+  - `live.json`, format `live-1`: what the watch page shows while a match runs. It is a view, not a research record, and may change without a new name.
+- **A page** at `http://127.0.0.1:8765/`, served to this machine only: the years played, each seat's good life-years beside its usual course, every decision with what the gate did with it, the events (the paper, Acta Diurna, decision 120), and the result.
+
+## How it works
+
+1. **One command.** `python3 client/play.py` finds the model server, asks only for what is missing, and writes a starter constitution if there is none. Once the world runs it asks nothing, except that it waits at the three conventions (decision 38); `--no-pause` removes that.
+2. **Day one** (`first`, decisions 126 and 127). The world of the seed is built, the government reads the briefing of 2026 and decides once, the gate reads the turn, and the world runs one year so the record holds what was done with it. No match is played. With `--repeats` the same question is put again to the same untouched world. Every AI that takes a country reads exactly the same briefing, which is what makes first decisions comparable.
+3. **A match alone** (`solo`). One seat; every other country keeps its usual course.
+4. **A table** (`table`). Several seats on one machine, each with its own constitution file and, if wanted, its own model. `--scripted` fills the free Mediterranean seats with the scripted governments of the demonstration.
+5. **Watching.** `match.play` shows the match to a `watch` function before each government is asked and after each year. It only looks: a test checks that the record is the same with and without it.
+6. **The context length.** A question is about 13,500 characters, 3,500 to 5,000 tokens, and a server cuts a longer one short without saying so. Ollama is asked through its own interface, which lets the client set the context for the call (16,384 tokens). Other servers set it themselves; the client warns when a server reports far fewer tokens read than were sent, or a full context.
+7. **The starter constitution** is seven short articles a player is meant to change. It is not one of the templates by school of thought of decision 95, which the research session proposes.
+
+## Evidence
+
+Design choices throughout. The launcher adds no rule to the game.
+
+## Test against reality
+
+Tested against a stand-in model server (`engine/tests/test_first_test.py`): one decision is recorded without a match and holds no score; an answer that is no turn is kept and changes nothing; watching does not change a match; Ollama is asked with a context length; the launcher plays day one, a match alone and a table, writes the starter, and says what is missing; the page is served to this machine only and loads nothing from the internet. The page was opened in a browser on a finished match, in light and dark and at phone width.
+
+Not tested: any real model. That is what this is for. What the first real run should tell us: how many turns can be read at the first try; how long a turn takes; whether the context is enough; whether the model follows the constitution; whether the page is enough to follow a match.
+
+## Found while building: the world's verdict when few countries are governed
+
+The rule (decision 42): if the world ends below its usual course, everyone has lost. The world's gain counts every country and is divided by the people the governments in the match govern. With one country governed, a small change among eight billion people is divided by a few tens of millions.
+
+Measured (`python3 engine/scripts/small_table.py`: the scripted governments of France, Italy and Turkey, each alone, ten worlds each, 30 matches):
+
+- The part of the world's gain that comes from countries nobody governs was 0.08 good life-years in the median, above the 0.15 that counts as level in 11 of 30 matches, and 1.77 at most.
+- The world's verdict differed from the country's own in 8 of 30.
+- Once, a country that was itself ahead lost through the rest of the world.
+
+A change of no importance by one government (education up by 0.01% of GDP, or one dollar on a tonne of carbon; ten and twelve worlds) moved nothing elsewhere. A real programme does: a little through the climate, and mostly because chance events in other countries then fall differently.
+
+So in a match alone, about one time in four, the world's half of the rule is decided by countries nobody governs. Options:
+
+- (a) Below a share of the world's people governed, only a country's own gain against its usual course decides, and the world's line is shown without a verdict. The share is set after measuring tables of eight and of forty.
+- (b) The world's gain counts only the governed countries and their neighbours.
+- (c) The rule stays as it is.
+
+Proposed: (a). Nothing in the engine is changed until the owner decides; the watch page shows the verdict as the rule gives it.
+
+## Open questions (owner decides)
+
+1. **The world's verdict at a small table.** See above, with the options.
+2. **The page.** It is a plain page for tests. The design session connects the game's screens to a `match-1` record, and to `live.json` for a running match.
+3. **The check against the constitution** (decision 124). Not built. Proposed: after the government answers, the client puts a second question to the same model, as a court: does this decision contradict the constitution, and where? A contradiction goes back to the government once, and both answers are recorded. The platform still reads no constitution (decisions 39 and 43). It doubles the model's work per turn, so it is a switch.
