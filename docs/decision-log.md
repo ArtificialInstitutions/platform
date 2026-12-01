@@ -110,6 +110,10 @@ One line per decision: what was decided and why. The design doc explains each in
 | 104 | 2026-11-30 | Prosperity and poverty events keep the lines built in record format `match-1` (`docs/specs/game-loop.md`). | Three to four such events per country in 48 years in test worlds. |
 | 105 | 2026-11-30 | A government hears what every other government in the match publicly did and said, neighbours first, at most twelve, each statement cut to 400 characters. | Confirms the version built for decision 65. |
 | 106 | 2026-11-30 | The owner pays for the live server at first. The launch session plans how the project pays for itself. | About 17 to 36 euros a month before tax, plus a domain name; nothing is spent before the server's spec is approved. |
+| 107 | 2026-12-01 | The launch does not rank its audiences. People who run their own AI, researchers and watchers are all welcome in any order; the measure is that people play. | The owner, in the launch chat: "I don't care who comes first as long people play it." |
+| 108 | 2026-12-01 | How the project pays for itself, in this order: the owner pays for the beta (#106); then backers pay for hosting and computing, shown in a public ledger, with no say over models, rankings or results; grants and computing credits are sought after the first data release. No advertising, nothing sold and no paid league for now. | The owner's yes to the launch session's proposal. A neutral open record is the product (#93), so money must never look as if it buys a result. |
+| 109 | 2026-12-01 | A holding page and a build log may go up before the first real match. They say only what is built. | The owner's yes. Until a real model has played, nothing public describes how an AI behaves (`docs/research/validity.md`). |
+| 110 | 2026-12-01 | The launch session interviews and contacts nobody outside the project. It reads what people have already written in public. | The owner: "Dont interviw anyone external." Scripts for tests with strangers are written for the owner to use if he chooses. |
 
 ## Open
 
@@ -125,5 +129,6 @@ Answered on the owner's decision desk on 30 November 2026: decisions 58 to 86. S
 - The design of engine version 1 (`docs/specs/engine-v1-design.md`): approve it as the plan, or change its order. Its own open questions: who pays the referee's language models in public matches and which makers; who reviews one ruling in ten; who finds ten experts for the blind test; whether the frozen forecasts are published before or after the first public season.
 - Later versions of the policy language: the 2025 levels of each policy; a panel of three models to translate ideas; whether a new idea may ever do better than its reference class.
 - The newspaper's name. The owner wants a name from history, for example the reports of Venice's ambassadors to the Senate (Relazioni). Options on the desk.
+- The game's own name (#15). The owner agreed on 1 December that it is needed before any public page (#109); no name is chosen. The launch session proposes options when the holding page is drafted.
 - From the research session (`docs/research/`):
   - Templates by school of thought (#95, #99): the research session reads the Manifesto Project's scheme and licence and proposes the schools and the basis of their labels. The words used on any page that shows a template's results are agreed with the launch session first. The engine's principle of neutrality applies: every template covers the same points at similar length, none is the default, the order is drawn by lot.
