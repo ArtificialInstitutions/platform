@@ -94,7 +94,8 @@ class Live:
         tmp.write_text(json.dumps({**self.head, "state": state, **more}, ensure_ascii=False))
         os.replace(tmp, self.folder / "live.json")
 
-    def match(self, snap: dict, state: str = "running", result: dict | None = None, files: dict | None = None) -> None:
+    def match(self, snap: dict, state: str = "running", result: dict | None = None, files: dict | None = None,
+              **more) -> None:
         blocks = snap["blocks"]
         self.write(state, year=snap["year"], done=snap["done"], of=snap["of"], asking=snap["asking"],
                    convention=snap["convention"], rules=snap["rules"], first_year=match.FIRST_YEAR,
@@ -107,7 +108,7 @@ class Live:
                    events=[{"year": e["year"], "country": e["country"], "type": e["type"],
                             "kind": e["data"].get("kind"), "line": e["line"]} for e in snap["events"]
                            if e["type"] != "decision"],
-                   result=result, files=files)
+                   result=result, files=files, **more)
 
     def first(self, state: str, country: str, name: str, record: dict | None = None) -> None:
         more = {}

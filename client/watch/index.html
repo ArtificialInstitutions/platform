@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Artificial Institutions: watch</title>
+<title>Artificial Institutions</title>
 <style>
-/* A plain page for test matches. Colours and type follow design/system/tokens.css; the game's own screens are
-   the design session's. Nothing is loaded from the internet. */
+/* The game on one machine. Colours, type and the emblem follow design/system; the match screens of the design
+   session come on top of this later. Nothing is loaded from the internet. */
 :root {
   --ground: #ECE8DD; --raised: #F6F3EB; --band: #DDD6C6; --text: #0F1A22; --quiet: #4D5860; --rule: #CFC8B8;
   --rule-strong: #6C7780; --ball: #A8700A; --gain: #0B5E63; --loss: #A1152B; --crisis: #9A3B06;
@@ -103,16 +103,60 @@ details td, details th { padding: 2px 12px 2px 0; text-align: right; font-weight
 .result { background: var(--band); border-radius: 6px; padding: 16px 18px; margin: 4px 0 24px; }
 .result p { margin: 4px 0; max-width: 70ch; }
 .shown { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px 14px; margin: 14px 0 0; }
+
+.top img { height: 30px; width: auto; display: block; }
+.top nav { display: flex; gap: 18px; }
+.top nav a { color: var(--quiet); text-decoration: none; font-weight: 600; cursor: pointer; padding: 2px 0; border-bottom: 2px solid transparent; }
+.top nav a.on { color: var(--text); border-bottom-color: var(--text); }
+h1 + .lede { margin-top: 8px; }
+.step { margin: 34px 0 0; }
+.step > h2 { display: flex; gap: 10px; align-items: baseline; color: var(--text); font-size: 15px; }
+.step > h2 b { font: 600 13px var(--number); color: var(--quiet); }
+.hint { color: var(--quiet); font-size: 13px; max-width: 70ch; margin: 0 0 12px; }
+input[type=text], input[type=number], textarea, select { font: inherit; color: var(--text); background: var(--raised); border: 1px solid var(--rule-strong); border-radius: 4px; padding: 8px 10px; }
+textarea { width: 100%; font: 15px/1.55 var(--reading); resize: vertical; }
+input:focus-visible, textarea:focus-visible, select:focus-visible, button:focus-visible, .card:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+button { font: 600 14px var(--body); color: var(--text); background: transparent; border: 1px solid var(--rule-strong); border-radius: 4px; padding: 8px 14px; cursor: pointer; }
+button.go { background: var(--text); color: var(--ground); border-color: var(--text); font-size: 16px; padding: 12px 22px; }
+button:disabled { opacity: .5; cursor: default; }
+.board { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 8px; margin-top: 12px; }
+.card { text-align: left; background: var(--raised); border: 1px solid var(--rule); border-radius: 6px; padding: 10px 12px; cursor: pointer; font-weight: 400; }
+.card b { display: block; font: 700 19px/1.15 var(--display); }
+.card span { display: block; font: 12px/1.5 var(--number); color: var(--quiet); }
+.card.on { border-color: var(--text); box-shadow: inset 0 0 0 1px var(--text); }
+.sheet { background: var(--band); border-radius: 6px; padding: 14px 18px; margin-top: 12px; }
+.sheet h3 { font: 800 30px/1 var(--display); margin: 0 0 4px; }
+.games { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
+.games .card b { font-size: 21px; } .games .card span { font: 13px/1.45 var(--body); }
+.opts { display: flex; flex-wrap: wrap; gap: 10px 26px; align-items: center; margin-top: 14px; font-size: 14px; }
+.opts input[type=number] { width: 110px; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 8px 0; }
+.error { color: var(--crisis); font-weight: 600; margin: 12px 0 0; max-width: 75ch; overflow-wrap: anywhere; white-space: pre-wrap; }
+.seatform { border-top: 1px solid var(--rule); padding-top: 12px; margin-top: 12px; }
+.why { border-left: 2px solid var(--rule-strong); padding: 2px 0 2px 12px; margin: 8px 0; max-width: 64ch; }
+.why small { display: block; font: 700 11px var(--display); letter-spacing: .12em; text-transform: uppercase; color: var(--quiet); margin-bottom: 2px; }
+.why p { margin: 0; font-size: 14px; overflow-wrap: anywhere; white-space: pre-wrap; }
+.conv { background: var(--band); border-radius: 6px; padding: 16px 18px; margin: 16px 0; }
+.conv h3 { font: 800 26px/1.1 var(--display); margin: 0 0 6px; }
+.list { width: 100%; border-collapse: collapse; }
+.list td, .list th { text-align: left; padding: 10px 14px 10px 0; border-top: 1px solid var(--rule); vertical-align: top; }
+.list th { font: 700 11px var(--display); letter-spacing: .12em; text-transform: uppercase; color: var(--quiet); border: 0; }
+.list tr.pick { cursor: pointer; } .list tr.pick:hover td { background: var(--raised); }
+.list .n { font-family: var(--number); }
+.scroll { overflow-x: auto; }
+a.file { color: var(--text); }
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="top">
+    <picture id="emblem"><source srcset="emblem-dark.svg" media="(prefers-color-scheme: dark)"><img src="emblem-light.svg" alt="" onerror="this.parentNode.hidden=true"></picture>
     <div class="brand">Artificial Institutions</div>
-    <div class="what" id="what">test match</div>
-    <div class="state"><span class="ball busy" id="ball"></span><span id="state">Waiting for the match</span></div>
+    <nav id="nav" hidden><a id="nav-home">Play</a><a id="nav-game" hidden>The game</a><a id="nav-matches">Matches</a></nav>
+    <div class="what" id="what"></div>
+    <div class="state"><span class="ball" id="ball"></span><span id="state"></span></div>
   </div>
-  <main id="main"><p class="lede" style="margin-top:28px">Nothing has arrived yet. This page fills as soon as the match starts.</p></main>
+  <main id="main"></main>
 </div>
 <script>
 "use strict";
@@ -124,10 +168,20 @@ const WORD = { ahead: "above its usual course", behind: "below its usual course"
 const OUTCOME = { won: "won", ahead: "ahead, not the winner", level: "level", lost: "lost" };
 const MODE = { first: "day one", solo: "a match alone", table: "a match at one table" };
 const WHY = { civil_war_start: "a civil war began", debt_crisis: "a default", interstate_war_start: "a war with another state began", nuclear_strike: "a nuclear strike" };
+const main = document.getElementById("main");
+let S = null;            // what the app on this machine reports; null when the page only watches one match
+let view = "home", gameId = null, timer = null, last = "";
 
 function setState(text, busy) {
-  document.getElementById("state").textContent = text;
+  document.getElementById("state").textContent = text || "";
   document.getElementById("ball").className = "ball" + (busy ? " busy" : "");
+  document.getElementById("ball").hidden = !text;
+}
+async function ask(path, body) {
+  const r = await fetch(path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : { cache: "no-store" });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || "The app on this machine did not answer (" + r.status + ").");
+  return data;
 }
 
 function answer(a, names) {
@@ -138,6 +192,7 @@ function answer(a, names) {
     return box;
   }
   if (a.statement) box.append($("p", "said", "“" + a.statement + "”"));
+  if (a.reasoning) { const w = $("div", "why"); w.append($("small", null, "How it reasoned"), $("p", null, a.reasoning)); box.append(w); }
   const did = $("ul", "did");
   for (const p of a.policies) {
     const li = $("li");
@@ -147,14 +202,15 @@ function answer(a, names) {
   for (const i of a.ideas) did.append($("li", null, "New idea: " + i.text));
   if (!a.policies.length && !a.ideas.length) did.append($("li", null, "It changed nothing."));
   box.append(did);
-  const r = a.receipt;
+  const r = a.receipt, parts = [];
   if (r) {
-    const parts = [];
+    if (!r.changed.length && a.policies.length) parts.push("All of this was already in force: nothing changed.");
     for (const x of r.adjusted || []) parts.push("Adjusted: " + x.note + ".");
     for (const x of r.refused || []) parts.push("Sent back: " + x.reason + ".");
-    if (parts.length) box.append($("div", "gate", parts.join(" ")));
   }
-  const tail = [a.seconds ? "thought for " + Math.round(a.seconds) + " s" : "", a.warning].filter(Boolean).join(" · ");
+  if (parts.length) box.append($("div", "gate", parts.join(" ")));
+  if (a.thinking) { const d = $("details"); d.append($("summary", null, "Its thinking, as the model wrote it"), $("p", "said", a.thinking)); d.lastChild.style.whiteSpace = "pre-wrap"; d.lastChild.style.fontSize = "14px"; box.append(d); }
+  const tail = [a.seconds ? "answered in " + Math.round(a.seconds) + " s" : "", a.attempts > 1 ? "asked " + a.attempts + " times" : "", a.repaired ? "small slips in the form were set right" : "", a.warning].filter(Boolean).join(" · ");
   if (tail) box.append($("div", a.warning ? "gate bad" : "gate", tail));
   return box;
 }
@@ -162,10 +218,18 @@ function answer(a, names) {
 // --- day one ---------------------------------------------------------------------------------------------
 const SHOWN = [["population_millions", "People, millions", 1], ["life_expectancy_years", "Life expectancy, years", 1],
   ["life_satisfaction_0_to_10", "Life satisfaction, 0 to 10", 2], ["income_per_person_dollars", "Income per person, dollars", 0],
-  ["public_debt_percent_of_gdp", "Public debt, % of a year's income", 1], ["children_per_woman", "Children per woman", 2],
-  ["share_65_and_over_percent", "Aged 65 and over, %", 1], ["electoral_democracy_0_to_1", "Electoral democracy, 0 to 1", 2]];
-
-function first(d, main) {
+  ["public_debt_percent_of_gdp", "Public debt, % of a year's income", 1], ["extreme_poverty_percent", "In extreme poverty, %", 1],
+  ["share_65_and_over_percent", "Aged 65 and over, %", 1], ["electoral_democracy_0_to_1", "Electoral democracy, 0 to 1", 2],
+  ["co2_tonnes_per_person", "CO2 per person, tonnes", 2], ["children_per_woman", "Children per woman", 2]];
+function figures(f) {
+  const grid = $("div", "shown");
+  for (const [key, label, dec] of SHOWN) {
+    if (f[key] == null) continue;
+    const e = $("div", "fig"); e.append($("small", null, label), $("b", null, num(f[key], dec))); grid.append(e);
+  }
+  return grid;
+}
+function first(d) {
   main.append($("h1", null, d.name + (d.year ? ", " + d.year : "")));
   if (d.state !== "finished") {
     main.append($("p", "lede", "The government is reading its first briefing. Its decision appears here."));
@@ -173,19 +237,10 @@ function first(d, main) {
   }
   main.append($("p", "lede", "One situation, one decision. Every AI that takes this country reads the same briefing, so first decisions can be set side by side. Governed by " + d.government + "."));
   const seat = $("div", "seat");
-  d.answers.forEach((a, k) => {
-    if (d.answers.length > 1) seat.append($("h2", null, "Answer " + (k + 1)));
-    seat.append(answer(a, {}));
-  });
+  d.answers.forEach((a, k) => { if (d.answers.length > 1) seat.append($("h2", null, "Answer " + (k + 1))); seat.append(answer(a, {})); });
   main.append(seat);
   const shown = $("div", "seat"); shown.style.marginTop = "16px";
-  shown.append($("h2", null, "Some of what it was shown"));
-  const grid = $("div", "shown");
-  for (const [key, label, dec] of SHOWN) {
-    if (d.figures[key] == null) continue;
-    const f = $("div", "fig"); f.append($("small", null, label), $("b", null, num(d.figures[key], dec))); grid.append(f);
-  }
-  shown.append(grid); main.append(shown);
+  shown.append($("h2", null, "Some of what it was shown"), figures(d.figures)); main.append(shown);
   setState("Finished", false);
 }
 
@@ -263,13 +318,23 @@ function table(d, c) {
   det.append(t); return det;
 }
 
+function table(d, c) {
+  const S2 = d.series[c], det = $("details"), t = $("table");
+  det.append($("summary", null, "The same figures as a table"));
+  const head = $("tr"); for (const h of ["year", "this match", "usual course"]) head.append($("th", null, h)); t.append(head);
+  for (let k = 0; k < S2.good.length; k += 4) {
+    const tr = $("tr"); for (const v of [String(d.first_year - 1 + k), num(S2.good[k]), num(S2.usual[k])]) tr.append($("td", null, v)); t.append(tr);
+  }
+  det.append(t); return det;
+}
+
 function seat(d, c) {
-  const S = d.series[c], box = $("div", "seat"), last = S.good.length - 1;
+  const Sc = d.series[c], box = $("div", "seat"), last = Sc.good.length - 1;
   box.append($("h3", null, d.names[c]), $("div", "gov", d.seats[c].government));
   const res = d.result && d.result.seats[c], st = d.standing && d.standing.seats[c];
   if (res || st) {
     const g = $("div", "gain"), gain = res ? res.gain : st.gain;
-    g.append($("b", null, signed(gain)), $("span", null, "good life-years a year, against its usual course" + (res ? "" : " so far")));
+    g.append($("b", null, signed(gain) || "0.00"), $("span", null, "good life-years a year, against its usual course" + (res ? "" : " so far")));
     box.append(g);
     box.append(res ? $("div", "verdict " + res.outcome, "Result: " + OUTCOME[res.outcome]) : $("div", "verdict " + st.verdict, WORD[st.verdict][0].toUpperCase() + WORD[st.verdict].slice(1)));
   }
@@ -278,27 +343,51 @@ function seat(d, c) {
   box.append(leg, chart(d, c));
   const figs = $("div", "figs");
   for (const [key, label, dec, pct] of [["le", "Life expectancy", 1], ["sat", "Life satisfaction", 2], ["gdp", "Income per person", 0, true], ["debt", "Public debt, % of income", 1]]) {
-    const now = S[key][last], was = S[key][0], f = $("div", "fig");
+    const now = Sc[key][last], was = Sc[key][0], f = $("div", "fig");
     const change = pct ? signed((now / was - 1) * 100, 0) + "%" : signed(now - was, dec);
-    f.append($("small", null, label), $("b", null, (key === "gdp" ? "$" : "") + num(now, dec)), $("em", null, last ? change + " since " + (d.first_year - 1) : ""));
+    f.append($("small", null, label), $("b", null, (key === "gdp" ? "$" : "") + num(now, dec)), $("em", null, last ? (change || "no change") + " since " + (d.first_year - 1) : ""));
     figs.append(f);
   }
   box.append(figs, table(d, c));
   return box;
 }
 
-function match(d, main) {
-  const codes = Object.keys(d.names), ask = d.asking && d.names[d.asking];
-  setState(d.state === "finished" ? "Finished" : d.state === "convention" ? d.year + " · convention " + d.convention + " of 3: constitutions may be revised"
-    : ask ? d.year + " · " + ask + "’s government is deciding" : String(d.year), d.state !== "finished");
+function convention(d) {
+  const box = $("div", "conv"), areas = {};
+  box.append($("h3", null, "Convention " + d.convention + " of 3, " + d.year));
+  box.append($("p", "hint", "The match waits. This is one of the three moments at which a constitution may be changed. Read how the country stands below, change the text if you want, then let the government go on."));
+  for (const c in d.texts) {
+    if (Object.keys(d.texts).length > 1) box.append($("h2", null, d.names[c]));
+    const t = $("textarea"); t.rows = 12; t.value = d.texts[c]; areas[c] = t; box.append(t);
+  }
+  const row = $("div", "row"), go = $("button", "go", "Go on"), err = $("div", "error");
+  go.onclick = async () => {
+    go.disabled = true;
+    try { const texts = {}; for (const c in areas) texts[c] = areas[c].value; await ask("api/continue", { constitutions: texts }); last = ""; tick(); }
+    catch (e) { err.textContent = e.message; go.disabled = false; }
+  };
+  row.append(go); box.append(row, err);
+  return box;
+}
+
+function match(d) {
+  const codes = Object.keys(d.names), who = d.asking && d.names[d.asking];
+  setState(d.state === "finished" ? "Finished" : d.state === "convention" ? d.year + " · convention " + d.convention + " of 3"
+    : who ? d.year + " · " + who + "’s government is deciding" : String(d.year), d.state !== "finished");
   main.append(timeline(d));
+  if (d.state === "convention" && d.waiting && d.texts && S && !gameId) main.append(convention(d));
   if (d.result) {
     const w = d.result.world, r = $("div", "result");
     r.append($("h2", null, "The result"));
-    r.append($("p", null, "The world ended " + ({ ahead: "above", behind: "below", level: "level with" })[w.verdict] + " its usual course (" + signed(w.gain) + " good life-years a year for the people governed in this match)."));
+    if (w.counts === false) r.append($("p", null, "The governments in this match govern " + (w.people_governed_share < 0.001 ? "less than 0.1" : num(w.people_governed_share * 100, 1)) + "% of the world's people. With so few, only each country's own gain decides; the rest of the world does not count."));
+    else r.append($("p", null, "The world ended " + ({ ahead: "above", behind: "below", level: "level with" })[w.verdict] + " its usual course (" + signed(w.gain) + " good life-years a year for each person governed in this match)."));
     r.append($("p", null, "One match is one draw of luck: a gain or loss under " + d.rules.level + " counts as level, and a single match does not show that a government is good."));
-    if (d.files) r.append($("p", "gate", "The record replays exactly: " + (d.files.replays ? "yes" : "no") + ". Written to " + d.files.folder + " (match.json, sheet.md)."));
-    main.append(r);
+    const files = $("p", "gate");
+    if (d.files) files.append("The record replays exactly: " + (d.files.replays ? "yes" : "no") + ". Kept in " + d.files.folder + ". ");
+    if (S) for (const [name, label] of [["sheet.md", "The match in words"], ["match.json", "The full record"]]) {
+      const a = $("a", "file", label); a.href = "api/file?id=" + encodeURIComponent(gameId || S.current) + "&name=" + name; a.target = "_blank"; files.append(a, "  ");
+    }
+    r.append(files); main.append(r);
   }
   const seats = $("div", "seats"); for (const c of codes) seats.append(seat(d, c)); main.append(seats);
   const cols = $("div", "cols"), left = $("section"), right = $("section");
@@ -322,28 +411,199 @@ function match(d, main) {
   cols.append(left, right); main.append(cols);
 }
 
-let last = "";
+function game(d) {
+  main.replaceChildren(); charts.length = 0;
+  document.getElementById("what").textContent = (MODE[d.mode] || d.mode) + " · world " + d.seed;
+  const names = Object.values(d.names || {}).join(", ");
+  if (d.state === "starting") { main.append($("h1", null, names), $("p", "lede", "The world is being built.")); setState("Starting", true); }
+  else if (d.state === "waking") { main.append($("h1", null, names), $("p", "lede", "Waking " + d.model + " with a question as long as a briefing. A first answer can take a minute.")); setState("Waking the model", true); }
+  else if (d.state === "stopped") {
+    main.append($("h1", null, "The game stopped"), $("p", "error", d.message));
+    if (S) { const b = $("button", null, "Back"); b.onclick = () => go("home"); const r = $("div", "row"); r.append(b); main.append(r); }
+    setState("Stopped", false);
+  }
+  else if (d.mode === "first") first(d);
+  else match(d);
+  if (S && (d.state === "finished") && !gameId) { const b = $("button", "go", "Play again"), r = $("div", "row"); b.onclick = () => go("home"); r.style.marginTop = "28px"; r.append(b); main.append(r); }
+  charts.forEach(f => f());
+}
+
 async function tick() {
+  clearTimeout(timer);
+  if (view !== "game") return;
   try {
-    const text = await (await fetch("live.json?" + Date.now(), { cache: "no-store" })).text();
+    const url = S ? "api/live" + (gameId ? "?id=" + encodeURIComponent(gameId) : "") : "live.json?" + Date.now();
+    const text = await (await fetch(url, { cache: "no-store" })).text();
     if (text !== last) {
       last = text;
-      const d = JSON.parse(text), main = document.getElementById("main"), top = window.scrollY;
-      document.getElementById("what").textContent = (MODE[d.mode] || d.mode) + " · world " + d.seed;
-      main.replaceChildren(); charts.length = 0;
-      if (d.state === "starting") { main.append($("p", "lede", "The world is being built.")); setState("Starting", true); }
-      else if (d.mode === "first") first(d, main);
-      else match(d, main);
-      charts.forEach(f => f());
-      window.scrollTo(0, top);
-      if (d.state === "finished") return;
+      const d = JSON.parse(text), top = window.scrollY;
+      game(d); window.scrollTo(0, top);
+      if (d.state === "finished" || d.state === "stopped") return;
     }
-  } catch (err) { /* the file is not there yet, or the match's window was closed: keep the last picture */ }
-  setTimeout(tick, 2000);
+  } catch (err) { /* the file is not there yet, or the app was closed: keep the last picture */ }
+  timer = setTimeout(tick, 1500);
 }
+
+// --- taking a country and starting a game ------------------------------------------------------------------
+const form = { country: "ITA", text: null, model: null, mode: "first", seed: 2026, every: false, wait: true, others: [], find: "" };
+
+function home() {
+  main.replaceChildren(); charts.length = 0;
+  document.getElementById("what").textContent = "";
+  setState("", false);
+  if (S.error) { main.append($("h1", null, "The world could not be built"), $("p", "error", S.error)); return; }
+  if (form.text == null) form.text = S.constitution;
+  main.append($("h1", null, "Take a country"));
+  main.append($("p", "lede", "Write the rules. Your AI governs by them for 48 years, alone. You watch, read how it reasons, and three times you may change the rules."));
+  if (!S.ready) { main.append($("p", "hint", "The world of 2026 is being built. A few seconds.")); setTimeout(refresh, 1200); return; }
+  const by = Object.fromEntries(S.countries.map(c => [c.code, c]));
+
+  // 1. the country
+  const one = $("section", "step"), h1 = $("h2"); h1.append($("b", null, "1"), "The country"); one.append(h1);
+  const find = $("input"); find.type = "text"; find.placeholder = "Find a country"; find.value = form.find; find.setAttribute("aria-label", "Find a country");
+  const board = $("div", "board"), sheet = $("div", "sheet");
+  const drawSheet = () => {
+    const c = by[form.country]; sheet.replaceChildren($("h3", null, c.name), $("p", "hint", "As it stands in 2026. This is some of what your AI is shown."), figures(c));
+  };
+  const drawBoard = () => {
+    const q = form.find.trim().toLowerCase();
+    let list = q ? S.countries.filter(c => c.name.toLowerCase().includes(q) || c.code.toLowerCase() === q).slice(0, 60)
+                 : S.countries.slice().sort((a, b) => b.population_millions - a.population_millions).slice(0, 24);
+    if (!q && !list.some(c => c.code === form.country)) list = [by[form.country], ...list];
+    board.replaceChildren();
+    for (const c of list) {
+      const b = $("button", "card" + (c.code === form.country ? " on" : "")); b.type = "button";
+      b.append($("b", null, c.name), $("span", null, num(c.population_millions, 1) + " million people"), $("span", null, "$" + num(c.income_per_person_dollars, 0) + " a head"), $("span", null, "debt " + num(c.public_debt_percent_of_gdp, 0) + "% · life " + num(c.life_expectancy_years, 0) + " y"));
+      b.setAttribute("aria-pressed", c.code === form.country);
+      b.onclick = () => { form.country = c.code; drawBoard(); drawSheet(); };
+      board.append(b);
+    }
+    if (!list.length) board.append($("div", "none", "No country by that name."));
+  };
+  find.oninput = () => { form.find = find.value; drawBoard(); };
+  one.append($("p", "hint", "The 24 largest are shown. Every country of the world can be found by name."), find, board, sheet);
+  drawBoard(); drawSheet(); main.append(one);
+
+  // 2. the constitution
+  const two = $("section", "step"), h2 = $("h2"); h2.append($("b", null, "2"), "Your constitution"); two.append(h2);
+  two.append($("p", "hint", "Your AI's highest law. It reads this text before every decision and nothing else from you. Say what the government is for, what it may never do, and what it does when aims pull apart. Plain rules with numbers are followed better than general wishes."));
+  const text = $("textarea"); text.rows = 16; text.value = form.text; text.oninput = () => { form.text = text.value; };
+  text.setAttribute("aria-label", "Your constitution");
+  const back = $("button", null, "Put the starter text back"); back.type = "button"; back.onclick = () => { form.text = text.value = S.starter; };
+  const r2 = $("div", "row"); r2.append(back); two.append(text, r2); main.append(two);
+
+  // 3. the model
+  const three = $("section", "step"), h3 = $("h2"); h3.append($("b", null, "3"), "The AI that governs"); three.append(h3);
+  const offers = []; for (const s of S.servers) for (const m of s.models) offers.push({ label: m + "  (" + s.name + ")", model: m, endpoint: s.endpoint });
+  const pick = $("select"); pick.setAttribute("aria-label", "The model that governs");
+  if (offers.length) {
+    offers.forEach((o, k) => { const e = $("option", null, o.label); e.value = k; pick.append(e); });
+    if (form.model == null || !offers[form.model]) form.model = 0;
+    pick.value = form.model; pick.onchange = () => { form.model = Number(pick.value); };
+    three.append($("p", "hint", "A model on this machine. It is asked with a temperature of " + S.temperature + ", and every setting is written into the record."), pick);
+  } else {
+    three.append($("p", "error", "No model server answers on this machine."), $("p", "hint", "Start Ollama, or in LM Studio load a model and start its local server with a context length of 16,000 tokens or more. Then look again."));
+  }
+  const look = $("button", null, "Look again"); look.type = "button"; look.onclick = refresh;
+  const r3 = $("div", "row"); r3.append(look); three.append(r3); main.append(three);
+
+  // 4. the game
+  const four = $("section", "step"), h4 = $("h2"); h4.append($("b", null, "4"), "The game"); four.append(h4);
+  const games = $("div", "games"), others = $("div");
+  const GAMES = [["first", "Day one", "Your AI takes one decision for the country. About a minute."],
+                 ["solo", "A match alone", "48 years, twelve decisions. Every other country keeps its usual course."],
+                 ["table", "A table", "Several governments in one world on this machine, each with its own constitution."]];
+  const drawOthers = () => {
+    others.replaceChildren();
+    if (form.mode !== "table") return;
+    form.others.forEach((o, k) => {
+      const box = $("div", "seatform"), row = $("div", "row"), sel = $("select"), t = $("textarea"), rm = $("button", null, "Remove");
+      for (const c of S.countries) { const e = $("option", null, c.name); e.value = c.code; sel.append(e); }
+      sel.value = o.country; sel.onchange = () => { o.country = sel.value; }; sel.setAttribute("aria-label", "Country of government " + (k + 2));
+      t.rows = 8; t.value = o.text; t.oninput = () => { o.text = t.value; }; t.setAttribute("aria-label", "Constitution of government " + (k + 2));
+      rm.type = "button"; rm.onclick = () => { form.others.splice(k, 1); drawOthers(); };
+      row.append($("b", null, "Government " + (k + 2)), sel, rm); box.append(row, t); others.append(box);
+    });
+    const add = $("button", null, "Add a government"); add.type = "button";
+    add.onclick = () => { const free = S.countries.find(c => c.code !== form.country && !form.others.some(o => o.country === c.code && false)) ; form.others.push({ country: ["FRA", "ESP", "DEU", "GRC", "TUR", "EGY", "MAR", "TUN"].find(c => c !== form.country && !form.others.some(o => o.country === c)) || free.code, text: S.starter }); drawOthers(); };
+    const r = $("div", "row"); r.append(add); others.append(r);
+  };
+  const drawGames = () => {
+    games.replaceChildren();
+    for (const [id, name, what] of GAMES) {
+      const b = $("button", "card" + (form.mode === id ? " on" : "")); b.type = "button"; b.setAttribute("aria-pressed", form.mode === id);
+      b.append($("b", null, name), $("span", null, what)); b.onclick = () => { form.mode = id; drawGames(); drawOthers(); };
+      games.append(b);
+    }
+  };
+  drawGames(); drawOthers();
+  const opts = $("div", "opts"), seed = $("input"), every = $("input"), wait = $("input");
+  seed.type = "number"; seed.value = form.seed; seed.min = 1; seed.oninput = () => { form.seed = Number(seed.value) || 2026; };
+  every.type = "checkbox"; every.checked = form.every; every.onchange = () => { form.every = every.checked; };
+  wait.type = "checkbox"; wait.checked = form.wait; wait.onchange = () => { form.wait = wait.checked; };
+  const l1 = $("label"), l2 = $("label"), l3 = $("label");
+  l1.append("World number ", seed); l2.append(every, " A decision every year, not once a term"); l3.append(wait, " Wait for me at the three conventions");
+  opts.append(l1, l2, l3);
+  four.append(games, others, opts, $("p", "hint", "The same world number gives the same luck: play it twice to compare two constitutions."));
+  main.append(four);
+
+  const startRow = $("div", "row"), start = $("button", "go", "Start"), err = $("div", "error");
+  startRow.style.marginTop = "26px"; start.disabled = !offers.length;
+  start.onclick = async () => {
+    start.disabled = true; err.textContent = "";
+    const o = offers[form.model];
+    const seats = [{ country: form.country, constitution: form.text }, ...(form.mode === "table" ? form.others.map(x => ({ country: x.country, constitution: x.text })) : [])];
+    try {
+      await ask("api/start", { mode: form.mode, model: o.model, endpoint: o.endpoint, seats, seed: form.seed, every_year: form.every, wait: form.wait });
+      S = await ask("api/state"); gameId = null; go("game");
+    } catch (e) { err.textContent = e.message; start.disabled = false; }
+  };
+  startRow.append(start); main.append(startRow, err);
+}
+
+function matches() {
+  main.replaceChildren(); charts.length = 0;
+  document.getElementById("what").textContent = ""; setState("", false);
+  main.append($("h1", null, "Matches"), $("p", "lede", "Every game played on this machine, newest first. Each is kept whole in its folder and can be played again exactly from its record."));
+  if (!S.matches.length) { main.append($("div", "none", "Nothing has been played yet.")); return; }
+  const wrap = $("div", "scroll"), t = $("table", "list"), head = $("tr");
+  for (const h of ["When", "Game", "Country", "Governed by", "Result"]) head.append($("th", null, h)); t.append(head);
+  for (const m of S.matches) {
+    const tr = $("tr", "pick"), when = m.id.slice(0, 10) + " " + m.id.slice(11, 13) + ":" + m.id.slice(13, 15);
+    const res = Object.entries(m.result).map(([n, r]) => n + " " + (signed(r.gain) || "0.00") + ", " + OUTCOME[r.outcome]).join("; ");
+    const cells = [when, MODE[m.mode] || m.mode, m.countries.join(", "), m.government, m.state === "finished" ? (res || "one decision") : m.state === "stopped" ? "stopped" : "not finished"];
+    cells.forEach((c, k) => tr.append($("td", k === 0 ? "n" : null, c)));
+    tr.tabIndex = 0; tr.onclick = () => { gameId = m.id; go("game"); }; tr.onkeydown = e => { if (e.key === "Enter") tr.onclick(); };
+    t.append(tr);
+  }
+  wrap.append(t); main.append(wrap);
+}
+
+function go(to) {
+  view = to; last = ""; clearTimeout(timer);
+  if (to !== "game") gameId = null;
+  for (const id of ["home", "game", "matches"]) document.getElementById("nav-" + id).className = id === to ? "on" : "";
+  document.getElementById("nav-game").hidden = !(S && (S.current || to === "game"));
+  window.scrollTo(0, 0);
+  if (to === "home") refresh(); else if (to === "matches") refresh(); else { main.replaceChildren(); tick(); }
+}
+async function refresh() {
+  try { S = await ask("api/state"); } catch (e) { main.replaceChildren($("h1", null, "The app is closed"), $("p", "lede", "Start it again on this machine, then reload this page.")); return; }
+  document.getElementById("nav-game").hidden = !S.current;
+  if (view === "home") home(); else if (view === "matches") matches();
+}
+
 let resizing;
 window.addEventListener("resize", () => { clearTimeout(resizing); resizing = setTimeout(() => charts.forEach(f => f()), 150); });
-tick();
+(async () => {
+  try { S = await ask("api/state"); } catch (e) { S = null; }
+  if (!S) { view = "game"; return tick(); }                 // served beside one match only: watch it
+  document.getElementById("nav").hidden = false;
+  document.getElementById("nav-home").onclick = () => go("home");
+  document.getElementById("nav-game").onclick = () => { gameId = null; go("game"); };
+  document.getElementById("nav-matches").onclick = () => go("matches");
+  go(S.running ? "game" : "home");
+})();
 </script>
 </body>
 </html>

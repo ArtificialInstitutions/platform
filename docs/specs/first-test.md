@@ -62,3 +62,17 @@ Decided: (a), decision 129, built on 1 December with a provisional share of a qu
 1. **The world's verdict at a small table.** See above, with the options.
 2. **The page.** It is a plain page for tests. The design session connects the game's screens to a `match-1` record, and to `live.json` for a running match.
 3. **The check against the constitution** (decision 124). Not built. Proposed: after the government answers, the client puts a second question to the same model, as a court: does this decision contradict the constitution, and where? A contradiction goes back to the government once, and both answers are recorded. The platform still reads no constitution (decisions 39 and 43). It doubles the model's work per turn, so it is a switch.
+
+## The game in a browser (1 December 2026, decision 133)
+
+Code: `client/app.py`, the page `client/watch/index.html`, `Play.command`.
+
+The owner asked that everything go through a website and that the command window be for tests only. The first form of that is an app on the player's own machine: one double-click starts it and opens a page, and everything else happens on the page.
+
+- **The page:** a board of countries with their 2026 figures (the front door of decision 126); the constitution in an editor; the models found on the machine; the three games; the running match with every decision, the AI's own reasoning (decision 132) and the gate's answer; at each convention the match waits and the constitution can be changed on the page; a list of every past match, each of which opens as it ended.
+- **The app** serves the page to this machine only, refuses requests that come from another website, and runs one game at a time. A game is the same code as from the command line; the records are the same.
+- **Not this:** a public website. People joining one world from different machines need the live server (decision 63), with accounts, deadlines and the filter. The page is written so that the same screens can be served from there.
+- **The look:** the design system's tokens, type and emblem. The globe, the event films and the seal are the design session's and are not in it.
+
+Tested (`engine/tests/test_first_test.py`): the app's requests from start to finish, with three conventions and a revised constitution reaching the record; a request from another website is refused; no path outside the matches folder is served. The page was driven in a browser against a stand-in model: take a country, day one, a match alone with three conventions, the list of matches, at desktop and phone width. Not tested: on a Mac, and with a real model.
+
