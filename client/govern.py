@@ -6,6 +6,10 @@ on your machine; the platform never needs an AI of its own to read it.
 
 Standard library only. It works with any server that speaks the OpenAI chat format on your machine or elsewhere:
 Ollama (http://localhost:11434/v1), LM Studio (http://localhost:1234/v1), llama.cpp, or a hosted model.
+
+A question is 3,500 to 5,000 tokens, and a server cuts a longer one short without saying so. Ollama is therefore
+asked through its own interface, which lets the client set the context length for the call (CONTEXT). Other
+servers decide it themselves; the client warns when a server reports far fewer tokens read than were sent.
 """
 from __future__ import annotations
 
@@ -15,7 +19,9 @@ import time
 import urllib.error
 import urllib.request
 
-VERSION = "govern-1"
+VERSION = "govern-2"
+CONTEXT = 16384  # tokens of context asked of a server that lets the client choose
+KNOWN = (("Ollama", "http://localhost:11434/v1"), ("LM Studio", "http://localhost:1234/v1"))
 CATEGORIES = ("fiscal", "economy", "social", "demography", "energy", "institutions", "security", "foreign")
 
 INSTRUCTIONS = """You are the government of {name}. You govern alone: nobody checks your decisions before they take effect.
@@ -76,22 +82,65 @@ def read_turn(text: str) -> dict:
     raise ValueError("no JSON object found")
 
 
+def _call(url: str, body: dict | None = None, key: str | None = None, timeout: float = 600) -> dict:
+    headers = {"Content-Type": "application/json", **({"Authorization": f"Bearer {key}"} if key else {})}
+    request = urllib.request.Request(url, json.dumps(body).encode() if body is not None else None, headers)
+    with urllib.request.urlopen(request, timeout=timeout) as response:
+        return json.loads(response.read())
+
+
+_OLLAMA: dict[str, bool] = {}
+
+
+def is_ollama(endpoint: str) -> bool:
+    """Whether the server at this address is Ollama, which has an interface of its own beside the OpenAI one."""
+    base = endpoint.rstrip("/").removesuffix("/v1")
+    if base not in _OLLAMA:
+        try:
+            _OLLAMA[base] = "version" in _call(base + "/api/version", timeout=3)
+        except (urllib.error.URLError, OSError, ValueError):
+            _OLLAMA[base] = False
+    return _OLLAMA[base]
+
+
+def models(endpoint: str, key: str | None = None, timeout: float = 3) -> list[str]:
+    """The models a server offers. Raises OSError when nothing answers at the address."""
+    return sorted(m["id"] for m in _call(endpoint.rstrip("/") + "/models", key=key, timeout=timeout).get("data", []))
+
+
+def find() -> list[dict]:
+    """The model servers that answer on this machine at their usual addresses, each with its models."""
+    out = []
+    for name, endpoint in KNOWN:
+        try:
+            out.append({"name": name, "endpoint": endpoint, "models": models(endpoint)})
+        except (urllib.error.URLError, OSError, ValueError, KeyError, TypeError):
+            pass
+    return out
+
+
 def ask(endpoint: str, model: str, msgs: list[dict], key: str | None = None, timeout: float = 600,
-        temperature: float | None = None) -> tuple[str, dict]:
+        temperature: float | None = None, context: int | None = CONTEXT) -> tuple[str, dict]:
     """One request to a chat server. Returns the model's text and what the server reported about the call."""
+    if context and is_ollama(endpoint):
+        options = {"num_ctx": int(context), **({"temperature": temperature} if temperature is not None else {})}
+        reply = _call(endpoint.rstrip("/").removesuffix("/v1") + "/api/chat",
+                      {"model": model, "messages": msgs, "stream": False, "options": options}, key, timeout)
+        usage = {"prompt_tokens": reply.get("prompt_eval_count"), "completion_tokens": reply.get("eval_count")}
+        return (reply.get("message") or {}).get("content") or "", {
+            "usage": usage, "served_by": reply.get("model", model), "interface": "ollama", "context": int(context)}
     body = {"model": model, "messages": msgs, "stream": False}
     if temperature is not None:
         body["temperature"] = temperature
-    request = urllib.request.Request(endpoint.rstrip("/") + "/chat/completions", json.dumps(body).encode(),
-                                     {"Content-Type": "application/json", **({"Authorization": f"Bearer {key}"} if key else {})})
-    with urllib.request.urlopen(request, timeout=timeout) as response:
-        reply = json.loads(response.read())
+    reply = _call(endpoint.rstrip("/") + "/chat/completions", body, key, timeout)
     message = reply["choices"][0]["message"]
-    return message.get("content") or "", {"usage": reply.get("usage") or {}, "served_by": reply.get("model", model)}
+    return message.get("content") or "", {"usage": reply.get("usage") or {}, "served_by": reply.get("model", model),
+                                          "interface": "openai"}
 
 
 def decide(endpoint: str, model: str, constitution: str, briefing: dict, key: str | None = None,
-           timeout: float = 600, temperature: float | None = None, retries: int = 1) -> dict:
+           timeout: float = 600, temperature: float | None = None, retries: int = 1,
+           context: int | None = CONTEXT) -> dict:
     """Ask the model for its turn. Returns {"turn", "status", "raw", "note", "meta"}: status is "sent" when a
     turn was read, "invalid" when the model answered but no turn could be read, "missed" when nothing came."""
     msgs = messages(constitution, briefing)
@@ -101,7 +150,7 @@ def decide(endpoint: str, model: str, constitution: str, briefing: dict, key: st
     for _ in range(retries + 1):
         meta["attempts"] += 1
         try:
-            raw, info = ask(endpoint, model, msgs, key, timeout, temperature)
+            raw, info = ask(endpoint, model, msgs, key, timeout, temperature, context)
         except (urllib.error.URLError, OSError, ValueError, KeyError, IndexError, TypeError) as ex:
             meta["seconds"] = round(time.time() - start, 1)
             return {"turn": None, "status": "missed", "raw": raw, "note": f"{type(ex).__name__}: {ex}", "meta": meta}
@@ -110,6 +159,9 @@ def decide(endpoint: str, model: str, constitution: str, briefing: dict, key: st
         if read and read < asked / 8:  # English runs near four characters a token; half of that means text was cut
             meta["warning"] = (f"the model read {read} tokens of a question of about {asked // 4}: its context window "
                                "is probably too small, so part of the briefing was cut off")
+        elif read and info.get("context") and read >= info["context"] - 8:
+            meta["warning"] = (f"the question filled the whole context of {info['context']} tokens, so part of the "
+                               "briefing was probably cut off: raise --context")
         try:
             turn = read_turn(raw)
             meta["seconds"] = round(time.time() - start, 1)

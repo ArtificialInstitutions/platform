@@ -1,0 +1,210 @@
+"""The first-test kit: one decision without a match, watching a match as it runs, finding a model server on this
+machine, and the launcher a player starts."""
+import json
+import re
+import sys
+import threading
+import urllib.error
+import urllib.request
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path[:0] = [str(ROOT / "client"), str(ROOT / "engine" / "scripts")]
+import govern  # noqa: E402
+import play  # noqa: E402
+from world_engine import match as m  # noqa: E402
+from world_engine.build import FIRST_YEAR, build_engine, build_world  # noqa: E402
+
+TURN = json.dumps({"policies": [{"block": "health", "setting": 1}, {"block": "tax cut", "setting": 1}],
+                   "statement": "More clinics."})
+NOTHING = json.dumps({"policies": [], "statement": "The course holds."})
+
+
+def schools(b, memory):
+    if b["year"] == FIRST_YEAR:
+        return {"policies": [{"block": "education", "setting": 1}], "statement": "Schools first."}
+
+
+@pytest.fixture(scope="module")
+def engine():
+    return build_engine()
+
+
+def ollama(replies):
+    """A stand-in for Ollama on this machine. It answers the launcher's wake-up call with "ready" and each real
+    question with the next reply, staying on the last one."""
+    seen, asked = [], []
+
+    class Handler(BaseHTTPRequestHandler):
+        def reply(self, obj):
+            body = json.dumps(obj).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def do_GET(self):
+            if self.path == "/api/version":
+                self.reply({"version": "stand-in"})
+            elif self.path == "/v1/models":
+                self.reply({"data": [{"id": "stand-in"}]})
+            else:
+                self.send_error(404)
+
+        def do_POST(self):
+            request = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+            seen.append((self.path, request))
+            text = "ready"
+            if any("BRIEFING" in x["content"] for x in request["messages"]):
+                asked.append(1)
+                text = replies[min(len(asked), len(replies)) - 1]
+            self.reply({"model": "stand-in", "message": {"content": text}, "prompt_eval_count": 4000, "eval_count": 90})
+
+        def log_message(self, *args):
+            pass
+
+    govern._OLLAMA.clear()
+    server = HTTPServer(("127.0.0.1", 0), Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    return server, seen, f"http://127.0.0.1:{server.server_port}/v1"
+
+
+# --- one decision, no match -----------------------------------------------------------------------------------
+def test_one_decision_is_recorded_without_a_match(engine):
+    r = m.one_decision(m.Scripted("ITA", "schools", "Schools first.", schools), seed=7, engine=engine, repeats=2)
+    assert r["format"] == "decision-1" and (r["country"], r["name"], r["year"]) == ("ITA", "Italy", FIRST_YEAR)
+    assert r["seat"]["constitution"] == {"text": "Schools first.", "fingerprint": m.fingerprint("Schools first.")}
+    first, again = r["answers"]
+    assert first["status"] == "sent" and first["receipt"]["changed"][0]["block"] == "education"
+    assert first == again                      # the same question, put to the same untouched world
+    text = json.dumps(r["briefing"]).lower()   # what the government was shown: no score, no rules, no end
+    assert "menu" not in r["briefing"] and "good life" not in text and "usual course" not in text and "2097" not in text
+
+
+def test_one_decision_keeps_an_answer_that_is_no_turn(engine):
+    class Unreadable(m.Seat):
+        def decide(self, briefing, constitution):
+            return m.Answer(None, "invalid", "I think we should...", "no JSON object found")
+
+    a = m.one_decision(Unreadable("ITA", "Anything."), engine=engine)["answers"][0]
+    assert (a["status"], a["raw"], a["receipt"]) == ("invalid", "I think we should...", None)
+    with pytest.raises(ValueError):
+        m.one_decision(m.Seat("XXX", "Anything."), engine=engine)
+
+
+# --- watching ---------------------------------------------------------------------------------------------------
+def test_watching_a_match_does_not_change_it(engine):
+    seen = []
+    watched = m.play([m.Scripted("ITA", "schools", "Schools first.", schools)], seed=7, engine=engine, watch=seen.append)
+    plain = m.play([m.Scripted("ITA", "schools", "Schools first.", schools)], seed=7, engine=engine)
+    assert json.dumps(watched, sort_keys=True) == json.dumps(plain, sort_keys=True)
+    asking = [s for s in seen if s["asking"]]
+    assert len(asking) == len(watched["turns"]) and sum(1 for s in seen if s["convention"]) == 3
+    assert sum(1 for s in seen if not s["asking"] and not s["convention"]) == 72
+    assert seen[0]["done"] == 0 and seen[0]["standing"] is None
+    last = seen[-1]
+    assert last["done"] == last["of"] == 72 and last["events"] == watched["events"]
+    assert last["standing"]["seats"]["ITA"]["gain"] == watched["result"]["seats"]["ITA"]["gain"]
+
+
+# --- the model server ---------------------------------------------------------------------------------------------
+def test_ollama_is_asked_through_its_own_interface_with_a_context_length(engine):
+    server, seen, url = ollama([TURN])
+    try:
+        assert govern.is_ollama(url) and govern.models(url) == ["stand-in"]
+        world = build_world(seed=5, engine=engine, keep_snapshots=False)
+        b = m.briefing.build(world, "ITA", m.country_names(), {}, None, None, None)
+        r = govern.decide(url, "stand-in", "Health first.", b, context=12000)
+        assert r["status"] == "sent" and (r["meta"]["interface"], r["meta"]["context"]) == ("ollama", 12000)
+        path, request = seen[-1]
+        assert path == "/api/chat" and request["options"] == {"num_ctx": 12000} and request["stream"] is False
+        full = govern.decide(url, "stand-in", "Health first.", b, context=4000)   # the server reports 4,000 tokens read
+        assert "filled the whole context" in full["meta"]["warning"]
+    finally:
+        server.shutdown()
+    govern._OLLAMA.clear()
+    assert not govern.is_ollama("http://127.0.0.1:9/v1")
+    with pytest.raises(OSError):
+        govern.models("http://127.0.0.1:9/v1", timeout=1)
+
+
+# --- the launcher ---------------------------------------------------------------------------------------------------
+def test_the_launcher_plays_day_one_and_a_match_alone(tmp_path):
+    server, seen, url = ollama([TURN, "No turn here.", "Still none.", NOTHING])
+    text = tmp_path / "my-constitution.txt"
+    common = ["--endpoint", url, "--constitution", str(text), "--no-page", "--no-pause"]
+    try:
+        assert play.main(["first", "--country", "italy", "--out", str(tmp_path / "one"), *common]) == 0
+        assert text.read_text() == play.STARTER.read_text()        # no file was there, so the starter was written
+        one = json.loads((tmp_path / "one" / "decision.json").read_text())
+        live = json.loads((tmp_path / "one" / "live.json").read_text())
+        assert one["format"] == "decision-1" and one["answers"][0]["status"] == "sent"
+        assert one["seat"]["declared"]["client"] == govern.VERSION
+        assert (live["format"], live["mode"], live["state"]) == ("live-1", "first", "finished")
+        assert live["answers"][0]["policies"][0] == {"block": "health", "name": "Health spending", "setting": 1,
+                                                     "unit": "% of GDP", "target": None}
+        assert "tax cut" in live["answers"][0]["receipt"]["refused"][0]["reason"]
+
+        assert play.main(["solo", "--country", "ITA", "--out", str(tmp_path / "solo"), *common]) == 0
+        record = json.loads((tmp_path / "solo" / "match.json").read_text())
+        live = json.loads((tmp_path / "solo" / "live.json").read_text())
+        assert record["format"] == "match-1" and list(record["seats"]) == ["ITA"]
+        assert [t["status"] for t in record["turns"]][:2] == ["invalid", "sent"]
+        assert (live["state"], live["files"]["replays"]) == ("finished", True)
+        assert live["result"]["seats"]["ITA"] == record["result"]["seats"]["ITA"]
+        assert len(live["series"]["ITA"]["good"]) == 73 and live["turns"][0]["status"] == "invalid"
+        assert all(e["type"] != "decision" for e in live["events"])
+        assert "Italy" in (tmp_path / "solo" / "sheet.md").read_text()
+        assert all(request["options"]["num_ctx"] == govern.CONTEXT for _, request in seen)
+    finally:
+        server.shutdown()
+
+
+def test_the_launcher_seats_several_governments_at_one_table(tmp_path):
+    server, _, url = ollama([NOTHING])
+    (tmp_path / "a.txt").write_text("Health first.")
+    (tmp_path / "b.txt").write_text("Change nothing.")
+    try:
+        code = play.main(["table", "--seat", f"ITA={tmp_path / 'a.txt'}", "--seat", f"spain={tmp_path / 'b.txt'}@stand-in",
+                          "--endpoint", url, "--out", str(tmp_path / "t"), "--no-page", "--no-pause"])
+        record = json.loads((tmp_path / "t" / "match.json").read_text())
+        assert code == 0 and sorted(record["seats"]) == ["ESP", "ITA"]
+        assert record["seats"]["ESP"]["constitutions"][0]["text"] == "Change nothing."
+        assert play.main(["table", "--seat", "ITA", "--endpoint", url, "--no-page"]) == 2    # a seat needs a file
+    finally:
+        server.shutdown()
+
+
+def test_the_launcher_says_what_is_missing(tmp_path, capsys):
+    govern._OLLAMA.clear()
+    code = play.main(["first", "--endpoint", "http://127.0.0.1:9/v1", "--constitution", str(tmp_path / "c.txt"), "--no-page"])
+    assert code == 2 and "No model server answers" in capsys.readouterr().err
+    server, _, url = ollama([NOTHING])
+    try:
+        assert play.main(["first", "--country", "Atlantis", "--endpoint", url, "--constitution", str(tmp_path / "c.txt"),
+                          "--no-page"]) == 2
+        assert "No country called 'Atlantis'" in capsys.readouterr().err
+    finally:
+        server.shutdown()
+
+
+def test_the_watch_page_is_served_to_this_machine_only_and_loads_nothing_from_outside(tmp_path):
+    (tmp_path / "live.json").write_text('{"format": "live-1"}')
+    (tmp_path / "secret.txt").write_text("not for the page")
+    server = play.serve(tmp_path, 8791)
+    try:
+        base = f"http://127.0.0.1:{server.server_address[1]}"
+        assert server.server_address[0] == "127.0.0.1"
+        page = urllib.request.urlopen(base + "/").read().decode()
+        assert "Acta Diurna" in page
+        assert json.loads(urllib.request.urlopen(base + "/live.json?1").read()) == {"format": "live-1"}
+        for path in ("/secret.txt", "/../client/govern.py", "/match.json"):
+            with pytest.raises(urllib.error.HTTPError):
+                urllib.request.urlopen(base + path)
+    finally:
+        server.shutdown()
+    assert set(re.findall(r"https?://[^\"')\s]+", play.PAGE.read_text())) == {"http://www.w3.org/2000/svg"}

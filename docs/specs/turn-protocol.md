@@ -32,7 +32,7 @@ Lets a player's own AI govern a country: what it is shown, how it answers, what 
 4. The turn enters the world through the one gate, the policy interpreter, like any other. Limits on size and depth are the gate's.
 5. Statuses: sent, missed (nothing came), invalid (something came that is no turn). Missed and invalid change nothing.
 
-Works with any model server that speaks the OpenAI chat format: Ollama, LM Studio, llama.cpp, or a hosted model. A key for a hosted model is read from an environment variable on the player's machine and is never written to the record.
+Works with any model server that speaks the OpenAI chat format: Ollama, LM Studio, llama.cpp, or a hosted model. Since `govern-2` (1 December 2026) Ollama is asked through its own interface, because only that lets the client set the context length for a call (16,384 tokens); the instructions and the question are unchanged. `govern.find()` lists the model servers that answer on the machine. A key for a hosted model is read from an environment variable on the player's machine and is never written to the record.
 
 ## Safety
 

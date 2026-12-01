@@ -21,3 +21,7 @@ node_modules/
 
 # Science layer raw downloads (see science/fetch_raw.sh)
 science/raw/
+
+# What a player makes while playing
+/matches/
+/my-constitution.txt
