@@ -14,9 +14,9 @@
   "title": "Democracy does cause growth",
   "where": "Journal of Political Economy 127(1), 47-100",
   "status": "claim checked",
-  "checked": "2026-11-30",
+  "checked": "2026-12-01",
   "url": "https://doi.org/10.1086/700936",
-  "note": "Abstract: democracy has a positive effect on GDP per capita, with country fixed effects and the dynamics of GDP controlled. The working-paper abstract (NBER 20004) puts it at about 20% in the long run. The engine cites it as the positive finding against its own pooled estimate."
+  "note": "Read in the text: Table 2, column 3, p. 61: democracy coefficient 0.787 (in hundredths of a log point a year), persistence of income 0.963, long-run effect 21.24%, effect after 25 years 16.9%. Democracy is yes or no, not an index. The engine's upper end, +0.016 a year per point of the polyarchy index, is the project's own conversion (0.787 for a move of about half a point); the paper has no such figure. The engine's income closes gaps more slowly than the paper's (about 1.3% a year against 3.7%), so the same yearly push runs on for longer: by the growth equation's own arithmetic a half-point rise gives about +19% after 25 years, like the paper, but about +46% after 72 years and +88% in the end, against the paper's 21%."
  },
  "Arnold et al. (2011)": {
   "title": "Tax policy for economic recovery and growth",
@@ -75,12 +75,15 @@
   "status": "claim checked",
   "checked": "2026-11-30",
   "url": "https://econpapers.repec.org/RePEc:oup:qjecon:v:113:y:1998:i:3:p:949-963",
-  "note": "Abstract: the U.S. primary surplus is an increasing function of the debt-GDP ratio. The engine takes the form of the rule from it and estimates the numbers itself on IMF data for all countries; the paper is about the United States only."
+  "note": "Abstract: the U.S. primary surplus is an increasing function of the debt-GDP ratio. The engine takes the form of the rule from it and estimates the numbers itself on IMF data for all countries; the paper is about the United States only. On 1 December 2026 the paper's Table I could not be opened (the open copies redirect and were refused), so the size of the response is not compared: the engine's own estimate is 0.0145 of surplus per point of debt for all countries."
  },
  "Bokhari, Gai and Gottret (2007)": {
   "title": "Government health expenditures and health outcomes",
-  "where": "Health Economics 16(3)",
-  "status": "unchecked"
+  "where": "Health Economics 16(3), 257-273",
+  "status": "exists",
+  "checked": "2026-12-01",
+  "url": "https://doi.org/10.1002/hec.1157",
+  "note": "Abstract read: the elasticity of under-five mortality to government health spending is -0.25 to -0.42 (mean -0.33), of maternal mortality -0.42 to -0.52 (mean -0.50). The paper measures deaths of children and mothers, not years of life expectancy. The engine's 0.2 to 1.8 years per % of GDP (policy health, effect 0) is the project's own conversion, not written down anywhere; by the rule of decision 74 that makes it a design choice, and it is graded moderate. Reported to the main session."
  },
  "Boldrin, De Nardi and Jones (2015)": {
   "title": "Fertility and social security",
@@ -282,8 +285,11 @@
  },
  "Furceri and Zdzienicka (2012)": {
   "title": "How costly are debt crises?",
-  "where": "Journal of International Money and Finance 31(4)",
-  "status": "unchecked"
+  "where": "Journal of International Money and Finance 31(4), 726-742",
+  "status": "claim checked",
+  "checked": "2026-12-01",
+  "url": "https://www.imf.org/-/media/websites/imf/imported-full-text-pdf/external/pubs/ft/wp/2011/_wp11280.pdf",
+  "note": "Read in the working-paper version (IMF Working Paper 11/280), not the journal's. A debt crisis lowers output growth in the year of the crisis by about 6 percentage points (Table 3, column I: -5.566, p. 24); eight years on, output is about 10% below trend (p. 13, Figure 1 on p. 19); 63 crises, 154 countries, 1970-2008. The engine takes 6% off growth in each of three crisis years, about 18% in all at its centre: nearly twice the paper's loss after eight years. The paper's 10% matches the low end of the engine's range (3% a year for three years)."
  },
  "Furceri et al. (2020)": {
   "title": "Are tariffs bad for growth? Yes, say five decades of data from 150 countries",
@@ -303,7 +309,10 @@
  "Gordon (2016)": {
   "title": "The Rise and Fall of American Growth",
   "where": "Princeton University Press",
-  "status": "unchecked"
+  "status": "exists",
+  "checked": "2026-12-01",
+  "url": "https://www.imf.org/external/pubs/ft/fandd/2016/06/gordon.htm",
+  "note": "The book was not read. Its forecast was read in the author's own summary (Finance and Development, June 2016): output per person grows 0.80% a year from 2015 to 2040, output per hour 1.20%. That supports 'expects slower growth' and lies inside the engine's range (0.5% to 2.5%), below its centre (1.3%)."
  },
  "Gruber and Wise (1999)": {
   "title": "Social Security and Retirement around the World",
@@ -355,8 +364,11 @@
  },
  "Herndon, Ash and Pollin (2014)": {
   "title": "Does high public debt consistently stifle economic growth? A critique of Reinhart and Rogoff",
-  "where": "Cambridge Journal of Economics 38(2)",
-  "status": "unchecked"
+  "where": "Cambridge Journal of Economics 38(2), 257-279",
+  "status": "exists",
+  "checked": "2026-12-01",
+  "url": "https://doi.org/10.1093/cje/bet075",
+  "note": "Read in the journal's advance version (paged 1 to 23): Tables 4 and 5, p. 12: mean growth above 90% debt is 2.2%, not Reinhart and Rogoff's -0.1%; 4.2%, 3.1% and 3.2% in the three lower bands; 20 advanced economies, 1946-2009. Like the paper it criticises, it is about growth by level of debt. It does not estimate when a debt crisis starts, which is what the engine cites it for (public_finance.crisis_margin). Reported to the main session."
  },
  "Howard and Sterner (2017)": {
   "title": "Few and not so far between: a meta-analysis of climate damage estimates",
@@ -373,8 +385,11 @@
  },
  "Hughes (2019)": {
   "title": "International Futures: Building and Using Global Models",
-  "where": "Academic Press",
-  "status": "unchecked"
+  "where": "Academic Press (Elsevier), ISBN 978-0-12-804271-7",
+  "status": "exists",
+  "checked": "2026-12-01",
+  "url": "https://www.elsevier.com/books/international-futures/hughes/978-0-12-804271-7",
+  "note": "The book exists as cited. Its text was not read: that 'calibrated starts are standard in long-run models' is not checked."
  },
  "Jakobsen et al. (2020)": {
   "title": "Wealth taxation and wealth accumulation: theory and evidence from Denmark",
@@ -404,8 +419,11 @@
  },
  "Kangas et al. (2019)": {
   "title": "The basic income experiment 2017-2018 in Finland: preliminary results",
-  "where": "Ministry of Social Affairs and Health, Finland",
-  "status": "unchecked"
+  "where": "Reports and Memorandums of the Ministry of Social Affairs and Health 2019:9, 31 pages, ISBN 978-952-00-4035-2",
+  "status": "exists",
+  "checked": "2026-12-01",
+  "url": "https://stm.fi/en/-/perustulokokeilun-alustavat-tulokset-hyvinvointi-koettiin-paremmaksi-ensimmaisena-vuonna-ei-tyollisyysvaikutuksia",
+  "note": "The report exists as cited (permanent address urn.fi/URN:ISBN:978-952-00-4035-2); its text could not be opened. The link here is the ministry's release about it. Read instead: the ministry's two press releases. 8 February 2019 (this report): 55% of recipients against 46% of the control group in good health, 17% against 25% under high stress, no life-satisfaction figure, 'not yet possible to draw any firm conclusions'; 2,000 unemployed people, 560 euros a month; the survey was answered by 31% of recipients and 20% of the control group. 6 May 2020 (the final evaluation): recipients 'more satisfied with their lives', no figure on the page. The engine's number (0.02 ladder points per % of GDP, policy basic_income effect 2) is the project's own conversion and is not in either release."
  },
  "Krueger and Lindahl (2001)": {
   "title": "Education for growth: why and for whom?",
@@ -495,8 +513,11 @@
  },
  "Moreno-Serra and Smith (2015)": {
   "title": "Broader health coverage is good for the nation's health: evidence from country level panel data",
-  "where": "Journal of the Royal Statistical Society A 178(1)",
-  "status": "unchecked"
+  "where": "Journal of the Royal Statistical Society A 178(1), 101-124",
+  "status": "claim checked",
+  "checked": "2026-12-01",
+  "url": "https://doi.org/10.1111/rssa.12048",
+  "note": "Abstract: more publicly funded health spending 'results in lower child and adult mortality', with the effect on child mortality larger in poorer countries. Supports 'lowers mortality, more in poorer countries'. The part 'and where governance is better' is in neither this abstract nor Bokhari's."
  },
  "Mungiu-Pippidi (2015)": {
   "title": "The Quest for Good Governance: How Societies Develop Control of Corruption",
@@ -518,8 +539,11 @@
  },
  "Oeppen and Vaupel (2002)": {
   "title": "Broken limits to life expectancy",
-  "where": "Science 296(5570)",
-  "status": "unchecked"
+  "where": "Science 296(5570), 1029-1031",
+  "status": "claim checked",
+  "checked": "2026-12-01",
+  "url": "https://doi.org/10.1126/science.1069675",
+  "note": "Read in the text, p. 1029: female life expectancy in the record-holding country 'has risen for 160 years at a steady pace of almost 3 months per year'. Supports 'record life expectancy rising steadily'."
  },
  "Ohlendorf et al. (2021)": {
   "title": "Distributional impacts of carbon pricing: a meta-analysis",
@@ -536,8 +560,11 @@
  },
  "Olshansky et al. (2024)": {
   "title": "Implausibility of radical life extension in humans in the twenty-first century",
-  "where": "Nature Aging 4",
-  "status": "unchecked"
+  "where": "Nature Aging 4(11), 1635-1642",
+  "status": "claim checked",
+  "checked": "2026-12-01",
+  "url": "https://doi.org/10.1038/s43587-024-00702-3",
+  "note": "Read in the text (Results, on Figure 1): in every population studied but Hong Kong and South Korea the yearly rise in life expectancy has slowed to below 0.2 years; the eight longest-lived countries and Hong Kong gained 6.5 years on average from 1990 to 2019. Supports 'gains are slowing'. The paper gives no figure for gains above 85 as a share of earlier gains: the engine's 0.2 to 1.0 (demography.frontier_gain_share) is the project's own."
  },
  "Osili and Long (2008)": {
   "title": "Does female schooling reduce fertility? Evidence from Nigeria",
@@ -574,18 +601,27 @@
  },
  "Reinhart and Rogoff (2009)": {
   "title": "This Time Is Different: Eight Centuries of Financial Folly",
-  "where": "Princeton University Press",
-  "status": "unchecked"
+  "where": "Princeton University Press, 496 pages, ISBN 978-0-691-14216-6",
+  "status": "exists",
+  "checked": "2026-12-01",
+  "url": "https://econpapers.repec.org/RePEc:pup:pbooks:8973",
+  "note": "The book exists as cited. Its text was not read; no figure in the engine has been traced to a page of it."
  },
  "Reinhart and Rogoff (2010)": {
   "title": "Growth in a time of debt",
-  "where": "American Economic Review 100(2)",
-  "status": "unchecked"
+  "where": "American Economic Review 100(2), 573-578",
+  "status": "exists",
+  "checked": "2026-12-01",
+  "url": "https://doi.org/10.1257/aer.100.2.573",
+  "note": "Read: p. 573. The paper is about growth at different levels of public debt (median growth about one point lower above 90% of GDP), not about when a debt crisis starts. The engine cites it for 'where crises start is disputed' (public_finance.crisis_margin: the rise in debt at which a crisis becomes likely). It does not study that. Reported to the main session."
  },
  "Reinikka and Svensson (2004)": {
   "title": "Local capture: evidence from a central government transfer program in Uganda",
-  "where": "Quarterly Journal of Economics 119(2)",
-  "status": "unchecked"
+  "where": "Quarterly Journal of Economics 119(2), 679-705",
+  "status": "claim checked",
+  "checked": "2026-12-01",
+  "url": "https://doi.org/10.1162/0033553041382120",
+  "note": "Abstract: in 1991-1995 Ugandan schools received on average 13% of the grants meant for them. Supports 'most of the money' at the high end of leakage."
  },
  "Romer and Romer (2010)": {
   "title": "The macroeconomic effects of tax changes: estimates based on a new measure of fiscal shocks",
