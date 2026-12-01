@@ -44,17 +44,31 @@ Prices before tax, read on 1 December 2026 from three trackers of Hetzner's list
 | Server, a month, before tax | €6 to €36 | €6 to €36 |
 | Server, per match | €0.46 to €2.77 | €0.12 to €0.72 |
 | Server, per player | €0.06 to €0.36 | €0.06 to €0.36 |
-| Texts to read: constitutions and their revisions | up to 400 | up to 1,600 |
-| Reading, in hours | about 8 | about 33 |
+| Constitution texts and revisions to publish | up to 400 | up to 1,600 |
+| Reading them by hand, in hours | none (decision 111); it would have been about 8 | none; it would have been about 33 |
 
-The reading is the cost that matters. How the hours were reached:
+Where the hours came from, and why they are gone:
 
 - **[R]** Every constitution text and every revision is published (decision 68), and a player may revise at three conventions (`client/README.md`): up to four texts per seat.
-- **[R]** The public feed shows an AI's hateful words as neutral facts and keeps the wording in the research archive only (decision 84). **[I]** So the AI's statements need no reading before the public feed; the constitutions do.
-- **[I]** Assumed: two minutes for a first text, one minute for a revision, so **five minutes per seat** if a player revises every time. This is a guess. The friends' playtest measures it (`stages.md`, failure 9).
-- **[I]** At four matches a player, 33 hours a month is most of a working week for one person. That is the size at which the owner cannot do it alone and the beta needs either a filter that holds back only what looks wrong, or a second reader.
-- **[R]** OpenAI says its moderation endpoint is free for users of its API (https://help-lb.openai.com/en/articles/4936833-is-the-moderation-endpoint-free-to-use). **[R]** An answer on its forum says free use is meant for checking what goes into and out of its own models (https://community.openai.com/t/can-the-moderation-api-be-used-or-non-openai-related-content/566304/2). **[U]** Whether we may run players' constitutions through it; read its terms before building on it. **[U]** Which open filter would do instead.
-- **[U]** The privacy check itself (decision 68): what the law asks of a site that publishes users' texts with an account name, and what it costs to have that read by someone qualified. Not priced; it comes before the beta.
+- **[I]** At an assumed two minutes for a first text and one for a revision, a person reading all of them would spend five minutes per seat: most of a working week a month at 100 players with four matches each.
+- **[R]** The owner decided on 1 December that nobody reads constitution texts by hand (decision 111). So the cost is no longer hours. It is whatever stands in for the reader, and its mistakes.
+
+### Keeping harmful texts off public pages without a reader
+
+A proposal for the owner (on the open list of the decision log). Three parts, none of which has a person in it.
+
+| Part | What it does | Costs | What is not known |
+| --- | --- | --- | --- |
+| **(a) Limits at the door** | A length cap, plain text only, no links; e-mail addresses and telephone numbers removed by pattern before anything is stored for the public | **[I]** A few lines of code. Nothing a month | **[I]** A pattern does not catch a name with a home town. **[U]** how often players write about real private people at all |
+| **(b) An automatic filter before a text is public** | A program labels each text. A text it stops is kept in the research archive and appears on public pages only as a neutral fact ("this constitution is held back"), the way decision 84 treats an AI's own words. The match goes on; the player may rewrite | **[R]** OpenAI says its moderation endpoint is free for users of its API (https://help-lb.openai.com/en/articles/4936833-is-the-moderation-endpoint-free-to-use). **[R]** An answer on its forum says free use is meant for checking what goes into and out of its own models (https://community.openai.com/t/can-the-moderation-api-be-used-or-non-openai-related-content/566304/2). **[I]** If a language model reads instead: up to 1,600 texts a month of perhaps a thousand tokens each. **[U]** the price of that | **[U]** Whether we may use that endpoint for players' texts. **[U]** Which open filter would do on our own server. **[U]** How any filter does on constitutions: the game allows theories that limit freedom (decision 3), and a filter trained on hate speech may stop exactly the authoritarian constitutions the research wants to see played |
+| **(c) A report button that hides at once** | Any signed-in person can report a text. It is hidden straight away, with no one judging, and stays hidden until its author changes it. Hiding changes nothing in the match or the record | **[I]** Code, and a limit on how often one account may report | **[I]** It can be used to hide a rival's text out of spite. That costs the rival little, since nothing but the page changes |
+
+Two things this proposal does not settle:
+
+- **[R]** Decisions 39 and 43 say the platform hosts the world and the engine and nothing else, and never interprets a constitution. **[I]** Part (b) is a program on the platform reading constitution texts, to label them and for nothing else. That is an exception, and only the owner can grant it. Without (b), parts (a) and (c) still stand, and every text is public until somebody reports it.
+- **[U]** Who answers when a person or an authority writes to the project about a text. European rules for services that host other people's texts include duties about such notices; which of them reach a project this small was not read, and it belongs to the privacy check of decision 68. **[I]** A design in which nobody reads every text is workable. One in which nobody can ever be reached is probably not.
+
+**[I] A season's release makes this sharper.** A text in a release on Zenodo keeps its identifier for good (decision 98). So texts enter a release only after they have stood on a public page, open to reports, for a set time.
 
 ### When the project itself runs models
 
@@ -105,7 +119,7 @@ Decision 108 puts grants after the first data release. These were read to learn 
 
 - **[I] No call open today fits the project as it stands.** That agrees with decision 108: grants come after there is something to show.
 - **[I] Three things would make it fundable, and each is the owner's to decide:** an open licence for the code (decision 19 is "private for now"); a legal body, or a university or non-profit as partner; and a first data release as proof.
-- **[I] The beta does not need a grant.** At €7 to €44 a month the server is not the problem; the reading hours are, and no call above pays for running costs.
+- **[I] The beta does not need a grant.** At €7 to €44 a month the server is not the problem, and no call above pays for running costs. What the beta needs is the filter of part 1, which is work, not money.
 - **[U] Computing credits from model makers** for the laboratory runs: no programme page was read today.
 
 ## Who or what shows this is right
@@ -113,7 +127,7 @@ Decision 108 puts grants after the first data release. These were read to learn 
 | Part | Shown by |
 | --- | --- |
 | The server | The first invoice, against the table (pass line 3) |
-| The reading hours | Minutes per seat, timed in the friends' playtest |
+| The filter | In the friends' playtest: every text it stops, shown to its author, who says whether it was right; and every text it passed, read once by the research session for the sample only |
 | The IMF | The IMF's own answer, in writing |
 | V-Dem and the share-alike reach | Someone qualified, before the first release; V-Dem's own FAQ at https://www.v-dem.net/about/faq as a first reading |
 | The funding calls | Each funder's eligibility page on the day, and its answer if the owner ever asks it a question. The launch session asks nobody (decision 110) |
