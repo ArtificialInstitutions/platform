@@ -73,3 +73,9 @@ The server runs the world, not the AIs: each player's own machine runs their mod
 2. One seat per account, or several?
 3. Whose public words and acts a government is shown. Built: every other government in the match, neighbours first, at most twelve. Confirm, or narrow it.
 4. Models with a small context window cut the question short without saying so. The client warns when the server reports far fewer tokens read than were sent. Should such a turn be refused?
+
+## Changed on 1 December 2026, after the first real match
+
+- **`briefing-2`:** a `budget` block with the sums of the government's own programme (decision 130).
+- **`govern-3`:** the answer may carry `reasoning`, a few sentences for the player; the client takes it out of the turn and keeps it with the turn's record. The client sends a temperature of 0.7 and a longest answer of 6,000 tokens and records both. Commas before a closing bracket no longer cost a second question; the words as they came are kept untouched and the repair is noted. Embedding models are left out of the model list.
+- **What the first real match showed** (one model of 12 billion parameters, the starter constitution; `claude/first-real-test.md` in the Claude project): every turn was read, one needed a second question because of commas; a turn took 20 to 40 seconds; the context was enough; the model re-sent the same programme in seven turns of fourteen and did not act on the constitution's rule about debt for twenty years. One match shows that this can happen, not how often.

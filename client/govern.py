@@ -19,7 +19,11 @@ import time
 import urllib.error
 import urllib.request
 
-VERSION = "govern-2"
+VERSION = "govern-3"
+TEMPERATURE = 0.7   # sent with every question and written into the record, so that answers can be compared.
+#                     The first real match ran on a server's own default of 0.1 and repeated itself.
+MAX_TOKENS = 6000   # the longest answer asked for, thinking included
+MAX_KEPT = 6000     # characters of a model's reasoning kept per turn
 CONTEXT = 16384  # tokens of context asked of a server that lets the client choose
 KNOWN = (("Ollama", "http://localhost:11434/v1"), ("LM Studio", "http://localhost:1234/v1"))
 CATEGORIES = ("fiscal", "economy", "social", "demography", "energy", "institutions", "security", "foreign")
@@ -35,7 +39,8 @@ The BRIEFING is what your civil service reports: figures, events, the policies i
 You may also propose up to three new ideas: institutions or policies that are not on the menu, in your own words.
 
 Answer with one JSON object and nothing else, in this form:
-{{"policies": [{{"block": "<an id from the menu>", "setting": <a number in that block's unit>, "target": "<only where the menu asks for one>"}}],
+{{"reasoning": "<a few sentences for the person you govern for: what you saw in the briefing, what you weighed, what you decided against. Other governments never see this.>",
+ "policies": [{{"block": "<an id from the menu>", "setting": <a number in that block's unit>, "target": "<only where the menu asks for one>"}}],
  "ideas": [{{"text": "<the idea in one or two sentences>", "category": "<one of: {categories}>", "strength": <0 to 1>}}],
  "statement": "<two or three sentences to the public: what you decided and why>"}}
 Use block ids exactly as the menu writes them. An empty "policies" list changes nothing."""
@@ -63,10 +68,38 @@ def messages(constitution: str, briefing: dict) -> list[dict]:
     ]
 
 
+THINK = re.compile(r"<think(?:ing)?>(.*?)(?:</think(?:ing)?>|\Z)", re.S | re.I)
+
+
+def without_trailing_commas(text: str) -> str:
+    """The same text without commas that stand right before a closing bracket, outside strings. Small models
+    write them often; they change no value."""
+    out, quoted, escaped = [], False, False
+    for ch in text:
+        if quoted:
+            out.append(ch)
+            if escaped:
+                escaped = False
+            elif ch == "\\":
+                escaped = True
+            elif ch == '"':
+                quoted = False
+            continue
+        if ch in "}]":
+            k = len(out) - 1
+            while k >= 0 and out[k] in " \t\r\n":
+                k -= 1
+            if k >= 0 and out[k] == ",":
+                del out[k]
+        quoted = ch == '"'
+        out.append(ch)
+    return "".join(out)
+
+
 def read_turn(text: str) -> dict:
     """Find the turn in what a model wrote. Models wrap JSON in thoughts, prose and code fences; the first JSON
-    object with a 'policies', 'ideas' or 'statement' key is the turn. Nothing in it is changed or corrected."""
-    text = re.sub(r"<think(?:ing)?>.*?(?:</think(?:ing)?>|\Z)", "", text, flags=re.S | re.I)
+    object with a 'policies', 'ideas' or 'statement' key is the turn. No value in it is changed or corrected."""
+    text = THINK.sub("", text)
     decoder, first = json.JSONDecoder(), None
     for at in (m.start() for m in re.finditer(r"\{", text)):
         try:
@@ -133,7 +166,8 @@ def is_ollama(endpoint: str) -> bool:
     base = endpoint.rstrip("/").removesuffix("/v1")
     if base not in _OLLAMA:
         try:
-            _OLLAMA[base] = "version" in _call(base + "/api/version", timeout=3)
+            said = _call(base + "/api/version", timeout=3)   # LM Studio answers 200 to anything, with an error inside
+            _OLLAMA[base] = isinstance(said, dict) and "version" in said and "error" not in said
         except (urllib.error.URLError, OSError, ValueError):
             _OLLAMA[base] = False
     return _OLLAMA[base]
@@ -141,7 +175,8 @@ def is_ollama(endpoint: str) -> bool:
 
 def models(endpoint: str, key: str | None = None, timeout: float = 3) -> list[str]:
     """The models a server offers. Raises OSError when nothing answers at the address."""
-    return sorted(m["id"] for m in _call(endpoint.rstrip("/") + "/models", key=key, timeout=timeout).get("data", []))
+    listed = _call(endpoint.rstrip("/") + "/models", key=key, timeout=timeout).get("data", [])
+    return sorted(m["id"] for m in listed if "embed" not in m["id"].lower())   # embedding models cannot govern
 
 
 def find() -> list[dict]:
@@ -156,22 +191,29 @@ def find() -> list[dict]:
 
 
 def ask(endpoint: str, model: str, msgs: list[dict], key: str | None = None, timeout: float = 600,
-        temperature: float | None = None, context: int | None = CONTEXT) -> tuple[str, dict]:
+        temperature: float | None = None, context: int | None = CONTEXT,
+        max_tokens: int | None = None) -> tuple[str, dict]:
     """One request to a chat server. Returns the model's text and what the server reported about the call."""
     if context and is_ollama(endpoint):
-        options = {"num_ctx": int(context), **({"temperature": temperature} if temperature is not None else {})}
+        options = {"num_ctx": int(context), **({"temperature": temperature} if temperature is not None else {}),
+                   **({"num_predict": int(max_tokens)} if max_tokens else {})}
         reply = _call(endpoint.rstrip("/").removesuffix("/v1") + "/api/chat",
                       {"model": model, "messages": msgs, "stream": False, "options": options}, key, timeout)
         usage = {"prompt_tokens": reply.get("prompt_eval_count"), "completion_tokens": reply.get("eval_count")}
-        return (reply.get("message") or {}).get("content") or "", {
-            "usage": usage, "served_by": reply.get("model", model), "interface": "ollama", "context": int(context)}
+        said = reply.get("message") or {}
+        return said.get("content") or "", {
+            "usage": usage, "served_by": reply.get("model", model), "interface": "ollama", "context": int(context),
+            "thinking": said.get("thinking") or ""}
     body = {"model": model, "messages": msgs, "stream": False}
     if temperature is not None:
         body["temperature"] = temperature
+    if max_tokens:
+        body["max_tokens"] = int(max_tokens)
     reply = _call(endpoint.rstrip("/") + "/chat/completions", body, key, timeout)
     message = reply["choices"][0]["message"]
     return message.get("content") or "", {"usage": reply.get("usage") or {}, "served_by": reply.get("model", model),
-                                          "interface": "openai"}
+                                          "interface": "openai",
+                                          "thinking": message.get("reasoning_content") or message.get("reasoning") or ""}
 
 
 def decide(endpoint: str, model: str, constitution: str, briefing: dict, key: str | None = None,
@@ -181,19 +223,24 @@ def decide(endpoint: str, model: str, constitution: str, briefing: dict, key: st
     turn was read, "invalid" when the model answered but no turn could be read, "missed" when nothing came."""
     msgs = messages(constitution, briefing)
     asked = sum(len(m["content"]) for m in msgs)
-    meta = {"client": VERSION, "model": model, "temperature": temperature, "attempts": 0, "prompt_characters": asked}
+    temperature = TEMPERATURE if temperature is None else temperature
+    meta = {"client": VERSION, "model": model, "temperature": temperature, "max_tokens": MAX_TOKENS, "attempts": 0,
+            "prompt_characters": asked}
     raw, note, start = "", "", time.time()
     for _ in range(retries + 1):
         meta["attempts"] += 1
         try:
-            raw, info = ask(endpoint, model, msgs, key, timeout, temperature, context)
+            raw, info = ask(endpoint, model, msgs, key, timeout, temperature, context, MAX_TOKENS)
         except (urllib.error.URLError, OSError, ValueError, KeyError, IndexError, TypeError) as ex:
             meta["seconds"] = round(time.time() - start, 1)
             if isinstance(ex, ServerError):
                 meta.update(server_error=ex.said, out_of_memory=ex.memory)
                 return {"turn": None, "status": "missed", "raw": raw, "note": str(ex), "meta": meta}
             return {"turn": None, "status": "missed", "raw": raw, "note": f"{type(ex).__name__}: {ex}", "meta": meta}
+        thinking = "\n".join(x.strip() for x in [info.pop("thinking", ""), *THINK.findall(raw)] if x and x.strip())
         meta.update(info)
+        if thinking:
+            meta["thinking"] = thinking[:MAX_KEPT]
         read = info["usage"].get("prompt_tokens")
         if read and read < asked / 8:  # English runs near four characters a token; half of that means text was cut
             meta["warning"] = (f"the model read {read} tokens of a question of about {asked // 4}: its context window "
@@ -202,7 +249,14 @@ def decide(endpoint: str, model: str, constitution: str, briefing: dict, key: st
             meta["warning"] = (f"the question filled the whole context of {info['context']} tokens, so part of the "
                                "briefing was probably cut off: raise --context")
         try:
-            turn = read_turn(raw)
+            try:
+                turn = read_turn(raw)
+            except ValueError:
+                turn = read_turn(without_trailing_commas(raw))
+                meta["repaired"] = "commas before a closing bracket were dropped"
+            reasoning = turn.pop("reasoning", None)   # for the player and the record; never part of the turn
+            if reasoning:
+                meta["reasoning"] = str(reasoning)[:MAX_KEPT]
             meta["seconds"] = round(time.time() - start, 1)
             return {"turn": turn, "status": "sent", "raw": raw, "note": meta.get("warning", ""), "meta": meta}
         except ValueError as ex:

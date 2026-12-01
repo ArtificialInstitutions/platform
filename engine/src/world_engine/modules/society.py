@@ -80,9 +80,13 @@ class PublicFinance(Module):
                    "Rise in debt above the 2025 level, in a rich country, at which a crisis becomes as likely as not "
                    "within a decade. Where crises start is disputed (Reinhart and Rogoff 2010; Herndon, Ash and "
                    "Pollin 2014).", "Debt rise that makes a crisis likely", grade=Grade.CONTESTED),
-            design("public_finance.crisis_cost", "share of income", 0.03, 0.06, 0.1,
-                   "Debt crises cost several per cent of output (Reinhart and Rogoff 2009; Furceri and Zdzienicka "
-                   "2012).", "Income lost in each of the crisis years", grade=Grade.MODERATE),
+            design("public_finance.crisis_cost", "share of income", 0.013, 0.035, 0.06,
+                   "Three crisis years at the central value lose about 10% of income, the loss found eight years "
+                   "after a debt crisis by Furceri and Zdzienicka (2012); the range runs from about 4% to the 18% "
+                   "the engine used before. Studies disagree on the size and on whether income recovers "
+                   "(Reinhart and Rogoff 2009); here it does not. Checked by the research session, "
+                   "docs/research/sensitivity-2026-12.md, item 1.",
+                   "Income lost in each of the crisis years", grade=Grade.CONTESTED),
             design("public_finance.war_spending", "% of GDP per war", 1.0, 3.0, 8.0,
                    "Military spending rises sharply in wars between states (SIPRI, general knowledge). Design range.",
                    "Extra spending for each war with another country"),
@@ -178,8 +182,11 @@ class Wellbeing(Module):
 
     Satisfaction follows income, health, civil liberties and corruption, estimated
     across countries in science/estimate/wellbeing.py, plus each country's 2025 gap
-    to that equation. The corruption coefficient comes out positive once the
-    other terms are held fixed; it is graded contested and its range spans zero.
+    to that equation. The equation is a cross-section: it describes differences between
+    countries at one moment. Its corruption coefficient comes out positive once the other
+    terms are held fixed, so that fighting corruption would lower satisfaction; the World
+    Happiness Report's own table has the opposite sign. The term is therefore held at zero
+    or below (docs/research/sensitivity-2026-12.md, item 2).
     """
     name = "wellbeing"
     slot = Slot.PUBLIC_OPINION
@@ -199,7 +206,7 @@ class Wellbeing(Module):
                  + p["wellbeing.satisfaction_log_income"] * (np.log(st["gdp_pc"]) - 9.5)
                  + p["wellbeing.satisfaction_life_expectancy"] * (st["life_expectancy"] - 72.0)
                  + p["wellbeing.satisfaction_civil_liberties"] * st["civil_liberties"]
-                 + p["wellbeing.satisfaction_corruption"] * st["political_corruption"])
+                 + min(p["wellbeing.satisfaction_corruption"], 0.0) * st["political_corruption"])
         at_war = (st["civil_war"] > 0) | (st["interstate_wars"] > 0)
         resid = st["satisfaction_residual"]
         if np.isnan(resid).any():

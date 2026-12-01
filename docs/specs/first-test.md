@@ -55,7 +55,7 @@ So in a match alone, about one time in four, the world's half of the rule is dec
 - (b) The world's gain counts only the governed countries and their neighbours.
 - (c) The rule stays as it is.
 
-Proposed: (a). Nothing in the engine is changed until the owner decides; the watch page shows the verdict as the rule gives it.
+Decided: (a), decision 129, built on 1 December with a provisional share of a quarter (`Rules.world_from`).
 
 ## Open questions (owner decides)
 

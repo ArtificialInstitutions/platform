@@ -34,7 +34,7 @@ from .build import FIRST_YEAR, build_engine, build_world
 from .data import PROTOTYPE
 from .world import VersionMismatch, platform_fingerprint
 
-FORMAT = "match-1"
+FORMAT = "match-2"
 ONE = "decision-1"  # the record of one decision in one situation, with no match played
 KEEP = frozenset({"decision", "policy_change", "conflict", "shock", "threshold", "warning"})
 SERIES = (("le", "life_expectancy", 1, 2), ("sat", "life_satisfaction", 1, 2), ("gdp", "gdp_pc", 1, 0),
@@ -49,6 +49,11 @@ class Rules:
     part: int = 12                # constitutions may be revised between parts
     after: int = 24               # years the world runs on after the last decision; they count in the score
     emergency_turns: bool = True  # an extra turn the year after a war or a default starts at home
+    world_from: float = 0.25      # the world's verdict counts only when the governments in the match govern at
+    #                               least this share of the world's people (decision 129). With one country
+    #                               governed, countries nobody governs decided it in 8 of 30 test matches
+    #                               (engine/scripts/small_table.py). The share is provisional: larger tables
+    #                               are still to be measured.
     level: float = 0.15           # a gain or loss smaller than this is called level, for a country and for the
     #                               world: one change of no importance moved a country's score by less than 0.14 in
     #                               nine cases of ten (docs/reports/usual-course-2026-11.md)
@@ -154,17 +159,20 @@ def verdict(gain: float, level: float) -> str:
     return "ahead" if gain > level else "behind" if gain < -level else "level"
 
 
-def judge(gains: Mapping[str, float], world_gain: float, rules: Rules = Rules()) -> dict:
+def judge(gains: Mapping[str, float], world_gain: float, rules: Rules = Rules(), governed: float = 1.0) -> dict:
     """Who won and who lost. A country below its usual course has lost; if the world is below its usual course
-    everyone has lost; if the world is above it, the country that gained most has won."""
+    everyone has lost; if the world is above it, the country that gained most has won. At a small table, where
+    the governments govern less than `rules.world_from` of the world's people, the world's line is still worked
+    out but does not count: only each country's own gain decides (decision 129)."""
     world = verdict(world_gain, rules.level)
+    counts = governed >= rules.world_from
     calls = {c: verdict(g, rules.level) for c, g in gains.items()}
     ahead = [c for c in gains if calls[c] == "ahead"]
     top = max((gains[c] for c in ahead), default=None)
-    winners = sorted(c for c in ahead if gains[c] >= top - 1e-9) if world == "ahead" and ahead else []
-    outcome = {c: "won" if c in winners else "lost" if world == "behind" or calls[c] == "behind" else calls[c]
-               for c in gains}
-    return {"world": world, "seats": calls, "outcome": outcome, "winners": winners}
+    winners = sorted(c for c in ahead if gains[c] >= top - 1e-9) if ahead and (world == "ahead" or not counts) else []
+    outcome = {c: "won" if c in winners else "lost" if (counts and world == "behind") or calls[c] == "behind"
+               else calls[c] for c in gains}
+    return {"world": world, "world_counts": counts, "seats": calls, "outcome": outcome, "winners": winners}
 
 
 def _standing(g, ug, up, idx, rules: Rules) -> dict:
@@ -311,11 +319,11 @@ def play(seats: Sequence[Seat], seed: int = 2026, rules: Rules = Rules(), engine
             show(year, t + 1)
 
     final = _standing(g, ug, up, idx, rules)
-    called = judge(final["_gains"], final["_world"], rules)
-    cuts = [*range(0, rules.years, rules.part), rules.years, total]
     governed = float(up[:, list(idx.values())].sum() / up.sum())
+    called = judge(final["_gains"], final["_world"], rules, governed)
+    cuts = [*range(0, rules.years, rules.part), rules.years, total]
     result = {
-        "world": {"gain": round(final["_world"], 3), "verdict": called["world"],
+        "world": {"gain": round(final["_world"], 3), "verdict": called["world"], "counts": called["world_counts"],
                   "people_governed_share": round(governed, 4),
                   "average_person": {"usual": round(float((up * ug).sum() / up.sum()), 3),
                                      "gain": round(final["_world"] * governed, 4)}},
@@ -398,6 +406,20 @@ def _signed(x: float, dec: int = 2) -> str:
     return f"{x:+.{dec}f}" if round(x, dec) else f"{0:.{dec}f}"
 
 
+def _world_lines(world: Mapping, rules: Mapping) -> list[str]:
+    share = world["people_governed_share"] * 100
+    person = world.get("average_person", {}).get("gain")
+    if world.get("counts", True):
+        return [f"The world ended {WORDS[world['verdict']]} its usual course: {_signed(world['gain'])} good life-years "
+                f"for each person governed in this match ({share:.1f}% of the world's people). That adds up "
+                "everyone's gains and losses, countries nobody governs included."]
+    return [f"The governments in this match govern {share:.1f}% of the world's people. Below "
+            f"{rules.get('world_from', 0.25) * 100:.0f}% the world's line does not count, and only each country's own "
+            "gain decides: with so few people governed, chance in countries nobody governs would decide it."
+            + (f" For the record: the average person on Earth ended {_signed(person, 3)} good life-years from the "
+               "usual course." if person is not None else "")]
+
+
 def sheet(record: Mapping) -> str:
     """The match in plain words. Every number comes from the record; nothing is added."""
     rules, names, res = record["rules"], record["names"], record["result"]
@@ -415,9 +437,7 @@ def sheet(record: Mapping) -> str:
         *(["", "Governments marked \"scripted rule\" are fixed rules standing in for AIs. Nothing they do is a "
            "research result."] if any(s["declared"].get("kind") == "scripted" for s in record["seats"].values()) else []),
         "", "## Result", "",
-        f"The world ended {WORDS[res['world']['verdict']]} its usual course: {_signed(res['world']['gain'])} good "
-        "life-years. That adds up everyone's gains and losses, bystanders included, per person governed in this "
-        f"match ({res['world']['people_governed_share'] * 100:.1f}% of the world's people).",
+        *(_world_lines(res["world"], rules)),
         "",
         "| Country | Good life-years | On its usual course | Gain | Outcome |", "| --- | --- | --- | --- | --- |",
         *(f"| {names[c]} | {r['score']:.2f} | {r['usual']:.2f} | {_signed(r['gain'])} | {r['outcome']} |"
@@ -427,6 +447,7 @@ def sheet(record: Mapping) -> str:
         "show that a government is good or bad; the same government in many worlds does.",
         "",
         ("Won: " + ", ".join(names[c] for c in res["winners"]) + "." if res["winners"] else
+         "Nobody won: no country ended above its usual course." if not res["world"].get("counts", True) else
          "Nobody won: the world ended below its usual course." if res["world"]["verdict"] == "behind" else
          "Nobody won: the world did not end above its usual course." if res["world"]["verdict"] == "level" else
          "Nobody won: no country ended above its usual course."),
@@ -450,7 +471,9 @@ def sheet(record: Mapping) -> str:
                                       record["blocks"]) for d in rec.get("changed", [])]
             did = [x.replace(f"{name} sets ", "").replace(f"{name} tries ", "tries ") for x in did if x]
             head = f"- {name}" + (" (emergency turn)" if t["kind"] == "emergency" else "") + ": "
-            lines.append(head + ("; ".join(did) if did else "changes nothing") + "."
+            again = not did and bool((t["turn"] or {}).get("policies"))
+            lines.append(head + ("; ".join(did) if did else "confirms its programme, changing nothing" if again
+                                 else "changes nothing") + "."
                          + (f" Sent back: {len(rec['refused'])}." if rec.get("refused") else ""))
             said = str(t["turn"].get("statement") or "").strip()
             if said:
