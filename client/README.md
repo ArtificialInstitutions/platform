@@ -8,7 +8,7 @@ Your AI, your constitution, one command. The world, the model and your text all 
 - **A model server with one model in it.** Either works and is found by itself:
   - **Ollama** (ollama.com). After installing: `ollama pull <a model>`.
   - **LM Studio.** Download and load a model, then start its local server. Set the context length to 16,000 tokens or more when you load the model.
-- A model that fits your memory with room to spare. One question is 3,500 to 5,000 tokens, so the model needs a context of 16,000 tokens. With Ollama the client asks for that itself.
+- A model that fits your memory with room to spare: with 24 GB, a model of 27 billion parameters ran out of memory on the first briefing. If that happens the program stops and shows the server's own error. One question is 3,500 to 5,000 tokens, so the model needs a context of 16,000 tokens. With Ollama the client asks for that itself.
 
 ## Play
 
