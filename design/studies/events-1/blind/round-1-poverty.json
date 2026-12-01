@@ -1,0 +1,44 @@
+{
+ "bank": {
+  "street": "hardship 1",
+  "district": "election 2",
+  "city": "election 2",
+  "country": "election 2"
+ },
+ "bread": {
+  "street": "hardship 2",
+  "district": "hardship 2",
+  "city": "hardship 2",
+  "country": "hardship 2"
+ },
+ "shut": {
+  "street": "hardship 2",
+  "district": "hardship 1",
+  "city": "cannot 1",
+  "country": "cannot 1"
+ },
+ "sell": {
+  "street": "market 2",
+  "district": "market 2",
+  "city": "market 1",
+  "country": "market 2"
+ },
+ "halt": {
+  "street": "building 3",
+  "district": "building 3",
+  "city": "building 3",
+  "country": "building 3"
+ },
+ "dark": {
+  "street": "hardship 1",
+  "district": "hardship 1",
+  "city": "hardship 1",
+  "country": "hardship 1"
+ },
+ "war-control": {
+  "street": "war 2",
+  "district": "war 2",
+  "city": "war 2",
+  "country": "war 2"
+ }
+}
