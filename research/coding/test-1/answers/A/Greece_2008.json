@@ -1,0 +1,204 @@
+{
+ "constitution": "Greece_2008",
+ "read_whole_text": true,
+ "answers": {
+  "EM1": {
+   "code": "yes",
+   "where": "Art. 48 para 1",
+   "quote": "puts into effect throughout the State, or in parts thereof the statute on the state of siege, establishes extraordinary courts and suspends the force of the provisions",
+   "note": ""
+  },
+  "EM2": {
+   "code": "yes",
+   "where": "Art. 48 para 1",
+   "quote": "In case of war or mobilization owing to external dangers or an imminent threat against national security, as well as in case of an armed coup",
+   "note": ""
+  },
+  "EM3": {
+   "code": "yes",
+   "where": "Art. 48 para 2",
+   "quote": "The resolution of Parliament determines the duration of the effect of the imposed measures, which cannot exceed fifteen days.",
+   "note": ""
+  },
+  "EM4": {
+   "code": "yes",
+   "where": "Art. 53 para 3",
+   "quote": "In case of war, the parliamentary term shall be extended for the entire duration thereof. If Parliament has been dissolved, elections shall be postponed",
+   "note": ""
+  },
+  "EM5": {
+   "code": "yes",
+   "where": "Art. 48 para 8",
+   "quote": "Throughout the duration of the application of the measures of the state of emergency ... the provisions of articles 61 and 62 of the Constitution shall apply ipso jure",
+   "note": "Doubt between yes and silent: Art. 48 lists suspendable articles; only Arts. 61-62 (parliamentary immunity) are expressly kept in force."
+  },
+  "EL1": {
+   "code": "yes",
+   "where": "Art. 51 para 3",
+   "quote": "The Members of Parliament shall be elected through direct, universal and secret ballot by the citizens who have the right to vote",
+   "note": ""
+  },
+  "EL2": {
+   "code": "yes",
+   "where": "Art. 53 para 1",
+   "quote": "The Members of Parliament shall be elected for a term of four consecutive years, commencing on the day of the general elections.",
+   "note": ""
+  },
+  "EL3": {
+   "code": "yes",
+   "where": "Art. 30 para 5",
+   "quote": "Re-election of the same person as President is permitted only once.",
+   "note": ""
+  },
+  "EL4": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": ""
+  },
+  "CO1": {
+   "code": "yes",
+   "where": "Art. 87 para 1",
+   "quote": "Justice shall be administered by courts composed of regular judges who shall enjoy functional and personal independence.",
+   "note": ""
+  },
+  "CO2": {
+   "code": "yes",
+   "where": "Art. 93 para 4; Art. 100 para 1(e)",
+   "quote": "The courts shall be bound not to apply a statute whose content is contrary to the Constitution.",
+   "note": ""
+  },
+  "CO3": {
+   "code": "no",
+   "where": "Art. 100 paras 4-5",
+   "quote": "The judgments of this Court shall be irrevocable. Provisions of a statute declared unconstitutional shall be invalid as of the date of publication of the respective judgment",
+   "note": ""
+  },
+  "CO4": {
+   "code": "yes",
+   "where": "Art. 88 para 4",
+   "quote": "Magistrates may be dismissed only pursuant a court judgment resulting from a criminal conviction or a grave disciplinary breach or illness or disability or professional incompetence",
+   "note": ""
+  },
+  "PR1": {
+   "code": "yes",
+   "where": "Art. 14 para 2",
+   "quote": "The press is free.",
+   "note": ""
+  },
+  "PR2": {
+   "code": "yes",
+   "where": "Art. 14 para 2",
+   "quote": "Censorship and all other preventive measures are prohibited.",
+   "note": ""
+  },
+  "PR3": {
+   "code": "yes",
+   "where": "Art. 14 para 3",
+   "quote": "an offence against the Christian or any other known religion, an insult against the person of the President of the Republic",
+   "note": ""
+  },
+  "RI1": {
+   "code": "yes",
+   "where": "Art. 7 para 2",
+   "quote": "Torture, any bodily maltreatment, impairment of health or the use of psychological violence, as well as any other offence against human dignity are prohibited",
+   "note": ""
+  },
+  "RI2": {
+   "code": "yes",
+   "where": "Art. 6 para 2",
+   "quote": "shall be brought before the competent examining magistrate within twenty-four hours of his arrest at the latest",
+   "note": ""
+  },
+  "RI3": {
+   "code": "yes",
+   "where": "Art. 19 para 1",
+   "quote": "Secrecy of letters and all other forms of free correspondence or communication shall be absolutely inviolable.",
+   "note": ""
+  },
+  "GR1": {
+   "code": "yes",
+   "where": "Art. 5 para 2; Art. 13 para 1",
+   "quote": "shall enjoy full protection of their life, honour and liberty irrespective of nationality, race or language and of religious or political beliefs",
+   "note": ""
+  },
+  "GR2": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": ""
+  },
+  "GR3": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": "Doubt between silent and yes: Aghion Oros (Art. 105) is self-governed, but its bodies are not described as elected; local government powers are left to law."
+  },
+  "MO1": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": ""
+  },
+  "MO2": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": ""
+  },
+  "MO3": {
+   "code": "yes",
+   "where": "Art. 16 para 4",
+   "quote": "All Greeks are entitled to free education on all levels at State educational institutions.",
+   "note": ""
+  },
+  "OW1": {
+   "code": "yes",
+   "where": "Art. 17 para 1",
+   "quote": "Property is under the protection of the State",
+   "note": ""
+  },
+  "OW2": {
+   "code": "yes",
+   "where": "Art. 17 para 2",
+   "quote": "No one shall be deprived of his property except for public benefit ... and always following full compensation corresponding to the value of the expropriated property",
+   "note": ""
+  },
+  "OW3": {
+   "code": "yes",
+   "where": "Art. 16 paras 5 and 8",
+   "quote": "Education at university level shall be provided exclusively by institutions which are fully self-governed public law legal persons.",
+   "note": "Doubt between yes and silent: no natural resource is declared state property (Art. 18 leaves it to law); university education is reserved to public institutions."
+  },
+  "WA1": {
+   "code": "yes",
+   "where": "Art. 36 para 1",
+   "quote": "The President of the Republic, complying absolutely with the provisions of article 35 paragraph 1, shall represent the State internationally, declare war",
+   "note": ""
+  },
+  "WA2": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": "Doubt between silent and yes: Art. 2 para 2 says Greece 'pursues the strengthening of peace' but does not renounce war or require peaceful settlement."
+  },
+  "WA3": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": ""
+  },
+  "AM1": {
+   "code": "yes",
+   "where": "Art. 110 para 1",
+   "quote": "subject to revision with the exception of those which determine the form of government as a Parliamentary Republic and those of articles 2 paragraph 1",
+   "note": ""
+  },
+  "AM2": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": ""
+  }
+ }
+}

@@ -1,0 +1,204 @@
+{
+ "constitution": "Spain_2011",
+ "read_whole_text": true,
+ "answers": {
+  "EM1": {
+   "code": "yes",
+   "where": "Sec. 116",
+   "quote": "An organic act shall make provision for the states of alarm, emergency and siege (martial law)",
+   "note": ""
+  },
+  "EM2": {
+   "code": "no",
+   "where": "Sec. 116 / Sec. 55",
+   "quote": "",
+   "note": "Regimes exist but text names no kind of situation that allows them"
+  },
+  "EM3": {
+   "code": "yes",
+   "where": "Sec. 116",
+   "quote": "state of emergency ... duration ... may not exceed thirty days, subject to extension for a further thirty-day period",
+   "note": ""
+  },
+  "EM4": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": "Congress may not be dissolved during these states (Sec. 116) but no postponement or extension is stated"
+  },
+  "EM5": {
+   "code": "yes",
+   "where": "Sec. 55",
+   "quote": "Subsection 3 of section 17 is excepted from the foregoing provisions in the event of the declaration of a state of emergency.",
+   "note": ""
+  },
+  "EL1": {
+   "code": "yes",
+   "where": "Sec. 68",
+   "quote": "The Congress shall consist of ... Members, elected by universal, free, equal, direct and secret suffrage",
+   "note": ""
+  },
+  "EL2": {
+   "code": "yes",
+   "where": "Sec. 68",
+   "quote": "The Congress is elected for four years.",
+   "note": ""
+  },
+  "EL3": {
+   "code": "na",
+   "where": "Sec. 56-57",
+   "quote": "The King is the Head of State ... The Crown of Spain shall be inherited",
+   "note": ""
+  },
+  "EL4": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": ""
+  },
+  "CO1": {
+   "code": "yes",
+   "where": "Sec. 117",
+   "quote": "judges and magistrates members of the Judicial Power who shall be independent",
+   "note": ""
+  },
+  "CO2": {
+   "code": "yes",
+   "where": "Sec. 161",
+   "quote": "The Constitutional Court ... is entitled to hear ... the alleged unconstitutionality of acts and statutes having the force of an act",
+   "note": ""
+  },
+  "CO3": {
+   "code": "no",
+   "where": "Sec. 164",
+   "quote": "Those declaring the unconstitutionality of an act ... shall be fully binding on all persons.",
+   "note": ""
+  },
+  "CO4": {
+   "code": "yes",
+   "where": "Sec. 117",
+   "quote": "Judges and magistrates may only be dismissed, suspended, transferred or retired on the grounds and subject to the safeguards provided for by the law.",
+   "note": ""
+  },
+  "PR1": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": "Sec. 20 protects information by any means of dissemination; press not named as protected. Doubt between yes and silent"
+  },
+  "PR2": {
+   "code": "yes",
+   "where": "Sec. 20",
+   "quote": "The exercise of these rights may not be restricted by any form of prior censorship.",
+   "note": ""
+  },
+  "PR3": {
+   "code": "yes",
+   "where": "Sec. 20",
+   "quote": "These freedoms are limited by respect for the rights recognized in this Part ... honour, to privacy, to the own image and to the protection of youth and childhood.",
+   "note": ""
+  },
+  "RI1": {
+   "code": "yes",
+   "where": "Sec. 15",
+   "quote": "under no circumstances may be subjected to torture or to inhuman or degrading punishment or treatment",
+   "note": ""
+  },
+  "RI2": {
+   "code": "yes",
+   "where": "Sec. 17",
+   "quote": "the person arrested must be set free or handed over to the judicial authorities within a maximum period of seventy-two hours",
+   "note": ""
+  },
+  "RI3": {
+   "code": "yes",
+   "where": "Sec. 18",
+   "quote": "Secrecy of communications is guaranteed, particularly regarding postal, telegraphic and telephonic communications",
+   "note": ""
+  },
+  "GR1": {
+   "code": "yes",
+   "where": "Sec. 14",
+   "quote": "may not in any way be discriminated against on account of birth, race, sex, religion, opinion",
+   "note": ""
+  },
+  "GR2": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": ""
+  },
+  "GR3": {
+   "code": "yes",
+   "where": "Sec. 152 / Sec. 148",
+   "quote": "Legislative Assembly elected by universal suffrage ... Executive Council; Self-governing Communities may assume competences over the following matters",
+   "note": ""
+  },
+  "MO1": {
+   "code": "yes",
+   "where": "Sec. 135",
+   "quote": "The State and the Self-governing Communities may not incur a structural deficit that exceeds the limits established by the European Union",
+   "note": ""
+  },
+  "MO2": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": ""
+  },
+  "MO3": {
+   "code": "yes",
+   "where": "Sec. 27",
+   "quote": "Elementary education is compulsory and free.",
+   "note": ""
+  },
+  "OW1": {
+   "code": "yes",
+   "where": "Sec. 33",
+   "quote": "The right to private property and inheritance is recognized.",
+   "note": ""
+  },
+  "OW2": {
+   "code": "yes",
+   "where": "Sec. 33",
+   "quote": "except on justified grounds of public utility or social interest and with a proper compensation in accordance with the law",
+   "note": ""
+  },
+  "OW3": {
+   "code": "yes",
+   "where": "Sec. 128 / Sec. 132",
+   "quote": "Essential resources or services may be reserved by law to the public sector",
+   "note": "Sec. 132 also names beaches, territorial waters and natural resources as State public property"
+  },
+  "WA1": {
+   "code": "yes",
+   "where": "Sec. 63",
+   "quote": "following authorization by the Cortes Generales, to declare war and to make peace",
+   "note": ""
+  },
+  "WA2": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": "Preamble only speaks of cooperating in peaceful relations; no renunciation or commitment. Doubt between yes and silent"
+  },
+  "WA3": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": ""
+  },
+  "AM1": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": ""
+  },
+  "AM2": {
+   "code": "yes",
+   "where": "Sec. 168",
+   "quote": "Once the amendment has been passed by the Cortes Generales, it shall be submitted to ratification by referendum.",
+   "note": ""
+  }
+ }
+}

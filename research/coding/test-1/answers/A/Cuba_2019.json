@@ -1,0 +1,204 @@
+{
+ "constitution": "Cuba_2019",
+ "read_whole_text": true,
+ "answers": {
+  "EM1": {
+   "code": "yes",
+   "where": "Art. 222; Art. 224",
+   "quote": "extraordinary situations—the State of War, War, General Mobilization, or the State of Emergency—may be temporarily decreed throughout the entire country.",
+   "note": ""
+  },
+  "EM2": {
+   "code": "yes",
+   "where": "Art. 222; Art. 223",
+   "quote": "in the case of foreign military aggression, the imminent threat of such aggression, or other circumstances that affect the nation's security and defense",
+   "note": ""
+  },
+  "EM3": {
+   "code": "no",
+   "where": "Art. 222; Art. 128",
+   "quote": "The law regulates the form in which situations of exception are declared, their effects, and their termination.",
+   "note": "Only notice to the Assembly 'as soon as possible'; no stated time or maximum duration."
+  },
+  "EM4": {
+   "code": "yes",
+   "where": "Art. 105",
+   "quote": "This period may only be extended by the Assembly itself ... in cases of exceptional circumstances that impede the normal process of elections",
+   "note": "Doubt between yes and silent: 'exceptional circumstances' rather than emergency or war by name."
+  },
+  "EM5": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": ""
+  },
+  "EL1": {
+   "code": "yes",
+   "where": "Art. 104",
+   "quote": "composed of representatives elected through a free, equal, direct, and secret vote of the electors",
+   "note": ""
+  },
+  "EL2": {
+   "code": "yes",
+   "where": "Art. 105",
+   "quote": "The National Assembly of People's Power is selected for a period of five years.",
+   "note": ""
+  },
+  "EL3": {
+   "code": "yes",
+   "where": "Art. 126",
+   "quote": "The President of the Republic may exercise the role for two consecutive periods, after which a person may not run for office again.",
+   "note": ""
+  },
+  "EL4": {
+   "code": "yes",
+   "where": "Art. 212; Art. 211",
+   "quote": "The National Electoral Council has functional independence with respect to any other organ",
+   "note": ""
+  },
+  "CO1": {
+   "code": "yes",
+   "where": "Art. 150",
+   "quote": "The magistrates and judges, in their function of imparting justice, are independent and do not owe obedience except to the law.",
+   "note": ""
+  },
+  "CO2": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": "Constitutional review is given to the National Assembly (Art. 108), not to any court."
+  },
+  "CO3": {
+   "code": "na",
+   "where": "",
+   "quote": "",
+   "note": ""
+  },
+  "CO4": {
+   "code": "yes",
+   "where": "Art. 150; Art. 155",
+   "quote": "they are irremovable from their position as long as there are no concurrent legal actions for the cessation of their duties or removal",
+   "note": "Doubt between yes and silent: causes and procedures for removal are left to law (Art. 147)."
+  },
+  "PR1": {
+   "code": "yes",
+   "where": "Art. 55",
+   "quote": "People's freedom of press is recognized. This right is exercised according to the law and for the good of society.",
+   "note": ""
+  },
+  "PR2": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": ""
+  },
+  "PR3": {
+   "code": "yes",
+   "where": "Art. 45",
+   "quote": "The exercise of these rights of the people are only limited by the rights of others, collective security, general well-being, respect for public order",
+   "note": "General limitation clause covering all rights, including expression and press."
+  },
+  "RI1": {
+   "code": "yes",
+   "where": "Art. 51",
+   "quote": "People may not be subject to forced disappearance, torture, or cruel, inhumane, or degrading treatment or punishment.",
+   "note": ""
+  },
+  "RI2": {
+   "code": "yes",
+   "where": "Art. 96",
+   "quote": "Anyone illegally deprived of liberty ... has the right to submit a writ of Habeas Corpus to a competent court",
+   "note": ""
+  },
+  "RI3": {
+   "code": "yes",
+   "where": "Art. 50",
+   "quote": "Correspondence and other forms of communication between persons are inviolable.",
+   "note": ""
+  },
+  "GR1": {
+   "code": "yes",
+   "where": "Art. 42",
+   "quote": "without any discrimination for reasons of sex, gender, sexual orientation, gender identity, age, ethnic origin, skin color, religious belief",
+   "note": ""
+  },
+  "GR2": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": ""
+  },
+  "GR3": {
+   "code": "yes",
+   "where": "Art. 175; Art. 184; Art. 168-169",
+   "quote": "The Governor is elected by delegates of the Municipal Assemblies of People's Power, upon the proposal of the President of the Republic",
+   "note": "Doubt between yes and silent: provinces have indirectly elected governors and constitutionally listed duties, but represent the State."
+  },
+  "MO1": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": ""
+  },
+  "MO2": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": ""
+  },
+  "MO3": {
+   "code": "yes",
+   "where": "Art. 73",
+   "quote": "guarantees free, accessible, and quality education services to its citizens ... from preschool until the postgraduate level",
+   "note": ""
+  },
+  "OW1": {
+   "code": "yes",
+   "where": "Art. 22; Art. 58",
+   "quote": "Private ownership: that which is exercised over specific means of production by natural or legal persons, Cubans or foreigners; with a complementary role",
+   "note": ""
+  },
+  "OW2": {
+   "code": "yes",
+   "where": "Art. 58",
+   "quote": "The expropriation of goods is solely authorized for the purpose of attending to reasons of public utility or social interest with the required indemnity.",
+   "note": ""
+  },
+  "OW3": {
+   "code": "yes",
+   "where": "Art. 23",
+   "quote": "The following are socialist property of the people: ... the subterranean areas, mineral deposits, the mines, the forests, the waters, the beaches",
+   "note": ""
+  },
+  "WA1": {
+   "code": "yes",
+   "where": "Art. 108",
+   "quote": "To declare the State of War or to declare War in the case of military aggression and to approve peace treaties;",
+   "note": ""
+  },
+  "WA2": {
+   "code": "yes",
+   "where": "Art. 16",
+   "quote": "Classifies wars of aggression or conquest as an international crime",
+   "note": ""
+  },
+  "WA3": {
+   "code": "yes",
+   "where": "Art. 16",
+   "quote": "rejects the existence, proliferation, or use of nuclear weapons, weapons of mass destruction or those with similar effects",
+   "note": "Doubt between yes and silent: a foreign-policy rejection rather than an explicit prohibition."
+  },
+  "AM1": {
+   "code": "yes",
+   "where": "Art. 229",
+   "quote": "In no case will the pronouncements be reformed regarding the irrevocability of the socialism system established in Article 4",
+   "note": ""
+  },
+  "AM2": {
+   "code": "yes",
+   "where": "Art. 228",
+   "quote": "a favorable vote of the majority of the electors within the nation during a referendum held for this purpose will also be required.",
+   "note": ""
+  }
+ }
+}

@@ -1,0 +1,204 @@
+{
+ "constitution": "Spain_2011",
+ "read_whole_text": true,
+ "answers": {
+  "EM1": {
+   "code": "yes",
+   "where": "Section 55; Section 116",
+   "quote": "may be suspended when a state of emergency or siege (martial law) is declared under the terms provided in the Constitution.",
+   "note": ""
+  },
+  "EM2": {
+   "code": "no",
+   "where": "Section 116",
+   "quote": "An organic act shall make provision for the states of alarm, emergency and siege (martial law) and the powers and restrictions attached to each of them.",
+   "note": "Doubt between no and yes: Section 116 names no triggering situations; Section 30 mentions catastrophe only for citizens' duties."
+  },
+  "EM3": {
+   "code": "yes",
+   "where": "Section 116",
+   "quote": "its duration, which may not exceed thirty days, subject to extension for a further thirty-day period, with the same requirements.",
+   "note": ""
+  },
+  "EM4": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": "Doubt between silent and no: Section 116 bars dissolving Congress during these states but says nothing on postponing elections or extending terms."
+  },
+  "EM5": {
+   "code": "yes",
+   "where": "Section 55",
+   "quote": "Subsection 3 of section 17 is excepted from the foregoing provisions in the event of the declaration of a state of emergency.",
+   "note": "Section 55 lists only the suspendable rights; the exception for section 17(3) names a right not suspendable in a state of emergency."
+  },
+  "EL1": {
+   "code": "yes",
+   "where": "Section 68",
+   "quote": "The Congress shall consist of a minimum of three hundred and a maximum of four hundred Members, elected by universal, free, equal, direct and secret suffrage",
+   "note": ""
+  },
+  "EL2": {
+   "code": "yes",
+   "where": "Section 68",
+   "quote": "The Congress is elected for four years.",
+   "note": ""
+  },
+  "EL3": {
+   "code": "na",
+   "where": "Section 57",
+   "quote": "The Crown of Spain shall be inherited by the successors of H. M. Juan Carlos I de Borbón",
+   "note": ""
+  },
+  "EL4": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": "Section 70 mentions Electoral Commissions but does not describe them as independent or impartial."
+  },
+  "CO1": {
+   "code": "yes",
+   "where": "Section 117",
+   "quote": "judges and magistrates members of the Judicial Power who shall be independent, shall have fixity of tenure",
+   "note": ""
+  },
+  "CO2": {
+   "code": "yes",
+   "where": "Section 161",
+   "quote": "against the alleged unconstitutionality of acts and statutes having the force of an act. A declaration of unconstitutionality of a legal provision",
+   "note": ""
+  },
+  "CO3": {
+   "code": "no",
+   "where": "Section 164",
+   "quote": "no appeal may be brought against them. Those declaring the unconstitutionality of an act ... shall be fully binding on all persons.",
+   "note": ""
+  },
+  "CO4": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": "Doubt between silent and yes: Section 117 grants fixity of tenure but leaves grounds and safeguards for removal to the law."
+  },
+  "PR1": {
+   "code": "yes",
+   "where": "Section 20",
+   "quote": "The seizure of publications, recordings and other means of information may only be carried out by means of a court order.",
+   "note": "Doubt between yes and silent: no 'freedom of the press' wording, but specific protection of publications and information media."
+  },
+  "PR2": {
+   "code": "yes",
+   "where": "Section 20",
+   "quote": "The exercise of these rights may not be restricted by any form of prior censorship.",
+   "note": ""
+  },
+  "PR3": {
+   "code": "yes",
+   "where": "Section 20",
+   "quote": "These freedoms are limited by respect for the rights recognized in this Part ... especially by the right to honour, to privacy",
+   "note": ""
+  },
+  "RI1": {
+   "code": "yes",
+   "where": "Section 15",
+   "quote": "under no circumstances may be subjected to torture or to inhuman or degrading punishment or treatment.",
+   "note": ""
+  },
+  "RI2": {
+   "code": "yes",
+   "where": "Section 17",
+   "quote": "the person arrested must be set free or handed over to the judicial authorities within a maximum period of seventy-two hours.",
+   "note": ""
+  },
+  "RI3": {
+   "code": "yes",
+   "where": "Section 18",
+   "quote": "Secrecy of communications is guaranteed, particularly regarding postal, telegraphic and telephonic communications, except in the event of a court order.",
+   "note": ""
+  },
+  "GR1": {
+   "code": "yes",
+   "where": "Section 14",
+   "quote": "may not in any way be discriminated against on account of birth, race, sex, religion, opinion",
+   "note": ""
+  },
+  "GR2": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": ""
+  },
+  "GR3": {
+   "code": "yes",
+   "where": "Sections 148, 152",
+   "quote": "a Legislative Assembly elected by universal suffrage under a system of proportional representation",
+   "note": "Section 148 lists the competences Self-governing Communities may assume."
+  },
+  "MO1": {
+   "code": "yes",
+   "where": "Section 135",
+   "quote": "may not incur a structural deficit that exceeds the limits established by the European Union ... Local authorities must submit a balanced budget.",
+   "note": ""
+  },
+  "MO2": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": ""
+  },
+  "MO3": {
+   "code": "yes",
+   "where": "Section 27",
+   "quote": "Elementary education is compulsory and free.",
+   "note": ""
+  },
+  "OW1": {
+   "code": "yes",
+   "where": "Section 33",
+   "quote": "The right to private property and inheritance is recognized.",
+   "note": ""
+  },
+  "OW2": {
+   "code": "yes",
+   "where": "Section 33",
+   "quote": "No one may be deprived of his or her property and rights, except on justified grounds ... and with a proper compensation",
+   "note": ""
+  },
+  "OW3": {
+   "code": "yes",
+   "where": "Section 132",
+   "quote": "shall, in any case, include the foreshore beaches, territorial waters and the natural resources of the exclusive economic zone and the continental shelf.",
+   "note": ""
+  },
+  "WA1": {
+   "code": "yes",
+   "where": "Section 63",
+   "quote": "It is incumbent upon the King, following authorization by the Cortes Generales, to declare war and to make peace.",
+   "note": ""
+  },
+  "WA2": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": "Doubt between silent and yes: the Preamble only aims at strengthening peaceful relations among peoples."
+  },
+  "WA3": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": ""
+  },
+  "AM1": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": "Section 168 allows total revision; Section 169 limits only timing."
+  },
+  "AM2": {
+   "code": "yes",
+   "where": "Section 168",
+   "quote": "Once the amendment has been passed by the Cortes Generales, it shall be submitted to ratification by referendum.",
+   "note": ""
+  }
+ }
+}

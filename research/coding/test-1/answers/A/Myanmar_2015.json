@@ -1,0 +1,204 @@
+{
+ "constitution": "Myanmar_2015",
+ "read_whole_text": true,
+ "answers": {
+  "EM1": {
+   "code": "yes",
+   "where": "Chapter XI, Sec. 414",
+   "quote": "may, if necessary, restrict or suspend as required, one or more fundamental rights of the citizens residing in the areas where the state of emergency is in operation",
+   "note": ""
+  },
+  "EM2": {
+   "code": "yes",
+   "where": "Chapter XI, Sec. 417",
+   "quote": "due to acts or attempts to take over the sovereignty of the Union by insurgency, violence and wrongful forcible means, the President may ... declare a state of emergency",
+   "note": ""
+  },
+  "EM3": {
+   "code": "yes",
+   "where": "Chapter XI, Sec. 417; Sec. 421",
+   "quote": "the area where the state of emergency in operation is the entire Nation and the specified duration is one year from the day of promulgation",
+   "note": ""
+  },
+  "EM4": {
+   "code": "yes",
+   "where": "Chapter XI, Sec. 424; Sec. 399(e)",
+   "quote": "Notwithstanding that the term of the Pyidaungsu Hluttaw has expired, the President and the Vice-Presidents ... shall remain in their office until the new President ... elected",
+   "note": "Doubt between yes and silent: no explicit postponement clause for the national emergency, but terms continue past expiry and elections follow only after the emergency ends; Sec. 399(e) also lets the Election Commission postpone elections for security reasons."
+  },
+  "EM5": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": "Doubt between silent and no: emergency clauses allow suspending 'one or more fundamental rights' without naming any as non-suspendable, but do not say 'any right'."
+  },
+  "EL1": {
+   "code": "yes",
+   "where": "Sec. 109(a)",
+   "quote": "not more than 330 Pyithu Hluttaw representatives elected prescribing electorate in accord with law on the basis of township as well as population",
+   "note": ""
+  },
+  "EL2": {
+   "code": "yes",
+   "where": "Chapter IV, Sec. 119",
+   "quote": "The term of the Pyithu Hluttaw is five years from the day of its first session.",
+   "note": ""
+  },
+  "EL3": {
+   "code": "yes",
+   "where": "Sec. 61(c)",
+   "quote": "The President and the Vice-Presidents shall not serve more than two terms.",
+   "note": ""
+  },
+  "EL4": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": "Union Election Commission exists (Sec. 398) but is not described as independent, autonomous or impartial."
+  },
+  "CO1": {
+   "code": "yes",
+   "where": "Sec. 19(a)",
+   "quote": "to administer justice independently according to law",
+   "note": ""
+  },
+  "CO2": {
+   "code": "yes",
+   "where": "Sec. 322(b); Sec. 323",
+   "quote": "vetting whether the laws promulgated by the Pyidaungsu Hluttaw, the Region Hluttaw, the State Hluttaw ... are in conformity with the Constitution or not",
+   "note": "Doubt between yes and silent: the Tribunal vets conformity and its resolution 'shall be applied to all cases', but the text does not say 'annul' or 'void'."
+  },
+  "CO3": {
+   "code": "no",
+   "where": "Sec. 324",
+   "quote": "The resolution of the Constitutional Tribunal of the Union shall be final and conclusive.",
+   "note": ""
+  },
+  "CO4": {
+   "code": "yes",
+   "where": "Sec. 302",
+   "quote": "may impeach the Chief Justice of the Union or any Judge of the Supreme Court of the Union for any of the following reasons: high treason; breach ...; misconduct",
+   "note": ""
+  },
+  "PR1": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": "Sec. 354(a) protects the right 'to express and publish freely their convictions and opinions'; press or media not named."
+  },
+  "PR2": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": ""
+  },
+  "PR3": {
+   "code": "yes",
+   "where": "Sec. 354",
+   "quote": "if not contrary to the laws, enacted for Union security, prevalence of law and order, community peace and tranquility or public order and morality",
+   "note": ""
+  },
+  "RI1": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": "Doubt between silent and yes: Sec. 44 says 'No penalty shall be prescribed that violates human dignity', but torture or cruel, inhuman or degrading treatment is not named."
+  },
+  "RI2": {
+   "code": "yes",
+   "where": "Sec. 21(b); Sec. 376; Sec. 378",
+   "quote": "No citizen shall be placed in custody for more than 24 hours without the permission of a Court.",
+   "note": ""
+  },
+  "RI3": {
+   "code": "yes",
+   "where": "Sec. 357",
+   "quote": "The Union shall protect the privacy and security of home, property, correspondence and other communications of citizens under the law",
+   "note": ""
+  },
+  "GR1": {
+   "code": "yes",
+   "where": "Sec. 348",
+   "quote": "The Union shall not discriminate any citizen of the Republic of the Union of Myanmar, based on race, birth, religion, official position, status, culture, sex and wealth.",
+   "note": ""
+  },
+  "GR2": {
+   "code": "yes",
+   "where": "Sec. 161(b), (c)",
+   "quote": "representatives of the Region Hluttaw, each is elected from each national race determined ... as having a population which constitutes 0.1 percent and above",
+   "note": ""
+  },
+  "GR3": {
+   "code": "yes",
+   "where": "Sec. 161; Sec. 188; Schedule Two",
+   "quote": "The Region or State Hluttaw shall have the right to enact laws ... related to matters prescribed in Schedule Two of the Region or State Hluttaw Legislative List.",
+   "note": ""
+  },
+  "MO1": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": ""
+  },
+  "MO2": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": ""
+  },
+  "MO3": {
+   "code": "yes",
+   "where": "Sec. 28(c)",
+   "quote": "implement free, compulsory primary education system",
+   "note": ""
+  },
+  "OW1": {
+   "code": "yes",
+   "where": "Sec. 37(c); Sec. 372",
+   "quote": "The Union guarantees the right to ownership, the use of property and the right to private invention and patent",
+   "note": ""
+  },
+  "OW2": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": ""
+  },
+  "OW3": {
+   "code": "yes",
+   "where": "Sec. 37(a)",
+   "quote": "is the ultimate owner of all lands and all natural resources above and below the ground, above and beneath the water and in the atmosphere",
+   "note": ""
+  },
+  "WA1": {
+   "code": "yes",
+   "where": "Sec. 213(c)",
+   "quote": "may declare war or make peace only with the assent of the Pyidaungsu Hluttaw",
+   "note": ""
+  },
+  "WA2": {
+   "code": "yes",
+   "where": "Sec. 42(a)",
+   "quote": "The Union shall not commence aggression against any nation.",
+   "note": ""
+  },
+  "WA3": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": ""
+  },
+  "AM1": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": ""
+  },
+  "AM2": {
+   "code": "yes",
+   "where": "Sec. 436(a)",
+   "quote": "after which in a nation-wide referendum only with the votes of more than half of those who are eligible to vote",
+   "note": ""
+  }
+ }
+}
