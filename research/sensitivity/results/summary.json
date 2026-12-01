@@ -1,0 +1,181 @@
+{
+ "trajectories": 10,
+ "factors": 164,
+ "library": "science-0.2@b2906dddfd10+blocks-0.1@12271f032ee6",
+ "steps": 1640,
+ "reseed_mean_abs": {
+  "gain": 0.061346362073784355,
+  "level": 0.34971846435767234
+ },
+ "nudge_mean_abs": {
+  "gain": 3.40579854187506e-05,
+  "level": 0.00022804486408887215
+ },
+ "nudge_exact_zero_share": {
+  "gain": 0.35,
+  "level": 0.75
+ },
+ "status": {
+  "gain": {
+   "matters": 63,
+   "not told apart from luck": 62,
+   "no effect in these worlds": 39
+  },
+  "level": {
+   "matters": 35,
+   "not told apart from luck": 11,
+   "no effect in these worlds": 118
+  }
+ },
+ "split_half": {
+  "gain": {
+   "top_ten_in_both_halves": 8,
+   "rank_correlation_among_those_that_matter": 0.9593413978494624
+  },
+  "level": {
+   "top_ten_in_both_halves": 9,
+   "rank_correlation_among_those_that_matter": 0.9675070028011207
+  }
+ },
+ "share_of_mustar_by_grade": {
+  "gain": {
+   "moderate": 0.455,
+   "contested": 0.414,
+   "design choice": 0.127,
+   "contested/moderate": 0.002,
+   "strong": 0.002
+  },
+  "level": {
+   "contested": 0.499,
+   "moderate": 0.402,
+   "design choice": 0.094,
+   "strong": 0.004,
+   "contested/moderate": 0.001
+  }
+ },
+ "ranked": {
+  "gain": [
+   "parameter:public_finance.crisis_cost",
+   "parameter:public_finance.crisis_margin",
+   "group:wellbeing.satisfaction",
+   "parameter:policy.basic_income.2",
+   "parameter:policy.health.0",
+   "parameter:economy.democracy_effect",
+   "parameter:policy.weak_state_penalty",
+   "group:public_finance.reaction",
+   "group:economy.growth",
+   "parameter:policy.elections.0",
+   "parameter:policy.repression.5",
+   "parameter:policy.cash_transfers.4",
+   "parameter:policy.cash_transfers.1",
+   "parameter:policy.health.1",
+   "parameter:policy.labour_rules.2",
+   "parameter:policy.pensions.1",
+   "parameter:policy.research.0",
+   "parameter:policy.military.0",
+   "parameter:policy.military.1",
+   "parameter:policy.public_investment.0",
+   "parameter:policy.migration.2",
+   "parameter:policy.tariffs.0",
+   "parameter:public_finance.risk_premium",
+   "parameter:policy.basic_income.1",
+   "parameter:policy.education.1"
+  ],
+  "level": [
+   "parameter:economy.frontier_growth",
+   "group:wellbeing.satisfaction",
+   "parameter:demography.frontier_gain_share",
+   "parameter:economy.democracy_effect",
+   "group:economy.growth",
+   "parameter:economy.world_shock_tail",
+   "parameter:economy.residual_half_life",
+   "parameter:wellbeing.war_effect",
+   "parameter:public_finance.crisis_margin",
+   "parameter:economy.world_shock_depth",
+   "group:conflict.onset",
+   "group:conflict.end",
+   "parameter:economy.war_cost",
+   "parameter:public_finance.crisis_cost",
+   "group:institutions.polyarchy",
+   "parameter:demography.low_fertility_years",
+   "parameter:climate.damage_quadratic",
+   "parameter:economy.spell_persistence",
+   "parameter:demography.low_fertility_target",
+   "parameter:economy.spell_sd",
+   "parameter:climate.tcre",
+   "group:institutions.civil_liberties",
+   "parameter:economy.income_unit_ratio",
+   "parameter:demography.migration_half_life",
+   "parameter:economy.spell_income_slope"
+  ]
+ },
+ "chosen": [
+  {
+   "factor": "parameter:public_finance.crisis_cost",
+   "from": "gain",
+   "rank": 1
+  },
+  {
+   "factor": "parameter:economy.frontier_growth",
+   "from": "level",
+   "rank": 1
+  },
+  {
+   "factor": "parameter:public_finance.crisis_margin",
+   "from": "gain",
+   "rank": 2
+  },
+  {
+   "factor": "parameter:policy.basic_income.2",
+   "from": "gain",
+   "rank": 4
+  },
+  {
+   "factor": "parameter:demography.frontier_gain_share",
+   "from": "level",
+   "rank": 3
+  },
+  {
+   "factor": "parameter:policy.health.0",
+   "from": "gain",
+   "rank": 5
+  },
+  {
+   "factor": "parameter:economy.democracy_effect",
+   "from": "level",
+   "rank": 4
+  },
+  {
+   "factor": "parameter:policy.weak_state_penalty",
+   "from": "gain",
+   "rank": 7
+  },
+  {
+   "factor": "group:public_finance.reaction",
+   "from": "gain",
+   "rank": 8
+  },
+  {
+   "factor": "parameter:policy.elections.0",
+   "from": "gain",
+   "rank": 10
+  }
+ ],
+ "passed_over_no_study": [
+  {
+   "factor": "group:wellbeing.satisfaction",
+   "from": "level",
+   "rank": 2
+  },
+  {
+   "factor": "group:economy.growth",
+   "from": "level",
+   "rank": 5
+  },
+  {
+   "factor": "parameter:economy.world_shock_tail",
+   "from": "level",
+   "rank": 6
+  }
+ ]
+}

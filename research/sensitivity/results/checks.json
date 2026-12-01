@@ -1,0 +1,203 @@
+{
+ "library": "science-0.2@b2906dddfd10+blocks-0.1@12271f032ee6",
+ "democracy": {
+  "effect_high_end_per_year_per_index_point": 0.016,
+  "convergence_per_year": 0.0127,
+  "half_point_rise_percent": {
+   "after 25 years": 18.8,
+   "after 72 years": 46.2,
+   "in the end": 88.2
+  },
+  "note": "momentum left out; the paper's own figures are 16.9% after 25 years and 21.24% in the end"
+ },
+ "transitions": {
+  "rule": "index at most 0.2 to at least 0.5 over 4 years, and the reverse; 1950 onwards",
+  "transitions": 36,
+  "logit_change_quartiles": [
+   1.81,
+   2.47,
+   2.7
+  ],
+  "breakdowns": 10,
+  "logit_change_quartiles_breakdowns": [
+   -2.53,
+   -2.34,
+   -2.09
+  ],
+  "the_text_example_0.1_to_0.7": 3.04
+ },
+ "world_growth": {
+  "countries_with_every_year": 146,
+  "years": "1961-2022",
+  "mean": 2.18,
+  "sd": 1.52,
+  "worst_years": [
+   [
+    2020,
+    -3.8
+   ],
+   [
+    2009,
+    -1.1
+   ],
+   [
+    1982,
+    -0.7
+   ],
+   [
+    1975,
+    -0.0
+   ],
+   [
+    1981,
+    0.0
+   ],
+   [
+    1990,
+    0.2
+   ],
+   [
+    1991,
+    0.3
+   ],
+   [
+    1974,
+    0.4
+   ]
+  ],
+  "years_at_least_2_points_below_the_mean": 6,
+  "years_below_zero": 4
+ },
+ "frontier": {
+  "united_states_percent_a_year": {
+   "1950-2000": 2.26,
+   "2000-2019": 0.93,
+   "2000-2022": 0.99
+  },
+  "twenty_richest_in_2000_percent_a_year_2000-2019": {
+   "countries": [
+    "ARE",
+    "AUS",
+    "AUT",
+    "BEL",
+    "CAN",
+    "CHE",
+    "DEU",
+    "DNK",
+    "FIN",
+    "FRA",
+    "HKG",
+    "IRL",
+    "ITA",
+    "JPN",
+    "KWT",
+    "NLD",
+    "NOR",
+    "SGP",
+    "SWE",
+    "USA"
+   ],
+   "mean_log_growth": 1.57
+  },
+  "twenty_richest_of_each_year_percent_a_year": {
+   "1950-2000": 2.84,
+   "2000-2019": 2.06,
+   "2000-2022": 1.88
+  }
+ },
+ "crisis_path": {
+  "cost_per_crisis_year": 0.06,
+  "seeds": 6,
+  "first_crises": 168,
+  "starting_in_the_same_year_in_both_worlds": 168,
+  "income_against_no_cost_percent": {
+   "+1": {
+    "crises": 167,
+    "mean": -5.9,
+    "median": -5.8
+   },
+   "+2": {
+    "crises": 166,
+    "mean": -11.6,
+    "median": -11.5
+   },
+   "+3": {
+    "crises": 164,
+    "mean": -17.0,
+    "median": -16.9
+   },
+   "+5": {
+    "crises": 159,
+    "mean": -17.7,
+    "median": -17.6
+   },
+   "+8": {
+    "crises": 157,
+    "mean": -18.2,
+    "median": -18.1
+   },
+   "+12": {
+    "crises": 152,
+    "mean": -18.1,
+    "median": -17.9
+   }
+  }
+ },
+ "corruption": {
+  "coefficient_on_corruption": 0.32734032724006845,
+  "seeds": 8,
+  "change_against_no_agency": {
+   "EGY": {
+    "+10": {
+     "corruption": -0.085,
+     "life_satisfaction": -0.025,
+     "income_log": 0.004
+    },
+    "+20": {
+     "corruption": -0.086,
+     "life_satisfaction": -0.02,
+     "income_log": 0.013
+    },
+    "+40": {
+     "corruption": -0.06,
+     "life_satisfaction": -0.002,
+     "income_log": 0.027
+    }
+   },
+   "NGA": {
+    "+10": {
+     "corruption": -0.048,
+     "life_satisfaction": -0.013,
+     "income_log": 0.004
+    },
+    "+20": {
+     "corruption": -0.046,
+     "life_satisfaction": -0.008,
+     "income_log": 0.011
+    },
+    "+40": {
+     "corruption": -0.066,
+     "life_satisfaction": -0.006,
+     "income_log": 0.024
+    }
+   },
+   "ITA": {
+    "+10": {
+     "corruption": -0.015,
+     "life_satisfaction": -0.005,
+     "income_log": 0.001
+    },
+    "+20": {
+     "corruption": -0.017,
+     "life_satisfaction": -0.004,
+     "income_log": 0.002
+    },
+    "+40": {
+     "corruption": -0.016,
+     "life_satisfaction": -0.002,
+     "income_log": 0.004
+    }
+   }
+  }
+ }
+}

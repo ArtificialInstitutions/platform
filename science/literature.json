@@ -478,8 +478,11 @@
  },
  "Maerz et al. (2023)": {
   "title": "Episodes of regime transformation",
-  "where": "Journal of Peace Research (online 2023)",
-  "status": "unchecked"
+  "where": "Journal of Peace Research 61(6), 967-984 (2024; online 2023)",
+  "status": "exists",
+  "checked": "2026-12-01",
+  "url": "https://doi.org/10.1177/00223433231168192",
+  "note": "The article exists; it appeared in print in 2024. It introduces a dataset of 680 episodes of regime change, 1900 to 2019. The engine takes no figure from it: the text says the size of the elections effect is 'to be estimated from' this dataset, and that has not been done. Checked instead against the project's own V-Dem panel from 1950 (research/sensitivity/checks.py): 36 moves from at most 0.2 to at least 0.5 over four years changed the index by 2.47 logit points at the median (quartiles 1.81 to 2.70); 10 breakdowns the other way by 2.34 (2.09 to 2.53). The engine's range, 1.2 to 3.0, covers both; its centre, 2.0, is below both medians. The text's own example (0.1 to 0.7) is 3.04 logit points, not '2-3'."
  },
  "Megginson and Netter (2001)": {
   "title": "From state to market: a survey of empirical studies on privatization",
@@ -543,7 +546,7 @@
   "status": "claim checked",
   "checked": "2026-12-01",
   "url": "https://doi.org/10.1126/science.1069675",
-  "note": "Read in the text, p. 1029: female life expectancy in the record-holding country 'has risen for 160 years at a steady pace of almost 3 months per year'. Supports 'record life expectancy rising steadily'."
+  "note": "Read in the article's opening summary (p. 1029): female life expectancy in the record-holding country 'has risen for 160 years at a steady pace of almost 3 months per year'. Supports 'record life expectancy rising steadily'."
  },
  "Ohlendorf et al. (2021)": {
   "title": "Distributional impacts of carbon pricing: a meta-analysis",
@@ -613,7 +616,7 @@
   "status": "exists",
   "checked": "2026-12-01",
   "url": "https://doi.org/10.1257/aer.100.2.573",
-  "note": "Read: p. 573. The paper is about growth at different levels of public debt (median growth about one point lower above 90% of GDP), not about when a debt crisis starts. The engine cites it for 'where crises start is disputed' (public_finance.crisis_margin: the rise in debt at which a crisis becomes likely). It does not study that. Reported to the main session."
+  "note": "Read: the article's first page (p. 573). The paper is about growth at different levels of public debt (median growth about one point lower above 90% of GDP), not about when a debt crisis starts. The engine cites it for 'where crises start is disputed' (public_finance.crisis_margin: the rise in debt at which a crisis becomes likely). It does not study that. Reported to the main session."
  },
  "Reinikka and Svensson (2004)": {
   "title": "Local capture: evidence from a central government transfer program in Uganda",
