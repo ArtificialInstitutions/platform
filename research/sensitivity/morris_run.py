@@ -13,8 +13,10 @@ Method (Morris 1991; Campolongo, Cariboni and Saltelli 2007), set down before th
 - Design. SALib draws the trajectories: from a random base point each factor is stepped once,
   by two levels (0.6 of the probability scale), in random order. A trajectory of k factors is
   k + 1 parameter sets.
-- Luck. Every parameter set of one trajectory runs with the same seeds, so a step changes the
-  parameters and nothing else at the start. Each trajectory has its own seeds.
+- Luck. Every parameter set of one trajectory runs with the same two seeds, so a step changes the
+  parameters and nothing else at the start. Each trajectory has its own seeds. The two seeds are kept
+  apart in the output: where they agree on a step's effect it is the parameter, where they differ it
+  is luck.
 - Two worlds per parameter set and seed, 72 years each (a match counts 48 of government and
   24 after, decision 71):
     A. nobody acts: the usual course;
@@ -28,10 +30,11 @@ Method (Morris 1991; Campolongo, Cariboni and Saltelli 2007), set down before th
 - Kept for every parameter set: the two vectors over 195 countries. The report
   (morris_report.py) computes, per factor, mu* (mean absolute change of the output for one step),
   mu and sigma, on the country mean and per country.
-- Noise. The engine is chaotic: once anything differs, chance events fall differently. Two
-  yardsticks are run beside every trajectory: "nudge" (one factor moved by a thousandth of the
-  scale: the least a step can do through luck alone) and "reseed" (same parameters, other seeds:
-  the most). A factor is said to matter only above the nudge yardstick; see the report.
+- Noise. Once a step changes the course of a country, chance events fall differently, and that
+  enters the step's effect. It is measured from the two seeds of every step (above). Two further
+  runs per trajectory show the scale: "reseed" (same parameters, other seeds: what luck alone
+  does) and "nudge" (one factor moved by a thousandth of the scale; the pilot found this changes
+  nothing at all in most cases, so it is kept only as a check). See PLAN.md for the test.
 
 The rule for choosing which sources to check (item 1 of the owner's request of 1 December 2026) is in
 PLAN.md beside this file and was committed before the full run.
@@ -49,30 +52,34 @@ ENGINE_SRC = Path(__file__).resolve().parents[2] / "engine" / "src"
 sys.path.insert(0, str(ENGINE_SRC))
 
 from SALib.sample import morris as morris_sample  # noqa: E402
-from world_engine.build import build_engine, build_library, build_world  # noqa: E402
+from world_engine.build import FIRST_YEAR, build_engine, build_library, starting_state  # noqa: E402
+from world_engine.world import World  # noqa: E402
 from world_engine.science import load_start  # noqa: E402
 
 YEARS = 72
 LEVELS = 4
 Q_LOW, Q_HIGH = 0.05, 0.95
-SEEDS_PER_SET = 1          # set from the pilot; see PLAN.md
-NUDGES = 6                 # nudge runs per trajectory
-RESEEDS = 3                # reseed runs per trajectory
+SEEDS_PER_SET = 2          # set from the pilot; see PLAN.md
+NUDGES = 2                 # nudge runs per trajectory
+RESEEDS = 2                # reseed runs per trajectory
 NUDGE = 0.001              # of the probability scale
 SHARE_ON, SHARE_OF_RANGE = 0.25, 0.25
 SKIP_BLOCKS = ("declare_war", "nuclear_strike", "ceasefire")
 
-_engine = _lib = _factors = _start = None
+_engine = _lib = _factors = _start = _state0 = None
 COUNTRIES: list[str] = []
 
 
 def setup():
-    global _engine, _lib, _factors, _start
+    global _engine, _lib, _factors, _start, _state0
     if _engine is None:
         _engine = build_engine()
         _lib = build_library(_engine)
         _factors = factors(_lib)
         _start = load_start()["countries"]
+        # The starting state depends on neither the seed nor the parameters, and building it is most of the
+        # cost of a world. It is built once and copied; test_same_as_build_world checks the result is the same.
+        _state0, _ = starting_state(_engine)
     return _engine, _lib, _factors
 
 
@@ -137,8 +144,8 @@ def programme(key: int) -> dict[str, dict]:
 
 
 def _world(values: dict[str, float], seed: int, turns: dict | None) -> np.ndarray:
-    engine, _, _ = setup()
-    w = build_world(seed=seed, params=values, engine=engine, keep_snapshots=False)
+    engine, lib, _ = setup()
+    w = World(engine, _state0.copy(), lib, seed=seed, start_year=FIRST_YEAR, params=dict(values), keep_snapshots=False)
     st = w.state
     if not COUNTRIES:
         COUNTRIES.extend(st.countries)
@@ -152,12 +159,12 @@ def _world(values: dict[str, float], seed: int, turns: dict | None) -> np.ndarra
 
 
 def run_set(job) -> tuple[int, np.ndarray, np.ndarray]:
-    """One parameter set under its seeds: (job number, level per country, gain per country)."""
+    """One parameter set under its seeds: (job number, level and gain, each seeds by countries)."""
     k, u, seeds, key = job
     values = values_at(np.asarray(u))
     turns = programme(key)
-    a = np.mean([_world(values, s, None) for s in seeds], axis=0)
-    b = np.mean([_world(values, s, turns) for s in seeds], axis=0)
+    a = np.array([_world(values, s, None) for s in seeds])
+    b = np.array([_world(values, s, turns) for s in seeds])
     return k, a, b - a
 
 

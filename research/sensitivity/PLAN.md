@@ -7,8 +7,10 @@ The method is in the head of `morris_run.py`. This file holds what had to be fix
 ## What is run
 
 - 164 factors: 149 parameters that vary on their own, and 15 groups of coefficients that were estimated together and move together.
-- One pilot trajectory first (175 parameter sets, number 900, not used in the result). It sets two things only: how many trajectories the time allows, and whether one seed per parameter set is enough to see anything above luck.
-- Then the full run, trajectories 0 upwards, as many as the pilot's timing allows in about two hours on the two cores of this machine. The number is written in the report.
+- One pilot trajectory first (number 900, one seed, not used in the result). It set two things, and both are written here before the full run:
+  1. **Timing.** With the starting state built once and copied (checked to give the same worlds), a trajectory of 169 parameter sets, two seeds, two worlds each, takes about six minutes on this machine's two cores.
+  2. **Luck.** The pilot showed two things. A step of a thousandth of the scale changed nothing at all in five cases of six: the engine is not thrown off by tiny changes, so the "nudge" cannot serve as a line between effect and luck. And the same parameters with another seed moved the level by up to 0.75 good life-years and the gain by up to 0.18, as much as the largest steps did. One seed per parameter set is therefore not enough. **The full run uses two seeds per parameter set and keeps them apart**, so that luck is measured for every step.
+- The full run: trajectories 0 upwards, up to twenty, stopped when the rest of the work is done. The number used is written in the report.
 
 ## The two outputs
 
@@ -19,7 +21,14 @@ Both are also kept per country. The country mean is the ranking output, because 
 
 ## What counts as "matters"
 
-A factor matters on an output if its mu* is above what luck alone gives: the 95th percentile of the same statistic computed from nudge steps (a thousandth of the scale), drawn as often as there are trajectories. Factors below that line are reported as "not told apart from luck at this size of run", never as "no effect".
+Changed after the pilot and before the full run, for the reason given above.
+
+For every step there are two seeds. The step's effect is their mean; half their difference is luck. A factor matters on an output if either holds, with the false discovery rate over the 164 factors held at 5% (Benjamini and Hochberg):
+
+1. **Its direction is steady**: the mean of its signed step effects over the trajectories differs from zero (t-test).
+2. **Its size is beyond luck**: its mu* is above the 95th percentile of what its own measured luck gives when nothing else is at work (simulated from the seed differences of that factor).
+
+Factors that pass neither are reported as "not told apart from luck at this size of run", never as "no effect". A factor whose every step changes nothing is reported as "no effect in these worlds".
 
 ## The rule for choosing the ten
 
