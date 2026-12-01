@@ -1,0 +1,86 @@
+{
+ "pb": {
+  "street": "protest 3",
+  "district": "protest 2",
+  "city": "protest 2",
+  "country": "protest 2"
+ },
+ "rc": {
+  "street": "boom 1",
+  "district": "ordinary 1",
+  "city": "cannot 1",
+  "country": "cannot 1"
+ },
+ "pf": {
+  "street": "hardship 1",
+  "district": "market 2",
+  "city": "hardship 1",
+  "country": "market 2"
+ },
+ "poverty-bread-control": {
+  "street": "hardship 2",
+  "district": "hardship 2",
+  "city": "hardship 2",
+  "country": "cannot 1"
+ },
+ "ra": {
+  "street": "building 3",
+  "district": "building 3",
+  "city": "building 3",
+  "country": "building 3"
+ },
+ "war-control": {
+  "street": "war 2",
+  "district": "war 2",
+  "city": "war 2",
+  "country": "war 2"
+ },
+ "rf": {
+  "street": "ordinary 2",
+  "district": "ordinary 3",
+  "city": "ordinary 2",
+  "country": "disaster 1"
+ },
+ "pd": {
+  "street": "protest 2",
+  "district": "protest 2",
+  "city": "war 1",
+  "country": "war 1"
+ },
+ "rd": {
+  "street": "market 2",
+  "district": "hardship 1",
+  "city": "market 2",
+  "country": "hardship 1"
+ },
+ "pa": {
+  "street": "protest 2",
+  "district": "protest 1",
+  "city": "protest 1",
+  "country": "protest 1"
+ },
+ "pe": {
+  "street": "protest 2",
+  "district": "protest 2",
+  "city": "protest 1",
+  "country": "protest 1"
+ },
+ "re": {
+  "street": "boom 1",
+  "district": "boom 1",
+  "city": "boom 1",
+  "country": "cannot 1"
+ },
+ "pc": {
+  "street": "protest 2",
+  "district": "protest 2",
+  "city": "protest 2",
+  "country": "protest 2"
+ },
+ "rb": {
+  "street": "boom 2",
+  "district": "cannot 1",
+  "city": "cannot 1",
+  "country": "boom 2"
+ }
+}
