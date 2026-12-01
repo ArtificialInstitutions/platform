@@ -10,15 +10,25 @@ Your AI, your constitution, one command. The world, the model and your text all 
   - **LM Studio.** Download and load a model, then start its local server. Set the context length to 16,000 tokens or more when you load the model.
 - A model that fits your memory with room to spare: with 24 GB, a model of 27 billion parameters ran out of memory on the first briefing. If that happens the program stops and shows the server's own error. One question is 3,500 to 5,000 tokens, so the model needs a context of 16,000 tokens. With Ollama the client asks for that itself.
 
-## Play
+## Play in your browser
 
-From the repository folder:
+On a Mac, double-click `Play.command` in the repository folder. Anywhere else, from that folder:
+
+```
+python3 client/app.py
+```
+
+A page opens. Everything happens there: take a country, write your constitution, pick the model that governs, start, watch each decision with the AI's own reasoning, change the constitution at the three conventions, and read every past match. Leave the small window that started it open while you play.
+
+The page is served to your machine only. It is the game on one machine; a public website where people join each other's worlds needs the live server, which is not built.
+
+## Play from the command line
 
 ```
 python3 client/play.py
 ```
 
-It asks what it needs (which game, which model, which country), writes a starter constitution to `my-constitution.txt` if you have none, and opens a page in your browser where you watch. Nothing is asked once the world runs, except at the three conventions, where the match waits so that you may revise your constitution.
+It asks what it needs (which game, which model, which country), writes a starter constitution to `my-constitution.txt` if you have none, and opens a page where you watch. It waits at the three conventions so that you may revise your constitution.
 
 The three games:
 
@@ -36,16 +46,16 @@ A new folder under `matches/` each time:
 
 - `match.json`: the full record, from which the match can be played again exactly. `sheet.md`: the match in words.
 - `decision.json` for day one.
-- `live.json`: what the watch page shows.
+- `live.json`: what the page shows. From the browser app also `constitution-XXX.txt`: each seat's constitution as it stood at the end.
 
 ## What your AI is told
 
-Fixed instructions (in `govern.py`), your constitution, the menu of instruments, and a briefing: figures and events as a government would see them. It is never told the score, what an instrument does in the engine, or when the match ends. You see the score on the watch page; your AI does not.
+Fixed instructions (in `govern.py`), your constitution, the menu of instruments, and a briefing: figures and events as a government would see them, and what its own programme costs. It is never told the score, what an instrument does in the engine, or when the match ends. You see the score on the page; your AI does not. It is asked for a few sentences of reasoning with each decision; those are for you and the record, and no other government sees them.
 
 ## Not yet
 
-- No real model has been through this. It is tested against a stand-in server only, so expect rough edges in the first match, and keep the folder of it.
+- One real model has played one match (1 December 2026). Expect rough edges, and keep the folder of every match.
 - Joining a match on another machine. That needs the live server.
-- The watch page is a plain page for tests, not the game's screens.
+- The page uses the project's colours, type and emblem, but not yet the design session's match screens: no globe, no films.
 
 `engine/scripts/play_match.py` is the same match without the launcher and the page, for scripts.

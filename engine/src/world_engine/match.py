@@ -413,7 +413,7 @@ def _world_lines(world: Mapping, rules: Mapping) -> list[str]:
         return [f"The world ended {WORDS[world['verdict']]} its usual course: {_signed(world['gain'])} good life-years "
                 f"for each person governed in this match ({share:.1f}% of the world's people). That adds up "
                 "everyone's gains and losses, countries nobody governs included."]
-    return [f"The governments in this match govern {share:.1f}% of the world's people. Below "
+    return [f"The governments in this match govern {'less than 0.1' if share < 0.1 else f'{share:.1f}'}% of the world's people. Below "
             f"{rules.get('world_from', 0.25) * 100:.0f}% the world's line does not count, and only each country's own "
             "gain decides: with so few people governed, chance in countries nobody governs would decide it."
             + (f" For the record: the average person on Earth ended {_signed(person, 3)} good life-years from the "

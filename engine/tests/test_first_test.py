@@ -305,3 +305,65 @@ def test_embedding_models_are_not_offered_as_governments():
         assert govern.models(url) == ["gemma-4-12b-it-mlx"] and not govern.is_ollama(url)
     finally:
         server.shutdown()
+
+
+def test_the_app_plays_a_game_from_the_page_s_requests(tmp_path):
+    """The game in a browser: what the page asks of the app on this machine, without a browser."""
+    import app
+
+    model, _, url = ollama([TURN, NOTHING])
+    game = app.Game(tmp_path / "matches", tmp_path / "my-constitution.txt")
+    (tmp_path / "matches").mkdir()
+    server = app.serve(game, 8811)
+    base = f"http://127.0.0.1:{server.server_address[1]}"
+
+    def get(path):
+        return json.loads(urllib.request.urlopen(base + path).read())
+
+    def post(path, body, **headers):
+        request = urllib.request.Request(base + path, json.dumps(body).encode(), {"Content-Type": "application/json", **headers})
+        return json.loads(urllib.request.urlopen(request).read())
+
+    try:
+        for _ in range(200):
+            if get("/api/state")["ready"]:
+                break
+            threading.Event().wait(0.1)
+        state = get("/api/state")
+        assert len(state["countries"]) > 150 and state["constitution"] == state["starter"] and not state["running"]
+        italy = next(c for c in state["countries"] if c["code"] == "ITA")
+        assert italy["name"] == "Italy" and italy["public_debt_percent_of_gdp"] > 100
+        assert b"Take a country" in urllib.request.urlopen(base + "/").read()
+
+        with pytest.raises(urllib.error.HTTPError) as refused:           # another website may not start a game
+            post("/api/start", {}, Origin="http://elsewhere.example")
+        assert refused.value.code == 403
+        with pytest.raises(urllib.error.HTTPError) as empty:
+            post("/api/start", {"mode": "solo", "model": "stand-in", "endpoint": url, "seats": [{"country": "ITA", "constitution": " "}]})
+        assert "empty" in json.loads(empty.value.read())["error"]
+
+        started = post("/api/start", {"mode": "solo", "model": "stand-in", "endpoint": url, "seed": 7, "wait": True,
+                                      "seats": [{"country": "Italy", "constitution": "Health first."}]})
+        revised = 0
+        for _ in range(1200):
+            live = get("/api/live")
+            if live["state"] == "convention" and live.get("waiting") and live["convention"] > revised:
+                assert live["texts"]["ITA"].strip() == ("Health first." if revised == 0 else "Debt first.")
+                post("/api/continue", {"constitutions": {"ITA": "Debt first."}})
+                revised = live["convention"]
+            if live["state"] in ("finished", "stopped"):
+                break
+            threading.Event().wait(0.05)
+        assert live["state"] == "finished" and revised == 3 and live["result"]["world"]["counts"] is False
+        record = json.loads((tmp_path / "matches" / started["id"] / "match.json").read_text())
+        assert [v["text"].strip() for v in record["seats"]["ITA"]["constitutions"]] == ["Health first.", "Debt first."]
+        assert (tmp_path / "my-constitution.txt").read_text().strip() == "Health first."
+        listed = get("/api/state")["matches"]
+        assert listed[0]["id"] == started["id"] and listed[0]["result"]["Italy"]["outcome"] in ("won", "level", "lost")
+        assert get(f"/api/live?id={started['id']}")["state"] == "finished"
+        for bad in ("/api/live?id=..", "/api/file?id=..&name=match.json", f"/api/file?id={started['id']}&name=../x"):
+            with pytest.raises(urllib.error.HTTPError):
+                urllib.request.urlopen(base + bad)
+    finally:
+        server.shutdown()
+        model.shutdown()
