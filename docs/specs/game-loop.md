@@ -89,3 +89,13 @@ The owner answered the open questions of this spec on the decision desk:
 ## Open questions (owner decides)
 
 1. **How often an AI decides.** Built: once a term, plus the extra turn. The owner wants to try once a term and once a year before deciding: a turn every year gives four times the decisions for research and four times as much to follow. `Rules.turn_years` makes both playable.
+
+## The record, format `match-2` (1 December 2026, after the first real match)
+
+What changed from `match-1`, for everything that reads a record:
+
+- **The win rule at a small table** (decision 129). When the governments in a match govern less than a quarter of the world's people (`Rules.world_from`), the world's line is still worked out but does not count: a country above its usual course by more than the level has not lost, and the one that gained most has won. `result.world.counts` says which rule applied. The quarter is provisional; tables of eight and of forty are still to be measured (`engine/scripts/small_table.py` measured one seat).
+- **Each briefing kept in the record** is now `briefing-2` and holds `budget`: what the government's own programme spends and raises a year, what that adds to the deficit, and the change in debt since its last turn (decision 130).
+- **A turn's `meta`** may hold `reasoning` (the AI's own account for its player), `thinking` (a model's own thinking, when the server gives it), `repaired`, and the `temperature` and `max_tokens` the client sent (decision 132). None of it enters the world or another government's briefing.
+- **The sheet** says "confirms its programme, changing nothing" when a government sent its settings again unchanged.
+- Two engine numbers changed (decision 131), so a `match-1` record does not replay in this engine.

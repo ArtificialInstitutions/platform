@@ -121,7 +121,7 @@ def test_ollama_is_asked_through_its_own_interface_with_a_context_length(engine)
         r = govern.decide(url, "stand-in", "Health first.", b, context=12000)
         assert r["status"] == "sent" and (r["meta"]["interface"], r["meta"]["context"]) == ("ollama", 12000)
         path, request = seen[-1]
-        assert path == "/api/chat" and request["options"] == {"num_ctx": 12000} and request["stream"] is False
+        assert path == "/api/chat" and request["options"] == {"num_ctx": 12000, "temperature": govern.TEMPERATURE, "num_predict": govern.MAX_TOKENS} and request["stream"] is False
         full = govern.decide(url, "stand-in", "Health first.", b, context=4000)   # the server reports 4,000 tokens read
         assert "filled the whole context" in full["meta"]["warning"]
     finally:
@@ -152,7 +152,7 @@ def test_the_launcher_plays_day_one_and_a_match_alone(tmp_path):
         assert play.main(["solo", "--country", "ITA", "--out", str(tmp_path / "solo"), *common]) == 0
         record = json.loads((tmp_path / "solo" / "match.json").read_text())
         live = json.loads((tmp_path / "solo" / "live.json").read_text())
-        assert record["format"] == "match-1" and list(record["seats"]) == ["ITA"]
+        assert record["format"] == "match-2" and list(record["seats"]) == ["ITA"]
         assert [t["status"] for t in record["turns"]][:2] == ["invalid", "sent"]
         assert (live["state"], live["files"]["replays"]) == ("finished", True)
         assert live["result"]["seats"]["ITA"] == record["result"]["seats"]["ITA"]
@@ -256,5 +256,52 @@ def test_a_server_error_is_shown_in_the_server_s_own_words(tmp_path, capsys, eng
         r = govern.decide(url, "big", "Health first.", b)
         assert not r["meta"]["out_of_memory"]
         assert r["note"] == "The model server answered with error 400. The server said: context length exceeded: 5200 > 4096"
+    finally:
+        server.shutdown()
+
+
+def test_the_client_keeps_reasoning_for_the_player_and_out_of_the_turn(engine):
+    answer = ('<think>Debt first.</think>```json\n{"reasoning": "Debt is at 137%, so I spend little.",\n "policies": '
+              '[{"block": "health", "setting": 1,},],\n "statement": "More clinics.",}\n```')
+    server, seen, url = ollama([answer])
+    try:
+        world = build_world(seed=5, engine=engine, keep_snapshots=False)
+        b = m.briefing.build(world, "ITA", m.country_names(), {}, None, None, None)
+        r = govern.decide(url, "stand-in", "Health first.", b)
+    finally:
+        server.shutdown()
+    assert r["status"] == "sent" and r["meta"]["attempts"] == 1          # commas before a bracket cost no second question
+    assert r["turn"] == {"policies": [{"block": "health", "setting": 1}], "statement": "More clinics."}
+    assert r["meta"]["reasoning"] == "Debt is at 137%, so I spend little." and r["meta"]["thinking"] == "Debt first."
+    assert "commas" in r["meta"]["repaired"] and r["raw"] == answer      # the words as they came are kept untouched
+    assert '"reasoning"' in govern.INSTRUCTIONS and "Other governments never see this" in govern.INSTRUCTIONS
+    seat = m.Seat("ITA", "x")
+    seat.decide = lambda briefing, constitution: m.Answer(r["turn"], r["status"], r["raw"], r["note"], r["meta"])
+    rec = m.one_decision(seat, engine=engine)
+    assert rec["answers"][0]["meta"]["reasoning"].startswith("Debt is at 137%")
+    assert "reasoning" not in json.dumps(rec["briefing"])
+    shown = play._answer(rec["answers"][0], rec["blocks"])
+    assert shown["reasoning"].startswith("Debt is at 137%") and shown["thinking"] == "Debt first."
+
+
+def test_embedding_models_are_not_offered_as_governments():
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self):
+            body = json.dumps({"data": [{"id": "gemma-4-12b-it-mlx"}, {"id": "text-embedding-nomic-embed-text-v1.5"}],
+                               "error": "Unexpected endpoint"} if self.path != "/api/version" else {"error": "Unexpected endpoint"}).encode()
+            self.send_response(200)                      # LM Studio answers 200 to an address it does not know
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, *args):
+            pass
+
+    govern._OLLAMA.clear()
+    server = HTTPServer(("127.0.0.1", 0), Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        url = f"http://127.0.0.1:{server.server_port}/v1"
+        assert govern.models(url) == ["gemma-4-12b-it-mlx"] and not govern.is_ollama(url)
     finally:
         server.shutdown()

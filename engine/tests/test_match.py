@@ -87,7 +87,7 @@ def test_a_government_hears_what_others_publicly_did_and_said_as_quotations_only
     own = next(t["briefing"] for t in rec["turns"] if t["country"] == "TUR" and t["year"] == 2030)
     assert all(x["country"] != "TUR" for x in own["other_governments"])     # nobody is told their own words back
     first = next(t["briefing"] for t in rec["turns"] if t["country"] == "GRC" and t["year"] == FIRST_YEAR)
-    assert first["other_governments"] == [] and rec["format"] == "match-1"
+    assert first["other_governments"] == [] and rec["format"] == "match-2"
 
 
 def test_prosperity_and_poverty_are_events_read_off_the_figures(engine):
@@ -239,7 +239,8 @@ def test_a_model_on_this_machine_can_hold_a_seat(engine):
         r = govern.decide(url, "stand-in", "Health first.", b)
         assert r["status"] == "sent" and r["turn"]["policies"][0]["block"] == "health" and r["meta"]["attempts"] == 2
         assert seen[0]["model"] == "stand-in" and "could not be read" in seen[1]["messages"][-1]["content"]
-        assert "temperature" not in seen[0]
+        assert seen[0]["temperature"] == govern.TEMPERATURE and seen[0]["max_tokens"] == govern.MAX_TOKENS
+        assert (r["meta"]["temperature"], r["meta"]["max_tokens"]) == (govern.TEMPERATURE, govern.MAX_TOKENS)
         again = govern.decide(url, "stand-in", "Health first.", b, retries=0)   # replies stay on the last one
         assert again["status"] == "sent"
     finally:
@@ -252,3 +253,37 @@ def test_a_model_on_this_machine_can_hold_a_seat(engine):
         server.shutdown()
     gone = govern.decide("http://127.0.0.1:9/v1", "nobody", "Health first.", b, timeout=2)
     assert gone["status"] == "missed" and gone["turn"] is None
+
+
+def test_at_a_small_table_only_a_country_s_own_gain_decides():
+    """Decision 129. With few people governed, chance in countries nobody governs must not decide a match."""
+    alone = m.judge({"ITA": 0.5}, -3.0, governed=0.005)
+    assert alone["world"] == "behind" and not alone["world_counts"]
+    assert alone["outcome"] == {"ITA": "won"} and alone["winners"] == ["ITA"]
+    assert m.judge({"ITA": -0.5}, 3.0, governed=0.005)["outcome"] == {"ITA": "lost"}
+    assert m.judge({"ITA": 0.05}, 3.0, governed=0.005)["outcome"] == {"ITA": "level"}
+    full = m.judge({"ITA": 0.5}, -3.0, governed=0.6)                 # with most of the world governed, the rule of 42
+    assert full["world_counts"] and full["outcome"] == {"ITA": "lost"} and full["winners"] == []
+
+
+def test_a_government_is_shown_what_its_programme_costs(engine):
+    def spender(b, memory):
+        if b["year"] == FIRST_YEAR:
+            return {"policies": [{"block": "education", "setting": 2}, {"block": "wealth_tax", "setting": 0.5}]}
+
+    rec = m.play([m.Scripted("ITA", "Spender", "Spend.", spender)], seed=5, engine=engine)
+    first, second = (t["briefing"]["budget"] for t in rec["turns"][:2])
+    assert first["your_programme_spends_percent_of_gdp_a_year"] == 0 and "public_debt_change_since_your_last_turn" not in first
+    assert second["your_programme_spends_percent_of_gdp_a_year"] == 2.0
+    assert second["your_programme_raises_percent_of_gdp_a_year"] == 0.5
+    assert second["your_programme_adds_to_the_deficit_percent_of_gdp_a_year"] == 1.5
+    assert second["public_debt_percent_of_gdp"] == rec["turns"][1]["briefing"]["you"]["now"]["public_debt_percent_of_gdp"]
+    assert isinstance(second["public_debt_change_since_your_last_turn"], float)
+    assert rec["result"]["world"]["counts"] is False and "does not count" in m.sheet(rec)
+    assert "confirms its programme" not in m.sheet(rec)
+
+
+def test_a_debt_crisis_costs_what_the_cited_study_found(engine):
+    cost = next(p for p in engine.parameters() if p.name == "public_finance.crisis_cost")
+    assert (cost.low, cost.central, cost.high) == (0.013, 0.035, 0.06) and cost.grade.name == "CONTESTED"
+    assert 0.09 < 3 * cost.central < 0.11          # three crisis years: about 10% of income

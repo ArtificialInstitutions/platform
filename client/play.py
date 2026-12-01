@@ -78,6 +78,8 @@ def _answer(a: dict, blocks: dict) -> dict:
     statement = (turn or {}).get("statement")
     return {"status": a["status"], "note": a.get("note", ""), "statement": str(statement)[:800] if statement else "",
             "policies": _policies(turn, blocks), "ideas": _ideas(turn), "receipt": a.get("receipt"),
+            "reasoning": meta.get("reasoning", ""), "thinking": meta.get("thinking", ""),
+            "repaired": meta.get("repaired", ""), "attempts": meta.get("attempts"),
             "seconds": meta.get("seconds"), "warning": meta.get("warning", "")}
 
 
@@ -269,12 +271,17 @@ def find_constitution(path: Path, ask: bool) -> Path:
     return path
 
 
-def wake(endpoint: str, model: str, key, timeout: float, context: int) -> None:
-    print(f"\nWaking {model} (a first answer can take a minute) ...", flush=True)
+def wake(endpoint: str, model: str, key, timeout: float, context: int, engine=None) -> None:
+    """Wake the model with a question as long as a real briefing, so that a model too large for this machine
+    fails here, before a match starts, and not on its first turn."""
+    print(f"\nWaking {model} with a question as long as a briefing (a first answer can take a minute) ...", flush=True)
     start = time.time()
+    filler = govern.menu_lines((engine or build_engine()).catalogue.briefing())
+    question = ("This is a test of length before a game starts. Read the list below, then answer with the single "
+                f"word: ready\n\n{filler}\n\n{filler}\n\nAnswer with the single word: ready")
     try:
-        text, info = govern.ask(endpoint, model, [{"role": "user", "content": "Answer with the single word: ready"}],
-                                key, min(timeout, 300), None, context)
+        text, info = govern.ask(endpoint, model, [{"role": "user", "content": question}],
+                                key, min(timeout, 300), govern.TEMPERATURE, context, 2000)
     except govern.ServerError as ex:
         raise Stop(str(ex))
     except Exception as ex:
@@ -341,8 +348,9 @@ def run(a, ask: bool) -> int:
         country = find_country(a.country, names, ask and not a.country)
         plan.append((country, find_constitution(a.constitution, ask), model))
 
+    engine = build_engine()
     for m in sorted({m for *_, m in plan}):
-        wake(endpoint, m, key, a.timeout, a.context)
+        wake(endpoint, m, key, a.timeout, a.context, engine)
 
     out = a.out or Path("matches") / f"{time.strftime('%Y-%m-%d-%H%M%S')}-{mode}-{'-'.join(c for c, *_ in plan)}"
     out.mkdir(parents=True, exist_ok=True)
@@ -356,7 +364,6 @@ def run(a, ask: bool) -> int:
         if ask:
             webbrowser.open(url)
 
-    engine = build_engine()
     table = Table(live, not a.no_pause)
     seats = [Player(c, f, m, endpoint, key, a.temperature, a.timeout, a.context, table) for c, f, m in plan]
     code = first(a, seats[0], names, live, out, engine) if mode == "first" else \
