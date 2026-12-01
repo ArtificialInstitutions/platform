@@ -1,0 +1,33 @@
+name: Launch word check
+
+# Texts meant for the public live in launch/public/. This stops a pull request
+# that puts a word there the project may not use in public
+# (docs/research/validity.md). It reads words, not meaning.
+
+on:
+  pull_request:
+    paths:
+      - "launch/**"
+      - ".github/workflows/launch-words.yml"
+
+jobs:
+  words:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Word check
+        run: |
+          if [ -f launch/check_words.py ]; then
+            python launch/check_words.py
+          else
+            echo "launch/check_words.py is not on this branch yet; nothing to check"
+          fi
+      - name: Tests of the word check
+        run: |
+          if [ -f launch/test_check_words.py ]; then
+            python -m pip install pytest
+            cd launch && python -m pytest -q test_check_words.py
+          fi
