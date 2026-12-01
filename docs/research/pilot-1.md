@@ -153,7 +153,7 @@ To be entered at OSF before the run, with the files named in it attached and the
 
 1. May a real model play, and which three?
 2. The option of a second constitution per situation (900 answers instead of 450): proposed yes.
-3. Who is the person who codes the sixty answers?
+3. Who is the person who codes the sixty answers? Proposed: the owner, once, about an hour. If nobody does, figure 8 is dropped and the report says that agreement between two models is not agreement with a person.
 
 ## Sources
 
