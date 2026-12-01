@@ -9,6 +9,9 @@ Kept by the launch session: who the project is for, what is said in public, how 
 | `public/` | Every text meant for the public. The word check runs on this folder and on nothing else |
 | `check_words.py` | The word check |
 | `stages.md` | The stages of going live: four launches taken apart, ten ways this one fails, the join timed, a number and a stop rule per stage |
+| `audience-experts.md` | Who, part two: people who study AI and people who know government and law |
+| `campaign.md` | The campaign: one record with three doors, what may be said, where and under whose rules, five phases behind gates |
+| `moderation.md` | Keeping harmful texts off public pages with no reader: limits, the automatic filter and its test, the report button |
 | `hook.md` | Our own way of drawing people in: why the pasted line worked for mathematics, what we have instead, four candidates and their test |
 | `money.md` | Costs per match and per 100 players, keeping harmful texts off public pages without a reader, the licence terms that bind us, three funding calls |
 
