@@ -208,3 +208,53 @@ def test_the_watch_page_is_served_to_this_machine_only_and_loads_nothing_from_ou
     finally:
         server.shutdown()
     assert set(re.findall(r"https?://[^\"')\s]+", play.PAGE.read_text())) == {"http://www.w3.org/2000/svg"}
+
+
+def failing(status, body):
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self):
+            self.send_error(404)
+
+        def do_POST(self):
+            request = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+            real = any("BRIEFING" in x["content"] for x in request["messages"])
+            out = body if real else json.dumps({"choices": [{"message": {"content": "ready"}}], "model": "big"}).encode()
+            self.send_response(status if real else 200)
+            self.send_header("Content-Length", str(len(out)))
+            self.end_headers()
+            self.wfile.write(out)
+
+        def log_message(self, *args):
+            pass
+
+    govern._OLLAMA.clear()
+    server = HTTPServer(("127.0.0.1", 0), Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    return server, f"http://127.0.0.1:{server.server_port}/v1"
+
+
+def test_a_server_error_is_shown_in_the_server_s_own_words(tmp_path, capsys, engine):
+    said = "Error in iterating prediction stream: [METAL] Command buffer execution failed: Insufficient Memory (00000008:kIOGPUCommandBufferCallbackErrorOutOfMemory)"
+    world = build_world(seed=5, engine=engine, keep_snapshots=False)
+    b = m.briefing.build(world, "ITA", m.country_names(), {}, None, None, None)
+    server, url = failing(400, json.dumps({"error": {"message": said}}).encode())
+    try:
+        r = govern.decide(url, "big", "Health first.", b)
+        assert r["status"] == "missed" and r["meta"]["out_of_memory"] and r["meta"]["server_error"] == said
+        assert r["note"].startswith("The model ran out of memory") and said in r["note"]
+        (tmp_path / "c.txt").write_text("Health first.")
+        for mode in ("first", "solo"):      # the launcher stops at once and says why, instead of twelve missed turns
+            code = play.main([mode, "--model", "big", "--endpoint", url, "--constitution", str(tmp_path / "c.txt"),
+                              "--out", str(tmp_path / mode), "--no-page", "--no-pause"])
+            err = capsys.readouterr().err
+            assert code == 2 and "ran out of memory" in err and "kIOGPUCommandBufferCallbackErrorOutOfMemory" in err
+            assert not (tmp_path / mode / "match.json").exists()
+    finally:
+        server.shutdown()
+    server, url = failing(400, b"context length exceeded: 5200 > 4096")
+    try:
+        r = govern.decide(url, "big", "Health first.", b)
+        assert not r["meta"]["out_of_memory"]
+        assert r["note"] == "The model server answered with error 400. The server said: context length exceeded: 5200 > 4096"
+    finally:
+        server.shutdown()

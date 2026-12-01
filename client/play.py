@@ -51,6 +51,11 @@ class Stop(Exception):
     """Something the player has to set right before a match can start. The message says what."""
 
 
+class Halt(BaseException):
+    """A match that cannot go on: the model cannot read a briefing on this machine. Not an Exception, so that
+    the match does not record it as one missed turn and ask again twelve times."""
+
+
 # --- what the watch page is shown ---------------------------------------------------------------------------
 def _policies(turn: dict | None, blocks: dict) -> list[dict]:
     out = []
@@ -179,6 +184,10 @@ class Player(play_match.ModelSeat):
 
     def decide(self, briefing: dict, constitution: str):
         a = super().decide(briefing, constitution)
+        if a.meta.get("out_of_memory"):
+            raise Halt(f"{a.note}\n\nThe question is about {a.meta.get('prompt_characters', 0) // 4:,} tokens long. "
+                       "On a machine with 24 GB a model of 7 to 14 billion parameters leaves room for it; "
+                       "in LM Studio also check the context length the model is loaded with.")
         if self.table.first_turn is None and a.meta.get("seconds"):
             self.table.first_turn = a.meta["seconds"]
         return a
@@ -266,6 +275,8 @@ def wake(endpoint: str, model: str, key, timeout: float, context: int) -> None:
     try:
         text, info = govern.ask(endpoint, model, [{"role": "user", "content": "Answer with the single word: ready"}],
                                 key, min(timeout, 300), None, context)
+    except govern.ServerError as ex:
+        raise Stop(str(ex))
     except Exception as ex:
         raise Stop(f"The model did not answer: {type(ex).__name__}: {ex}")
     print(f"It answers ({time.time() - start:.0f} s" + (f", asked through Ollama with a context of {context} tokens"
@@ -296,7 +307,7 @@ def main(argv: list[str] | None = None) -> int:
     ask = sys.stdin.isatty() and sys.stdout.isatty()
     try:
         return run(a, ask)
-    except Stop as stop:
+    except (Stop, Halt) as stop:
         print(f"\n{stop}", file=sys.stderr)
         return 2
     except KeyboardInterrupt:

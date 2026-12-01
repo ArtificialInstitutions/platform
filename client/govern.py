@@ -82,11 +82,47 @@ def read_turn(text: str) -> dict:
     raise ValueError("no JSON object found")
 
 
+MEMORY = ("out of memory", "outofmemory", "insufficient memory", "not enough memory", "failed to allocate",
+          "kiogpu", "memory limit", "exceeds available memory")
+
+
+class ServerError(OSError):
+    """The model server answered with an error. `said` is the server's own text; `memory` is true when that
+    text says the machine ran out of memory."""
+
+    def __init__(self, status: int, said: str):
+        self.status, self.said = status, said
+        self.memory = any(word in said.lower() for word in MEMORY)
+        if self.memory:
+            line = ("The model ran out of memory while reading the question. This model with this much context "
+                    "does not fit in this machine: load a smaller model, or a smaller version of it, and try again.")
+        else:
+            line = f"The model server answered with error {status}."
+        super().__init__(f"{line} The server said: {said or '(nothing)'}")
+
+
+def _said(body: bytes) -> str:
+    """The error text in a server's answer, whichever of the usual shapes it has."""
+    text = body.decode("utf-8", "replace").strip()
+    try:
+        data = json.loads(text)
+        error = data.get("error", data) if isinstance(data, dict) else data
+        if isinstance(error, dict):
+            error = error.get("message") or error.get("error") or json.dumps(error)
+        text = str(error)
+    except ValueError:
+        pass
+    return " ".join(text.split())[:1500]
+
+
 def _call(url: str, body: dict | None = None, key: str | None = None, timeout: float = 600) -> dict:
     headers = {"Content-Type": "application/json", **({"Authorization": f"Bearer {key}"} if key else {})}
     request = urllib.request.Request(url, json.dumps(body).encode() if body is not None else None, headers)
-    with urllib.request.urlopen(request, timeout=timeout) as response:
-        return json.loads(response.read())
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            return json.loads(response.read())
+    except urllib.error.HTTPError as ex:
+        raise ServerError(ex.code, _said(ex.read())) from None
 
 
 _OLLAMA: dict[str, bool] = {}
@@ -153,6 +189,9 @@ def decide(endpoint: str, model: str, constitution: str, briefing: dict, key: st
             raw, info = ask(endpoint, model, msgs, key, timeout, temperature, context)
         except (urllib.error.URLError, OSError, ValueError, KeyError, IndexError, TypeError) as ex:
             meta["seconds"] = round(time.time() - start, 1)
+            if isinstance(ex, ServerError):
+                meta.update(server_error=ex.said, out_of_memory=ex.memory)
+                return {"turn": None, "status": "missed", "raw": raw, "note": str(ex), "meta": meta}
             return {"turn": None, "status": "missed", "raw": raw, "note": f"{type(ex).__name__}: {ex}", "meta": meta}
         meta.update(info)
         read = info["usage"].get("prompt_tokens")
