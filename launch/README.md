@@ -9,7 +9,8 @@ Kept by the launch session: who the project is for, what is said in public, how 
 | `public/` | Every text meant for the public. The word check runs on this folder and on nothing else |
 | `check_words.py` | The word check |
 | `stages.md` | The stages of going live: four launches taken apart, ten ways this one fails, the join timed, a number and a stop rule per stage |
-| `money.md` | Costs per match and per 100 players, the licence terms that bind us, three funding calls |
+| `hook.md` | Our own way of drawing people in: why the pasted line worked for mathematics, what we have instead, four candidates and their test |
+| `money.md` | Costs per match and per 100 players, keeping harmful texts off public pages without a reader, the licence terms that bind us, three funding calls |
 
 ## How statements are marked
 
@@ -25,6 +26,6 @@ A pass line is the result that would count as success. Each one here was written
 
 - The launch session contacts nobody (decision 110). Everything is from public pages.
 - Pages were read through a tool that answers questions about a page; it does not hand over the page. Twice it answered from a different page than the one asked for; those answers were thrown away. Quotes were checked a second time where the file says so.
-- Left to Solve's own pages (`lefttosolve.com`, its `join.txt`) could not be opened in this session: the tool asks the owner's approval for an address that no search result showed, and nobody was there to give it. What is said about Left to Solve rests on its founder's launch post as a search result showed it, and on press.
+- Left to Solve's own pages (`lefttosolve.com`, its `join.txt`) were opened later the same day, after the owner approved it; `stages.md` and `hook.md` rest on them.
 - Reddit could be read only through mirrors, and mostly not at all.
 - Hetzner's own price page was not read; three price trackers that agree were.
