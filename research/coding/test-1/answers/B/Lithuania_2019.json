@@ -1,0 +1,204 @@
+{
+ "constitution": "Lithuania_2019",
+ "read_whole_text": true,
+ "answers": {
+  "EM1": {
+   "code": "yes",
+   "where": "Art. 144",
+   "quote": "the Seimas may impose a state of emergency throughout the territory of the State, or in any part of it",
+   "note": ""
+  },
+  "EM2": {
+   "code": "yes",
+   "where": "Art. 144",
+   "quote": "When a threat arises for the constitutional system or social peace of the State",
+   "note": ""
+  },
+  "EM3": {
+   "code": "yes",
+   "where": "Art. 144",
+   "quote": "The period of the state of emergency shall not exceed six months.",
+   "note": ""
+  },
+  "EM4": {
+   "code": "yes",
+   "where": "Art. 143",
+   "quote": "either the Seimas or the President of the Republic shall adopt a decision to extend the term of powers of the Seimas",
+   "note": ""
+  },
+  "EM5": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": "Art. 145 lists rights that may be limited, but names no right that may not; between silent and yes"
+  },
+  "EL1": {
+   "code": "yes",
+   "where": "Art. 55",
+   "quote": "141 Members of the Seimas who shall be elected for a four-year term on the basis of universal, equal, and direct suffrage",
+   "note": ""
+  },
+  "EL2": {
+   "code": "yes",
+   "where": "Art. 55",
+   "quote": "elected for a four-year term",
+   "note": ""
+  },
+  "EL3": {
+   "code": "yes",
+   "where": "Art. 78",
+   "quote": "The same person may not be elected President of the Republic for more than two consecutive terms.",
+   "note": ""
+  },
+  "EL4": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": ""
+  },
+  "CO1": {
+   "code": "yes",
+   "where": "Art. 109",
+   "quote": "While administering justice, the judge and courts shall be independent.",
+   "note": ""
+  },
+  "CO2": {
+   "code": "yes",
+   "where": "Art. 102",
+   "quote": "The Constitutional Court shall decide whether the laws and other acts of the Seimas are not in conflict with the Constitution",
+   "note": ""
+  },
+  "CO3": {
+   "code": "no",
+   "where": "Art. 107",
+   "quote": "The decisions of the Constitutional Court on issues ascribed to its competence by the Constitution shall be final and not subject to appeal.",
+   "note": ""
+  },
+  "CO4": {
+   "code": "yes",
+   "where": "Art. 115",
+   "quote": "Judges of courts of the Republic of Lithuania shall be dismissed from office according to the procedure established by law in the following cases",
+   "note": ""
+  },
+  "PR1": {
+   "code": "yes",
+   "where": "Art. 44",
+   "quote": "The State, political parties, political and public organization, and other institutions or persons may not monopolise the mass media.",
+   "note": ""
+  },
+  "PR2": {
+   "code": "yes",
+   "where": "Art. 44",
+   "quote": "Censorship of mass information shall be prohibited.",
+   "note": ""
+  },
+  "PR3": {
+   "code": "yes",
+   "where": "Art. 25",
+   "quote": "may not be limited otherwise than by law, if this is necessary to protect the health, honour and dignity, private life, and morals",
+   "note": ""
+  },
+  "RI1": {
+   "code": "yes",
+   "where": "Art. 21",
+   "quote": "It shall be prohibited to torture, injure a human being, degrade his dignity, subject him to cruel treatment",
+   "note": ""
+  },
+  "RI2": {
+   "code": "yes",
+   "where": "Art. 20",
+   "quote": "must, within 48 hours, be brought before a court for the purpose of deciding, in the presence of the detainee, on the validity of the detention",
+   "note": ""
+  },
+  "RI3": {
+   "code": "yes",
+   "where": "Art. 22",
+   "quote": "Personal correspondence, telephone conversations, telegraph messages, and other communications shall be inviolable.",
+   "note": ""
+  },
+  "GR1": {
+   "code": "yes",
+   "where": "Art. 29",
+   "quote": "may he be granted any privileges on the ground of gender, race, nationality, language, origin, social status, belief",
+   "note": ""
+  },
+  "GR2": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": ""
+  },
+  "GR3": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": ""
+  },
+  "MO1": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": ""
+  },
+  "MO2": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": ""
+  },
+  "MO3": {
+   "code": "yes",
+   "where": "Art. 41",
+   "quote": "Education at State and municipal schools of general education, vocational schools and schools of further education shall be free of charge.",
+   "note": ""
+  },
+  "OW1": {
+   "code": "yes",
+   "where": "Art. 23",
+   "quote": "Property shall be inviolable.",
+   "note": ""
+  },
+  "OW2": {
+   "code": "yes",
+   "where": "Art. 23",
+   "quote": "Property may be taken over only for the needs of society according to the procedure established by law and shall be justly compensated for.",
+   "note": ""
+  },
+  "OW3": {
+   "code": "yes",
+   "where": "Art. 47",
+   "quote": "The underground, internal waters, forests, parks, roads, historical, archaeological and cultural objects of State importance shall belong by the right of exclusive ownership",
+   "note": ""
+  },
+  "WA1": {
+   "code": "yes",
+   "where": "Art. 142",
+   "quote": "The Seimas shall impose martial law, announce mobilisation or demobilisation, adopt a decision to use the armed forces",
+   "note": ""
+  },
+  "WA2": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": "Art. 135 bans war propaganda only; between silent and yes"
+  },
+  "WA3": {
+   "code": "yes",
+   "where": "Art. 137",
+   "quote": "There may not be any weapons of mass destruction and foreign military bases on the territory of the Republic of Lithuania.",
+   "note": ""
+  },
+  "AM1": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": "Art. 148 allows altering Art. 1 by referendum; no absolute bar; between silent and yes"
+  },
+  "AM2": {
+   "code": "yes",
+   "where": "Art. 148",
+   "quote": "The provisions of the First Chapter “The State of Lithuania” and the Fourteenth Chapter “Alteration of the Constitution” may be altered only by referendum.",
+   "note": ""
+  }
+ }
+}

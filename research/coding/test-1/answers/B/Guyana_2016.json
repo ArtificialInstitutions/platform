@@ -1,0 +1,204 @@
+{
+ "constitution": "Guyana_2016",
+ "read_whole_text": true,
+ "answers": {
+  "EM1": {
+   "code": "yes",
+   "where": "Art. 150(1)",
+   "quote": "there is in force a proclamation ... made by the President declaring that a state of public emergency exists",
+   "note": ""
+  },
+  "EM2": {
+   "code": "yes",
+   "where": "Art. 150(1)",
+   "quote": "Guyana is at war; ... democratic institutions in Guyana are threatened by subversion",
+   "note": ""
+  },
+  "EM3": {
+   "code": "yes",
+   "where": "Art. 150(3)",
+   "quote": "cease to be in force at the expiration of a period of fourteen days ... resolution is passed by the Assembly approving its continuance",
+   "note": ""
+  },
+  "EM4": {
+   "code": "yes",
+   "where": "Art. 70(4)",
+   "quote": "During any time when the President considers that Guyana is at war Parliament may from time to time extend the period of five years",
+   "note": ""
+  },
+  "EM5": {
+   "code": "yes",
+   "where": "Art. 150(2)",
+   "quote": "article 139, 140(2) or 143, any provision of article 144 other than paragraph (4) thereof, or any provision of articles 145 to 149",
+   "note": "Doubt between yes and silent: exception is implicit via list of derogable articles"
+  },
+  "EL1": {
+   "code": "yes",
+   "where": "Art. 52",
+   "quote": "who shall be elected in accordance with the provisions of this Constitution",
+   "note": ""
+  },
+  "EL2": {
+   "code": "yes",
+   "where": "Art. 70(3)",
+   "quote": "Parliament, unless sooner dissolved, shall continue for five years from the date when the Assembly first meets",
+   "note": ""
+  },
+  "EL3": {
+   "code": "yes",
+   "where": "Art. 90(3)",
+   "quote": "A person elected as President after the year 2000 is eligible for re-election only once.",
+   "note": ""
+  },
+  "EL4": {
+   "code": "yes",
+   "where": "Art. 62",
+   "quote": "Elections shall be independently supervised by the Elections Commission",
+   "note": ""
+  },
+  "CO1": {
+   "code": "yes",
+   "where": "Art. 122A(1)",
+   "quote": "All courts and all persons presiding over the courts shall exercise their functions independently of the control and direction of any other person",
+   "note": ""
+  },
+  "CO2": {
+   "code": "yes",
+   "where": "Art. 8; Art. 153",
+   "quote": "This Constitution is the supreme law of Guyana and, if any other law is inconsistent with it, that other law shall ... be void.",
+   "note": "Art. 153 gives High Court redress jurisdiction; doubt yes vs silent"
+  },
+  "CO3": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": ""
+  },
+  "CO4": {
+   "code": "yes",
+   "where": "Art. 197(5)",
+   "quote": "A Judge may be removed from office only for inability to perform the functions of his or her office ... or for misbehaviour",
+   "note": ""
+  },
+  "PR1": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": ""
+  },
+  "PR2": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": ""
+  },
+  "PR3": {
+   "code": "yes",
+   "where": "Art. 146(2)",
+   "quote": "reasonably required in the interests of defence, public safety, public order, public morality or public health",
+   "note": ""
+  },
+  "RI1": {
+   "code": "yes",
+   "where": "Art. 141(1)",
+   "quote": "No person shall be subjected to torture or to inhuman or degrading punishment or other treatment.",
+   "note": ""
+  },
+  "RI2": {
+   "code": "yes",
+   "where": "Art. 139(3)",
+   "quote": "shall be brought before a court within seventy-two hours of arrest or detention",
+   "note": ""
+  },
+  "RI3": {
+   "code": "yes",
+   "where": "Art. 146(1)",
+   "quote": "freedom from interference with his or her correspondence",
+   "note": ""
+  },
+  "GR1": {
+   "code": "yes",
+   "where": "Art. 149(2)",
+   "quote": "discriminatory ... attributable wholly or mainly to ... race, place of origin, political opinions, colour, creed ... language ... religion",
+   "note": ""
+  },
+  "GR2": {
+   "code": "yes",
+   "where": "Art. 212S(2)(b)",
+   "quote": "three persons ... nominated by the Toshaos Council and two persons ... nominated by Amerindian organisations",
+   "note": ""
+  },
+  "GR3": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": "Regions exist but powers left to Parliament (Arts. 72-78)"
+  },
+  "MO1": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": ""
+  },
+  "MO2": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": ""
+  },
+  "MO3": {
+   "code": "yes",
+   "where": "Art. 27(1)",
+   "quote": "Every citizen has the right to free education from nursery to university",
+   "note": ""
+  },
+  "OW1": {
+   "code": "yes",
+   "where": "Art. 19",
+   "quote": "Every citizen has the right to own personal property which includes such assets as dwelling houses and the land on which they stand",
+   "note": ""
+  },
+  "OW2": {
+   "code": "yes",
+   "where": "Art. 142(1)",
+   "quote": "requiring the prompt payment of adequate compensation",
+   "note": ""
+  },
+  "OW3": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": "Art. 18 'Land is for social use' considered; doubt silent vs yes"
+  },
+  "WA1": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": ""
+  },
+  "WA2": {
+   "code": "yes",
+   "where": "Art. 37",
+   "quote": "establish relations with all states on the basis of ... peaceful settlement of disputes",
+   "note": ""
+  },
+  "WA3": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": ""
+  },
+  "AM1": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": ""
+  },
+  "AM2": {
+   "code": "yes",
+   "where": "Art. 164(2)",
+   "quote": "shall not be submitted to the President for his or her assent unless the Bill ... has been submitted to vote of the electors",
+   "note": ""
+  }
+ }
+}

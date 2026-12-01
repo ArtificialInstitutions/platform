@@ -1,0 +1,204 @@
+{
+ "constitution": "Gambia_2018",
+ "read_whole_text": true,
+ "answers": {
+  "EM1": {
+   "code": "yes",
+   "where": "Sec. 34(1)",
+   "quote": "The President may, at any time, by Proclamation published in the Gazette, declare that a state of public emergency exists",
+   "note": ""
+  },
+  "EM2": {
+   "code": "no",
+   "where": "Sec. 34(1)",
+   "quote": "a state of public emergency exists in the whole or any part of The Gambia",
+   "note": "Doubt between no and yes: sec 38 defines emergency as war or a sec 34 declaration, but no kinds of situation are named as grounds."
+  },
+  "EM3": {
+   "code": "yes",
+   "where": "Sec. 34(2)",
+   "quote": "shall lapse at the expiration of a period of seven days, or if the National Assembly is not then in session twenty-one days",
+   "note": ""
+  },
+  "EM4": {
+   "code": "yes",
+   "where": "Sec. 99(2)",
+   "quote": "At any time when The Gambia is at war or a state of emergency is declared, the National Assembly may, by resolution supported by the votes of not less than two-thirds",
+   "note": "Also sec 63(6) extends President's term."
+  },
+  "EM5": {
+   "code": "yes",
+   "where": "Sec. 35(2)",
+   "quote": "not be held to be inconsistent with sections 19, 23, 24 (other than subsections (5) to (8) thereof) or 25",
+   "note": "Doubt between yes and silent: protected provisions named only by exclusion from the derogation list (sec 24(5)-(8), and rights not listed); sec 36 also keeps detainee safeguards."
+  },
+  "EL1": {
+   "code": "yes",
+   "where": "Sec. 88(a)",
+   "quote": "fifty-three members elected from the constitutions demarcated by the Boundaries Commission",
+   "note": ""
+  },
+  "EL2": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": "Sec 99 ties dissolution to first session of next Assembly; no years stated for the Assembly."
+  },
+  "EL3": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": "Sec 63(1) fixes five-year term; no limit on terms or statement of unlimited re-election."
+  },
+  "EL4": {
+   "code": "yes",
+   "where": "Sec. 42(1); 43(3)",
+   "quote": "There shall be an Independent Electoral Commission for The Gambia",
+   "note": ""
+  },
+  "CO1": {
+   "code": "yes",
+   "where": "Sec. 120(3)",
+   "quote": "the courts, the judges and other holders of judicial office shall be independent and shall be subject only to this Constitution and the law",
+   "note": ""
+  },
+  "CO2": {
+   "code": "yes",
+   "where": "Sec. 4; 127(1)(b)",
+   "quote": "any other law found to be inconsistent with any provision of this Constitution shall, to the extent of the inconsistency, be void",
+   "note": ""
+  },
+  "CO3": {
+   "code": "no",
+   "where": "Sec. 127(2)",
+   "quote": "such other court shall give effect to any decision of the Supreme Court in the matter",
+   "note": "Doubt between no and silent: no override clause; decisions binding via sec 4, 5(2), 126(2), 127(2)."
+  },
+  "CO4": {
+   "code": "yes",
+   "where": "Sec. 141(4)",
+   "quote": "A judge of a Superior Court shall only be removed from office only for inability to perform the functions of his or her office",
+   "note": ""
+  },
+  "PR1": {
+   "code": "yes",
+   "where": "Sec. 25(1)(a); 207(1)",
+   "quote": "The freedom and independence of the Press and other information media are hereby guaranteed.",
+   "note": ""
+  },
+  "PR2": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": ""
+  },
+  "PR3": {
+   "code": "yes",
+   "where": "Sec. 209",
+   "quote": "laws which are reasonably required in a democratic society in the interest of national security, public order, public morality",
+   "note": ""
+  },
+  "RI1": {
+   "code": "yes",
+   "where": "Sec. 21",
+   "quote": "No person shall be subject to torture or inhuman or degrading punishment or other treatment.",
+   "note": ""
+  },
+  "RI2": {
+   "code": "yes",
+   "where": "Sec. 19(3)",
+   "quote": "shall be brought without undue delay before a court and, in any event, within seventy-two hours.",
+   "note": ""
+  },
+  "RI3": {
+   "code": "yes",
+   "where": "Sec. 23(1)",
+   "quote": "No person shall be subject to interference with the privacy of his or her home, correspondence or communications",
+   "note": ""
+  },
+  "GR1": {
+   "code": "yes",
+   "where": "Sec. 33(4); 17(2)",
+   "quote": "discrimination means affording different treatment to different persons attributable wholly or mainly to their respective descriptions by race, colour, gender, language, religion",
+   "note": ""
+  },
+  "GR2": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": ""
+  },
+  "GR3": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": "Local councils (sec 193) have powers set by Act of the National Assembly."
+  },
+  "MO1": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": ""
+  },
+  "MO2": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": ""
+  },
+  "MO3": {
+   "code": "yes",
+   "where": "Sec. 30(a)",
+   "quote": "basic education shall be free, compulsory and available to all",
+   "note": ""
+  },
+  "OW1": {
+   "code": "yes",
+   "where": "Sec. 22(1)",
+   "quote": "No property of any description shall be taken possession of compulsorily, and no right over or interest in any such property shall be acquired compulsorily",
+   "note": "Protection against compulsory taking; no explicit 'right to property' wording."
+  },
+  "OW2": {
+   "code": "yes",
+   "where": "Sec. 22(1)(c)(i)",
+   "quote": "for the prompt payment of adequate compensation",
+   "note": ""
+  },
+  "OW3": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": ""
+  },
+  "WA1": {
+   "code": "yes",
+   "where": "Sec. 79(1)(d); 188(4)",
+   "quote": "subject to the prior approval of the National Assembly, the declaration of war and the making of peace",
+   "note": ""
+  },
+  "WA2": {
+   "code": "yes",
+   "where": "Sec. 219(c)",
+   "quote": "fosters respect for international law, treaty obligations and the settlement of international disputes by peaceful means",
+   "note": "Directive principle."
+  },
+  "WA3": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": ""
+  },
+  "AM1": {
+   "code": "yes",
+   "where": "Second Schedule, para. 17",
+   "quote": "The National Assembly shall have no power to pass a Bill to amend or repeal this paragraph or paragraph 11, 12, 13 or 14 of this Schedule.",
+   "note": ""
+  },
+  "AM2": {
+   "code": "yes",
+   "where": "Sec. 226(4)",
+   "quote": "the Bill has been referred by the Speaker to the Independent Electoral Commission and the Commission has, within six months of such reference, held a referendum",
+   "note": ""
+  }
+ }
+}

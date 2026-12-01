@@ -1,0 +1,204 @@
+{
+ "constitution": "Azerbaijan_2016",
+ "read_whole_text": true,
+ "answers": {
+  "EM1": {
+   "code": "yes",
+   "where": "Art. 112",
+   "quote": "The President of the Republic of Azerbaijan declares a state of emergency in separate areas",
+   "note": ""
+  },
+  "EM2": {
+   "code": "yes",
+   "where": "Art. 112",
+   "quote": "natural calamities, epidemics, epizootics, great ecological and other catastrophes, as well as ... mass disturbances",
+   "note": ""
+  },
+  "EM3": {
+   "code": "yes",
+   "where": "Art. 111",
+   "quote": "within 24 hours presents the decree to the Milli Majlis to the Republic of Azerbaijan for ratification",
+   "note": ""
+  },
+  "EM4": {
+   "code": "yes",
+   "where": "Art. 84",
+   "quote": "the term of office of the Milli Majlis of the Republic of Azerbaijan shall be extended until the end of military operations",
+   "note": ""
+  },
+  "EM5": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": ""
+  },
+  "EL1": {
+   "code": "yes",
+   "where": "Art. 83",
+   "quote": "The Members of the Milli Majlis of the Republic of Azerbaijan are elected on the basis of majority voting in general, equal and direct elections",
+   "note": ""
+  },
+  "EL2": {
+   "code": "yes",
+   "where": "Art. 84",
+   "quote": "The term of the office of the Milli Majlis of the Republic of Azerbaijan is five years.",
+   "note": ""
+  },
+  "EL3": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": "Art. 101 gives a seven-year term, no limit on terms stated"
+  },
+  "EL4": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": ""
+  },
+  "CO1": {
+   "code": "yes",
+   "where": "Art. 127",
+   "quote": "Judges are autonomous, they are subordinate only to the Constitution and the laws",
+   "note": "Art. 7 also says powers are independent; Art. 8 President ensures independence of judicial power"
+  },
+  "CO2": {
+   "code": "yes",
+   "where": "Art. 130",
+   "quote": "the conformity with the Constitution of the Republic of Azerbaijan of laws of the Republic of Azerbaijan",
+   "note": ""
+  },
+  "CO3": {
+   "code": "no",
+   "where": "Art. 130",
+   "quote": "Decisions of the Constitutional Court of the Republic of Azerbaijan are binding on the whole territory",
+   "note": ""
+  },
+  "CO4": {
+   "code": "yes",
+   "where": "Art. 127",
+   "quote": "Judges ... are irremovable during their term of office.",
+   "note": ""
+  },
+  "PR1": {
+   "code": "yes",
+   "where": "Art. 50",
+   "quote": "The freedom of mass media is guaranteed.",
+   "note": ""
+  },
+  "PR2": {
+   "code": "yes",
+   "where": "Art. 50",
+   "quote": "State censorship of mass media, including print media, is forbidden.",
+   "note": ""
+  },
+  "PR3": {
+   "code": "yes",
+   "where": "Art. 47",
+   "quote": "Propaganda inciting racial, ethnic, religious, social animosity or hostility or relying on any other criteria is inadmissible.",
+   "note": "Also Art. 49 public order and morals for assembly"
+  },
+  "RI1": {
+   "code": "yes",
+   "where": "Art. 46",
+   "quote": "Nobody can be tortured or tormented, nobody shall suffer a treatment or punishment humiliating to human dignity.",
+   "note": ""
+  },
+  "RI2": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": "Art. 28/67 on arrest give no time limit or court review; doubt between silent and yes"
+  },
+  "RI3": {
+   "code": "yes",
+   "where": "Art. 32",
+   "quote": "The State guarantees everybody's right to keep secret their correspondence, telephone conversations",
+   "note": ""
+  },
+  "GR1": {
+   "code": "yes",
+   "where": "Art. 25",
+   "quote": "irrespective of race, ethnicity, religion, sex, origin",
+   "note": ""
+  },
+  "GR2": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": ""
+  },
+  "GR3": {
+   "code": "yes",
+   "where": "Art. 134-139",
+   "quote": "The Nakhichevan Autonomous Republic is an autonomous State which forms part of the Republic of Azerbaijan.",
+   "note": "Arts. 138-139 list powers of the Ali Majlis"
+  },
+  "MO1": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": ""
+  },
+  "MO2": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": ""
+  },
+  "MO3": {
+   "code": "yes",
+   "where": "Art. 42",
+   "quote": "The State guarantees the right to free compulsory secondary education.",
+   "note": ""
+  },
+  "OW1": {
+   "code": "yes",
+   "where": "Art. 29",
+   "quote": "Everyone has the right to property.",
+   "note": ""
+  },
+  "OW2": {
+   "code": "yes",
+   "where": "Art. 29",
+   "quote": "allowed only after a fair reimbursement of its value has been granted",
+   "note": ""
+  },
+  "OW3": {
+   "code": "yes",
+   "where": "Art. 14",
+   "quote": "Natural resources belong to the Republic of Azerbaijan",
+   "note": ""
+  },
+  "WA1": {
+   "code": "yes",
+   "where": "Art. 109",
+   "quote": "with the consent of the Milli Majlis of the Republic of Azerbaijan declares war and concludes peace",
+   "note": ""
+  },
+  "WA2": {
+   "code": "yes",
+   "where": "Art. 9",
+   "quote": "The Republic of Azerbaijan rejects war as a means of encroaching on the independence of other States and of settling international conflicts.",
+   "note": ""
+  },
+  "WA3": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": ""
+  },
+  "AM1": {
+   "code": "yes",
+   "where": "Art. 158",
+   "quote": "There cannot be proposed any amendment to the Constitution ... regarding the provisions in Chapter I",
+   "note": ""
+  },
+  "AM2": {
+   "code": "yes",
+   "where": "Art. 152",
+   "quote": "Changes to the text of the Constitution of the Republic of Azerbaijan are adopted only by referendum.",
+   "note": ""
+  }
+ }
+}

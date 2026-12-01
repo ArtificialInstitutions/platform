@@ -1,0 +1,204 @@
+{
+ "constitution": "Myanmar_2015",
+ "read_whole_text": true,
+ "answers": {
+  "EM1": {
+   "code": "yes",
+   "where": "Chapter XI, Provisions on State of Emergency",
+   "quote": "promulgate an ordinance and declare a state of emergency",
+   "note": ""
+  },
+  "EM2": {
+   "code": "yes",
+   "where": "Chapter XI (Sections 410, 412, 417)",
+   "quote": "emergency that may disintegrate the Union ... by insurgency, violence and wrongful forcible means",
+   "note": ""
+  },
+  "EM3": {
+   "code": "yes",
+   "where": "Chapter XI (Sections 417, 421)",
+   "quote": "the specified duration is one year from the day of promulgation",
+   "note": "Extensions limited to two of six months, reported to Pyidaungsu Hluttaw."
+  },
+  "EM4": {
+   "code": "yes",
+   "where": "Chapter XI (Section 424)",
+   "quote": "Notwithstanding that the term of the Pyidaungsu Hluttaw has expired, the President and the Vice-Presidents ... shall remain in their office",
+   "note": "Doubt between yes and silent; provisions also let NDSC extend duration past Hluttaw term expiry."
+  },
+  "EM5": {
+   "code": "no",
+   "where": "Chapter XI (Sections 413, 420)",
+   "quote": "may, if necessary, restrict or suspend as required, one or more fundamental rights of the citizens",
+   "note": "Doubt between no and silent; no rights are protected from suspension in emergency, any one or more may be suspended."
+  },
+  "EL1": {
+   "code": "yes",
+   "where": "Chapter IV, Pyithu Hluttaw formation",
+   "quote": "not more than 330 Pyithu Hluttaw representatives elected",
+   "note": ""
+  },
+  "EL2": {
+   "code": "yes",
+   "where": "Pyithu Hluttaw, Part 7 Term",
+   "quote": "The term of the Pyithu Hluttaw is five years from the day of its first session.",
+   "note": ""
+  },
+  "EL3": {
+   "code": "yes",
+   "where": "Chapter III, Section 61",
+   "quote": "The President and the Vice-Presidents shall not serve more than two terms.",
+   "note": ""
+  },
+  "EL4": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": "Union Election Commission exists but is not described as independent, autonomous or impartial."
+  },
+  "CO1": {
+   "code": "yes",
+   "where": "Chapter I, Section 19",
+   "quote": "to administer justice independently according to law",
+   "note": ""
+  },
+  "CO2": {
+   "code": "yes",
+   "where": "Chapter VI, Constitutional Tribunal functions",
+   "quote": "vetting whether the laws promulgated by the Pyidaungsu Hluttaw, the Region Hluttaw, the State Hluttaw ... are in conformity with the Constitution or not",
+   "note": ""
+  },
+  "CO3": {
+   "code": "no",
+   "where": "Chapter VI, Constitutional Tribunal Part 3",
+   "quote": "The resolution of the Constitutional Tribunal of the Union shall be final and conclusive.",
+   "note": ""
+  },
+  "CO4": {
+   "code": "yes",
+   "where": "Chapter VI, Supreme Court Part 8 Term",
+   "quote": "shall hold office up to the age of 70 years unless one of the following occurs: resignation ... being impeached",
+   "note": ""
+  },
+  "PR1": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": "Only 'express and publish freely their convictions and opinions'; press not named."
+  },
+  "PR2": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": ""
+  },
+  "PR3": {
+   "code": "yes",
+   "where": "Chapter VIII, Section 354",
+   "quote": "if not contrary to the laws, enacted for Union security, prevalence of law and order, community peace and tranquility or public order and morality",
+   "note": ""
+  },
+  "RI1": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": "Only 'No penalty shall be prescribed that violates human dignity'; torture not named."
+  },
+  "RI2": {
+   "code": "yes",
+   "where": "Chapter VIII, Section 376",
+   "quote": "be held in custody for more than 24 hours without the remand of a competent magistrate",
+   "note": ""
+  },
+  "RI3": {
+   "code": "yes",
+   "where": "Chapter VIII, Section 357",
+   "quote": "The Union shall protect the privacy and security of home, property, correspondence and other communications of citizens",
+   "note": ""
+  },
+  "GR1": {
+   "code": "yes",
+   "where": "Chapter VIII, Section 348",
+   "quote": "shall not discriminate any citizen ... based on race, birth, religion, official position, status, culture, sex and wealth",
+   "note": ""
+  },
+  "GR2": {
+   "code": "yes",
+   "where": "Chapter IV, Region or State Hluttaw formation",
+   "quote": "representatives of the Region Hluttaw, each is elected from each national race ... 0.1 percent and above of the population",
+   "note": ""
+  },
+  "GR3": {
+   "code": "yes",
+   "where": "Chapter IV D and Schedule Two",
+   "quote": "The Region or State Hluttaw shall have the right to enact laws ... related to matters prescribed in Schedule Two",
+   "note": ""
+  },
+  "MO1": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": ""
+  },
+  "MO2": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": ""
+  },
+  "MO3": {
+   "code": "yes",
+   "where": "Chapter I, Basic Principles (education)",
+   "quote": "implement free, compulsory primary education system",
+   "note": ""
+  },
+  "OW1": {
+   "code": "yes",
+   "where": "Chapter VIII, Section 356",
+   "quote": "The Union guarantees the right to ownership, the use of property and the right to private invention and patent",
+   "note": ""
+  },
+  "OW2": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": ""
+  },
+  "OW3": {
+   "code": "yes",
+   "where": "Chapter I, Basic Principles (economy)",
+   "quote": "is the ultimate owner of all lands and all natural resources above and below the ground",
+   "note": ""
+  },
+  "WA1": {
+   "code": "yes",
+   "where": "Chapter V, President powers (Section 213)",
+   "quote": "may declare war or make peace only with the assent of the Pyidaungsu Hluttaw",
+   "note": ""
+  },
+  "WA2": {
+   "code": "yes",
+   "where": "Chapter I, Basic Principles",
+   "quote": "The Union shall not commence aggression against any nation.",
+   "note": ""
+  },
+  "WA3": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": "Schedule One lists weapons only as a legislative subject; no prohibition."
+  },
+  "AM1": {
+   "code": "silent",
+   "where": "",
+   "quote": "",
+   "note": "Entrenched provisions need referendum but none are unamendable."
+  },
+  "AM2": {
+   "code": "yes",
+   "where": "Chapter XII, Section 436(a)",
+   "quote": "after which in a nation-wide referendum only with the votes of more than half of those who are eligible to vote",
+   "note": ""
+  }
+ }
+}
