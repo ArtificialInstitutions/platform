@@ -10,7 +10,7 @@ The method is in the head of `morris_run.py`. This file holds what had to be fix
 - One pilot trajectory first (number 900, one seed, not used in the result). It set two things, and both are written here before the full run:
   1. **Timing.** With the starting state built once and copied (checked to give the same worlds), a trajectory of 169 parameter sets, two seeds, two worlds each, takes about six minutes on this machine's two cores.
   2. **Luck.** The pilot showed two things. A step of a thousandth of the scale changed nothing at all in five cases of six: the engine is not thrown off by tiny changes, so the "nudge" cannot serve as a line between effect and luck. And the same parameters with another seed moved the level by up to 0.75 good life-years and the gain by up to 0.18, as much as the largest steps did. One seed per parameter set is therefore not enough. **The full run uses two seeds per parameter set and keeps them apart**, so that luck is measured for every step.
-- The full run: trajectories 0 upwards, up to twenty, stopped when the rest of the work is done. The number used is written in the report.
+- The full run: trajectories 0 upwards. **It stops at ten.** (Fixed on 1 December at 08:17, when two trajectories had finished and none had been read: the source check has to wait for the ranking, so "when the rest of the work is done" would have let the results decide when to stop. Ten trajectories of 169 sets with two seeds are 6,760 worlds.)
 
 ## The two outputs
 
