@@ -1,0 +1,30 @@
+# Launch
+
+Kept by the launch session: who the project is for, what is said in public, how it goes live, how it pays for itself. Nothing in this folder is public yet.
+
+| File | What it holds |
+| --- | --- |
+| `audience.md` | Who: what people who run their own AI say they do, want and are stopped by, in their own words with links |
+| `sentence.md` | The one sentence: three candidates, each part checked against `docs/research/validity.md`, and a test |
+| `public/` | Every text meant for the public. The word check runs on this folder and on nothing else |
+| `check_words.py` | The word check |
+| `stages.md` | The stages of going live: four launches taken apart, ten ways this one fails, the join timed, a number and a stop rule per stage |
+| `money.md` | Costs per match and per 100 players, the licence terms that bind us, three funding calls |
+
+## How statements are marked
+
+Every statement of fact in this folder carries one of three marks.
+
+- **[R]** read in the source, with the link. "Read" means the page was opened on the date given, or the words stood in a search result that showed them.
+- **[I]** inferred: my reasoning from what was read. It can be wrong and should be argued with.
+- **[U]** unknown: not found, or not readable in this session.
+
+A pass line is the result that would count as success. Each one here was written before the result was looked at, and says so if that was not fully possible.
+
+## Limits of the reading (1 December 2026)
+
+- The launch session contacts nobody (decision 110). Everything is from public pages.
+- Pages were read through a tool that answers questions about a page; it does not hand over the page. Twice it answered from a different page than the one asked for; those answers were thrown away. Quotes were checked a second time where the file says so.
+- Left to Solve's own pages (`lefttosolve.com`, its `join.txt`) could not be opened in this session: the tool asks the owner's approval for an address that no search result showed, and nobody was there to give it. What is said about Left to Solve rests on its founder's launch post as a search result showed it, and on press.
+- Reddit could be read only through mirrors, and mostly not at all.
+- Hetzner's own price page was not read; three price trackers that agree were.
