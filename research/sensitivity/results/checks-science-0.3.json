@@ -1,0 +1,142 @@
+{
+ "library": "science-0.3@ddaec3baba90+blocks-0.1@66d299b0db1b+numbers@9607ef115427",
+ "democracy": {
+  "not_run_on_this_engine": "KeyError: 'economy.democracy_effect'"
+ },
+ "transitions": {
+  "rule": "index at most 0.2 to at least 0.5 over 4 years, and the reverse; 1950 onwards",
+  "transitions": 36,
+  "logit_change_quartiles": [
+   1.81,
+   2.47,
+   2.7
+  ],
+  "breakdowns": 10,
+  "logit_change_quartiles_breakdowns": [
+   -2.53,
+   -2.34,
+   -2.09
+  ],
+  "the_text_example_0.1_to_0.7": 3.04
+ },
+ "world_growth": {
+  "countries_with_every_year": 146,
+  "years": "1961-2022",
+  "mean": 2.18,
+  "sd": 1.52,
+  "worst_years": [
+   [
+    2020,
+    -3.8
+   ],
+   [
+    2009,
+    -1.1
+   ],
+   [
+    1982,
+    -0.7
+   ],
+   [
+    1975,
+    -0.0
+   ],
+   [
+    1981,
+    0.0
+   ],
+   [
+    1990,
+    0.2
+   ],
+   [
+    1991,
+    0.3
+   ],
+   [
+    1974,
+    0.4
+   ]
+  ],
+  "years_at_least_2_points_below_the_mean": 6,
+  "years_below_zero": 4
+ },
+ "frontier": {
+  "united_states_percent_a_year": {
+   "1950-2000": 2.26,
+   "2000-2019": 0.93,
+   "2000-2022": 0.99
+  },
+  "twenty_richest_in_2000_percent_a_year_2000-2019": {
+   "countries": [
+    "ARE",
+    "AUS",
+    "AUT",
+    "BEL",
+    "CAN",
+    "CHE",
+    "DEU",
+    "DNK",
+    "FIN",
+    "FRA",
+    "HKG",
+    "IRL",
+    "ITA",
+    "JPN",
+    "KWT",
+    "NLD",
+    "NOR",
+    "SGP",
+    "SWE",
+    "USA"
+   ],
+   "mean_log_growth": 1.57
+  },
+  "twenty_richest_of_each_year_percent_a_year": {
+   "1950-2000": 2.84,
+   "2000-2019": 2.06,
+   "2000-2022": 1.88
+  }
+ },
+ "crisis_path": {
+  "cost_per_crisis_year": 0.035,
+  "seeds": 6,
+  "first_crises": 336,
+  "starting_in_the_same_year_in_both_worlds": 334,
+  "income_against_no_cost_percent": {
+   "+1": {
+    "crises": 333,
+    "mean": -3.4,
+    "median": -3.4
+   },
+   "+2": {
+    "crises": 329,
+    "mean": -7.1,
+    "median": -7.1
+   },
+   "+3": {
+    "crises": 325,
+    "mean": -10.5,
+    "median": -10.5
+   },
+   "+5": {
+    "crises": 316,
+    "mean": -10.7,
+    "median": -10.7
+   },
+   "+8": {
+    "crises": 306,
+    "mean": -11.2,
+    "median": -11.2
+   },
+   "+12": {
+    "crises": 291,
+    "mean": -11.0,
+    "median": -11.0
+   }
+  }
+ },
+ "corruption": {
+  "not_run_on_this_engine": "KeyError: 'wellbeing.satisfaction_corruption'"
+ }
+}
