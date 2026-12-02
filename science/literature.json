@@ -205,7 +205,7 @@
   "status": "claim checked",
   "checked": "2026-12-02",
   "url": "https://econpapers.repec.org/RePEc:aea:aejmac:v:5:y:2013:i:3:p:85-117",
-  "note": "Entered by the main session on 2 December 2026 with the engine's citation; the research session is asked to read the article. Read: the abstract only. It covers 180 restructurings with foreign banks and bondholders in 68 countries, 1970 to 2010, and finds that higher haircuts go with significantly higher later bond spreads and longer periods of exclusion from capital markets. The abstract gives no average haircut and no number of years: the engine's write-off (40%, 25% to 55%) rests on the research session's reading (about 37% on average), and the years of exclusion (5, 2 to 9) are a design choice."
+  "note": "Read by the research session on 2 December 2026: the abstract, the authors' own summary (VoxEU) and the working-paper version's first pages; not the tables. 180 restructurings with foreign banks and bondholders in 68 countries, 1970 to 2010; the average loss of creditors is 37%; larger losses go with higher later spreads (about 200 basis points between high and low, years three to seven) and longer exclusion from capital markets. No number of years of exclusion was found in what was read: the engine's five years (2 to 9) is a design choice. Against: Graf von Luckner and Horn (2025, working paper) question outright exclusion after default with loan-level data; estimates of its length vary widely. The engine's write-off of 40% (25% to 55%) lies between this study's 37% and the 45% of Graf von Luckner, Meyer, Reinhart and Trebesch (2024) over two centuries."
  },
  "Davenport (2007)": {
   "title": "State repression and political order",
@@ -249,7 +249,7 @@
   "status": "claim checked",
   "checked": "2026-12-02",
   "url": "https://www.nber.org/papers/w20316",
-  "note": "Entered by the main session on 2 December 2026 with the engine's citation; the research session is asked to read the article. Read: the abstract of the working-paper version (NBER 20316). In an extensive sample of high- and middle-income countries there are 3 nonoverlapping episodes of a primary surplus of at least 5% of GDP held for 10 years. The engine's limit on the usual response of governments (3.5% of GDP, 2% to 5%) is a design choice below that mark; the abstract gives no count for lower thresholds."
+  "note": "Read by the research session on 2 December 2026: the abstracts of the journal and working-paper versions; not the tables. In an extensive sample of high- and middle-income countries there are three non-overlapping episodes of a primary surplus of at least 5% of GDP held for ten years; the paper also studies surpluses averaging at least 3% for five years and when they occur, with no count in the abstract. The engine's limit on the usual response of governments (3.5% of GDP, 2% to 5%) is a design choice in the region the paper calls rare; the count that would place it exactly is in the paper's tables, which were not opened."
  },
  "Estevadeordal and Taylor (2013)": {
   "title": "Is the Washington Consensus dead? Growth, openness, and the great liberalization, 1970s-2000s",
@@ -341,7 +341,7 @@
   "status": "claim checked",
   "checked": "2026-12-02",
   "url": "https://ideas.repec.org/a/bla/jeurec/v12y2014i4p949-968.html",
-  "note": "Entered by the main session on 2 December 2026 with the engine's citation; the research session is asked to read the article. Read: the abstract only. Fiscal consolidation has contractionary effects on private demand and GDP in the short term. The abstract gives no size: the engine's cost of unchosen tightening (0.5% of income per point of GDP, 0 to 1%) and its lasting as long as the tightening does are design choices."
+  "note": "Read by the research session on 2 December 2026: the abstract of the journal version, and the figures of two earlier versions by the same authors; not the journal's tables. A consolidation of 1% of GDP lowers GDP by 0.43% within two years in the 2010 conference version (17 OECD countries, 1980 to 2009) and by about 0.5% in the IMF's World Economic Outlook chapter of 2010 by the same team. The engine's 0.5% of income per point of GDP (0 to 1%) matches those. Two differences: the studies measure two years, and the engine's cost lasts as long as the tightening does; the studies are of rich countries only. The journal version's own figure was not read."
  },
  "Hainmueller and Hopkins (2014)": {
   "title": "Public attitudes toward immigration",

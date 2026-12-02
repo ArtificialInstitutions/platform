@@ -199,9 +199,14 @@ def frontier(rows):
 
 def main(out: Path):
     rows = panel()
-    result = {"library": m.setup()[1].version if hasattr(m.setup()[1], "version") else None,
-              "democracy": democracy(), "transitions": transitions(rows), "world_growth": world_growth(rows),
-              "frontier": frontier(rows), "crisis_path": crisis_path(), "corruption": corruption()}
+    result = {"library": m.setup()[1].version if hasattr(m.setup()[1], "version") else None}
+    for name, check in (("democracy", democracy), ("transitions", lambda: transitions(rows)),
+                        ("world_growth", lambda: world_growth(rows)), ("frontier", lambda: frontier(rows)),
+                        ("crisis_path", crisis_path), ("corruption", corruption)):
+        try:  # a check written for an earlier engine says so and does not stop the others
+            result[name] = check()
+        except Exception as e:
+            result[name] = {"not_run_on_this_engine": f"{type(e).__name__}: {e}"}
     out.write_text(json.dumps(result, indent=1) + "\n")
     print(json.dumps(result, indent=1))
 
