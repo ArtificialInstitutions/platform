@@ -133,3 +133,16 @@ The owner asked for two ways beside the questions: a fast one, by political curr
 
 Tested: the two files are complete and even-handed in form; both ways were walked through in a browser and a game started from a profile. Not tested: with a real constitution's full text, or with a real player.
 \n
+
+## The database of real constitutions (2 December 2026, decision 149)
+
+The owner asked for a database of all real constitutions in the game: "They are all available, they are just public. You need to search." He was right about the terms, and the paragraph above on why none are built in is out of date.
+
+- **What is in it:** 195 constitutions in English, in `client/constitutions/`: 194 of the board's 195 countries (San Marino has none) and Kosovo. Each is listed with its year, length and fingerprint. `client/constitutions/README.md` has the source, the licence and how the copy was made.
+- **The terms:** Constitute publishes its content under a Creative Commons licence for non-commercial use with attribution, "except for material identified as copyrighted by other parties". The constitutions themselves are public; the condition is on the English versions. For a project that earns no money this is in order. Which texts are other parties' translations is not marked in the copy and has to be checked before any of it is shown on a public page.
+- **In the game:** under "A real constitution" the player picks any country's text, with the country they govern offered first, and the page cuts it. Pasting another text stays possible.
+- **The cut is now `cut-2`.** Measured on all 195: the first rule found fewer than twenty articles in 52 texts, because many number their articles as "1. Heading" or not at all. The rule now knows both. It finds 20 to 1,037 articles a text (169 at the median) and keeps 15,000 to 18,000 characters of each, 40 articles at the median. In every text more matches a word than fits, so the rule's last step decides what is kept: the articles with the most matches for their length. That favours short articles. For Italy it keeps 36 of 140, among them equality, the rejection of war, the vote, taxes, the budget, the judiciary and amendment; it leaves out article 21 on the press and article 78 on the state of war.
+- **Open:** the owner asked that the project translate the constitutions itself, so that no condition applies. That is about five million words from some hundred languages, and the official originals cannot be fetched from the main session's workspace. Proposed: the official English texts of the countries that wrote theirs in English; and for the others, a translation of the kept parts only, from the official originals, country by country.
+
+Tested: every text is the file its fingerprint says; the app serves a text whole and nothing outside the folder; in a browser Italy's, Japan's and Denmark's were taken and cut. Not tested: whether an AI governs differently by a real constitution, which is the point of it.
+

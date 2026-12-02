@@ -1,11 +1,11 @@
 {
- "version": "cut-1",
+ "version": "cut-2",
  "about": "How a real constitution is cut down to what an AI government in this game can act on. One fixed rule for every country. Kept parts are word for word; nothing is rewritten or summarised.",
  "rule": [
-  "The text is split into articles at lines that begin with Article, Art., Section, Sec. or the sign for a paragraph, followed by a number. What stands before the first article is the preamble and counts as one article.",
+  "The text is split into articles. An article begins at a line that starts with Article, Art, Section or Sec and a number, with the sign for a paragraph and a number, or with a number, a full stop and a short heading. What stands before the first article is the preamble and counts as one article.",
+  "If fewer than twenty articles are found that way, the text has no numbered articles, and every line that is not the heading of a part, chapter or title counts as one article.",
   "An article is kept if it contains at least one of the words below, in any family. Words are matched without regard to capitals, as the beginning of a word.",
-  "If what is kept is longer than the limit, the articles with the most matches for their length are kept, until the limit is reached.",
-  "Kept articles stay in their original order. Headings of chapters and titles are not kept.",
+  "If what is kept is longer than the limit, the articles with the most matches for their length are kept, until the limit is reached. Kept articles stay in their original order.",
   "The page shows which articles were kept and which were left out."
  ],
  "limit_characters": 18000,

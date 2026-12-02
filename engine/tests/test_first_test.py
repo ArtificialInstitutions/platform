@@ -345,7 +345,15 @@ def test_the_app_plays_a_game_from_the_page_s_requests(tmp_path):
         state = get("/api/state")
         assert len(state["countries"]) > 150 and state["constitution"] == "" and not state["running"]   # no starter stands in
         families = [f for step in state["guide"]["steps"] for f in step["families"]]
-        assert state["profiles"]["version"] == "profile-1" and state["cut"]["version"] == "cut-1"
+        assert state["profiles"]["version"] == "profile-1" and state["cut"]["version"] == "cut-2"
+        library = state["constitutions"]["texts"]
+        assert len(library) == 195 and "CC BY-NC 3.0" in state["constitutions"]["licence"]
+        italy_s = next(t for t in library if t["country"] == "ITA")
+        text = urllib.request.urlopen(base + "/api/constitution?id=" + italy_s["id"]).read()
+        import hashlib
+        assert hashlib.sha256(text).hexdigest() == italy_s["sha256"] and b"Italy is a democratic Republic" in text
+        with pytest.raises(urllib.error.HTTPError):
+            urllib.request.urlopen(base + "/api/constitution?id=../index")
         assert state["guide"]["version"] == "guide-1" and len(families) == 17 and len({f["id"] for f in families}) == 17
         assert all(len(f["examples"]) >= 2 and f["ask"].endswith("?") and f["article"] for f in families)
         italy = next(c for c in state["countries"] if c["code"] == "ITA")
@@ -538,9 +546,25 @@ def test_the_two_other_ways_to_a_constitution_are_even_handed_and_open():
         words = [len(a["text"].split()) for a in field["articles"].values()]
         assert max(words) <= 2 * min(words) and all(a["goal"] for a in field["articles"].values())
     cut = json.loads((ROOT / "client" / "constitution-cut.json").read_text())
-    assert cut["version"] == "cut-1" and cut["limit_characters"] <= 20_000 and len(cut["rule"]) == 5
+    assert cut["version"] == "cut-2" and cut["limit_characters"] <= 20_000 and len(cut["rule"]) == 5
     sheet = {"elections", "courts", "press and speech", "rights", "groups", "public money", "property and the economy",
              "war and peace", "emergency", "amendment"}        # part 1 of the research session's sheet
     assert set(cut["families"]) == sheet and all(len(w) >= 2 for w in cut["families"].values())
     page = play.PAGE.read_text()
     assert "By political current" in page and "A real constitution" in page and "word for word" in page
+
+
+def test_the_library_of_real_constitutions_is_whole_and_says_where_it_is_from():
+    import hashlib
+    folder = ROOT / "client" / "constitutions"
+    index = json.loads((folder / "index.json").read_text())
+    names = m.country_names()
+    files = {p.stem for p in (folder / "texts").glob("*.txt")}
+    assert {t["id"] for t in index["texts"]} == files and len(files) == 195
+    for t in index["texts"]:                # every text is the file it says it is, and belongs to a known country or none
+        assert hashlib.sha256((folder / "texts" / f"{t['id']}.txt").read_bytes()).hexdigest() == t["sha256"]
+        assert t["country"] is None or t["country"] in names
+    on_board = [t["country"] for t in index["texts"] if t["country"]]
+    assert len(on_board) == len(set(on_board)) == 194
+    readme = (folder / "README.md").read_text()
+    assert "Creative Commons Attribution-Non Commercial 3.0" in readme and "67ec302" in readme and "Elkins" in readme

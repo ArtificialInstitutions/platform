@@ -34,6 +34,7 @@ EMBLEM = ROOT / "design" / "emblem" / "svg"
 GUIDE = ROOT / "client" / "constitution-guide.json"     # the questions a player is walked through
 PROFILES = ROOT / "client" / "constitution-profiles.json"  # a constitution from a profile of political currents
 CUT = ROOT / "client" / "constitution-cut.json"         # the rule that cuts a real constitution down
+LIBRARY = ROOT / "client" / "constitutions"             # real constitutions, with their source and licence
 CONNECT = ROOT / "client" / "connect" / "index.html"   # the connection check: can a browser reach the model directly?
 BOARD = ("population_millions", "income_per_person_dollars", "life_expectancy_years", "life_satisfaction_0_to_10",
          "public_debt_percent_of_gdp", "electoral_democracy_0_to_1", "extreme_poverty_percent",
@@ -98,7 +99,7 @@ class Game:
         return {"ready": self.engine is not None, "error": self.error, "countries": self.board or [],
                 "servers": govern.find(), "constitution": self.text(), "starter": play.STARTER.read_text(),
                 "guide": json.loads(GUIDE.read_text()), "profiles": json.loads(PROFILES.read_text()),
-                "cut": json.loads(CUT.read_text()),
+                "cut": json.loads(CUT.read_text()), "constitutions": json.loads((LIBRARY / "index.json").read_text()),
                 "running": self.running(), "current": self.current.name if self.current else None,
                 "temperature": govern.TEMPERATURE, "matches": self.matches()}
 
@@ -256,6 +257,9 @@ def serve(game: Game, port: int) -> ThreadingHTTPServer:
             if path == "/api/monitor":
                 at = {k: int(v) for k, v in (p.split("=", 1) for p in query.split("&") if "=" in p) if v.isdigit()}
                 return self.json(game.monitor.read(at.get("id", 0), at.get("t", 0), at.get("a", 0)))
+            if path == "/api/constitution":      # one real constitution, whole and unchanged
+                file = LIBRARY / "texts" / f"{which}.txt" if which and SAFE.match(which) else None
+                return self.send(file.read_bytes(), "text/plain") if file and file.exists() else self.send_error(404)
             if path == "/api/question":
                 return self.send(game.monitor.question.encode(), "text/plain")
             if path == "/api/file":
