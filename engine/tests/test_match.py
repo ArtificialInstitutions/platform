@@ -671,3 +671,17 @@ def test_a_government_gives_its_own_account_names_countries_as_people_do_and_ask
     for w in (world, other):
         w.step(); w.step()
     assert np.array_equal(world.state["gdp_pc"], other.state["gdp_pc"]) and np.array_equal(world.state["life_satisfaction"], other.state["life_satisfaction"])
+
+
+def test_the_record_holds_every_country_s_course_and_the_news_from_abroad(record, engine):
+    world = record["countries"]
+    n, years = len(world["codes"]), record["rules"]["years"] + record["rules"]["after"] + 1
+    assert n > 190 and world["names"]["USA"] == "United States"
+    assert all(len(world[k]) == years and len(world[k][0]) == n for k in ("gdp", "le", "sat", "poly", "mil", "pop", "war"))
+    i = world["codes"].index("TUN")
+    assert [row[i] for row in world["gdp"]] == [int(round(v)) for v in record["series"]["TUN"]["gdp"]]   # the same numbers
+    assert set(v for row in world["war"] for v in row) <= {0, 1, 2}
+    abroad = record["elsewhere"]
+    assert abroad and all(e["country"] not in record["seats"] and e["line"] for e in abroad)
+    assert not any(e["country"] not in record["seats"] and e["country"] is not None for e in record["events"])   # the events stay the seats' own
+    assert "Belize" not in m.sheet(record) or "BLZ" in record["seats"]             # the sheet does not fill with other countries

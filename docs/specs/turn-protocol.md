@@ -120,3 +120,5 @@ The owner played 48 yearly turns alone and found the game slow, repetitive and v
 - **Rules, said plainly.** The instructions now say that a rule sets a policy to the level written, also when that is lower than the level in force.
 
 Not changed: what an AI is never shown; the one gate; the limits on a turn.
+
+The watch page shows the world (decision 161): where each governed country stands among all countries now and in 2025 (income, life expectancy, life satisfaction, democracy, military spending), the ten largest economies, and the news from other countries. It reads `atlas` and `elsewhere` from the live file, which the match writes each year. It is a plain table; the look is the design session's.
