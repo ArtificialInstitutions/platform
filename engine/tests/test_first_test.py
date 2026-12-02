@@ -344,6 +344,10 @@ def test_the_app_plays_a_game_from_the_page_s_requests(tmp_path):
         italy = next(c for c in state["countries"] if c["code"] == "ITA")
         assert italy["name"] == "Italy" and italy["public_debt_percent_of_gdp"] > 100
         assert b"Take a country" in urllib.request.urlopen(base + "/").read()
+        check = urllib.request.urlopen(base + "/connect").read().decode()      # the connection check, served beside it
+        assert "Connection check" in check and "Enable CORS" in check and "OLLAMA_ORIGINS" in check
+        assert set(re.findall(r"https?://[^\"')\s]+", check)) == {"http://localhost:1234", "http://localhost:11434",
+                                                                  "http://localhost:8080"}
 
         with pytest.raises(urllib.error.HTTPError) as refused:           # another website may not start a game
             post("/api/start", {}, Origin="http://elsewhere.example")
