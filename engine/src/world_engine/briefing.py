@@ -120,6 +120,8 @@ def changed(receipt: Mapping | None, blocks: Mapping[str, Mapping]) -> list[str]
             out.append("new idea: " + str(c["idea"])[:80])
         elif "standing_rules" in c:
             out.append(f"standing rules: {len(c['standing_rules'])} in force")
+        elif "message" in c:
+            out.append(f"wrote to the government of {c['to']}")
         elif "watch" in c:
             out.append("asked for reports on: " + (", ".join(c["watch"]) or "nobody"))
     return out or ["nothing"]
@@ -182,7 +184,8 @@ def news(world, country: str, since: int, names: Mapping[str, str], blocks: Mapp
         d = e.data
         if e.year < since or e.type in ("decision", "indicator", "effect") or d.get("kind") in HIDDEN:
             continue
-        own, aimed = e.country == country, d.get("target") == country or d.get("on") == country
+        own = e.country == country
+        aimed = d.get("target") == country or d.get("on") == country or d.get("in_answer_to") == country
         if e.type in ("policy_change", "warning"):
             if own or not aimed:
                 continue
@@ -208,7 +211,7 @@ def abroad(world, country: str, since: int, names: Mapping[str, str], blocks: Ma
             said = str((e.data.get("turn") or {}).get("statement") or "").strip()
             found[e.id] = {"country": e.country, "name": names.get(e.country, e.country), "year": e.year, "did": [],
                            "said_in_its_own_words": said[:MAX_SAID], "_aimed": False}
-        elif e.type == "policy_change":
+        elif e.type == "policy_change" and "message" not in e.data:  # a message is for the one it names
             for cause in e.causes:
                 if cause in found:
                     line = newspaper.log_line({"type": e.type, "country": e.country, "magnitude": e.magnitude,
@@ -235,6 +238,10 @@ def build(world, country: str, names: Mapping[str, str], blocks: Mapping[str, Ma
     powers = [abroad_figures(st, j, i, names, war) for j in np.argsort(-size)[:MAX_POWERS + 1] if j != i][:MAX_POWERS]
     watched = [abroad_figures(st, int(st[f"watch:{k}"][i]), i, names, war) for k in range(MAX_WATCH)
                if f"watch:{k}" in st.schema.names() and st[f"watch:{k}"][i] >= 0]
+    letters = [{"from": e.country, "name": names.get(e.country, e.country), "year": e.year,
+                "wrote_in_its_own_words": str(e.data["message"])[:MAX_SAID]}
+               for e in world.log.of_type("policy_change")
+               if e.data.get("to") == country and "message" in e.data and (since is None or e.year >= since)]
     own = [{"year": e.year, "you_said": str((e.data.get("turn") or {}).get("statement") or "").strip()[:MAX_SAID]}
            for e in world.log.of_type("decision") if e.country == country]
     own = [x for x in own if x["you_said"]][-MAX_OWN_WORDS:]
@@ -255,6 +262,7 @@ def build(world, country: str, names: Mapping[str, str], blocks: Mapping[str, Ma
         "last_turn": dict(receipt) if receipt else None,
         "since_your_last_turn": news(world, country, since, names, blocks) if since is not None else [],
         "other_governments": abroad(world, country, since, names, blocks) if since is not None else [],
+        "messages_to_you": letters,
         "your_last_public_statements": own,
         "neighbours": neighbours,
         "largest_powers": powers,

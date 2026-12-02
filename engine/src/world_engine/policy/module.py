@@ -74,6 +74,7 @@ class PolicyModule(Module):
         self.reads = frozenset({"rule_of_law", "political_corruption", "gdp_pc", "fertility", "resource_share",
                                 "co2_pc", "trade_openness", "nuclear_warheads", "interstate_war",
                                 "military_spending_start", "excluded_share", "programme_funded",
+                                "governed", "land_border", "population", "polyarchy",
                                 *(field for _, field, _ in RULE_FIGURES),
                                 *[f"anchor:{i}" for i in INSTITUTION_INDICES]})
         self.parameters = (*cat.parameters(),
@@ -83,7 +84,29 @@ class PolicyModule(Module):
                                      "Scales every block's dependence on state capacity"),
                            Parameter("policy.idea_cost", "% of GDP per unit of strength", 0.05, 0.1, 0.3, Grade.DESIGN,
                                      "Running a new programme costs money; size set by design.",
-                                     "Yearly cost of putting a new idea into practice"))
+                                     "Yearly cost of putting a new idea into practice"),
+                           # how countries nobody governs answer a government in the match (docs/specs/relations.md)
+                           Parameter("policy.arming_response", "share of the neighbour's rise", 0.0, 0.15, 0.35, Grade.CONTESTED,
+                                     "Studies of the demand for military spending find that a country spends more "
+                                     "when its neighbours do (Collier and Hoeffler 2007; Dunne and Perlo-Freeman "
+                                     "2003). Cited from memory, to verify; the number in this unit is the project's "
+                                     "reading, and the range starts at zero.",
+                                     "How much of a governed neighbour's rise in military spending an ungoverned "
+                                     "country matches"),
+                           Parameter("policy.sanction_war", "probability", 0.2, 0.5, 0.8, Grade.DESIGN,
+                                     "Sanctions data record who sanctioned whom and why (Felbermayr et al. 2020; "
+                                     "Morgan, Bapat and Kobayashi 2014). No rate was read from them yet: a design "
+                                     "choice until the research session has.",
+                                     "Chance that a large economy nobody governs sanctions a government in the year "
+                                     "it declares a war or uses a nuclear weapon"),
+                           Parameter("policy.sanction_repression", "probability a year", 0.0, 0.08, 0.2, Grade.DESIGN,
+                                     "The same data list human rights and democracy among the stated aims of "
+                                     "sanctions. No rate was read from them yet; the range starts at zero.",
+                                     "Chance each year that a large democracy nobody governs sanctions a government "
+                                     "that represses at full severity"),
+                           Parameter("policy.calm_years", "years", 2.0, 3.0, 6.0, Grade.DESIGN,
+                                     "Set by design.", "Years without cause after which sanctions imposed in answer "
+                                                       "are lifted"))
 
     # ------------------------------------------------------------------ fields
     def _fields(self) -> list[Field]:
@@ -112,6 +135,8 @@ class PolicyModule(Module):
             f.append(Field(f"idea_category:{s}", C, "index", f"Category of the idea in slot {s}"))
             f.append(Field(f"idea_strength:{s}", C, "0-1", f"Strength the government chose for slot {s}"))
             f.append(Field(f"idea_realised:{s}", C, "0-1", f"Realised strength of slot {s}"))
+        f.append(Field("reaction_calm", C, "years", "Years since this country last gave other countries cause to "
+                                                    "sanction it (a war begun, a strike, severe repression)"))
         for k in range(MAX_WATCH):  # the countries a government asked to have reported in its briefings
             f.append(Field(f"watch:{k}", C, "index", f"Country {k + 1} a government asked to have reported (-1 = none)", default=-1.0))
         for k in range(MAX_RULES):  # standing rules, kept as numbers so that a world copies and replays exactly
@@ -149,6 +174,7 @@ class PolicyModule(Module):
                              names=self.names)
             self._apply(ctx, i, country, plan, turn.event_id)
         self._rules(ctx)
+        self._reactions(ctx)
 
         cap = np.clip(0.5 * st["rule_of_law"] + 0.5 * (1.0 - st["political_corruption"]), 0.0, 1.0)
         scales = self._scales(st, cap)
@@ -226,6 +252,13 @@ class PolicyModule(Module):
             ctx.emit("policy_change", country=country, magnitude=ch.setting - before, causes=[decision_id],
                      data={"block": b.id, "setting": ch.setting, "before": before, "target": ch.target,
                            **({"measure": ch.measure} if ch.measure else {})})  # its own account: no module reads it
+        for to, text in plan.messages:
+            if st["governed"][st.index[to]] > 0:
+                ctx.emit("policy_change", country=country, magnitude=1.0, causes=[decision_id],
+                         data={"message": text, "to": to})  # another government's words: quoted, never read
+            else:
+                plan.receipt.refused.append({"item": {"to": to}, "reason": "nobody governs that country in this match, "
+                                                                           "so no one reads a message to it"})
         if plan.watch is not None:
             want = [float(st.index[c]) for c in plan.watch] + [-1.0] * (MAX_WATCH - len(plan.watch))
             if any(float(st[f"watch:{k}"][i]) != v for k, v in enumerate(want)):
@@ -317,6 +350,73 @@ class PolicyModule(Module):
                     st[f"since:{b.id}"][i] = year
                     ctx.emit("policy_change", country=country, magnitude=setting - before,
                              data={"block": b.id, "setting": setting, "before": before, "target": None, "by_rule": k + 1})
+
+    def _reactions(self, ctx) -> None:
+        """How countries nobody governs answer a government in the match (docs/specs/relations.md, decision 162):
+        neighbours arm a little when it arms; large economies may sanction a war begun or a nuclear strike, and
+        large democracies severe repression; sanctions are lifted when the cause has been gone for some years.
+        With nobody governing nothing gives cause, so the usual course is untouched."""
+        st, p, year, cat = ctx.state, ctx.params, ctx.year, self.catalogue
+        governed = st["governed"] > 0
+        if not governed.any():
+            return
+        free = ~governed
+
+        def setting(block: str) -> np.ndarray:
+            return st[f"setting:{block}"] if block in cat else np.zeros(len(governed))
+
+        def act(k: int, block: str, new: float, before: float, g: int, because: str, target: bool) -> None:
+            ctx.emit("policy_change", country=st.countries[k], magnitude=new - before,
+                     data={"block": block, "setting": new, "before": before,
+                           "target": st.countries[g] if target else None,
+                           "in_answer_to": st.countries[g], "because": because})
+
+        if "military" in cat:
+            rise = np.where(governed, np.maximum(st["setting:military"], 0.0), 0.0)
+            near = (st["land_border"] > 0) * rise[None, :]              # each country's governed neighbours' rises
+            want = np.minimum(p["policy.arming_response"] * near.max(axis=1), 3.0)
+            want = np.round(want * 2.0) / 2.0   # in half points, and in one step: one line of news, not four
+            cur = st["setting:military"]
+            new = np.where(np.abs(want - cur) >= 0.5, want, cur)
+            for k in np.flatnonzero(free & (new != cur)):
+                g = int(near[k].argmax()) if near[k].max() > 0 else int(np.flatnonzero(governed & (st["land_border"][k] > 0))[0])
+                act(int(k), "military", float(new[k]), float(cur[k]), g, "arming" if new[k] > cur[k] else "disarming", False)
+                st["setting:military"][k] = new[k]
+                st["since:military"][k] = year
+
+        if "sanctions" not in cat:
+            return
+        links, since = st["link:sanctions"], st["since_link:sanctions"]
+        severity = np.maximum.reduce([setting("repression"), setting("group_exclusion"), np.maximum(-setting("elections"), 0.0)])
+        began = np.zeros(len(governed), dtype=bool)
+        struck = np.zeros(len(governed), dtype=bool)
+        if "declare_war" in cat:
+            began = ((st["link:declare_war"] > 0) & (st["since_link:declare_war"] == year)).any(axis=1)
+        if "nuclear_strike" in cat:
+            struck = ((st["link:nuclear_strike"] > 0) & (st["since_link:nuclear_strike"] == year)).any(axis=1)
+        fighting = ((st["link:declare_war"] > 0) & (st["interstate_war"] > 0)).any(axis=1) if "declare_war" in cat else began
+        cause = governed & (began | struck | fighting | (severity >= 0.5))
+        calm = np.where(cause, 0.0, st["reaction_calm"] + 1.0)
+        st["reaction_calm"] = np.where(governed, calm, 0.0)
+        size = np.where(free, st["gdp_pc"] * st["population"], -1.0)
+        powers = [int(k) for k in np.argsort(-size)[:8] if size[k] > 0]
+        chance_war, chance_rep = ctx.rng.random(len(governed)), ctx.rng.random(len(governed))
+        for g in np.flatnonzero(governed):
+            for k in sorted({*powers, *(int(k) for k in np.flatnonzero(free & (links[:, g] > 0)))}):
+                before = float(links[k, g])
+                power = k in powers
+                if power and (began[g] or struck[g]) and before < 1.0 and chance_war[k] < p["policy.sanction_war"]:
+                    new, why = 1.0, "nuclear_strike" if struck[g] else "war"
+                elif power and severity[g] >= 0.5 and before == 0.0 and st["polyarchy"][k] >= 0.5 \
+                        and chance_rep[k] < p["policy.sanction_repression"] * severity[g]:
+                    new, why = 0.5, "repression"
+                elif before > 0.0 and calm[g] >= round(p["policy.calm_years"]):
+                    new, why = 0.0, "calm"
+                else:
+                    continue
+                links[k, g] = new
+                since[k, g] = year
+                act(k, "sanctions", new, before, int(g), why, True)
 
     @staticmethod
     def _room(st, channel: str, push: np.ndarray) -> np.ndarray | float:

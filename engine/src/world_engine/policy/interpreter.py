@@ -36,6 +36,8 @@ MAX_NAME_CHARS = 80
 MAX_RULES = 4        # standing rules a government can have in force
 MAX_RULE_ACTS = 3    # policies one rule can set
 MAX_MEASURE_CHARS = 240  # a government's own account of one policy
+MAX_MESSAGES = 3     # messages to other governments in one turn
+MAX_MESSAGE_CHARS = 400
 MAX_WATCH = 6        # countries a government can ask to have reported, beyond its neighbours and the powers
 ALSO_CALLED = {"us": "USA", "usa": "USA", "america": "USA", "unitedstatesofamerica": "USA", "americans": "USA",
                "uk": "GBR", "britain": "GBR", "greatbritain": "GBR", "england": "GBR", "turkey": "TUR",
@@ -84,6 +86,7 @@ class TurnPlan:
     rules: list | None = None  # None: the rules in force stay; a list (also an empty one) replaces them
     watch: list | None = None  # countries the government asks to have reported; None: the list stays
     names: Mapping = field(default_factory=dict)
+    messages: list = field(default_factory=list)  # of (country code, text): words for another government
     receipt: Receipt = field(default_factory=Receipt)
 
 
@@ -150,6 +153,22 @@ def interpret(payload: Any, country: str, catalogue: Catalogue, countries: Seque
         ideas = ideas[:MAX_IDEAS]
     for item in ideas:
         _idea(item, catalogue, plan)
+
+    letters = payload.get("messages") or []
+    if not isinstance(letters, list):
+        r.refused.append({"item": None, "reason": "'messages' must be a list"})
+        letters = []
+    if len(letters) > MAX_MESSAGES:
+        r.refused.append({"item": None, "reason": f"only the first {MAX_MESSAGES} messages are sent each turn"})
+        letters = letters[:MAX_MESSAGES]
+    for item in letters:
+        text = " ".join(str(item.get("text") or "").split())[:MAX_MESSAGE_CHARS] if isinstance(item, Mapping) else ""
+        code = country_code(item.get("to"), countries, plan.names) if isinstance(item, Mapping) else None
+        if not text or code is None or code == country:
+            r.refused.append({"item": {"to": str(item.get("to", ""))[:MAX_NAME_CHARS]} if isinstance(item, Mapping) else None,
+                              "reason": "a message needs 'to' (another country, by name or code) and 'text'"})
+        else:
+            plan.messages.append((code, text))
 
     if payload.get("watch") is not None:  # left out or null: the list stays
         asked = payload["watch"] if isinstance(payload["watch"], list) else [payload["watch"]]

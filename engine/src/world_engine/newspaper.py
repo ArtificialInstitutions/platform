@@ -143,7 +143,14 @@ def log_line(e: Mapping, names: Mapping[str, str], blocks: Mapping[str, Mapping]
     if e["type"] == "policy_change" and "block" in d:
         b = blocks[d["block"]]
         to = f" towards {names.get(d['target'], d['target'])}" if d.get("target") else ""
-        return f"{name} sets {b['name'].lower()}{to} to {d['setting']:g} ({b['unit']}), from {d['before']:g}"
+        other = names.get(d.get("in_answer_to"), d.get("in_answer_to"))
+        why = {"arming": f", in answer to the arming of {other}", "disarming": f", as {other} disarms", "war": f", in answer to the war {other} began",
+               "nuclear_strike": f", in answer to the nuclear strike by {other}",
+               "repression": f", in answer to repression in {other}",
+               "calm": ", the cause being gone"}.get(d.get("because"), "")
+        return f"{name} sets {b['name'].lower()}{to} to {d['setting']:g} ({b['unit']}), from {d['before']:g}{why}"
+    if e["type"] == "policy_change" and "message" in d:
+        return f"{name} writes to the government of {names.get(d['to'], d['to'])}"
     if e["type"] == "policy_change" and "idea" in d:
         return f"{name} tries a new idea: \"{d['idea']}\""
     if e["type"] == "warning" and kind == "turn_receipt" and d.get("refused"):

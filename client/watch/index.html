@@ -286,7 +286,9 @@ function answer(a, names) {
     did.append(li);
   }
   if (a.rules && !a.rules.length) did.append($("li", null, "It withdrew its standing rules."));
-  if (!a.policies.length && !a.ideas.length && !a.rules) did.append($("li", null, "It changed nothing."));
+  for (const m of a.messages || []) did.append($("li", null, "It wrote to " + (names[m.to] || m.to) + ": “" + m.text + "”"));
+  if (a.watch && a.watch.length) did.append($("li", null, "It asked for reports on " + a.watch.join(", ") + "."));
+  if (!a.policies.length && !a.ideas.length && !a.rules && !(a.messages || []).length && !(a.watch || []).length) did.append($("li", null, "It changed nothing."));
   box.append(did);
   const r = a.receipt, parts = [];
   if (r) {

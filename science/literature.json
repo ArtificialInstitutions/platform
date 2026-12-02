@@ -178,6 +178,11 @@
   "url": "https://doi.org/10.1093/oep/gpf064",
   "note": "Abstract read: economic variables explain civil war better than variables for grievance, which have little explanatory power. Income as such is not named in the abstract. Note for the conflict model: this paper finds little for political rights and ethnic division, the very predictors taken from the other papers cited beside it."
  },
+ "Collier and Hoeffler (2007)": {
+  "title": "Unintended consequences: does aid promote arms races?",
+  "where": "Oxford Bulletin of Economics and Statistics 69(1)",
+  "status": "unchecked"
+ },
  "Commission (2024)": {
   "title": "European Commission: 2024 Ageing Report: Economic and Budgetary Projections for the EU Member States (2022-2070)",
   "where": "European Economy Institutional Paper 279",
@@ -240,6 +245,11 @@
   "where": "Report for HM Treasury",
   "status": "unchecked"
  },
+ "Dunne and Perlo-Freeman (2003)": {
+  "title": "The demand for military spending in developing countries",
+  "where": "International Review of Applied Economics 17(1)",
+  "status": "unchecked"
+ },
  "Dunne and Tian (2013)": {
   "title": "Military expenditure and economic growth: a survey",
   "where": "Economics of Peace and Security Journal 8(1)",
@@ -283,6 +293,11 @@
   "checked": "2026-11-30",
   "url": "https://doi.org/10.1017/S0003055403000534",
   "note": "Found in the Crossref register. Abstract not read."
+ },
+ "Felbermayr et al. (2020)": {
+  "title": "The Global Sanctions Data Base",
+  "where": "European Economic Review 129",
+  "status": "unchecked"
  },
  "Finkelstein et al. (2012)": {
   "title": "The Oregon health insurance experiment: evidence from the first year",
@@ -560,6 +575,11 @@
   "checked": "2026-12-01",
   "url": "https://doi.org/10.1111/rssa.12048",
   "note": "Abstract: more publicly funded health spending 'results in lower child and adult mortality', with the effect on child mortality larger in poorer countries. Supports 'lowers mortality, more in poorer countries'. The part 'and where governance is better' is in neither this abstract nor Bokhari's."
+ },
+ "Morgan, Bapat and Kobayashi (2014)": {
+  "title": "Threat and imposition of economic sanctions 1945-2005: updating the TIES dataset",
+  "where": "Conflict Management and Peace Science 31(5)",
+  "status": "unchecked"
  },
  "Mungiu-Pippidi (2015)": {
   "title": "The Quest for Good Governance: How Societies Develop Control of Corruption",

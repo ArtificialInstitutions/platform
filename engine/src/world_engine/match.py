@@ -341,7 +341,8 @@ def play(seats: Sequence[Seat], seed: int = 2026, rules: Rules = Rules(), engine
                        "line": newspaper.log_line({"type": e.type, "country": e.country, "magnitude": e.magnitude,
                                                    "data": e.data}, names, blocks)}
                       for e in w.log.in_year(year)
-                      if e.country is not None and e.country not in idx and e.data.get("kind") in ELSEWHERE)
+                      if e.country is not None and e.country not in idx
+                      and (e.data.get("kind") in ELSEWHERE or e.data.get("in_answer_to") in idx))
         if watch:
             news.extend(_line(e, names, blocks) for e in w.log.in_year(year) if _kept(e, idx))
             show(year, t + 1)
@@ -499,6 +500,8 @@ def sheet(record: Mapping) -> str:
             did = [newspaper.log_line({"type": "policy_change", "country": t["country"], "data": d}, names,
                                       record["blocks"]) for d in rec.get("changed", [])]
             did = [x.replace(f"{name} sets ", "").replace(f"{name} tries ", "tries ") for x in did if x]
+            did += [f"writes to the government of {names.get(d['to'], d['to'])}: \"{d['message']}\"" for d in rec.get("changed", [])
+                    if "message" in d]
             did += ["asks for reports on " + (", ".join(d["watch"]) or "no other country") for d in rec.get("changed", [])
                     if "watch" in d]
             head = f"- {name}" + (" (emergency turn)" if t["kind"] == "emergency" else "") + ": "
