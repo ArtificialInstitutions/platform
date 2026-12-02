@@ -546,3 +546,24 @@ def test_the_budget_table_adds_up_in_levels(engine):
     taken, spent = b["public_revenue_percent_of_gdp_a_year"], b["public_spending_before_interest_percent_of_gdp_a_year"]
     assert abs(taken - spent - b["balance_before_interest_percent_of_gdp_a_year"]) < 0.11   # each line is rounded
     assert 40 < taken < 55 and b["interest_on_the_debt_percent_of_gdp_a_year_after_inflation"] >= -3
+
+
+def test_a_government_sees_the_first_estimate_of_its_growth_and_the_record_keeps_the_true_one(engine):
+    from world_engine.seen import FIRST_ESTIMATE, first_estimate
+
+    r = m.play([m.Scripted("ITA", "quiet", "Change nothing.", lambda b, _: {"policies": [], "statement": ""})], seed=5, engine=engine)
+    gaps = []
+    for t in r["turns"]:
+        shown = t["briefing"]["you"]["now"]["income_growth_percent_a_year"]
+        w = build_world(seed=5, engine=engine, keep_snapshots=False, governed=("ITA",))
+        w.run_until(t["year"])
+        k = w.state.index["ITA"]
+        true = float(w.state["gdp_pc_growth_recent"][k]) * 100
+        error = first_estimate(5, t["year"], k, "income_growth_percent_a_year")
+        assert abs(shown - round(true + error, 2)) < 0.011, t["year"]      # what is shown is the truth plus that year's error
+        gaps.append(shown - true)
+        if len(gaps) == 4:
+            break
+    assert any(abs(g) > 0.05 for g in gaps) and all(abs(g) < 4 * FIRST_ESTIMATE["income_growth_percent_a_year"] for g in gaps)
+    assert first_estimate(5, 2030, 3, "public_debt_percent_of_gdp") == 0.0   # other figures are shown as they are
+    assert m.replay(r, engine=engine) == r["checksum"]

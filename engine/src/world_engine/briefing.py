@@ -16,7 +16,7 @@ from typing import Mapping
 import numpy as np
 
 from . import newspaper
-from .seen import SEEN
+from .seen import SEEN, first_estimate
 from .policy.module import IDEA_SLOTS, MAX_RULE_ACTS, MAX_RULES, RULE_FIGURES
 
 FORMAT = "briefing-4"
@@ -30,9 +30,12 @@ MAX_ABROAD = 12      # other governments whose public acts and words are passed 
 MAX_SAID = 400       # characters of another government's statement
 
 
-def figures(st, i: int) -> dict:
-    """One country's public figures, in everyday units."""
-    out = {name: round(float(st[field][i]) * k, dec) if dec else round(float(st[field][i]) * k)
+def figures(st, i: int, seen_by: tuple[int, int] | None = None) -> dict:
+    """One country's public figures, in everyday units. `seen_by` is (seed, year) when the figures are a
+    government's own: it then sees first estimates where real governments do (decision 123)."""
+    def shown(name, value):
+        return value + (first_estimate(seen_by[0], seen_by[1], i, name) if seen_by else 0.0)
+    out = {name: round(shown(name, float(st[field][i]) * k), dec) if dec else round(shown(name, float(st[field][i]) * k))
            for name, field, k, dec in SEEN}
     out["battle_deaths_a_year"] = round(float(st["conflict_death_rate"][i] * st["population"][i] / 1e5))
     out["civil_war"] = bool(st["civil_war"][i] > 0)
@@ -209,7 +212,7 @@ def build(world, country: str, names: Mapping[str, str], blocks: Mapping[str, Ma
         neighbours.append({"country": st.countries[j], "name": names.get(st.countries[j], st.countries[j]),
                            **{k: f[k] for k in NEIGHBOUR}, "civil_war": f["civil_war"],
                            "at_war_with_you": st.countries[j] in war})
-    you = {"now": figures(st, i)}
+    you = {"now": figures(st, i, (world.seed, world.year))}
     if before:
         you["before"], you["before_year"] = dict(before["figures"]), before["year"]
     last = world.log.of_type("indicator")

@@ -22,7 +22,7 @@ from ..params import Grade, Parameter
 from ..schema import Field, Level
 from .catalogue import CHANNELS, INSTITUTION_INDICES, Catalogue
 from .ideas import ReferenceClass, idea_effects, reference_classes
-from ..seen import SEEN
+from ..seen import SEEN, first_estimate
 from .interpreter import MAX_RULE_ACTS, MAX_RULES, interpret
 
 IDEA_SLOTS = 6
@@ -262,7 +262,7 @@ class PolicyModule(Module):
             fig = st[f"rule_figure:{k}"]
             for i in np.flatnonzero(fig >= 0):
                 name, field, factor = RULE_FIGURES[int(fig[i])]
-                seen = float(st[field][i]) * factor
+                seen = float(st[field][i]) * factor + first_estimate(ctx.seed, ctx.year, int(i), name)
                 value, above = float(st[f"rule_value:{k}"][i]), st[f"rule_above:{k}"][i] > 0
                 met = seen > value if above else seen < value
                 was = st[f"rule_met:{k}"][i] > 0

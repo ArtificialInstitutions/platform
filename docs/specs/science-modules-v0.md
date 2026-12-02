@@ -141,4 +141,6 @@ The cost of ageing is set lower, 0.05% of GDP per point (range 0 to 0.15): it is
 
 **Italy again** (three worlds; gain in good life-years): health paid by taxes +0.8 to +1.2; never paid for -0.3 to -1.8 with three or four defaults; the same with a debt rule -1.1 to +1.2.
 
-**Still open.** Countries with large public assets (Singapore, the Gulf states, Norway) are judged on gross debt. Yearly growth of rich countries swings with a spread of 3.2 points, wider than the record of the advanced economies. Figures seen late and with error (decision 123), trade between countries and agreements are not started: the first needs the sizes of real revisions, the second a table of who trades with whom.
+**What a government sees** (decision 123, a first piece). A government now sees the first estimate of its income growth, which is wrong by about half a point (a spread of 0.5; a design choice until the sizes of real revisions are measured). The error is the same in the briefing and for a standing rule, and the same when a match is replayed; the true figure stays in the record's series. Other figures are still shown as they are, and none arrives late yet.
+
+**Still open.** Countries with large public assets (Singapore, the Gulf states, Norway) are judged on gross debt. Yearly growth of rich countries swings with a spread of 3.2 points, wider than the record of the advanced economies. Figures that arrive late, and errors measured from real revisions (decision 123); trade between countries, which needs a table of who trades with whom; agreements between governments.
