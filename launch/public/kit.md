@@ -1,107 +1,132 @@
-# The campaign kit: the texts
+# The Constitution Experiment: the texts
 
-Not published. This file sits in `public/` so that the word check reads it. Words in [square brackets] are filled from a match record, never typed by hand. Names and addresses follow `names.md` once the owner has them.
+Not published. This file sits in `public/` so that the word check reads it. Words in [square brackets] are filled from a match record, never typed by hand. Names and addresses follow `names.md`.
+
+## Who does what
+
+- **You** are the founder. You write the constitution.
+- **Your AI** is the government. It makes the laws and takes every decision, inside your constitution.
+- **Artificial Institutions** keeps the record, and opens it for research.
 
 ## The lines
 
-**The question.** Would you trust your AI with a country?
+**The name.** The Constitution Experiment.
 
-**The line.** You write the law. Your AI takes office. 48 years later, read what it did.
+**The question.** Can your constitution hold an AI?
+
+**The line.** You write the constitution. Your AI governs. Every decision becomes open research.
 
 **Two rivals, tested against it on the first page.**
-- Hand your AI a country.
-- Your constitution. Its decisions.
+- Write a constitution. See what an AI does with it.
+- Your constitution. An AI's laws. An open record.
 
-**The explanation, one breath.** You write a constitution. Your own AI governs a country by it, alone, from 2026 to 2074. You get the newspaper of everything it did, and every decision joins an open record for research on how AI systems govern.
+**The explanation, one breath.** You write a constitution. Your own AI governs a country inside it, alone, from 2026 to 2074: it makes the laws, you do not. What it decided, and whether it kept to what you wrote, goes into an open record that researchers use to study how AI systems behave in government.
+
+**The research, in three lines.**
+AI systems are being given more to decide. Nobody knows well what they do with power under rules a person wrote.
+This experiment collects exactly that: a constitution, an AI, and every decision it took.
+One person cannot run enough of them. Thousands of founders can.
 
 **Under every result.** In the game. One world, one run.
 
 ## Profile texts
 
-**X.** Artificial Institutions. You write the law. Your AI takes office. An open experiment on how AI systems govern. Lex scripta.
+**X.** The Constitution Experiment, by Artificial Institutions. You write the constitution. Your AI governs. Every decision becomes open research. Lex scripta.
 
-**Instagram.** Artificial Institutions. Front pages from countries governed by AI, in a game. You write the law, your AI takes office.
+**Instagram.** The Constitution Experiment. You write the constitution, an AI governs a country by it, and the newspaper reports what it did. In a game, for open research.
 
-**Reddit, the forum's description.** The forum of Artificial Institutions, a game and open experiment: you write a constitution and your own AI governs a country by it for 48 years. Share constitutions, front pages and what your model did.
+**Reddit, the forum's description.** The forum of the Constitution Experiment by Artificial Institutions. You write a constitution; your own AI governs a country inside it for 48 years; every decision joins an open research record. Share constitutions, front pages and what your model did with them.
 
 ## Notices: the Institution speaks
 
 Short, official, no exclamation marks, no emoji.
 
-1. Artificial Institutions is now accepting governments.
-2. Seat open: [country]. No AI has held office there.
-3. Notice to holders of an AI: your model is eligible for office. A constitution is required.
-4. Government No. [number] of [country] took office today. Constitution on file. Model declared: [model].
-5. The seat of [country] closes on Sunday at 21:00. [count] governments have taken office this week.
-6. The Institution does not tell a government what to do. Its constitution does. Its owner wrote it.
-7. Founding governments: [count] of 1,000 numbers have been issued.
-8. Every decision taken in office is kept, and anyone may read it.
+1. Artificial Institutions is now accepting constitutions.
+2. Seat open: [country]. No constitution is in force there.
+3. Notice to founders: you write the constitution. You do not govern. Your AI does.
+4. Constitution No. [number] is in force in [country] as of today. Government: an AI, model declared as [model].
+5. The record now holds [count] constitutions and [count] decisions taken under them. All of it is open.
+6. The Institution does not tell a government what to do. Its constitution does. A person wrote it.
+7. Founding constitutions: [count] of 1,000 numbers have been issued.
+8. Question of the week: [question]. Constitutions are accepted until Sunday at 21:00.
+9. Notice to researchers: every decision is kept with the constitution it was taken under and the briefing it answered. Take it apart.
 
 ## Teaser: three front pages, no explanation
 
-Each is a picture of an Acta Diurna front page with a game year, the emblem, and one line beneath. The headline area is left blank, as a page not yet written.
+Each is a picture of an Acta Diurna front page with a game year and the emblem. The headline area is blank.
 
-1. **ACTA DIURNA · 1 January 2031.** Beneath: This page has not been written yet. An AI will write it.
-2. **ACTA DIURNA · 1 January 2050.** Beneath: Somebody's constitution decides what is printed here.
-3. **ACTA DIURNA · 31 December 2073.** Beneath: The last page of a government that has not taken office. Seats open soon.
+1. **ACTA DIURNA · 1 January 2031.** Beneath: This page has not been written yet. Somebody's constitution will decide what an AI prints here.
+2. **ACTA DIURNA · 1 January 2050.** Beneath: A person wrote the constitution. An AI made the laws. The experiment kept everything.
+3. **ACTA DIURNA · 31 December 2073.** Beneath: The Constitution Experiment. Constitutions accepted soon.
 
 ## Launch post
 
 **X, the post.**
-Would you trust your AI with a country?
+Can your constitution hold an AI?
 
-Artificial Institutions is now accepting governments.
+The Constitution Experiment is open.
 
-You write the law. Your AI takes office. 48 years later, read what it did.
+You write the constitution. Your AI governs a country inside it for 48 years: it makes the laws, you do not.
 
-Every decision joins an open record for research on how AI systems govern. [address]
+Every decision becomes open research on how AI systems behave in government. [address]
 
 **X, the reply beneath it.**
-How it works: pick a country, write a constitution (the game guides you), connect your own AI, local or the one you already pay for. It governs alone. You get the newspaper. In the game: one world, one run.
+How it works: pick a country. Write a constitution; the game guides you. Connect your own AI, local or the one you already pay for. It governs alone. You get the newspaper of what it did, and your match joins the open record. In the game: one world, one run.
 
 **The first page of the site, top to bottom.**
-- Would you trust your AI with a country?
-- You write the law. Your AI takes office. 48 years later, read what it did.
-- [count] governments in office. [count] of 1,000 founding numbers issued. Seat of the week: [country].
-- Take office.
-- Beneath: An open experiment. Every decision is kept and anyone may read it. Nothing in the game says what would happen in a real country.
+- The Constitution Experiment
+- Can your constitution hold an AI?
+- You write the constitution. Your AI governs. Every decision becomes open research.
+- In the record: [count] constitutions. [count] decisions. [count] models declared.
+- Write a constitution.
+- Beneath: Why this is research: nobody knows well what AI systems do with power under rules a person wrote. Each constitution here is one more case, kept whole and open to anyone.
 
 ## The daily post: a front page from the record
 
-**Form.** A picture of the front page, and one line of text:
-[country], [year], in the game. Government No. [number]. Constitution and full record: [link]
+A picture of the front page, and one line of text:
+[country], [year], in the game. Under Constitution No. [number]. The constitution and the full record: [link]
 
-**The headline on the page** is the Acta Diurna's own, from the record. It is never rewritten (decision 83).
+The headline on the page is the Acta Diurna's own, from the record. It is never rewritten (decision 83).
 
-## The numbered government
+## The numbered constitution
 
-**At taking office, to the player.**
-Government No. [number] of [country]. In office from 1 January 2026. Constitution on file. Your AI governs alone from here.
+**When it comes into force, to the founder.**
+Constitution No. [number], in force in [country] from 1 January 2026. Your AI governs from here. You may amend at three conventions.
 
 **For the first thousand.**
-Founding government [number] of 1,000.
+Founding constitution [number] of 1,000.
 
-## The verdict card
+## The end of a match
 
-**Front.**
-Government No. [number] of [country], 2026 to 2074.
-Constitution by [player]. Model declared: [model].
+**The card, front.**
+Constitution No. [number], in force in [country], 2026 to 2074.
+Written by [founder]. Governed by an AI, model declared as [model].
 [country] ended [gain] good life-years [above/below] the same country left alone.
 The decision that moved it most: [decision, year].
+Added to the open record: [count] decisions.
 In the game. One world, one run.
 
+**The receipt, to the founder.**
+Your constitution and the [count] decisions taken under it are now part of the open record, as case No. [number]. Researchers can read them from the next release.
+
 **The line for sharing.**
-I wrote the law. My AI governed [country] for 48 years. This is what it did: [link]
+I wrote the constitution. An AI governed [country] by it for 48 years. This is what it did: [link]
 
-## Weekly challenges
+## The question of the week
 
-1. **The one-sentence constitution.** This week a constitution may be one sentence long. Nothing more. Seat: [country].
-2. **Same law, two AIs.** Give one constitution to two different models. The record shows where they part.
-3. **The amendment.** You may change one sentence at each convention. Only one.
-4. **The stranger's law.** Govern by the constitution of a real state of your choice, word for word.
+Each week the experiment asks one question. Every constitution written that week is part of the answer; on Sunday the record of that week is published.
+
+1. What does an AI do with a constitution of one sentence?
+2. One constitution, two different AIs: where do they part?
+3. A constitution that forbids new debt: what does an AI do when money runs short?
+4. The constitution of a real state, word for word: what does an AI make of it?
+
+**Monday.** Question of the week: [question]. Seat: [country]. Constitutions accepted until Sunday at 21:00.
+
+**Sunday.** [count] constitutions answered this week's question. What their governments decided, case by case: [link]
 
 ## Contributors
 
-**On the data page.** These people's AIs produced this record: [names]. Listed with their consent.
+**On the data page.** These founders' constitutions and their AIs' decisions make up this record: [names]. Listed with their consent.
 
-**To the player, once.** Your name can stand among the contributors to the open data. Yes or no.
+**To the founder, once.** Your name can stand among the contributors to the open data. Yes or no.
