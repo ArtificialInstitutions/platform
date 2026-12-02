@@ -6,7 +6,7 @@ The owner handed marketing and communication decisions to the launch session. Th
 
 ## What is decided
 
-Rebuilt on 2 December after the owner's correction (decision 149): the player writes the constitution, the AI makes the laws, and the research goes in front. "You write the law" is not used anywhere.
+Rebuilt on 2 December after the owner's correction (decision 150): the player writes the constitution, the AI makes the laws, and the research goes in front. "You write the law" is not used anywhere.
 
 | | Decision | Why |
 | --- | --- | --- |
