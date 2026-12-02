@@ -1,0 +1,1651 @@
+{
+ "Afghanistan_2004": {
+  "words_summary": 448,
+  "words_text": 10313,
+  "headings_found_in_text": 162,
+  "articles_named": 28,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [
+   "This constitution has not been applied s"
+  ],
+  "first_line": "Afghanistan: the constitution in short (constitution of 2004)"
+ },
+ "Albania_2016": {
+  "words_summary": 658,
+  "words_text": 22429,
+  "headings_found_in_text": 183,
+  "articles_named": 32,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [],
+  "first_line": "Albania: the constitution in short (constitution of 1998, as amended to 2016)"
+ },
+ "Algeria_2020": {
+  "words_summary": 416,
+  "words_text": 16578,
+  "headings_found_in_text": 240,
+  "articles_named": 23,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [],
+  "first_line": "Algeria: the constitution in short (constitution of 2020)"
+ },
+ "Andorra_1993": {
+  "words_summary": 673,
+  "words_text": 8563,
+  "headings_found_in_text": 107,
+  "articles_named": 36,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [],
+  "first_line": "Andorra: the constitution in short (constitution of 1993)"
+ },
+ "Angola_2010": {
+  "words_summary": 474,
+  "words_text": 25528,
+  "headings_found_in_text": 244,
+  "articles_named": 33,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [],
+  "first_line": "Angola: the constitution in short (constitution of 2010)"
+ },
+ "Argentina_1994": {
+  "words_summary": 442,
+  "words_text": 12982,
+  "headings_found_in_text": 129,
+  "articles_named": 25,
+  "named_but_not_found": [
+   "14b"
+  ],
+  "lines_naming_no_article": [],
+  "first_line": "Argentina: the constitution in short (constitution of 1853, as amended to 1994)"
+ },
+ "Armenia_2015": {
+  "words_summary": 666,
+  "words_text": 21665,
+  "headings_found_in_text": 220,
+  "articles_named": 36,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [],
+  "first_line": "Armenia: the constitution in short (constitution of 1995, as amended in 2015)"
+ },
+ "Austria_2013": {
+  "words_summary": 595,
+  "words_text": 48484,
+  "headings_found_in_text": 225,
+  "articles_named": 28,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [
+   "Austria's constitution is spread over ma",
+   "Press and speech"
+  ],
+  "first_line": "Austria: the constitution in short (Federal Constitutional Law of 1920, as amended to 2013)"
+ },
+ "Azerbaijan_2016": {
+  "words_summary": 554,
+  "words_text": 17862,
+  "headings_found_in_text": 158,
+  "articles_named": 32,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [],
+  "first_line": "Azerbaijan: the constitution in short (constitution of 1995, as amended to 2016)"
+ },
+ "Bahrain_2017": {
+  "words_summary": 678,
+  "words_text": 11222,
+  "headings_found_in_text": 125,
+  "articles_named": 26,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [],
+  "first_line": "Bahrain: the constitution in short (constitution of 2002, as amended to 2017)"
+ },
+ "Bangladesh_2014": {
+  "words_summary": 418,
+  "words_text": 25277,
+  "headings_found_in_text": 0,
+  "articles_named": 29,
+  "named_but_not_found": [
+   "102",
+   "109",
+   "118",
+   "119",
+   "13",
+   "141a",
+   "141c",
+   "142",
+   "15",
+   "17",
+   "23a",
+   "25",
+   "26",
+   "27",
+   "28",
+   "2a",
+   "32",
+   "33",
+   "35",
+   "39",
+   "42",
+   "63",
+   "65",
+   "7b",
+   "8",
+   "83",
+   "87",
+   "89",
+   "94"
+  ],
+  "lines_naming_no_article": [],
+  "first_line": "Bangladesh: the constitution in short (constitution of 1972, as amended to 2014)"
+ },
+ "Belarus_2004": {
+  "words_summary": 572,
+  "words_text": 13447,
+  "headings_found_in_text": 146,
+  "articles_named": 34,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [
+   "The constitution was amended again by re"
+  ],
+  "first_line": "Belarus: the constitution in short (constitution of 1994, as amended in 1996 and 2004)"
+ },
+ "Belgium_2014": {
+  "words_summary": 503,
+  "words_text": 20350,
+  "headings_found_in_text": 198,
+  "articles_named": 33,
+  "named_but_not_found": [
+   "14b"
+  ],
+  "lines_naming_no_article": [],
+  "first_line": "Belgium: the constitution in short (constitution of 1831, as coordinated in 1994 and amended to 2014)"
+ },
+ "Benin_1990": {
+  "words_summary": 552,
+  "words_text": 11307,
+  "headings_found_in_text": 160,
+  "articles_named": 34,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [
+   "The constitution was amended in 2019, am"
+  ],
+  "first_line": "Benin: the constitution in short (constitution of 1990)"
+ },
+ "Bhutan_2008": {
+  "words_summary": 667,
+  "words_text": 13142,
+  "headings_found_in_text": 35,
+  "articles_named": 17,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [
+   "The constitution is divided into article"
+  ],
+  "first_line": "Bhutan: the constitution in short (constitution of 2008)"
+ },
+ "Bolivia_2009": {
+  "words_summary": 531,
+  "words_text": 39041,
+  "headings_found_in_text": 411,
+  "articles_named": 35,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [],
+  "first_line": "Bolivia: the constitution in short (constitution of 2009)"
+ },
+ "Bosnia_Herzegovina_2009": {
+  "words_summary": 665,
+  "words_text": 5232,
+  "headings_found_in_text": 0,
+  "articles_named": 0,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [
+   "This constitution is an annex to the Day",
+   "Aim and order",
+   "Elections",
+   "Courts",
+   "Press and speech",
+   "Rights",
+   "Groups",
+   "Public money",
+   "Property and the economy",
+   "War and peace",
+   "Emergency",
+   "Amendment"
+  ],
+  "first_line": "Bosnia and Herzegovina: the constitution in short (constitution of 1995, as amended to 2009)"
+ },
+ "Brazil_2017": {
+  "words_summary": 412,
+  "words_text": 70483,
+  "headings_found_in_text": 250,
+  "articles_named": 24,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [],
+  "first_line": "Brazil: the constitution in short (constitution of 1988, as amended to 2017)"
+ },
+ "Brunei_2006": {
+  "words_summary": 492,
+  "words_text": 15951,
+  "headings_found_in_text": 0,
+  "articles_named": 11,
+  "named_but_not_found": [
+   "19",
+   "19a",
+   "3",
+   "31",
+   "3a",
+   "4",
+   "42",
+   "6",
+   "82",
+   "83",
+   "85"
+  ],
+  "lines_naming_no_article": [
+   "Most of the text sets out the Sultan's p",
+   "Courts",
+   "Press and speech",
+   "Rights",
+   "Property and the economy"
+  ],
+  "first_line": "Brunei: the constitution in short (constitution of 1959, as amended to 2006)"
+ },
+ "Bulgaria_2015": {
+  "words_summary": 569,
+  "words_text": 12804,
+  "headings_found_in_text": 174,
+  "articles_named": 36,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [],
+  "first_line": "Bulgaria: the constitution in short (constitution of 1991, as amended to 2015)"
+ },
+ "Burkina_Faso_2015": {
+  "words_summary": 485,
+  "words_text": 12066,
+  "headings_found_in_text": 169,
+  "articles_named": 27,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [
+   "This constitution was suspended and then"
+  ],
+  "first_line": "Burkina Faso: the constitution in short (constitution of 1991, as amended to 2015)"
+ },
+ "Burundi_2018": {
+  "words_summary": 509,
+  "words_text": 15522,
+  "headings_found_in_text": 292,
+  "articles_named": 25,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [],
+  "first_line": "Burundi: the constitution in short (constitution of 2018)"
+ },
+ "Cambodia_2008": {
+  "words_summary": 523,
+  "words_text": 9276,
+  "headings_found_in_text": 158,
+  "articles_named": 32,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [],
+  "first_line": "Cambodia: the constitution in short (constitution of 1993, as amended to 2008)"
+ },
+ "Cape_Verde_1992": {
+  "words_summary": 656,
+  "words_text": 28241,
+  "headings_found_in_text": 322,
+  "articles_named": 19,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [
+   "The constitution was revised in 1999 and",
+   "Courts",
+   "Amendment"
+  ],
+  "first_line": "Cabo Verde: the constitution in short (constitution of 1992)"
+ },
+ "Central_African_Republic_2016": {
+  "words_summary": 641,
+  "words_text": 14429,
+  "headings_found_in_text": 159,
+  "articles_named": 31,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [
+   "A new constitution was adopted by refere"
+  ],
+  "first_line": "Central African Republic: the constitution in short (constitution of 2016)"
+ },
+ "Chad_2018": {
+  "words_summary": 468,
+  "words_text": 12507,
+  "headings_found_in_text": 232,
+  "articles_named": 24,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [
+   "This constitution was suspended in 2021 "
+  ],
+  "first_line": "Chad: the constitution in short (constitution of 2018)"
+ },
+ "Chile_2021": {
+  "words_summary": 503,
+  "words_text": 46365,
+  "headings_found_in_text": 143,
+  "articles_named": 23,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [
+   "Voters rejected proposed new constitutio"
+  ],
+  "first_line": "Chile: the constitution in short (constitution of 1980, as amended to 2021)"
+ },
+ "China_2018": {
+  "words_summary": 357,
+  "words_text": 11387,
+  "headings_found_in_text": 143,
+  "articles_named": 28,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [],
+  "first_line": "China: the constitution in short (constitution of 1982, as amended to 2018)"
+ },
+ "Colombia_2015": {
+  "words_summary": 392,
+  "words_text": 53796,
+  "headings_found_in_text": 380,
+  "articles_named": 30,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [],
+  "first_line": "Colombia: the constitution in short (constitution of 1991, as amended to 2015)"
+ },
+ "Comoros_2018": {
+  "words_summary": 561,
+  "words_text": 6954,
+  "headings_found_in_text": 122,
+  "articles_named": 19,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [
+   "Press and speech",
+   "War and peace",
+   "Emergency"
+  ],
+  "first_line": "Comoros: the constitution in short (constitution of 2018)"
+ },
+ "Congo_2015": {
+  "words_summary": 476,
+  "words_text": 13612,
+  "headings_found_in_text": 246,
+  "articles_named": 23,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [
+   "Public money",
+   "War and peace"
+  ],
+  "first_line": "Republic of the Congo: the constitution in short (constitution of 2015)"
+ },
+ "Costa_Rica_2020": {
+  "words_summary": 639,
+  "words_text": 17255,
+  "headings_found_in_text": 197,
+  "articles_named": 32,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [],
+  "first_line": "Costa Rica: the constitution in short (constitution of 1949, as amended to 2020)"
+ },
+ "Cote_DIvoire_2016": {
+  "words_summary": 459,
+  "words_text": 11713,
+  "headings_found_in_text": 184,
+  "articles_named": 35,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [],
+  "first_line": "C\u00f4te d'Ivoire: the constitution in short (constitution of 2016)"
+ },
+ "Croatia_2013": {
+  "words_summary": 619,
+  "words_text": 13735,
+  "headings_found_in_text": 151,
+  "articles_named": 31,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [
+   "Amendment"
+  ],
+  "first_line": "Croatia: the constitution in short (constitution of 1990, as amended to 2013)"
+ },
+ "Cuba_2019": {
+  "words_summary": 575,
+  "words_text": 19968,
+  "headings_found_in_text": 229,
+  "articles_named": 35,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [],
+  "first_line": "Cuba: the constitution in short (constitution of 2019)"
+ },
+ "Cyprus_2013": {
+  "words_summary": 652,
+  "words_text": 35013,
+  "headings_found_in_text": 200,
+  "articles_named": 30,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [
+   "The constitution was agreed between the "
+  ],
+  "first_line": "Cyprus: the constitution in short (constitution of 1960, as amended to 2013)"
+ },
+ "Czech_Republic_2013": {
+  "words_summary": 572,
+  "words_text": 14465,
+  "headings_found_in_text": 115,
+  "articles_named": 26,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [
+   "Emergency"
+  ],
+  "first_line": "Czech Republic: the constitution in short (constitution of 1993, as amended to 2013, with the Charter of Fundamental Rights and Freedoms)"
+ },
+ "Democratic_Republic_of_the_Congo_2011": {
+  "words_summary": 329,
+  "words_text": 20050,
+  "headings_found_in_text": 229,
+  "articles_named": 23,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [],
+  "first_line": "DR Congo: the constitution in short (constitution of 2006, as amended to 2011)"
+ },
+ "Denmark_1953": {
+  "words_summary": 575,
+  "words_text": 6065,
+  "headings_found_in_text": 0,
+  "articles_named": 0,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [
+   "The act is short and old in style",
+   "Aim and order",
+   "Elections",
+   "Courts",
+   "Press and speech",
+   "Rights",
+   "Groups",
+   "Public money",
+   "Property and the economy",
+   "War and peace",
+   "Emergency",
+   "Amendment"
+  ],
+  "first_line": "Denmark: the constitution in short (constitutional act of 1953)"
+ },
+ "Djibouti_2010": {
+  "words_summary": 556,
+  "words_text": 6370,
+  "headings_found_in_text": 97,
+  "articles_named": 24,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [],
+  "first_line": "Djibouti: the constitution in short (constitution of 1992, as amended to 2010)"
+ },
+ "Dominican_Republic_2015": {
+  "words_summary": 522,
+  "words_text": 28191,
+  "headings_found_in_text": 277,
+  "articles_named": 38,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [],
+  "first_line": "Dominican Republic: the constitution in short (constitution of 2015)"
+ },
+ "East_Timor_2002": {
+  "words_summary": 646,
+  "words_text": 14720,
+  "headings_found_in_text": 170,
+  "articles_named": 33,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [],
+  "first_line": "Timor-Leste: the constitution in short (constitution of 2002)"
+ },
+ "Ecuador_2021": {
+  "words_summary": 537,
+  "words_text": 55484,
+  "headings_found_in_text": 444,
+  "articles_named": 33,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [],
+  "first_line": "Ecuador: the constitution in short (constitution of 2008, as amended to 2021)"
+ },
+ "Egypt_2019": {
+  "words_summary": 433,
+  "words_text": 21294,
+  "headings_found_in_text": 254,
+  "articles_named": 29,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [],
+  "first_line": "Egypt: the constitution in short (constitution of 2014, as amended to 2019)"
+ },
+ "El_Salvador_2014": {
+  "words_summary": 583,
+  "words_text": 23251,
+  "headings_found_in_text": 274,
+  "articles_named": 33,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [
+   "The text bars immediate re-election of t"
+  ],
+  "first_line": "El Salvador: the constitution in short (constitution of 1983, as amended to 2014)"
+ },
+ "Equatorial_Guinea_2012": {
+  "words_summary": 623,
+  "words_text": 9077,
+  "headings_found_in_text": 134,
+  "articles_named": 31,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [],
+  "first_line": "Equatorial Guinea: the constitution in short (constitution of 1991, as amended to 2012)"
+ },
+ "Estonia_2015": {
+  "words_summary": 618,
+  "words_text": 11160,
+  "headings_found_in_text": 168,
+  "articles_named": 34,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [],
+  "first_line": "Estonia: the constitution in short (constitution of 1992, as amended to 2015)"
+ },
+ "Ethiopia_1994": {
+  "words_summary": 327,
+  "words_text": 13147,
+  "headings_found_in_text": 106,
+  "articles_named": 24,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [],
+  "first_line": "Ethiopia: the constitution in short (constitution of 1994)"
+ },
+ "Finland_2011": {
+  "words_summary": 593,
+  "words_text": 13007,
+  "headings_found_in_text": 131,
+  "articles_named": 0,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [
+   "Aim and order",
+   "Elections",
+   "Courts",
+   "Press and speech",
+   "Rights",
+   "Groups",
+   "Public money",
+   "Property and the economy",
+   "War and peace",
+   "Emergency",
+   "Amendment"
+  ],
+  "first_line": "Finland: the constitution in short (constitution of 1999, as amended to 2011)"
+ },
+ "France_2008": {
+  "words_summary": 441,
+  "words_text": 13760,
+  "headings_found_in_text": 80,
+  "articles_named": 19,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [],
+  "first_line": "France: the constitution in short (constitution of 1958, as amended to 2008, with the Declaration of 1789 and the Preamble of 1946)"
+ },
+ "Gabon_2011": {
+  "words_summary": 591,
+  "words_text": 12082,
+  "headings_found_in_text": 136,
+  "articles_named": 20,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [
+   "The military suspended this constitution"
+  ],
+  "first_line": "Gabon: the constitution in short (constitution of 1991, as amended to 2011)"
+ },
+ "Georgia_2018": {
+  "words_summary": 608,
+  "words_text": 15126,
+  "headings_found_in_text": 78,
+  "articles_named": 32,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [],
+  "first_line": "Georgia: the constitution in short (constitution of 1995, as amended to 2018)"
+ },
+ "Greece_2008": {
+  "words_summary": 580,
+  "words_text": 26619,
+  "headings_found_in_text": 124,
+  "articles_named": 31,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [],
+  "first_line": "Greece: the constitution in short (constitution of 1975, as amended to 2008)"
+ },
+ "Guatemala_1993": {
+  "words_summary": 508,
+  "words_text": 30185,
+  "headings_found_in_text": 281,
+  "articles_named": 31,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [],
+  "first_line": "Guatemala: the constitution in short (constitution of 1985, as amended to 1993)"
+ },
+ "Guinea_2010": {
+  "words_summary": 537,
+  "words_text": 12633,
+  "headings_found_in_text": 162,
+  "articles_named": 25,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [
+   "This constitution was replaced in 2020 a"
+  ],
+  "first_line": "Guinea: the constitution in short (constitution of 2010)"
+ },
+ "Guinea_Bissau_1996": {
+  "words_summary": 660,
+  "words_text": 8776,
+  "headings_found_in_text": 132,
+  "articles_named": 41,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [],
+  "first_line": "Guinea-Bissau: the constitution in short (constitution of 1984, as amended to 1996)"
+ },
+ "Haiti_2012": {
+  "words_summary": 545,
+  "words_text": 19805,
+  "headings_found_in_text": 297,
+  "articles_named": 33,
+  "named_but_not_found": [
+   "1",
+   "190b"
+  ],
+  "lines_naming_no_article": [
+   "No national election has been held since"
+  ],
+  "first_line": "Haiti: the constitution in short (constitution of 1987, as amended to 2012)"
+ },
+ "Honduras_2013": {
+  "words_summary": 571,
+  "words_text": 26639,
+  "headings_found_in_text": 379,
+  "articles_named": 37,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [],
+  "first_line": "Honduras: the constitution in short (constitution of 1982, as amended to 2013)"
+ },
+ "Hungary_2016": {
+  "words_summary": 569,
+  "words_text": 20422,
+  "headings_found_in_text": 54,
+  "articles_named": 17,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [
+   "The Fundamental Law marks its general ar",
+   "Aim and order",
+   "Press and speech",
+   "Rights",
+   "Groups",
+   "Property and the economy",
+   "Amendment"
+  ],
+  "first_line": "Hungary: the constitution in short (Fundamental Law of 2011, as amended to 2016)"
+ },
+ "Iceland_2013": {
+  "words_summary": 645,
+  "words_text": 4517,
+  "headings_found_in_text": 81,
+  "articles_named": 31,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [
+   "A new constitution drafted by an elected"
+  ],
+  "first_line": "Iceland: the constitution in short (constitution of 1944, as amended to 2013)"
+ },
+ "Indonesia_2002": {
+  "words_summary": 384,
+  "words_text": 5749,
+  "headings_found_in_text": 73,
+  "articles_named": 22,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [
+   "Aim and order"
+  ],
+  "first_line": "Indonesia: the constitution in short (constitution of 1945, as amended to 2002)"
+ },
+ "Iran_1989": {
+  "words_summary": 396,
+  "words_text": 16101,
+  "headings_found_in_text": 177,
+  "articles_named": 26,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [],
+  "first_line": "Iran: the constitution in short (constitution of 1979, as amended to 1989)"
+ },
+ "Iraq_2005": {
+  "words_summary": 436,
+  "words_text": 11419,
+  "headings_found_in_text": 144,
+  "articles_named": 24,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [],
+  "first_line": "Iraq: the constitution in short (constitution of 2005)"
+ },
+ "Israel_2013": {
+  "words_summary": 576,
+  "words_text": 17780,
+  "headings_found_in_text": 4,
+  "articles_named": 0,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [
+   "Israel has no single constitution",
+   "Aim and order",
+   "Elections",
+   "Courts",
+   "Press and speech",
+   "Rights",
+   "Groups",
+   "Public money",
+   "Property and the economy",
+   "War and peace",
+   "Emergency",
+   "Amendment"
+  ],
+  "first_line": "Israel: the constitution in short (the Basic Laws, as amended to 2013)"
+ },
+ "Italy_2020": {
+  "words_summary": 504,
+  "words_text": 11466,
+  "headings_found_in_text": 139,
+  "articles_named": 30,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [],
+  "first_line": "Italy: the constitution in short (constitution of 1947, as amended to 2020)"
+ },
+ "Japan_1946": {
+  "words_summary": 413,
+  "words_text": 4979,
+  "headings_found_in_text": 103,
+  "articles_named": 24,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [],
+  "first_line": "Japan: the constitution in short (constitution of 1946, never amended)"
+ },
+ "Jordan_2016": {
+  "words_summary": 503,
+  "words_text": 10302,
+  "headings_found_in_text": 131,
+  "articles_named": 32,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [],
+  "first_line": "Jordan: the constitution in short (constitution of 1952, as amended to 2016)"
+ },
+ "Kazakhstan_2017": {
+  "words_summary": 535,
+  "words_text": 13583,
+  "headings_found_in_text": 98,
+  "articles_named": 29,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [
+   "The constitution was amended again by re"
+  ],
+  "first_line": "Kazakhstan: the constitution in short (constitution of 1995, as amended to 2017)"
+ },
+ "Kosovo_2016": {
+  "words_summary": 691,
+  "words_text": 21902,
+  "headings_found_in_text": 162,
+  "articles_named": 39,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [],
+  "first_line": "Kosovo: the constitution in short (constitution of 2008, as amended to 2016)"
+ },
+ "Kuwait_1992": {
+  "words_summary": 656,
+  "words_text": 8255,
+  "headings_found_in_text": 183,
+  "articles_named": 42,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [
+   "The Amir suspended several articles and "
+  ],
+  "first_line": "Kuwait: the constitution in short (constitution of 1962, reinstated in 1992)"
+ },
+ "Kyrgyz_Republic_2016": {
+  "words_summary": 571,
+  "words_text": 14752,
+  "headings_found_in_text": 114,
+  "articles_named": 26,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [
+   "A new constitution, adopted by referendu"
+  ],
+  "first_line": "Kyrgyzstan: the constitution in short (constitution of 2010, as amended to 2016)"
+ },
+ "Laos_2015": {
+  "words_summary": 578,
+  "words_text": 8706,
+  "headings_found_in_text": 119,
+  "articles_named": 17,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [
+   "Courts",
+   "Public money",
+   "Emergency",
+   "Amendment"
+  ],
+  "first_line": "Laos: the constitution in short (constitution of 1991, as amended to 2015)"
+ },
+ "Latvia_2016": {
+  "words_summary": 615,
+  "words_text": 5231,
+  "headings_found_in_text": 116,
+  "articles_named": 33,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [],
+  "first_line": "Latvia: the constitution in short (constitution of 1922, reinstated in 1991, as amended to 2016)"
+ },
+ "Lebanon_2004": {
+  "words_summary": 570,
+  "words_text": 6237,
+  "headings_found_in_text": 94,
+  "articles_named": 21,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [
+   "Aim and order"
+  ],
+  "first_line": "Lebanon: the constitution in short (constitution of 1926, as amended to 2004)"
+ },
+ "Libya_2012": {
+  "words_summary": 530,
+  "words_text": 3000,
+  "headings_found_in_text": 37,
+  "articles_named": 16,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [
+   "This is an interim declaration issued by",
+   "Public money",
+   "Emergency"
+  ],
+  "first_line": "Libya: the constitution in short (constitutional declaration of 2011, as amended to 2012)"
+ },
+ "Liechtenstein_2011": {
+  "words_summary": 676,
+  "words_text": 9325,
+  "headings_found_in_text": 115,
+  "articles_named": 37,
+  "named_but_not_found": [
+   "13t",
+   "27b"
+  ],
+  "lines_naming_no_article": [],
+  "first_line": "Liechtenstein: the constitution in short (constitution of 1921, as amended to 2011)"
+ },
+ "Lithuania_2019": {
+  "words_summary": 670,
+  "words_text": 14341,
+  "headings_found_in_text": 154,
+  "articles_named": 35,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [],
+  "first_line": "Lithuania: the constitution in short (constitution of 1992, as amended to 2019)"
+ },
+ "Luxembourg_2009": {
+  "words_summary": 628,
+  "words_text": 6016,
+  "headings_found_in_text": 121,
+  "articles_named": 33,
+  "named_but_not_found": [
+   "10b",
+   "11b",
+   "49b",
+   "95t"
+  ],
+  "lines_naming_no_article": [
+   "A thorough revision came into force in 2"
+  ],
+  "first_line": "Luxembourg: the constitution in short (constitution of 1868, as amended to 2009)"
+ },
+ "Macedonia_2011": {
+  "words_summary": 664,
+  "words_text": 13132,
+  "headings_found_in_text": 134,
+  "articles_named": 30,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [
+   "The country's name was changed to North "
+  ],
+  "first_line": "North Macedonia: the constitution in short (constitution of 1991, as amended to 2011)"
+ },
+ "Madagascar_2010": {
+  "words_summary": 447,
+  "words_text": 14734,
+  "headings_found_in_text": 168,
+  "articles_named": 26,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [],
+  "first_line": "Madagascar: the constitution in short (constitution of 2010)"
+ },
+ "Maldives_2008": {
+  "words_summary": 661,
+  "words_text": 23405,
+  "headings_found_in_text": 18,
+  "articles_named": 36,
+  "named_but_not_found": [
+   "1",
+   "10",
+   "106",
+   "109",
+   "11",
+   "111",
+   "115",
+   "141",
+   "142",
+   "16",
+   "167",
+   "17",
+   "2",
+   "20",
+   "212",
+   "23",
+   "237",
+   "238",
+   "253",
+   "255",
+   "257",
+   "261",
+   "262",
+   "301",
+   "36",
+   "4",
+   "40",
+   "9",
+   "96",
+   "97"
+  ],
+  "lines_naming_no_article": [],
+  "first_line": "Maldives: the constitution in short (constitution of 2008)"
+ },
+ "Mali_1992": {
+  "words_summary": 491,
+  "words_text": 7587,
+  "headings_found_in_text": 122,
+  "articles_named": 26,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [
+   "This constitution was replaced in 2023 b"
+  ],
+  "first_line": "Mali: the constitution in short (constitution of 1992)"
+ },
+ "Malta_2016": {
+  "words_summary": 660,
+  "words_text": 33877,
+  "headings_found_in_text": 2,
+  "articles_named": 0,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [
+   "Aim and order",
+   "Elections",
+   "Courts",
+   "Press and speech",
+   "Rights",
+   "Groups",
+   "Public money",
+   "Property and the economy",
+   "War and peace",
+   "Emergency",
+   "Amendment"
+  ],
+  "first_line": "Malta: the constitution in short (constitution of 1964, as amended to 2016)"
+ },
+ "Mauritania_2012": {
+  "words_summary": 645,
+  "words_text": 7661,
+  "headings_found_in_text": 102,
+  "articles_named": 27,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [
+   "A referendum in 2017 abolished the Senat"
+  ],
+  "first_line": "Mauritania: the constitution in short (constitution of 1991, as amended to 2012)"
+ },
+ "Mexico_2015": {
+  "words_summary": 416,
+  "words_text": 61817,
+  "headings_found_in_text": 135,
+  "articles_named": 27,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [],
+  "first_line": "Mexico: the constitution in short (constitution of 1917, as amended to 2015)"
+ },
+ "Moldova_2016": {
+  "words_summary": 692,
+  "words_text": 12437,
+  "headings_found_in_text": 145,
+  "articles_named": 36,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [],
+  "first_line": "Moldova: the constitution in short (constitution of 1994, as amended to 2016)"
+ },
+ "Monaco_2002": {
+  "words_summary": 644,
+  "words_text": 4370,
+  "headings_found_in_text": 97,
+  "articles_named": 35,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [],
+  "first_line": "Monaco: the constitution in short (constitution of 1962, as amended in 2002)"
+ },
+ "Mongolia_2001": {
+  "words_summary": 620,
+  "words_text": 9165,
+  "headings_found_in_text": 70,
+  "articles_named": 23,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [
+   "Amendments in 2019 and 2023 limited the "
+  ],
+  "first_line": "Mongolia: the constitution in short (constitution of 1992, as amended to 2001)"
+ },
+ "Montenegro_2013": {
+  "words_summary": 677,
+  "words_text": 11719,
+  "headings_found_in_text": 158,
+  "articles_named": 39,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [],
+  "first_line": "Montenegro: the constitution in short (constitution of 2007, as amended to 2013)"
+ },
+ "Morocco_2011": {
+  "words_summary": 466,
+  "words_text": 15873,
+  "headings_found_in_text": 179,
+  "articles_named": 25,
+  "named_but_not_found": [
+   "1"
+  ],
+  "lines_naming_no_article": [],
+  "first_line": "Morocco: the constitution in short (constitution of 2011)"
+ },
+ "Mozambique_2007": {
+  "words_summary": 488,
+  "words_text": 23123,
+  "headings_found_in_text": 306,
+  "articles_named": 35,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [],
+  "first_line": "Mozambique: the constitution in short (constitution of 2004, as amended to 2007)"
+ },
+ "Myanmar_2015": {
+  "words_summary": 332,
+  "words_text": 40675,
+  "headings_found_in_text": 0,
+  "articles_named": 0,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [
+   "Aim and order",
+   "Elections",
+   "Courts",
+   "Press and speech",
+   "Rights",
+   "Groups",
+   "Public money",
+   "Property and the economy",
+   "War and peace",
+   "Emergency",
+   "Amendment"
+  ],
+  "first_line": "Myanmar: the constitution in short (constitution of 2008, as amended to 2015)"
+ },
+ "Nepal_2016": {
+  "words_summary": 455,
+  "words_text": 49157,
+  "headings_found_in_text": 0,
+  "articles_named": 30,
+  "named_but_not_found": [
+   "115",
+   "119",
+   "126",
+   "128",
+   "133",
+   "16",
+   "17",
+   "18",
+   "19",
+   "2",
+   "22",
+   "24",
+   "246",
+   "25",
+   "266",
+   "267",
+   "273",
+   "274",
+   "30",
+   "31",
+   "35",
+   "36",
+   "37",
+   "4",
+   "42",
+   "50",
+   "6",
+   "60",
+   "84",
+   "85"
+  ],
+  "lines_naming_no_article": [],
+  "first_line": "Nepal: the constitution in short (constitution of 2015, as amended to 2016)"
+ },
+ "Netherlands_2008": {
+  "words_summary": 510,
+  "words_text": 9215,
+  "headings_found_in_text": 145,
+  "articles_named": 29,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [
+   "The text is short and sober"
+  ],
+  "first_line": "Netherlands: the constitution in short (constitution of 1814, as amended to 2008)"
+ },
+ "Nicaragua_2014": {
+  "words_summary": 537,
+  "words_text": 20722,
+  "headings_found_in_text": 202,
+  "articles_named": 46,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [
+   "Further amendments in 2025 created a \"co"
+  ],
+  "first_line": "Nicaragua: the constitution in short (constitution of 1987, as amended to 2014)"
+ },
+ "Niger_2017": {
+  "words_summary": 499,
+  "words_text": 14651,
+  "headings_found_in_text": 185,
+  "articles_named": 30,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [
+   "This constitution was suspended by the m"
+  ],
+  "first_line": "Niger: the constitution in short (constitution of 2010, as amended to 2017)"
+ },
+ "Norway_2016": {
+  "words_summary": 641,
+  "words_text": 7372,
+  "headings_found_in_text": 121,
+  "articles_named": 31,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [],
+  "first_line": "Norway: the constitution in short (constitution of 1814, as amended to 2016)"
+ },
+ "Oman_2011": {
+  "words_summary": 634,
+  "words_text": 7561,
+  "headings_found_in_text": 81,
+  "articles_named": 26,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [
+   "A new Basic Statute was issued by royal "
+  ],
+  "first_line": "Oman: the constitution in short (Basic Statute of the State of 1996, as amended in 2011)"
+ },
+ "Palestine_2005": {
+  "words_summary": 681,
+  "words_text": 8354,
+  "headings_found_in_text": 121,
+  "articles_named": 35,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [
+   "The Basic Law was written as a temporary"
+  ],
+  "first_line": "Palestine: the constitution in short (Basic Law of 2003, as amended to 2005)"
+ },
+ "Panama_2004": {
+  "words_summary": 597,
+  "words_text": 25487,
+  "headings_found_in_text": 328,
+  "articles_named": 36,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [],
+  "first_line": "Panama: the constitution in short (constitution of 1972, as amended to 2004)"
+ },
+ "Paraguay_2011": {
+  "words_summary": 581,
+  "words_text": 27481,
+  "headings_found_in_text": 291,
+  "articles_named": 35,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [],
+  "first_line": "Paraguay: the constitution in short (constitution of 1992, as amended to 2011)"
+ },
+ "Peoples_Republic_of_Korea_2016": {
+  "words_summary": 450,
+  "words_text": 8868,
+  "headings_found_in_text": 172,
+  "articles_named": 29,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [],
+  "first_line": "North Korea: the constitution in short (socialist constitution of 1972, as amended to 2016)"
+ },
+ "Peru_2021": {
+  "words_summary": 465,
+  "words_text": 18759,
+  "headings_found_in_text": 206,
+  "articles_named": 25,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [],
+  "first_line": "Peru: the constitution in short (constitution of 1993, as amended to 2021)"
+ },
+ "Poland_2009": {
+  "words_summary": 473,
+  "words_text": 19715,
+  "headings_found_in_text": 243,
+  "articles_named": 31,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [],
+  "first_line": "Poland: the constitution in short (constitution of 1997, as amended to 2009)"
+ },
+ "Portugal_2005": {
+  "words_summary": 574,
+  "words_text": 34953,
+  "headings_found_in_text": 296,
+  "articles_named": 36,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [],
+  "first_line": "Portugal: the constitution in short (constitution of 1976, as amended to 2005)"
+ },
+ "Qatar_2003": {
+  "words_summary": 694,
+  "words_text": 6822,
+  "headings_found_in_text": 150,
+  "articles_named": 38,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [
+   "A referendum in 2024 ended the election "
+  ],
+  "first_line": "Qatar: the constitution in short (constitution of 2003)"
+ },
+ "Republic_of_Korea_1987": {
+  "words_summary": 400,
+  "words_text": 8805,
+  "headings_found_in_text": 130,
+  "articles_named": 27,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [],
+  "first_line": "South Korea: the constitution in short (constitution of 1948, as amended to 1987)"
+ },
+ "Romania_2003": {
+  "words_summary": 506,
+  "words_text": 14185,
+  "headings_found_in_text": 156,
+  "articles_named": 30,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [],
+  "first_line": "Romania: the constitution in short (constitution of 1991, as amended in 2003)"
+ },
+ "Russia_2014": {
+  "words_summary": 425,
+  "words_text": 13429,
+  "headings_found_in_text": 137,
+  "articles_named": 26,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [],
+  "first_line": "Russia: the constitution in short (constitution of 1993, as amended to 2014; later amendments are not in this text)"
+ },
+ "Sao_Tome_and_Principe_2003": {
+  "words_summary": 618,
+  "words_text": 12662,
+  "headings_found_in_text": 160,
+  "articles_named": 37,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [],
+  "first_line": "S\u00e3o Tom\u00e9 and Pr\u00edncipe: the constitution in short (constitution of 1975, as revised in 1990 and 2003)"
+ },
+ "Saudi_Arabia_2013": {
+  "words_summary": 452,
+  "words_text": 6757,
+  "headings_found_in_text": 83,
+  "articles_named": 25,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [],
+  "first_line": "Saudi Arabia: the constitution in short (Basic Law of Governance of 1992, as amended to 2013)"
+ },
+ "Senegal_2016": {
+  "words_summary": 509,
+  "words_text": 10007,
+  "headings_found_in_text": 108,
+  "articles_named": 27,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [],
+  "first_line": "Senegal: the constitution in short (constitution of 2001, as amended to 2016)"
+ },
+ "Serbia_2006": {
+  "words_summary": 564,
+  "words_text": 19791,
+  "headings_found_in_text": 206,
+  "articles_named": 38,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [
+   "Amendments on the judiciary were adopted"
+  ],
+  "first_line": "Serbia: the constitution in short (constitution of 2006)"
+ },
+ "Slovakia_2017": {
+  "words_summary": 546,
+  "words_text": 19658,
+  "headings_found_in_text": 173,
+  "articles_named": 31,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [],
+  "first_line": "Slovakia: the constitution in short (constitution of 1992, as amended to 2017)"
+ },
+ "Slovenia_2016": {
+  "words_summary": 626,
+  "words_text": 10933,
+  "headings_found_in_text": 176,
+  "articles_named": 35,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [],
+  "first_line": "Slovenia: the constitution in short (constitution of 1991, as amended to 2016)"
+ },
+ "Socialist_Republic_of_Vietnam_2013": {
+  "words_summary": 359,
+  "words_text": 11114,
+  "headings_found_in_text": 120,
+  "articles_named": 23,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [],
+  "first_line": "Vietnam: the constitution in short (constitution of 2013)"
+ },
+ "Somalia_2012": {
+  "words_summary": 515,
+  "words_text": 20903,
+  "headings_found_in_text": 156,
+  "articles_named": 28,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [
+   "This is a provisional constitution, adop"
+  ],
+  "first_line": "Somalia: the constitution in short (provisional constitution of 2012)"
+ },
+ "Spain_2011": {
+  "words_summary": 435,
+  "words_text": 17678,
+  "headings_found_in_text": 169,
+  "articles_named": 0,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [
+   "Aim and order",
+   "Elections",
+   "Courts",
+   "Press and speech",
+   "Rights",
+   "Groups",
+   "Public money",
+   "Property and the economy",
+   "War and peace",
+   "Emergency",
+   "Amendment"
+  ],
+  "first_line": "Spain: the constitution in short (constitution of 1978, as amended to 2011)"
+ },
+ "Sri_Lanka_2015": {
+  "words_summary": 479,
+  "words_text": 62616,
+  "headings_found_in_text": 0,
+  "articles_named": 27,
+  "named_but_not_found": [
+   "1",
+   "10",
+   "103",
+   "107",
+   "11",
+   "12",
+   "120",
+   "126",
+   "13",
+   "14",
+   "148",
+   "14a",
+   "15",
+   "150",
+   "155",
+   "18",
+   "2",
+   "27",
+   "29",
+   "3",
+   "30",
+   "31",
+   "33",
+   "82",
+   "83",
+   "9",
+   "99"
+  ],
+  "lines_naming_no_article": [],
+  "first_line": "Sri Lanka: the constitution in short (constitution of 1978, as amended to 2015)"
+ },
+ "Sudan_2019": {
+  "words_summary": 355,
+  "words_text": 7659,
+  "headings_found_in_text": 0,
+  "articles_named": 0,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [
+   "This is a charter for a transition, not ",
+   "Aim and order",
+   "Elections",
+   "Courts",
+   "Press and speech",
+   "Rights",
+   "Groups",
+   "Public money",
+   "Property and the economy",
+   "War and peace",
+   "Emergency",
+   "Amendment"
+  ],
+  "first_line": "Sudan: the constitution in short (constitutional charter for the transitional period, 2019)"
+ },
+ "Surinam_1992": {
+  "words_summary": 674,
+  "words_text": 12060,
+  "headings_found_in_text": 186,
+  "articles_named": 36,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [],
+  "first_line": "Suriname: the constitution in short (constitution of 1987, as amended in 1992)"
+ },
+ "Sweden_2012": {
+  "words_summary": 584,
+  "words_text": 59309,
+  "headings_found_in_text": 28,
+  "articles_named": 12,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [
+   "Sweden has four fundamental laws rather ",
+   "Elections",
+   "Press and speech",
+   "Emergency"
+  ],
+  "first_line": "Sweden: the constitution in short (the four fundamental laws, as amended to 2012)"
+ },
+ "Switzerland_2014": {
+  "words_summary": 571,
+  "words_text": 19081,
+  "headings_found_in_text": 222,
+  "articles_named": 35,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [],
+  "first_line": "Switzerland: the constitution in short (federal constitution of 1999, as amended to 2014)"
+ },
+ "Syria_2012": {
+  "words_summary": 506,
+  "words_text": 8033,
+  "headings_found_in_text": 157,
+  "articles_named": 31,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [
+   "The government that adopted this constit"
+  ],
+  "first_line": "Syria: the constitution in short (constitution of 2012)"
+ },
+ "Taiwan_2005": {
+  "words_summary": 513,
+  "words_text": 11088,
+  "headings_found_in_text": 175,
+  "articles_named": 26,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [
+   "The main text was written in 1946 for th",
+   "Amendment"
+  ],
+  "first_line": "Taiwan: the constitution in short (constitution of the Republic of China of 1947, with the additional articles to 2005)"
+ },
+ "Tajikistan_2016": {
+  "words_summary": 578,
+  "words_text": 8226,
+  "headings_found_in_text": 100,
+  "articles_named": 29,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [],
+  "first_line": "Tajikistan: the constitution in short (constitution of 1994, as amended to 2016)"
+ },
+ "Thailand_2017": {
+  "words_summary": 380,
+  "words_text": 43786,
+  "headings_found_in_text": 279,
+  "articles_named": 22,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [],
+  "first_line": "Thailand: the constitution in short (constitution of 2017)"
+ },
+ "Togo_2007": {
+  "words_summary": 574,
+  "words_text": 10519,
+  "headings_found_in_text": 159,
+  "articles_named": 26,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [
+   "In 2024 a new constitution moved Togo to"
+  ],
+  "first_line": "Togo: the constitution in short (constitution of 1992, as amended to 2007)"
+ },
+ "Tonga_2013": {
+  "words_summary": 662,
+  "words_text": 12174,
+  "headings_found_in_text": 0,
+  "articles_named": 0,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [
+   "The constitution has three parts: a decl",
+   "Aim and order",
+   "Elections",
+   "Courts",
+   "Press and speech",
+   "Rights",
+   "Groups",
+   "Public money",
+   "Property and the economy",
+   "War and peace",
+   "Emergency",
+   "Amendment"
+  ],
+  "first_line": "Tonga: the constitution in short (constitution of 1875, as amended to 2013)"
+ },
+ "Tunisia_2014": {
+  "words_summary": 569,
+  "words_text": 12486,
+  "headings_found_in_text": 149,
+  "articles_named": 31,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [
+   "This constitution was suspended in part "
+  ],
+  "first_line": "Tunisia: the constitution in short (constitution of 2014)"
+ },
+ "Turkey_2017": {
+  "words_summary": 438,
+  "words_text": 31603,
+  "headings_found_in_text": 177,
+  "articles_named": 29,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [],
+  "first_line": "T\u00fcrkiye: the constitution in short (constitution of 1982, as amended to 2017)"
+ },
+ "Turkmenistan_2016": {
+  "words_summary": 566,
+  "words_text": 7350,
+  "headings_found_in_text": 142,
+  "articles_named": 29,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [
+   "The constitution was changed again in 20"
+  ],
+  "first_line": "Turkmenistan: the constitution in short (constitution of 1992, in the version of 2016)"
+ },
+ "Ukraine_2019": {
+  "words_summary": 468,
+  "words_text": 21380,
+  "headings_found_in_text": 161,
+  "articles_named": 30,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [],
+  "first_line": "Ukraine: the constitution in short (constitution of 1996, as amended to 2019)"
+ },
+ "United_Arab_Emirates_2009": {
+  "words_summary": 574,
+  "words_text": 10241,
+  "headings_found_in_text": 152,
+  "articles_named": 31,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [],
+  "first_line": "United Arab Emirates: the constitution in short (constitution of 1971, as amended to 2009)"
+ },
+ "United_Kingdom_2013": {
+  "words_summary": 510,
+  "words_text": 228388,
+  "headings_found_in_text": 86,
+  "articles_named": 2,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [
+   "The United Kingdom has no single constit",
+   "Aim and order",
+   "Elections",
+   "Courts",
+   "Rights",
+   "Public money",
+   "Property and the economy",
+   "War and peace",
+   "Emergency",
+   "Amendment"
+  ],
+  "first_line": "United Kingdom: the constitution in short (no single written constitution; this draws on the main constitutional statutes in the collection, to 2013)"
+ },
+ "Uruguay_2004": {
+  "words_summary": 642,
+  "words_text": 29965,
+  "headings_found_in_text": 332,
+  "articles_named": 31,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [],
+  "first_line": "Uruguay: the constitution in short (constitution of 1966, reinstated in 1985, as amended to 2004)"
+ },
+ "Uzbekistan_2011": {
+  "words_summary": 454,
+  "words_text": 10616,
+  "headings_found_in_text": 128,
+  "articles_named": 29,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [
+   "A new text was adopted by referendum in "
+  ],
+  "first_line": "Uzbekistan: the constitution in short (constitution of 1992, as amended to 2011)"
+ },
+ "Venezuela_2009": {
+  "words_summary": 469,
+  "words_text": 36271,
+  "headings_found_in_text": 350,
+  "articles_named": 38,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [],
+  "first_line": "Venezuela: the constitution in short (constitution of 1999, as amended to 2009)"
+ },
+ "Yemen_2015": {
+  "words_summary": 447,
+  "words_text": 11842,
+  "headings_found_in_text": 162,
+  "articles_named": 27,
+  "named_but_not_found": [],
+  "lines_naming_no_article": [
+   "Since the war that began in 2014 this co"
+  ],
+  "first_line": "Yemen: the constitution in short (constitution of 1991, as amended to 2015)"
+ }
+}
