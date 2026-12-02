@@ -157,11 +157,11 @@ Answered on the owner's decision desk: decisions 58 to 86 and 102 to 106 on 30 N
 - How often an AI decides. The owner wants to try once a term and once a year before deciding: more decisions give more research data, fewer are easier to follow. Both must be playable.
 - The live server (#63): a spec with accounts, deadlines and protection against abuse comes before any code; the owner pays at first (#106).
   - Main session, 2 December: the spec is drafted, `docs/specs/website.md`. Five questions for the owner, each with a proposal:
-    - How people connect their own AI. Options: (A) the website's page talks to the model on the player's machine itself, with nothing to install but one setting in the model program and one click in the browser, and not in Safari; (B) a small app on the machine, as today; (C) the AI a person already pays for (#138), by hand (paste the question, paste the answer), through their chat app (a connector the world server offers), or by a developer key kept in the browser. Proposed: A first with B as the fallback; C by hand at the same time; C through the chat app with the world server; C by key after.
+    - How people connect their own AI: answered in direction by #143 (a local model and the AI people pay for, no manual work). Proposed within it, to confirm: the website's page talks to a local model itself, with the small app as fallback; for paid AIs a connector in the chat app first (Claude, ChatGPT), a developer key beside it.
     - Where a match alone runs: in the player's own browser (no server, no account, no cost per player; to be measured first) or on the server. Proposed: in the browser if the measurement shows the same record.
     - Accounts. Proposed: none to play alone; a link by e-mail to take a seat in a shared world or to publish under a name.
     - The pace of a shared world. Proposed: three minutes a turn and five a convention, about an hour a match.
-    - A test address: any https address for the connection check (`client/connect/index.html`), so the first way can be tried on a real browser. Proposed: whichever the owner can turn on quickest.
+    - A test address: answered by #144, a free host for now. Steps: `client/connect/README.md`.
 - Following from the answers, proposals to confirm when they are built:
   - How texts are moderated, and the privacy check, before constitution texts are public (#68).
 - From the design session (`design/design-brief.md`):
