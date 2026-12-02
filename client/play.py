@@ -91,6 +91,9 @@ def _answer(a: dict, blocks: dict) -> dict:
     statement = (turn or {}).get("statement")
     return {"status": a["status"], "note": a.get("note", ""), "statement": str(statement)[:800] if statement else "",
             "policies": _policies(turn, blocks), "ideas": _ideas(turn), "rules": _rules(turn, blocks), "receipt": a.get("receipt"),
+            "messages": [{"to": str(x.get("to", ""))[:80], "text": " ".join(str(x.get("text") or "").split())[:400]}
+                         for x in (turn or {}).get("messages") or [] if isinstance(x, dict)],
+            "watch": [str(x)[:80] for x in (turn or {}).get("watch") or []] if isinstance((turn or {}).get("watch"), list) else None,
             "reasoning": meta.get("reasoning", ""), "thinking": meta.get("thinking", ""),
             "raw": str(a.get("raw") or "")[:govern.MAX_KEPT * 2],
             "repaired": meta.get("repaired", ""), "attempts": meta.get("attempts"),
