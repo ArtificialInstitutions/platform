@@ -729,12 +729,16 @@ function cutter(box, redraw) {
   box.append($("p", "hint", "Take the constitution of the country you govern, or any other country's. A real constitution is mostly about parliaments and procedures that this game does not have, and too long for your AI to read beside its briefing. So the page keeps only the articles on what your AI can act on, word for word, and shows you what it left out."));
   const lib = S.constitutions.texts.slice().sort((a, b) => a.name.localeCompare(b.name)), pickOne = $("select"), take = $("button", "go", "Take it and cut it"), libNote = $("span", "error");
   pickOne.setAttribute("aria-label", "A country's constitution"); take.type = "button"; libNote.style.margin = "0";
-  for (const t of lib) { const o = $("option", null, t.name + ", text of " + t.year + (t.own ? " · our own translation" : t.english === "original" ? " · written in English" : "")); o.value = t.id; pickOne.append(o); }
+  for (const t of lib) { const o = $("option", null, t.name + ", text of " + t.year + (t.digest ? " · in short" : t.own ? " · our own translation" : t.english === "original" ? " · written in English" : "")); o.value = t.id; pickOne.append(o); }
   const own = lib.find(t => t.country === form.country); if (guide.real && lib.some(t => t.id === guide.real)) pickOne.value = guide.real; else if (own) pickOne.value = own.id;
   pickOne.onchange = () => { guide.real = pickOne.value; keepGuide(); };
   take.onclick = async () => {
     const t = lib.find(x => x.id === pickOne.value); take.disabled = true; libNote.textContent = "";
     try {
+      if (t.digest && short.checked) {     // the project's own summary, in its own words
+        const mine = await (await fetch("api/constitution?digest=1&id=" + encodeURIComponent(t.id), { cache: "no-store" })).text();
+        return finish(mine.trim(), { version: "digest-1", source: "the project's summary of " + t.id, sha256: t.digest.sha256, applied_to: form.country }, redraw, box);
+      }
       if (t.own) {     // the project's own translation of the kept articles, from the official original: used as it is
         const mine = await (await fetch("api/constitution?own=1&id=" + encodeURIComponent(t.own.file), { cache: "no-store" })).text();
         return finish(mine.trim(), { version: "own-1", source: "the project's translation of " + t.id + " from " + t.own.from, sha256: t.own.sha256, applied_to: form.country, kept: t.own.articles.map(a => "Art " + a), left_out: [], articles: t.own.articles.length }, redraw, box);
@@ -744,7 +748,11 @@ function cutter(box, redraw) {
       finish(r.text, { version: R.version, source: "Constitute: " + t.id, sha256: t.sha256, applied_to: form.country, articles: r.of, kept: r.kept, left_out: r.left, over_the_limit: r.over }, redraw, box);
     } catch (e) { libNote.textContent = e.message; take.disabled = false; }
   };
-  const first = $("div", "guide"), row0 = $("div", "row"); row0.append(pickOne, take, libNote);
+  const short = $("input"), shortLabel = $("label"); short.type = "checkbox"; short.checked = guide.short !== false;
+  shortLabel.append(short, " In short: a summary of about 450 words written by this project");
+  const showShort = () => { const t = lib.find(x => x.id === pickOne.value); shortLabel.hidden = !(t && t.digest); };
+  short.onchange = () => { guide.short = short.checked; keepGuide(); }; pickOne.addEventListener("change", showShort); showShort();
+  const first = $("div", "guide"), row0 = $("div", "row"); row0.append(pickOne, take, shortLabel, libNote);
   first.append(row0, $("p", "basis", "English texts from Constitute (constituteproject.org), by the Comparative Constitutions Project, under its licence for non-commercial use with attribution. The year is that of the text's latest amendment in that collection."));
   first.style.marginBottom = "12px"; box.append(first, $("p", "hint", "Or paste another text, in English or Italian:"));
   const card = $("div", "guide"), name = $("input"), area = $("textarea");
@@ -780,7 +788,8 @@ function whole(box, redraw) {
   again.onclick = () => { guide.open = true; guide.step = 0; keepGuide(); redraw(); two_top(box); };
   const row = $("div", "row"); row.append(again, count); box.append(text, row);
   const made = guide.made && guide.made_text.trim() === form.text.trim() ? guide.made : null;
-  if (made && made.version === "own-1") box.append($("p", "hint", made.kept.length + " articles, translated by this project from the country's official text. It is not an official translation."));
+  if (made && made.version === "digest-1") box.append($("p", "hint", "A summary written by this project in its own words, with article numbers. It is not the text of the constitution."));
+  else if (made && made.version === "own-1") box.append($("p", "hint", made.kept.length + " articles, translated by this project from the country's official text. It is not an official translation."));
   else if (made && made.version === S.cut.version) {
     box.append($("p", "hint", made.kept.length + " of " + made.articles + " articles were kept" + (made.over_the_limit ? ", the ones that say most for their length, because the whole was too long for your AI to read beside its briefing" : "") + "."));
     const d = $("details"); d.append($("summary", null, "Left out: " + made.left_out.length + " articles"), $("p", "hint", made.left_out.join(" · "))); box.append(d);

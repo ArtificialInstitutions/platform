@@ -577,3 +577,13 @@ def test_the_library_of_real_constitutions_is_whole_and_says_where_it_is_from():
     text, original = mine.read_text(), (folder / "originals" / "German_Federal_Republic.de.md").read_text()
     assert all(f"\nArt {a}\n" in text and f"### Art {a}\n" in original for a in own[0]["own"]["articles"])
     assert "Human dignity is inviolable" in text and "Not an official translation" in text and len(text) < 20_000
+    # summaries in the project's own words: said to be summaries, covering every family, with article numbers
+    short = [t for t in index["texts"] if t.get("digest")]
+    assert len(short) == 12 and {"ITA", "CHN", "GBR", "BRA"} <= {t["country"] for t in short}
+    for t in short:
+        d = (folder / "digests" / f"{t['id']}.txt").read_text()
+        assert hashlib.sha256(d.encode()).hexdigest() == t["digest"]["sha256"] and 300 < len(d.split()) < 600
+        assert "not the text of the constitution" in d
+        for family in ("Elections.", "Courts.", "Press and speech.", "Rights.", "Groups.", "Public money.",
+                       "Property and the economy.", "War and peace.", "Emergency.", "Amendment."):
+            assert f"\n{family} " in d, (t["id"], family)
