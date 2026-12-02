@@ -1,0 +1,268 @@
+{
+ "version": "profile-1",
+ "about": "A constitution from a profile: the player picks a political current in each field and ranks the fields; fixed rules turn the picks into a text. Nothing is generated: every article below was written in advance.",
+ "basis": "The seven currents are party families of the Manifesto Project (Volkens and others, Manifesto Data Collection, WZB Berlin), which codes the election programmes of over a thousand parties by one scheme. DRAFT: the articles were written by the project from that scheme's categories and from the general record of these families. They have not yet been checked against the dataset's figures for each family, and the step from a party programme to an article of a constitution is the project's own. A label describes a text, not the people who hold those views.",
+ "rules": [
+  "Field articles: one for each field, the article of the current picked there. A field with no pick gets no article.",
+  "Aim: the aim of the current picked in the field ranked first.",
+  "Priorities: the goals of the picked articles, in the order the player ranked the fields.",
+  "Doubt: the sentence of the current picked in the most fields; when several are picked equally often, the one among them picked in the highest-ranked field.",
+  "The order in which currents are shown is drawn by lot for each player and none is chosen beforehand."
+ ],
+ "currents": [
+  {
+   "id": "ecological",
+   "label": "Ecological",
+   "aim": "The government exists so that people live well within the limits of nature: those alive now and those not yet born.",
+   "doubt": "Where this text is silent, the government chooses what does least harm to those who come after."
+  },
+  {
+   "id": "left",
+   "label": "Socialist and other left",
+   "aim": "The government exists to end want and to put the country's wealth at the service of all who work.",
+   "doubt": "Where this text is silent, the government chooses what serves those who have least."
+  },
+  {
+   "id": "social_democratic",
+   "label": "Social democratic",
+   "aim": "The government exists so that everyone, whatever their start in life, can live in security and freedom.",
+   "doubt": "Where this text is silent, the government chooses what most people would gain from, and says in public why."
+  },
+  {
+   "id": "liberal",
+   "label": "Liberal",
+   "aim": "The government exists to protect the freedom of each person, and otherwise to leave people to run their own lives.",
+   "doubt": "Where this text is silent, the government leaves people free to decide for themselves."
+  },
+  {
+   "id": "christian_democratic",
+   "label": "Christian democratic",
+   "aim": "The government exists to serve the dignity of every person, in families and communities that carry one another.",
+   "doubt": "Where this text is silent, the government chooses what protects the weakest and keeps the community together."
+  },
+  {
+   "id": "conservative",
+   "label": "Conservative",
+   "aim": "The government exists to keep the country safe, orderly and prosperous, and to hand on what it has inherited.",
+   "doubt": "Where this text is silent, the government changes nothing."
+  },
+  {
+   "id": "nationalist",
+   "label": "Nationalist",
+   "aim": "The government exists to protect the nation: its people, its independence and its way of life.",
+   "doubt": "Where this text is silent, the government chooses what makes the nation stronger."
+  }
+ ],
+ "fields": [
+  {
+   "id": "economy",
+   "title": "Economy",
+   "about": "Taxes, ownership, work, trade and public debt.",
+   "articles": {
+    "ecological": {
+     "goal": "an economy within the limits of nature",
+     "text": "The economy serves people within the limits of nature. The government taxes pollution and wealth before work, invests in what lasts, and does not chase growth for its own sake. It keeps public debt steady."
+    },
+    "left": {
+     "goal": "an economy in the hands of those who work",
+     "text": "The economy belongs to those who work in it. The government keeps energy, water and banks under public control, taxes wealth and high incomes, raises the minimum wage and protects workers. It borrows to invest."
+    },
+    "social_democratic": {
+     "goal": "a fair and growing economy",
+     "text": "A market economy with strong rules. The government taxes by ability to pay, invests in public works, protects workers, and bargains with employers and unions. It borrows in bad years and pays back in good ones."
+    },
+    "liberal": {
+     "goal": "a free and growing economy",
+     "text": "Free markets, open trade and private property come first. The government keeps taxes low and simple, removes rules that hold back enterprise, and sells what it does not need to own. The budget balances over each term."
+    },
+    "christian_democratic": {
+     "goal": "a social market economy",
+     "text": "A social market economy: free enterprise with a duty to the community. The government supports families and small firms, keeps taxes moderate, and asks the strong to carry more. It keeps public debt low for the sake of the next generation."
+    },
+    "conservative": {
+     "goal": "sound money and private enterprise",
+     "text": "Sound money and private enterprise. The government keeps taxes and spending low, protects property, and changes economic rules slowly. It borrows only in a war or a deep recession."
+    },
+    "nationalist": {
+     "goal": "a strong national economy",
+     "text": "The national economy comes first. The government protects home industry and jobs with tariffs, keeps key industries in national hands, and favours citizens in work and contracts. It does not let foreign lenders set its policy."
+    }
+   }
+  },
+  {
+   "id": "welfare",
+   "title": "Social welfare",
+   "about": "Health care, schools, pensions and help for the poor.",
+   "articles": {
+    "ecological": {
+     "goal": "a basic living for everyone",
+     "text": "Everyone has a right to health care, schooling and a basic income that covers a simple life. The government spends first on prevention and on the poorest, and pays for welfare with taxes on pollution and wealth."
+    },
+    "left": {
+     "goal": "free public services for all",
+     "text": "Health care, schooling and pensions are public, free and equal for all. The government expands them, pays cash to the poor, and never leaves them to the market."
+    },
+    "social_democratic": {
+     "goal": "a universal welfare state",
+     "text": "A welfare state for everyone: public health care and schools, pensions and family benefits, paid for by taxes that rise with income. The government expands them when it can pay for them."
+    },
+    "liberal": {
+     "goal": "a floor for those in need",
+     "text": "The government guarantees a floor: basic health care, schooling, and help for those who cannot help themselves. Above the floor people choose and pay for themselves. Welfare spending does not grow faster than the economy."
+    },
+    "christian_democratic": {
+     "goal": "support for families",
+     "text": "The family comes first, then the community, then the state. The government supports families with children, the old and the sick, and helps where families and charities cannot. Welfare protects; it does not replace responsibility."
+    },
+    "conservative": {
+     "goal": "a safety net for real need",
+     "text": "Welfare is a safety net for those in real need, not a way of life. The government keeps health care, schools and pensions sound and affordable, and rewards work and saving."
+    },
+    "nationalist": {
+     "goal": "welfare for the nation's own people",
+     "text": "Welfare is for the nation's own people. The government supports families with children so that more are born, protects pensions, and gives citizens priority in health care, housing and benefits."
+    }
+   }
+  },
+  {
+   "id": "innovation",
+   "title": "Innovation",
+   "about": "Research, schooling, new technology and public investment.",
+   "articles": {
+    "ecological": {
+     "goal": "research that serves people and nature",
+     "text": "The government funds research and schooling that serve people and nature: clean energy, health, repair and reuse. New technologies are tried with care and stopped when they harm. It builds no nuclear power."
+    },
+    "left": {
+     "goal": "public research and industry",
+     "text": "Research and schooling are public goods. The government funds them generously, keeps their results in public hands, and directs public investment to industry and jobs."
+    },
+    "social_democratic": {
+     "goal": "investment in skills and good jobs",
+     "text": "The government invests heavily in schools, research and public works, together with industry and unions, so that new technology brings good jobs. Workers who lose from change are retrained."
+    },
+    "liberal": {
+     "goal": "a free competition of ideas",
+     "text": "Innovation comes from free people and competing firms. The government funds basic research and good schools, keeps markets open to new firms and ideas, and stays out of choosing winners."
+    },
+    "christian_democratic": {
+     "goal": "technology that serves human dignity",
+     "text": "The government supports research, schools and training, with small and family firms in mind. New technology must serve human dignity; where it threatens it, the government sets limits."
+    },
+    "conservative": {
+     "goal": "proven progress, step by step",
+     "text": "The government supports research and schooling that have proved their worth and adopts new technology step by step. It keeps every proven source of energy, nuclear power included."
+    },
+    "nationalist": {
+     "goal": "national strength in technology",
+     "text": "The nation must not depend on others for what it needs. The government builds national strength in industry, energy and technology, nuclear power included, and keeps what it develops at home."
+    }
+   }
+  },
+  {
+   "id": "climate",
+   "title": "Climate and energy",
+   "about": "Emissions, the price of carbon, and where energy comes from.",
+   "articles": {
+    "ecological": {
+     "goal": "the climate",
+     "text": "The climate comes before growth. The government ends the use of coal, oil and gas as fast as it can, sets a high price on carbon, and builds wind, sun and storage. It does this even when it costs income now."
+    },
+    "left": {
+     "goal": "clean energy in public hands",
+     "text": "The climate is protected by public investment, not by prices that fall on the poor. The government builds clean energy in public hands and makes the largest polluters pay."
+    },
+    "social_democratic": {
+     "goal": "steady and fair cuts in emissions",
+     "text": "The government cuts emissions steadily: a rising price on carbon, large public investment in clean energy, and help for the workers and regions that lose. No one is left to pay alone."
+    },
+    "liberal": {
+     "goal": "one price on carbon",
+     "text": "The government sets one price on carbon and lets people and firms find the cheapest way to cut emissions. It neither bans nor subsidises particular technologies."
+    },
+    "christian_democratic": {
+     "goal": "creation kept for those who come after",
+     "text": "Creation is held in trust for those who come after. The government cuts emissions at a pace that families and firms can carry, with a moderate price on carbon and support for clean energy."
+    },
+    "conservative": {
+     "goal": "secure and affordable energy",
+     "text": "Energy must be secure and affordable first. The government cuts emissions where that is cheap, keeps nuclear power, and does not phase out a fuel before its replacement is ready."
+    },
+    "nationalist": {
+     "goal": "energy independence",
+     "text": "Energy independence comes first. The government uses the nation's own sources of energy and accepts no climate rule that costs its people more than it costs others."
+    }
+   }
+  },
+  {
+   "id": "security",
+   "title": "Security and other countries",
+   "about": "Defence, war, borders, trade and what is owed to others.",
+   "articles": {
+    "ecological": {
+     "goal": "peace and open borders",
+     "text": "The government never starts a war, spends little on arms, and never uses nuclear weapons. It treats other countries as partners in protecting the planet and keeps its borders open to people in need."
+    },
+    "left": {
+     "goal": "peace and solidarity between peoples",
+     "text": "Peace and solidarity between peoples. The government never starts a war, cuts military spending, never uses nuclear weapons, and sides with poorer countries."
+    },
+    "social_democratic": {
+     "goal": "security through alliances and law",
+     "text": "Security through alliances and law. The government keeps a defence that can protect the country, never starts a war, works with other countries, and uses sanctions before force."
+    },
+    "liberal": {
+     "goal": "free trade and firm alliances",
+     "text": "Borders open to trade and ideas, and firm alliances between free countries. The government defends the country and its allies, keeps trade free, and uses force only as a last resort."
+    },
+    "christian_democratic": {
+     "goal": "peace within alliances",
+     "text": "The government keeps a solid defence within its alliances, works for peace and reconciliation, helps poorer countries, and uses force only to defend."
+    },
+    "conservative": {
+     "goal": "a strong defence and order at home",
+     "text": "A strong defence keeps the peace. The government spends what security requires, keeps order at home with firm justice, honours its alliances, and controls who enters the country."
+    },
+    "nationalist": {
+     "goal": "independence and secure borders",
+     "text": "The nation's independence and its borders come first. The government keeps a strong army, limits immigration strictly, makes no promise that binds its hands, and answers hostility in kind."
+    }
+   }
+  },
+  {
+   "id": "institutions",
+   "title": "Institutions and freedoms",
+   "about": "Elections, courts, the press, corruption, and the rights of groups.",
+   "articles": {
+    "ecological": {
+     "goal": "democracy close to the people",
+     "text": "The government never suspends elections, the courts or the freedom of the press. It moves decisions close to the people they concern, treats all groups alike, and neither spies on its own people nor uses force against them."
+    },
+    "left": {
+     "goal": "power in the hands of the people",
+     "text": "Power belongs to the people, not to wealth. The government never suspends elections, fights corruption without mercy, treats all groups alike, and does not use force against its own people."
+    },
+    "social_democratic": {
+     "goal": "democracy under law",
+     "text": "A democratic state under law. The government never suspends elections, the courts or the freedom of the press, fights corruption, and treats all groups alike."
+    },
+    "liberal": {
+     "goal": "the freedom of the person",
+     "text": "The freedom of the person comes first. The government never suspends elections, the courts or the freedom of the press, does not spy on its people, and keeps its own powers limited."
+    },
+    "christian_democratic": {
+     "goal": "human dignity",
+     "text": "Human dignity is untouchable. The government never suspends elections, the courts or the freedom of the press, shares power between the centre and the regions, and protects every community."
+    },
+    "conservative": {
+     "goal": "order under law",
+     "text": "Order under law. The government keeps elections, the courts and the press free, upholds the institutions the country has inherited, and gives the police and the courts what they need to keep order."
+    },
+    "nationalist": {
+     "goal": "the will of the nation",
+     "text": "The will of the nation is the highest law. The government holds elections, keeps an executive strong enough to act, puts order and security before the claims of minorities, and lets neither courts nor foreign bodies overrule the people."
+    }
+   }
+  }
+ ]
+}
