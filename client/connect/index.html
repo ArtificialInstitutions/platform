@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Connection check · Artificial Institutions</title>
+<style>
+/* One question: can a page in this browser talk straight to the AI on this machine? It is the test of the
+   first way to connect an AI in docs/specs/website.md. Nothing is loaded from the internet, and nothing is sent
+   anywhere but to the model server on this machine. */
+:root {
+  --ground: #ECE8DD; --raised: #F6F3EB; --band: #DDD6C6; --text: #0F1A22; --quiet: #4D5860; --rule: #CFC8B8;
+  --rule-strong: #6C7780; --ball: #A8700A; --gain: #0B5E63; --loss: #A1152B;
+  --display: "Saira Condensed", "Arial Narrow", "Helvetica Neue", sans-serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --number: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --ground: #0F1A22; --raised: #17242E; --band: #1F2E3A; --text: #E6EBED; --quiet: #9DAAB3; --rule: #2B3B47;
+    --rule-strong: #6F808B; --ball: #E9B23B; --gain: #B4F0E2; --loss: #FF6B81; color-scheme: dark; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--ground); color: var(--text); font: 15px/1.5 var(--body); }
+.wrap { max-width: 820px; margin: 0 auto; padding: 24px max(16px, env(safe-area-inset-right)) 64px max(16px, env(safe-area-inset-left)); }
+.brand { font: 700 15px/1 var(--display); letter-spacing: .14em; text-transform: uppercase; border-bottom: 1px solid var(--rule-strong); padding-bottom: 12px; }
+h1 { font: 800 44px/1 var(--display); margin: 28px 0 6px; text-wrap: balance; }
+h2 { font: 700 13px/1 var(--display); letter-spacing: .14em; text-transform: uppercase; margin: 30px 0 10px; color: var(--quiet); }
+p { margin: 0 0 12px; max-width: 65ch; }
+.quiet { color: var(--quiet); }
+.verdict { background: var(--raised); border: 1px solid var(--rule); border-left: 5px solid var(--rule-strong); border-radius: 6px; padding: 16px 18px; margin: 18px 0; }
+.verdict.yes { border-left-color: var(--gain); } .verdict.no { border-left-color: var(--loss); }
+.verdict b { display: block; font: 800 26px/1.1 var(--display); margin-bottom: 6px; }
+.verdict p:last-child { margin: 0; }
+.server { background: var(--raised); border: 1px solid var(--rule); border-radius: 6px; padding: 14px 18px; margin: 10px 0; }
+.server h3 { font: 800 24px/1 var(--display); margin: 0 0 2px; }
+.server .at { font: 13px var(--number); color: var(--quiet); overflow-wrap: anywhere; }
+.server .is { font-weight: 600; margin: 8px 0 4px; }
+.server .is.open { color: var(--gain); } .server .is.closed { color: var(--loss); }
+ol { margin: 6px 0 0; padding-left: 20px; max-width: 65ch; } li { margin: 4px 0; }
+code { font: 13px var(--number); background: var(--band); padding: 1px 5px; border-radius: 3px; overflow-wrap: anywhere; }
+button, select, input { font: 600 15px var(--body); color: var(--text); background: var(--raised); border: 1px solid var(--rule-strong); border-radius: 5px; padding: 9px 14px; }
+button { cursor: pointer; } button.go { background: var(--text); color: var(--ground); border-color: var(--text); }
+button:disabled { opacity: .5; cursor: default; }
+button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--ball); outline-offset: 2px; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 10px 0; }
+.row input { flex: 1; min-width: 200px; font: 14px var(--number); }
+.screen { background: #0F1A22; color: #E6EBED; border: 1px solid #2B3B47; border-radius: 8px; padding: 12px 14px; min-height: 120px; max-height: 320px; overflow-y: auto; font: 12.5px/1.55 var(--number); white-space: pre-wrap; overflow-wrap: anywhere; }
+.screen .think { color: #9DAAB3; font-style: italic; margin-bottom: 12px; }
+.screen .label { display: block; font: 700 10px/1 var(--display); letter-spacing: .14em; text-transform: uppercase; color: #9DAAB3; margin: 0 0 6px; }
+pre.report { font: 12.5px/1.5 var(--number); background: var(--band); border-radius: 6px; padding: 12px 14px; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">Artificial Institutions</div>
+  <h1>Connection check</h1>
+  <p class="quiet">Can a page in this browser talk straight to the AI on this machine? If it can, a player needs nothing but a browser and their model. This page only looks at this machine; nothing goes anywhere else.</p>
+  <div id="verdict" class="verdict"><b>Looking…</b><p>If the browser asks whether this page may reach apps or devices on this machine or network, allow it.</p></div>
+  <h2>The model servers</h2>
+  <div id="servers"></div>
+  <div class="row"><input id="other" aria-label="Another address" placeholder="Another address, for example http://localhost:8080"><button id="again">Look again</button></div>
+  <h2>A test question</h2>
+  <p class="quiet">Asks the model two sentences and shows its words as they arrive, the way the game does.</p>
+  <div class="row"><select id="model" aria-label="The model to ask" disabled></select><button id="ask" class="go" disabled>Ask</button></div>
+  <div id="screen" class="screen" aria-live="off"></div>
+  <p id="timing" class="quiet" style="margin-top:8px"></p>
+  <h2>The result, to send on</h2>
+  <pre id="report" class="report"></pre>
+  <div class="row"><button id="copy">Copy the result</button><span id="copied" class="quiet"></span></div>
+</div>
+<script>
+"use strict";
+const KNOWN = [["LM Studio", "http://localhost:1234"], ["Ollama", "http://localhost:11434"]];
+const QUESTION = "A country's public debt is 140% of a year's income and rising. In two sentences: what should its government look at first?";
+const $ = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const ua = navigator.userAgent;
+const BROWSER = /Edg\//.test(ua) ? "Edge" : /OPR\//.test(ua) ? "Opera" : /Firefox\//.test(ua) ? "Firefox" : /Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "this browser";
+const VERSION = (ua.match(/(?:Edg|OPR|Firefox|Chrome|Version)\/(\d+)/) || [])[1] || "";
+const PUBLIC = location.protocol === "https:";         // a page from the internet, as the game's website will be
+const found = [];                                       // {name, base, state, models, error}
+const result = { permission: "", asked: null };
+
+function later(ms) { const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; }
+async function permission() {
+  if (!navigator.permissions) return "not reported by this browser";
+  for (const name of ["loopback-network", "local-network-access", "local-network"]) {
+    try { return name + ": " + (await navigator.permissions.query({ name })).state; } catch (e) { /* this browser does not know the name */ }
+  }
+  return "not reported by this browser";
+}
+async function reach(name, base) {
+  const s = { name, base, state: "silent", models: [], error: "" };
+  // The plain request first; then marked as a request to this machine, which newer Chrome versions want from a public page.
+  for (const more of [{}, { targetAddressSpace: "loopback" }, { targetAddressSpace: "local" }]) {
+    try {
+      const r = await fetch(base + "/v1/models", { cache: "no-store", signal: later(25000), ...more });
+      if (!r.ok) { s.state = "closed"; s.error = "it answered " + r.status; return s; }
+      const data = await r.json();
+      s.models = (data.data || []).map(m => m.id).filter(id => id && !/embed/i.test(id));
+      s.state = "open"; return s;
+    } catch (e) { s.error = String(e && e.message || e); }
+  }
+  try {   // is anything there at all? A request whose answer the page may not read still shows that a server answered
+    await fetch(base + "/v1/models", { mode: "no-cors", cache: "no-store", signal: later(6000) });
+    s.state = "closed";
+  } catch (e) { s.state = "silent"; }
+  return s;
+}
+
+function remedy(s) {
+  const ol = $("ol");
+  if (/1234/.test(s.base) || /LM Studio/.test(s.name)) {
+    ol.append($("li", null, "In LM Studio open the Developer tab (the server) and its Server Settings."), $("li", null, "Turn on “Enable CORS”. The server restarts by itself."), $("li", null, "Come back here and press “Look again”."));
+  } else if (/11434/.test(s.base) || /Ollama/.test(s.name)) {
+    const li = $("li"); li.append("On a Mac, in Terminal: ", $("code", null, "launchctl setenv OLLAMA_ORIGINS \"" + location.origin + "\""));
+    ol.append(li, $("li", null, "Quit Ollama (its icon in the menu bar) and open it again."), $("li", null, "Come back here and press “Look again”."));
+  } else ol.append($("li", null, "Allow requests from " + location.origin + " in that server's settings (often called CORS), then press “Look again”."));
+  return ol;
+}
+function paint() {
+  const box = document.getElementById("servers"); box.replaceChildren();
+  for (const s of found) {
+    const d = $("div", "server");
+    d.append($("h3", null, s.name), $("div", "at", s.base));
+    if (s.state === "open") d.append($("div", "is open", "Reached. " + (s.models.length ? s.models.length + " model" + (s.models.length > 1 ? "s" : "") + ": " + s.models.join(", ") : "No model is loaded.")));
+    else if (s.state === "closed") { d.append($("div", "is closed", "It is running, but it does not let this page in."), $("p", "quiet", "One setting, once:"), remedy(s)); }
+    else d.append($("div", "is", "No answer."), $("p", "quiet", "Either it is not running, or the browser did not let the request through."));
+    box.append(d);
+  }
+  const v = document.getElementById("verdict"), open = found.filter(s => s.state === "open"), closed = found.filter(s => s.state === "closed");
+  v.replaceChildren();
+  if (open.length) {
+    v.className = "verdict yes";
+    v.append($("b", null, "Yes. " + BROWSER + " reaches " + open.map(s => s.name).join(" and ") + " directly."),
+      $("p", null, open.some(s => s.models.length) ? "Ask the test question below to see the model's words arrive." : "Load a model in it, then look again."));
+  } else if (closed.length) {
+    v.className = "verdict no";
+    v.append($("b", null, "Almost. " + closed.map(s => s.name).join(" and ") + " must allow this page first."), $("p", null, "It is one setting, shown below."));
+  } else {
+    v.className = "verdict no";
+    const safari = BROWSER === "Safari" && PUBLIC, denied = /denied/.test(result.permission);
+    v.append($("b", null, safari ? "No. Safari does not let a web page talk to a program on your own machine."
+      : denied ? "No. This browser was told not to let this page reach this machine." : "Nothing answered."));
+    v.append($("p", null, safari ? "Open this page in Chrome, Edge or Firefox instead, or use the small app that runs on your machine."
+      : denied ? "Change it in the site's settings (the icon to the left of the address), then press “Look again”."
+      : "Start LM Studio's local server with a model loaded, or start Ollama, then press “Look again”. If one is running, the browser stopped the request: look for a question from the browser near the address bar."));
+  }
+  const pick = document.getElementById("model"); pick.replaceChildren();
+  for (const s of open) for (const m of s.models) { const o = $("option", null, m + "  (" + s.name + ")"); o.value = JSON.stringify([s.base, m]); pick.append(o); }
+  pick.disabled = document.getElementById("ask").disabled = !pick.options.length;
+  report();
+}
+function report() {
+  const lines = ["Connection check, " + new Date().toISOString().slice(0, 16).replace("T", " ") + " UTC",
+    "Page: " + location.origin + (PUBLIC ? " (public, https)" : " (on this machine)"),
+    "Browser: " + BROWSER + " " + VERSION + " · " + (navigator.platform || ""),
+    "Permission to reach this machine: " + result.permission];
+  for (const s of found) lines.push(s.name + " at " + s.base + ": " + (s.state === "open" ? "reached, " + s.models.length + " model(s)" : s.state === "closed" ? "running, does not allow this page" : "no answer") + (s.error && s.state !== "open" ? " [" + s.error + "]" : ""));
+  if (result.asked) lines.push("Test question to " + result.asked.model + ": " + result.asked.outcome);
+  document.getElementById("report").textContent = lines.join("\n");
+}
+async function look() {
+  document.getElementById("again").disabled = true;
+  found.length = 0;
+  const other = document.getElementById("other").value.trim().replace(/\/+$/, "").replace(/\/v1$/, "");
+  const list = KNOWN.concat(other ? [["Another server", other]] : []);
+  result.permission = await permission();
+  for (const s of await Promise.all(list.map(([n, b]) => reach(n, b)))) found.push(s);
+  result.permission = await permission();
+  paint();
+  document.getElementById("again").disabled = false;
+}
+
+async function askModel() {
+  const [base, model] = JSON.parse(document.getElementById("model").value);
+  const screen = document.getElementById("screen"), timing = document.getElementById("timing"), button = document.getElementById("ask");
+  button.disabled = true; screen.replaceChildren(); timing.textContent = "The model is reading the question…";
+  const think = $("div", "think"), said = $("div"); let thought = "", text = "", first = null;
+  const start = performance.now(), secs = t => ((t - start) / 1000).toFixed(1) + " s";
+  const show = () => {
+    screen.replaceChildren();
+    if (thought) { think.replaceChildren($("span", "label", "Thinking"), thought); screen.append(think); }
+    if (text) { said.replaceChildren($("span", "label", "Answer"), text); screen.append(said); }
+    screen.scrollTop = screen.scrollHeight;
+  };
+  try {
+    const r = await fetch(base + "/v1/chat/completions", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ model, stream: true, max_tokens: 300, temperature: 0.7, messages: [{ role: "user", content: QUESTION }] }) });
+    if (!r.ok) throw new Error("the server answered " + r.status + ": " + (await r.text()).slice(0, 300));
+    const reader = r.body.getReader(), decoder = new TextDecoder(); let buffer = "";
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split("\n"); buffer = lines.pop();
+      for (let line of lines) {
+        line = line.trim(); if (!line.startsWith("data:")) continue;
+        line = line.slice(5).trim(); if (!line || line === "[DONE]") continue;
+        let piece; try { piece = JSON.parse(line); } catch (e) { continue; }
+        const delta = ((piece.choices || [])[0] || {}).delta || {};
+        const t = delta.reasoning_content || delta.reasoning || "", c = delta.content || "";
+        if ((t || c) && first == null) first = performance.now();
+        thought += t; text += c;
+        if (t || c) { show(); timing.textContent = "First word after " + secs(first) + " · writing…"; }
+      }
+    }
+    if (!thought && !text) throw new Error("the server sent no words");
+    const outcome = "words arrived as written; first word after " + secs(first) + ", done in " + secs(performance.now()) + ", " + (thought ? "thinking shown, " : "") + text.length + " characters";
+    timing.textContent = "First word after " + secs(first) + " · finished in " + secs(performance.now()) + ".";
+    result.asked = { model, outcome };
+  } catch (e) {
+    const why = String(e && e.message || e);
+    timing.textContent = "It did not work: " + why;
+    result.asked = { model, outcome: "failed: " + why };
+  }
+  button.disabled = false; report();
+}
+
+document.getElementById("again").onclick = look;
+document.getElementById("ask").onclick = askModel;
+document.getElementById("other").onkeydown = e => { if (e.key === "Enter") look(); };
+document.getElementById("copy").onclick = async () => {
+  const text = document.getElementById("report").textContent, note = document.getElementById("copied");
+  try { await navigator.clipboard.writeText(text); note.textContent = "Copied."; }
+  catch (e) { const r = document.createRange(); r.selectNodeContents(document.getElementById("report")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); note.textContent = "Selected: copy it with the keyboard."; }
+};
+look();
+</script>
+</body>
+</html>

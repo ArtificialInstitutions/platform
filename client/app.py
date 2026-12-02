@@ -31,6 +31,7 @@ from world_engine.build import build_engine, build_world  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 EMBLEM = ROOT / "design" / "emblem" / "svg"
+CONNECT = ROOT / "client" / "connect" / "index.html"   # the connection check: can a browser reach the model directly?
 BOARD = ("population_millions", "income_per_person_dollars", "life_expectancy_years", "life_satisfaction_0_to_10",
          "public_debt_percent_of_gdp", "electoral_democracy_0_to_1", "extreme_poverty_percent",
          "share_65_and_over_percent", "co2_tonnes_per_person", "civil_war")
@@ -225,6 +226,8 @@ def serve(game: Game, port: int) -> ThreadingHTTPServer:
             which = dict(p.split("=", 1) for p in query.split("&") if "=" in p).get("id")
             if path in ("/", "/index.html"):
                 return self.send(play.PAGE.read_bytes(), "text/html")
+            if path in ("/connect", "/connect/"):
+                return self.send(CONNECT.read_bytes(), "text/html")
             if path in ("/emblem-light.svg", "/emblem-dark.svg"):
                 file = EMBLEM / ("head-small-slate.svg" if "light" in path else "head-small-silver.svg")
                 return self.send(file.read_bytes(), "image/svg+xml") if file.exists() else self.send_error(404)

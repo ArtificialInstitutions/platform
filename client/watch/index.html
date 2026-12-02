@@ -609,7 +609,8 @@ function home() {
     three.append($("p", "error", "No model server answers on this machine."), $("p", "hint", "Start Ollama, or in LM Studio load a model and start its local server with a context length of 16,000 tokens or more. Then look again."));
   }
   const look = $("button", null, "Look again"); look.type = "button"; look.onclick = refresh;
-  const r3 = $("div", "row"); r3.append(look); three.append(r3); main.append(three);
+  const check = $("a", "file", "Can this browser reach your AI directly? A two-minute check"); check.href = "connect"; check.target = "_blank";
+  const r3 = $("div", "row"); r3.append(look, check); three.append(r3); main.append(three);
 
   // 4. the game
   const four = $("section", "step"), h4 = $("h2"); h4.append($("b", null, "4"), "The game"); four.append(h4);

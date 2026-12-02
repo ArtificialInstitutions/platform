@@ -18,9 +18,13 @@ On a Mac, double-click `Play.command` in the repository folder. Anywhere else, f
 python3 client/app.py
 ```
 
-A page opens. Everything happens there: take a country, write your constitution, pick the model that governs, start, watch your AI write each decision in a small window as it thinks and answers, change the constitution at the three conventions, and read every past match. Leave the small window that started it open while you play.
+A page opens. Everything happens there: take a country, write your constitution, pick the model that governs, start, watch your AI write each decision in a small window as it thinks and answers, change the constitution at the three conventions, and read every past match. Leave the window that started it (the Terminal) open while you play.
 
 The page is served to your machine only. It is the game on one machine; a public website where people join each other's worlds needs the live server, which is not built.
+
+### The connection check
+
+`http://127.0.0.1:8765/connect`, or the link under "The AI that governs". It answers one question: can a page in your browser talk straight to the model on your machine, without this app in between? That is how the public website is meant to connect an AI (`docs/specs/website.md`). It says which setting to change if the model server does not let the page in (LM Studio: "Enable CORS" in the server's settings), asks the model a test question, and gives a few lines to copy.
 
 ## Play from the command line
 
