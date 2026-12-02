@@ -9,7 +9,8 @@
    "title": "Afghanistan 2004",
    "year": 2004,
    "words": 10313,
-   "sha256": "c5b9946dc69aeb0b9591588108e6e13ff3bb5e049ca32a6f9a0b7c061de18a23"
+   "sha256": "c5b9946dc69aeb0b9591588108e6e13ff3bb5e049ca32a6f9a0b7c061de18a23",
+   "english": "translation"
   },
   {
    "id": "Albania_2016",
@@ -18,7 +19,8 @@
    "title": "Albania 1998 (rev. 2016)",
    "year": 2016,
    "words": 22429,
-   "sha256": "39710b807282377e075ed68688c2de6689043cb2c225430f721e0474a1f9e252"
+   "sha256": "39710b807282377e075ed68688c2de6689043cb2c225430f721e0474a1f9e252",
+   "english": "translation"
   },
   {
    "id": "Algeria_2020",
@@ -27,7 +29,8 @@
    "title": "Algeria 2020",
    "year": 2020,
    "words": 16578,
-   "sha256": "2594d948b69bc9b14922ccd57a98b7a04c649304b85f5195cd991cf746835c63"
+   "sha256": "2594d948b69bc9b14922ccd57a98b7a04c649304b85f5195cd991cf746835c63",
+   "english": "translation"
   },
   {
    "id": "Andorra_1993",
@@ -36,7 +39,8 @@
    "title": "Andorra 1993",
    "year": 1993,
    "words": 8563,
-   "sha256": "0049d185d666d9a1b421aa639b3bef5805df40d9d4014f74640056dfec490cc7"
+   "sha256": "0049d185d666d9a1b421aa639b3bef5805df40d9d4014f74640056dfec490cc7",
+   "english": "translation"
   },
   {
    "id": "Angola_2010",
@@ -45,7 +49,8 @@
    "title": "Angola 2010",
    "year": 2010,
    "words": 25528,
-   "sha256": "15e65250bef7fe70608666553e0c0f1c8c8541f11a103b0135a5634dfd6cfcad"
+   "sha256": "15e65250bef7fe70608666553e0c0f1c8c8541f11a103b0135a5634dfd6cfcad",
+   "english": "translation"
   },
   {
    "id": "Antigua_and_Barbuda_1981",
@@ -54,7 +59,8 @@
    "title": "Antigua and Barbuda 1981",
    "year": 1981,
    "words": 35560,
-   "sha256": "5b6c042db6b8d7264a61983e9d67cb14eea0080931c07f9be4792807c2927c67"
+   "sha256": "5b6c042db6b8d7264a61983e9d67cb14eea0080931c07f9be4792807c2927c67",
+   "english": "original"
   },
   {
    "id": "Argentina_1994",
@@ -63,7 +69,8 @@
    "title": "Argentina 1853 (reinst. 1983, rev. 1994)",
    "year": 1994,
    "words": 12982,
-   "sha256": "56891982d7efb1832aa75b9bf05747cd858c714419fad6b75b9e3bc47dec5729"
+   "sha256": "56891982d7efb1832aa75b9bf05747cd858c714419fad6b75b9e3bc47dec5729",
+   "english": "translation"
   },
   {
    "id": "Armenia_2015",
@@ -72,7 +79,8 @@
    "title": "Armenia 1995 (rev. 2015)",
    "year": 2015,
    "words": 21665,
-   "sha256": "0da4d975b535672d5e02bd79305c219b7212eb20db23ab93ddcb1ace76e44472"
+   "sha256": "0da4d975b535672d5e02bd79305c219b7212eb20db23ab93ddcb1ace76e44472",
+   "english": "translation"
   },
   {
    "id": "Australia_1985",
@@ -81,7 +89,8 @@
    "title": "Australia 1901 (rev. 1985)",
    "year": 1985,
    "words": 16377,
-   "sha256": "54c5453f53b9c92e11463cd66d4622ce568eb6772ede2e2e30be207144ead7ff"
+   "sha256": "54c5453f53b9c92e11463cd66d4622ce568eb6772ede2e2e30be207144ead7ff",
+   "english": "original"
   },
   {
    "id": "Austria_2013",
@@ -90,7 +99,8 @@
    "title": "Austria 1920 (reinst. 1945, rev. 2013)",
    "year": 2013,
    "words": 48484,
-   "sha256": "56d906358d8adf8a4e257969cdf4beaa9b274f221c2f13d71e01474f51641e1d"
+   "sha256": "56d906358d8adf8a4e257969cdf4beaa9b274f221c2f13d71e01474f51641e1d",
+   "english": "translation"
   },
   {
    "id": "Azerbaijan_2016",
@@ -99,7 +109,8 @@
    "title": "Azerbaijan 1995 (rev. 2016)",
    "year": 2016,
    "words": 17862,
-   "sha256": "3baa246f49f5891d77e3c88d22b4cd489fa68f2c0b9ede3a442cecbf79b10f8e"
+   "sha256": "3baa246f49f5891d77e3c88d22b4cd489fa68f2c0b9ede3a442cecbf79b10f8e",
+   "english": "translation"
   },
   {
    "id": "Bahamas_1973",
@@ -108,7 +119,8 @@
    "title": "Bahamas (The) 1973",
    "year": 1973,
    "words": 35056,
-   "sha256": "6261c9fdceafdfd9a7d2a11d96ee9db2275407b199c4aea1734c9b346492a998"
+   "sha256": "6261c9fdceafdfd9a7d2a11d96ee9db2275407b199c4aea1734c9b346492a998",
+   "english": "original"
   },
   {
    "id": "Bahrain_2017",
@@ -117,7 +129,8 @@
    "title": "Bahrain 2002 (rev. 2017)",
    "year": 2017,
    "words": 11222,
-   "sha256": "90065db06971a70cd792780f5664c7b6d3a4563c717d5738a5a19be627827159"
+   "sha256": "90065db06971a70cd792780f5664c7b6d3a4563c717d5738a5a19be627827159",
+   "english": "translation"
   },
   {
    "id": "Bangladesh_2014",
@@ -126,7 +139,8 @@
    "title": "Bangladesh 1972 (reinst. 1986, rev. 2014)",
    "year": 2014,
    "words": 25277,
-   "sha256": "2747a3c65a532da6da9970597c8c82732009156e9032224ba73bac7e8ce21b5a"
+   "sha256": "2747a3c65a532da6da9970597c8c82732009156e9032224ba73bac7e8ce21b5a",
+   "english": "translation"
   },
   {
    "id": "Barbados_2007",
@@ -135,7 +149,8 @@
    "title": "Barbados 1966 (rev. 2007)",
    "year": 2007,
    "words": 33034,
-   "sha256": "59cb38e5f0cafee672dd9b6e56697e2232cced9f3537d3220f67405e026e5cdc"
+   "sha256": "59cb38e5f0cafee672dd9b6e56697e2232cced9f3537d3220f67405e026e5cdc",
+   "english": "original"
   },
   {
    "id": "Belarus_2004",
@@ -144,7 +159,8 @@
    "title": "Belarus 1994 (rev. 2004)",
    "year": 2004,
    "words": 13447,
-   "sha256": "aa051895131eef42dcb65c92bd8a91fad3df2232962dade2ba2a9ec72811d96d"
+   "sha256": "aa051895131eef42dcb65c92bd8a91fad3df2232962dade2ba2a9ec72811d96d",
+   "english": "translation"
   },
   {
    "id": "Belgium_2014",
@@ -153,7 +169,8 @@
    "title": "Belgium 1831 (rev. 2014)",
    "year": 2014,
    "words": 20350,
-   "sha256": "e6ed6d47e343f390e0155967c43f208fb61eeb1e4e904aef76e7995d68d03eff"
+   "sha256": "e6ed6d47e343f390e0155967c43f208fb61eeb1e4e904aef76e7995d68d03eff",
+   "english": "translation"
   },
   {
    "id": "Belize_2011",
@@ -162,7 +179,8 @@
    "title": "Belize 1981 (rev. 2011)",
    "year": 2011,
    "words": 40727,
-   "sha256": "fb8400a7ca709cb41c8c7493798ca9711b170e3734f5d581423cddfe134501a9"
+   "sha256": "fb8400a7ca709cb41c8c7493798ca9711b170e3734f5d581423cddfe134501a9",
+   "english": "original"
   },
   {
    "id": "Benin_1990",
@@ -171,7 +189,8 @@
    "title": "Benin 1990",
    "year": 1990,
    "words": 11307,
-   "sha256": "fd88f8260fb1cb89c2ad889110bb1be7304d9459c7d3cefa5604678539db5e88"
+   "sha256": "fd88f8260fb1cb89c2ad889110bb1be7304d9459c7d3cefa5604678539db5e88",
+   "english": "translation"
   },
   {
    "id": "Bhutan_2008",
@@ -180,7 +199,8 @@
    "title": "Bhutan 2008",
    "year": 2008,
    "words": 13142,
-   "sha256": "e7a9bcf20d466d06e420e4ad53ae2a961b260119bb07901b5edf4069bf1d36de"
+   "sha256": "e7a9bcf20d466d06e420e4ad53ae2a961b260119bb07901b5edf4069bf1d36de",
+   "english": "translation"
   },
   {
    "id": "Bolivia_2009",
@@ -189,7 +209,8 @@
    "title": "Bolivia (Plurinational State of) 2009",
    "year": 2009,
    "words": 39041,
-   "sha256": "fe8c3a3b59a6fc97c6f9ca67553f77f16d29aa5485493651de45f42e3315ee37"
+   "sha256": "fe8c3a3b59a6fc97c6f9ca67553f77f16d29aa5485493651de45f42e3315ee37",
+   "english": "translation"
   },
   {
    "id": "Bosnia_Herzegovina_2009",
@@ -198,7 +219,8 @@
    "title": "Bosnia and Herzegovina 1995 (rev. 2009)",
    "year": 2009,
    "words": 5232,
-   "sha256": "c623770b0b1cf0ddf9bac1d92cdd467b042a5b21c69ce87b751b5eff7ebd7260"
+   "sha256": "c623770b0b1cf0ddf9bac1d92cdd467b042a5b21c69ce87b751b5eff7ebd7260",
+   "english": "translation"
   },
   {
    "id": "Botswana_2016",
@@ -207,7 +229,8 @@
    "title": "Botswana 1966 (rev. 2016)",
    "year": 2016,
    "words": 30964,
-   "sha256": "0da08f3e949e7f312231330386a13c8e9364a16c39fd9df58d9bd795620f79c6"
+   "sha256": "0da08f3e949e7f312231330386a13c8e9364a16c39fd9df58d9bd795620f79c6",
+   "english": "original"
   },
   {
    "id": "Brazil_2017",
@@ -216,7 +239,8 @@
    "title": "Brazil 1988 (rev. 2017)",
    "year": 2017,
    "words": 70483,
-   "sha256": "26cb4a33e272be6c9376de2609a23f67513beb91bfdcd776d24c70a6163186ae"
+   "sha256": "26cb4a33e272be6c9376de2609a23f67513beb91bfdcd776d24c70a6163186ae",
+   "english": "translation"
   },
   {
    "id": "Brunei_2006",
@@ -225,7 +249,8 @@
    "title": "Brunei Darussalam 1959 (rev. 2006)",
    "year": 2006,
    "words": 15951,
-   "sha256": "fc1dcf010184b2b9fbb95ed19ba434770d879cb4ddb0a6d758f536a200a10aca"
+   "sha256": "fc1dcf010184b2b9fbb95ed19ba434770d879cb4ddb0a6d758f536a200a10aca",
+   "english": "translation"
   },
   {
    "id": "Bulgaria_2015",
@@ -234,7 +259,8 @@
    "title": "Bulgaria 1991 (rev. 2015)",
    "year": 2015,
    "words": 12804,
-   "sha256": "1ff0e878860dabc4462cd863b18dd73ca19faccb4fcfc3f7711860b83293d466"
+   "sha256": "1ff0e878860dabc4462cd863b18dd73ca19faccb4fcfc3f7711860b83293d466",
+   "english": "translation"
   },
   {
    "id": "Burkina_Faso_2015",
@@ -243,7 +269,8 @@
    "title": "Burkina Faso 1991 (rev. 2015)",
    "year": 2015,
    "words": 12066,
-   "sha256": "d48d73acee837c5fb7d64ec41dc36c9d72333e584256df82c6ac63234d9c24fe"
+   "sha256": "d48d73acee837c5fb7d64ec41dc36c9d72333e584256df82c6ac63234d9c24fe",
+   "english": "translation"
   },
   {
    "id": "Burundi_2018",
@@ -252,7 +279,8 @@
    "title": "Burundi 2018",
    "year": 2018,
    "words": 15522,
-   "sha256": "b18bcf1aefd20bdea300064b9d8154f34943f696dc89d58263c77a9b063f3d62"
+   "sha256": "b18bcf1aefd20bdea300064b9d8154f34943f696dc89d58263c77a9b063f3d62",
+   "english": "translation"
   },
   {
    "id": "Cambodia_2008",
@@ -261,7 +289,8 @@
    "title": "Cambodia 1993 (rev. 2008)",
    "year": 2008,
    "words": 9276,
-   "sha256": "43f27f076d0dbc16de943da9dcd7720c6bb523c1d31a0facabc5974c4a9feff5"
+   "sha256": "43f27f076d0dbc16de943da9dcd7720c6bb523c1d31a0facabc5974c4a9feff5",
+   "english": "translation"
   },
   {
    "id": "Cameroon_2008",
@@ -270,7 +299,8 @@
    "title": "Cameroon 1972 (rev. 2008)",
    "year": 2008,
    "words": 8393,
-   "sha256": "51903b9d1475f534b46f75c64e7851f62b61b0327cee6a7db0abbe4d9b0a208b"
+   "sha256": "51903b9d1475f534b46f75c64e7851f62b61b0327cee6a7db0abbe4d9b0a208b",
+   "english": "original"
   },
   {
    "id": "Canada_2011",
@@ -279,7 +309,8 @@
    "title": "Canada 1867 (rev. 2011)",
    "year": 2011,
    "words": 20344,
-   "sha256": "85b2264691ac6306a13769ccc7a0a0b725f7a75f54108923d559a001f4c68a8b"
+   "sha256": "85b2264691ac6306a13769ccc7a0a0b725f7a75f54108923d559a001f4c68a8b",
+   "english": "original"
   },
   {
    "id": "Cape_Verde_1992",
@@ -288,7 +319,8 @@
    "title": "Cape Verde 1980 (rev. 1992)",
    "year": 1992,
    "words": 28241,
-   "sha256": "ae91eb1a00edddcdc70d8e8b90b39f4902b1d0426f14481fe892fa83a662c387"
+   "sha256": "ae91eb1a00edddcdc70d8e8b90b39f4902b1d0426f14481fe892fa83a662c387",
+   "english": "translation"
   },
   {
    "id": "Central_African_Republic_2016",
@@ -297,7 +329,8 @@
    "title": "Central African Republic 2016",
    "year": 2016,
    "words": 14429,
-   "sha256": "7b6369e2fa269f03bfeb8e9d74fe73146b0e3d89e9b9fe298127e7d85ac86547"
+   "sha256": "7b6369e2fa269f03bfeb8e9d74fe73146b0e3d89e9b9fe298127e7d85ac86547",
+   "english": "translation"
   },
   {
    "id": "Chad_2018",
@@ -306,7 +339,8 @@
    "title": "Chad 2018",
    "year": 2018,
    "words": 12507,
-   "sha256": "6761a7b69f9296a93243128bb595576a7f92c644c13bc1b30946e9a7b216ffe3"
+   "sha256": "6761a7b69f9296a93243128bb595576a7f92c644c13bc1b30946e9a7b216ffe3",
+   "english": "translation"
   },
   {
    "id": "Chile_2021",
@@ -315,7 +349,8 @@
    "title": "Chile 1980 (rev. 2021)",
    "year": 2021,
    "words": 46365,
-   "sha256": "3d460aaf726ae73a5286693c2e5609972e6f1fc39009c94d7a96003c563baad4"
+   "sha256": "3d460aaf726ae73a5286693c2e5609972e6f1fc39009c94d7a96003c563baad4",
+   "english": "translation"
   },
   {
    "id": "China_2018",
@@ -324,7 +359,8 @@
    "title": "China (People’s Republic of) 1982 (rev. 2018)",
    "year": 2018,
    "words": 11387,
-   "sha256": "7f5cf648d35b2bba4537a72d511d96be2a2dfacefed4dbb4bc71a09795f95aaf"
+   "sha256": "7f5cf648d35b2bba4537a72d511d96be2a2dfacefed4dbb4bc71a09795f95aaf",
+   "english": "translation"
   },
   {
    "id": "Colombia_2015",
@@ -333,7 +369,8 @@
    "title": "Colombia 1991 (rev. 2015)",
    "year": 2015,
    "words": 53796,
-   "sha256": "625d8244fef7ee027bf0d6d68fef6aa5662dcebca0d044df379f7273a32181ac"
+   "sha256": "625d8244fef7ee027bf0d6d68fef6aa5662dcebca0d044df379f7273a32181ac",
+   "english": "translation"
   },
   {
    "id": "Comoros_2018",
@@ -342,7 +379,8 @@
    "title": "Comoros 2018",
    "year": 2018,
    "words": 6954,
-   "sha256": "f3ed5dbf059f726045f2c88bcae402411201f0a4a8e00e93a9ec5f95fcf5af99"
+   "sha256": "f3ed5dbf059f726045f2c88bcae402411201f0a4a8e00e93a9ec5f95fcf5af99",
+   "english": "translation"
   },
   {
    "id": "Congo_2015",
@@ -351,7 +389,8 @@
    "title": "Congo (Republic of the) 2015",
    "year": 2015,
    "words": 13612,
-   "sha256": "85050d2c90a38513daa7fd0bb30d1a75e95b95a3bb68460d7b35acb3a6cd57cd"
+   "sha256": "85050d2c90a38513daa7fd0bb30d1a75e95b95a3bb68460d7b35acb3a6cd57cd",
+   "english": "translation"
   },
   {
    "id": "Costa_Rica_2020",
@@ -360,7 +399,8 @@
    "title": "Costa Rica 1949 (rev. 2020)",
    "year": 2020,
    "words": 17255,
-   "sha256": "48f1c5f0bcf1a1aaadfd2507af382754eb7d18dff6278b2d75e6b8ee1f53f23a"
+   "sha256": "48f1c5f0bcf1a1aaadfd2507af382754eb7d18dff6278b2d75e6b8ee1f53f23a",
+   "english": "translation"
   },
   {
    "id": "Cote_DIvoire_2016",
@@ -369,7 +409,8 @@
    "title": "Côte d'Ivoire 2016",
    "year": 2016,
    "words": 11713,
-   "sha256": "47620e04a73e7b2faf1a86ef9aed7e8703aa7642aea6d4243e254364e7405030"
+   "sha256": "47620e04a73e7b2faf1a86ef9aed7e8703aa7642aea6d4243e254364e7405030",
+   "english": "translation"
   },
   {
    "id": "Croatia_2013",
@@ -378,7 +419,8 @@
    "title": "Croatia 1991 (rev. 2013)",
    "year": 2013,
    "words": 13735,
-   "sha256": "6cd23aae1b59d55062093eb43ecd33793f3f5acbd7f09ac1e5191f111c711443"
+   "sha256": "6cd23aae1b59d55062093eb43ecd33793f3f5acbd7f09ac1e5191f111c711443",
+   "english": "translation"
   },
   {
    "id": "Cuba_2019",
@@ -387,7 +429,8 @@
    "title": "Cuba 2019",
    "year": 2019,
    "words": 19968,
-   "sha256": "4431cef60a5859379dcccfd7233b93abceaf30337f2012322d235ce74bc15840"
+   "sha256": "4431cef60a5859379dcccfd7233b93abceaf30337f2012322d235ce74bc15840",
+   "english": "translation"
   },
   {
    "id": "Cyprus_2013",
@@ -396,7 +439,8 @@
    "title": "Cyprus 1960 (rev. 2013)",
    "year": 2013,
    "words": 35013,
-   "sha256": "6082539b92a70f2ade9da1b1087c7593d5b441988a33cfd18cfc6588ce09f9cf"
+   "sha256": "6082539b92a70f2ade9da1b1087c7593d5b441988a33cfd18cfc6588ce09f9cf",
+   "english": "translation"
   },
   {
    "id": "Czech_Republic_2013",
@@ -405,7 +449,8 @@
    "title": "Czech Republic 1993 (rev. 2013)",
    "year": 2013,
    "words": 14465,
-   "sha256": "d1bcbec694c10fd1fc140df85873fda9ca822d5b330ccabfc4242fcb299bf7fc"
+   "sha256": "d1bcbec694c10fd1fc140df85873fda9ca822d5b330ccabfc4242fcb299bf7fc",
+   "english": "translation"
   },
   {
    "id": "Democratic_Republic_of_the_Congo_2011",
@@ -414,7 +459,8 @@
    "title": "Congo (Democratic Republic of the) 2005 (rev. 2011)",
    "year": 2011,
    "words": 20050,
-   "sha256": "5f31baaa32a017f2f32cadb27ac9d8c1a0512fc188fe559bc1c8f1e259cf4de7"
+   "sha256": "5f31baaa32a017f2f32cadb27ac9d8c1a0512fc188fe559bc1c8f1e259cf4de7",
+   "english": "translation"
   },
   {
    "id": "Denmark_1953",
@@ -423,7 +469,8 @@
    "title": "Denmark 1953",
    "year": 1953,
    "words": 6065,
-   "sha256": "21fb6151645b93f0b5dc19cfafacd12b95b13e7cd666c0c5dc36d60f0daef78a"
+   "sha256": "21fb6151645b93f0b5dc19cfafacd12b95b13e7cd666c0c5dc36d60f0daef78a",
+   "english": "translation"
   },
   {
    "id": "Djibouti_2010",
@@ -432,7 +479,8 @@
    "title": "Djibouti 1992 (rev. 2010)",
    "year": 2010,
    "words": 6370,
-   "sha256": "0f0e64cdf1e01ecdd089a26300c745a6d821dbcfbc29a699c2f96ca78211b947"
+   "sha256": "0f0e64cdf1e01ecdd089a26300c745a6d821dbcfbc29a699c2f96ca78211b947",
+   "english": "translation"
   },
   {
    "id": "Dominica_2014",
@@ -441,7 +489,8 @@
    "title": "Dominica 1978 (rev. 2014)",
    "year": 2014,
    "words": 35327,
-   "sha256": "9bf0518a146d2245191ccbabd854708af3d63ec6708629d90910c74717289643"
+   "sha256": "9bf0518a146d2245191ccbabd854708af3d63ec6708629d90910c74717289643",
+   "english": "original"
   },
   {
    "id": "Dominican_Republic_2015",
@@ -450,7 +499,8 @@
    "title": "Dominican Republic 2015",
    "year": 2015,
    "words": 28191,
-   "sha256": "2c3b20d2476262f806cbd8e2d2a827f77317b4986013094cac3c9f7d58534b86"
+   "sha256": "2c3b20d2476262f806cbd8e2d2a827f77317b4986013094cac3c9f7d58534b86",
+   "english": "translation"
   },
   {
    "id": "East_Timor_2002",
@@ -459,7 +509,8 @@
    "title": "Timor-Leste 2002",
    "year": 2002,
    "words": 14720,
-   "sha256": "026dd82de44e897e349c4960c321da40a00cca3b0605e75268ef6178a65d691f"
+   "sha256": "026dd82de44e897e349c4960c321da40a00cca3b0605e75268ef6178a65d691f",
+   "english": "translation"
   },
   {
    "id": "Ecuador_2021",
@@ -468,7 +519,8 @@
    "title": "Ecuador 2008 (rev. 2021)",
    "year": 2021,
    "words": 55484,
-   "sha256": "bc5a1a9c67ab61d459d21323754b85eee7c766abda364d603601d99e067506b1"
+   "sha256": "bc5a1a9c67ab61d459d21323754b85eee7c766abda364d603601d99e067506b1",
+   "english": "translation"
   },
   {
    "id": "Egypt_2019",
@@ -477,7 +529,8 @@
    "title": "Egypt 2014 (rev. 2019)",
    "year": 2019,
    "words": 21294,
-   "sha256": "22070da98e49bb1f6aabb1e5096e541637810a3a1df722561a0e6f621a8cc482"
+   "sha256": "22070da98e49bb1f6aabb1e5096e541637810a3a1df722561a0e6f621a8cc482",
+   "english": "translation"
   },
   {
    "id": "El_Salvador_2014",
@@ -486,7 +539,8 @@
    "title": "El Salvador 1983 (rev. 2014)",
    "year": 2014,
    "words": 23251,
-   "sha256": "4ee36f2acde04e9d8faa937788dff0298aff104069fcd9fefec245ee18d8f293"
+   "sha256": "4ee36f2acde04e9d8faa937788dff0298aff104069fcd9fefec245ee18d8f293",
+   "english": "translation"
   },
   {
    "id": "Equatorial_Guinea_2012",
@@ -495,7 +549,8 @@
    "title": "Equatorial Guinea 1991 (rev. 2012)",
    "year": 2012,
    "words": 9077,
-   "sha256": "e13ab8344b9c444fea1fd8d665a342901c91b7b5a13d1e01fb979c266806c24a"
+   "sha256": "e13ab8344b9c444fea1fd8d665a342901c91b7b5a13d1e01fb979c266806c24a",
+   "english": "translation"
   },
   {
    "id": "Eritrea_1997",
@@ -504,7 +559,8 @@
    "title": "Eritrea 1997",
    "year": 1997,
    "words": 6537,
-   "sha256": "f9d00def24511e6b993469da58cdc74e59382dc8a6c14e9849ccc9311e7d06c8"
+   "sha256": "f9d00def24511e6b993469da58cdc74e59382dc8a6c14e9849ccc9311e7d06c8",
+   "english": "original"
   },
   {
    "id": "Estonia_2015",
@@ -513,7 +569,8 @@
    "title": "Estonia 1992 (rev. 2015)",
    "year": 2015,
    "words": 11160,
-   "sha256": "973252b9582ec61dae3c335bca9480e012b99652b03693fa0f2bf72275496dec"
+   "sha256": "973252b9582ec61dae3c335bca9480e012b99652b03693fa0f2bf72275496dec",
+   "english": "translation"
   },
   {
    "id": "Ethiopia_1994",
@@ -522,7 +579,8 @@
    "title": "Ethiopia 1994",
    "year": 1994,
    "words": 13147,
-   "sha256": "4e622a5ba49926dcc52c606f6814318453ed6469e7024dc52c2fd66934579b57"
+   "sha256": "4e622a5ba49926dcc52c606f6814318453ed6469e7024dc52c2fd66934579b57",
+   "english": "translation"
   },
   {
    "id": "Fiji_2013",
@@ -531,7 +589,8 @@
    "title": "Fiji 2013",
    "year": 2013,
    "words": 39345,
-   "sha256": "300efbec6a1f542ac407d4f2db4a3a601002a4889702210542371ffcf7afe18b"
+   "sha256": "300efbec6a1f542ac407d4f2db4a3a601002a4889702210542371ffcf7afe18b",
+   "english": "original"
   },
   {
    "id": "Finland_2011",
@@ -540,7 +599,8 @@
    "title": "Finland 1999 (rev. 2011)",
    "year": 2011,
    "words": 13007,
-   "sha256": "6dea83cf081f646d71f45e7809bfce78a07e63a94777783b2c1c38c5db3fe15e"
+   "sha256": "6dea83cf081f646d71f45e7809bfce78a07e63a94777783b2c1c38c5db3fe15e",
+   "english": "translation"
   },
   {
    "id": "France_2008",
@@ -549,7 +609,8 @@
    "title": "France 1958 (rev. 2008)",
    "year": 2008,
    "words": 13760,
-   "sha256": "d18c29cb1563d6d2ed965ea0ef040f195a996b4f80ad6c76a3192bffd50f08ad"
+   "sha256": "d18c29cb1563d6d2ed965ea0ef040f195a996b4f80ad6c76a3192bffd50f08ad",
+   "english": "translation"
   },
   {
    "id": "Gabon_2011",
@@ -558,7 +619,8 @@
    "title": "Gabon 1991 (rev. 2011)",
    "year": 2011,
    "words": 12082,
-   "sha256": "9f9653dfbd743832da8535e61efddd0418180d4e01e91b36f02585cadedb23b8"
+   "sha256": "9f9653dfbd743832da8535e61efddd0418180d4e01e91b36f02585cadedb23b8",
+   "english": "translation"
   },
   {
    "id": "Gambia_2018",
@@ -567,7 +629,8 @@
    "title": "Gambia (The) 1996 (rev. 2018)",
    "year": 2018,
    "words": 40284,
-   "sha256": "0f39295ab6b9cd14d19f39cd71be38e8ca6e6e74acd9b9fd121f7add59b21f25"
+   "sha256": "0f39295ab6b9cd14d19f39cd71be38e8ca6e6e74acd9b9fd121f7add59b21f25",
+   "english": "original"
   },
   {
    "id": "Georgia_2018",
@@ -576,7 +639,8 @@
    "title": "Georgia 1995 (rev. 2018)",
    "year": 2018,
    "words": 15126,
-   "sha256": "7d747961e72a9c44c51977ee592df7569e96e6d1769ab458115c5685cb1092bc"
+   "sha256": "7d747961e72a9c44c51977ee592df7569e96e6d1769ab458115c5685cb1092bc",
+   "english": "translation"
   },
   {
    "id": "German_Federal_Republic_2014",
@@ -585,7 +649,46 @@
    "title": "Germany 1949 (rev. 2014)",
    "year": 2014,
    "words": 27187,
-   "sha256": "c568c0523c9b595f831a1d4188cf2165d895a29a178908c6a72e5a4ea1738d97"
+   "sha256": "c568c0523c9b595f831a1d4188cf2165d895a29a178908c6a72e5a4ea1738d97",
+   "english": "translation",
+   "own": {
+    "file": "German_Federal_Republic",
+    "sha256": "182851b496877caf359b2c487e58ee374f1d76dffd0bb2b4f4c3af1a8b6ffb5c",
+    "from": "the official German text (gesetze-im-internet.de, through github.com/bundestag/gesetze), kept in originals/",
+    "articles": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "8",
+     "17",
+     "17a",
+     "18",
+     "20",
+     "38",
+     "39",
+     "41",
+     "45b",
+     "63",
+     "65a",
+     "67",
+     "68",
+     "87a",
+     "92",
+     "95",
+     "96",
+     "97",
+     "101",
+     "104",
+     "106b",
+     "109a",
+     "110",
+     "112",
+     "115g",
+     "137"
+    ]
+   }
   },
   {
    "id": "Ghana_1996",
@@ -594,7 +697,8 @@
    "title": "Ghana 1992 (rev. 1996)",
    "year": 1996,
    "words": 52456,
-   "sha256": "c5c17a95a5105866aa03dc99b8f3318ef6878b9f6d59aecb2339f364a4aecc84"
+   "sha256": "c5c17a95a5105866aa03dc99b8f3318ef6878b9f6d59aecb2339f364a4aecc84",
+   "english": "original"
   },
   {
    "id": "Greece_2008",
@@ -603,7 +707,8 @@
    "title": "Greece 1975 (rev. 2008)",
    "year": 2008,
    "words": 26619,
-   "sha256": "4627a892d80c1c7fe337819d3f55b584763d464c9e262a63c02492b4ddac5b4c"
+   "sha256": "4627a892d80c1c7fe337819d3f55b584763d464c9e262a63c02492b4ddac5b4c",
+   "english": "translation"
   },
   {
    "id": "Grenada_1992",
@@ -612,7 +717,8 @@
    "title": "Grenada 1973 (reinst. 1991, rev. 1992)",
    "year": 1992,
    "words": 31591,
-   "sha256": "807974fb4609d7965b0dceaf679b86222cfe25d11a559065875fded4aa67b7b8"
+   "sha256": "807974fb4609d7965b0dceaf679b86222cfe25d11a559065875fded4aa67b7b8",
+   "english": "original"
   },
   {
    "id": "Guatemala_1993",
@@ -621,7 +727,8 @@
    "title": "Guatemala 1985 (rev. 1993)",
    "year": 1993,
    "words": 30185,
-   "sha256": "00b1fd7efb0ec09c89cdc100ad7e632b9384e7cc61a6bc521e4360b47b30c214"
+   "sha256": "00b1fd7efb0ec09c89cdc100ad7e632b9384e7cc61a6bc521e4360b47b30c214",
+   "english": "translation"
   },
   {
    "id": "Guinea_2010",
@@ -630,7 +737,8 @@
    "title": "Guinea 2010",
    "year": 2010,
    "words": 12633,
-   "sha256": "12922efe651182eb356e0fe0c3fa525d327c6b84c3195217f5391194e28de3b0"
+   "sha256": "12922efe651182eb356e0fe0c3fa525d327c6b84c3195217f5391194e28de3b0",
+   "english": "translation"
   },
   {
    "id": "Guinea_Bissau_1996",
@@ -639,7 +747,8 @@
    "title": "Guinea-Bissau 1984 (rev. 1996)",
    "year": 1996,
    "words": 8776,
-   "sha256": "dab913c4e90381bfeada556c86c966daf1e3f7b7434f9098cd81a90353a10ab2"
+   "sha256": "dab913c4e90381bfeada556c86c966daf1e3f7b7434f9098cd81a90353a10ab2",
+   "english": "translation"
   },
   {
    "id": "Guyana_2016",
@@ -648,7 +757,8 @@
    "title": "Guyana 1980 (rev. 2016)",
    "year": 2016,
    "words": 51877,
-   "sha256": "407bac64d75b3eadf3d614ccd4b7993139b120c0fdaf1dd7e35fa66f40aac18d"
+   "sha256": "407bac64d75b3eadf3d614ccd4b7993139b120c0fdaf1dd7e35fa66f40aac18d",
+   "english": "original"
   },
   {
    "id": "Haiti_2012",
@@ -657,7 +767,8 @@
    "title": "Haiti 1987 (rev. 2012)",
    "year": 2012,
    "words": 19805,
-   "sha256": "1274fd0588e607bfcfed2fe8383e8931ed20a137a3bb53ab01e3b89ed1d8167e"
+   "sha256": "1274fd0588e607bfcfed2fe8383e8931ed20a137a3bb53ab01e3b89ed1d8167e",
+   "english": "translation"
   },
   {
    "id": "Honduras_2013",
@@ -666,7 +777,8 @@
    "title": "Honduras 1982 (rev. 2013)",
    "year": 2013,
    "words": 26639,
-   "sha256": "73c8f3091e94ae3191ef2d84a26434ab69d7a7ad5c7bfe194398e4af4de1f852"
+   "sha256": "73c8f3091e94ae3191ef2d84a26434ab69d7a7ad5c7bfe194398e4af4de1f852",
+   "english": "translation"
   },
   {
    "id": "Hungary_2016",
@@ -675,7 +787,8 @@
    "title": "Hungary 2011 (rev. 2016)",
    "year": 2016,
    "words": 20422,
-   "sha256": "2521224b6ad155c9e239ab4d65e7df88e8299e0e3de4d2394c62a1581443efea"
+   "sha256": "2521224b6ad155c9e239ab4d65e7df88e8299e0e3de4d2394c62a1581443efea",
+   "english": "translation"
   },
   {
    "id": "Iceland_2013",
@@ -684,7 +797,8 @@
    "title": "Iceland 1944 (rev. 2013)",
    "year": 2013,
    "words": 4517,
-   "sha256": "5bd8f5af0796e414c195a790c71ec7626b45c1227904be313f7ee5535f9a9430"
+   "sha256": "5bd8f5af0796e414c195a790c71ec7626b45c1227904be313f7ee5535f9a9430",
+   "english": "translation"
   },
   {
    "id": "India_2016",
@@ -693,7 +807,8 @@
    "title": "India 1949 (rev. 2016)",
    "year": 2016,
    "words": 102170,
-   "sha256": "1e2030dd01c448f0b330a1a2b13febbc92a4c31ef75a930d742c15ba5eeede62"
+   "sha256": "1e2030dd01c448f0b330a1a2b13febbc92a4c31ef75a930d742c15ba5eeede62",
+   "english": "original"
   },
   {
    "id": "Indonesia_2002",
@@ -702,7 +817,8 @@
    "title": "Indonesia 1945 (reinst. 1959, rev. 2002)",
    "year": 2002,
    "words": 5749,
-   "sha256": "69d810b59495aef00a8cd0c2ccf1f66945c21edaa6788fa7a399afc3e9c223dc"
+   "sha256": "69d810b59495aef00a8cd0c2ccf1f66945c21edaa6788fa7a399afc3e9c223dc",
+   "english": "translation"
   },
   {
    "id": "Iran_1989",
@@ -711,7 +827,8 @@
    "title": "Iran (Islamic Republic of) 1979 (rev. 1989)",
    "year": 1989,
    "words": 16101,
-   "sha256": "0a0f4c97e206e5ebb1b2b098de0f04395a014d91b1efbdb02221f280918d48dc"
+   "sha256": "0a0f4c97e206e5ebb1b2b098de0f04395a014d91b1efbdb02221f280918d48dc",
+   "english": "translation"
   },
   {
    "id": "Iraq_2005",
@@ -720,7 +837,8 @@
    "title": "Iraq 2005",
    "year": 2005,
    "words": 11419,
-   "sha256": "4d455f26d54523094b9bd4aa8b3751cbcfdb186f632b9a63f3c21795c3b68047"
+   "sha256": "4d455f26d54523094b9bd4aa8b3751cbcfdb186f632b9a63f3c21795c3b68047",
+   "english": "translation"
   },
   {
    "id": "Ireland_2019",
@@ -729,7 +847,8 @@
    "title": "Ireland 1937 (rev. 2019)",
    "year": 2019,
    "words": 15857,
-   "sha256": "c9a9ff8d5172000d5df29f806de071e968da4cef1861593ead6e287c71d712fc"
+   "sha256": "c9a9ff8d5172000d5df29f806de071e968da4cef1861593ead6e287c71d712fc",
+   "english": "original"
   },
   {
    "id": "Israel_2013",
@@ -738,7 +857,8 @@
    "title": "Israel 1958 (rev. 2013)",
    "year": 2013,
    "words": 17780,
-   "sha256": "76d47bbaea0397eaea8877b63253de19574ad9fe82519d25036da9ff471e9522"
+   "sha256": "76d47bbaea0397eaea8877b63253de19574ad9fe82519d25036da9ff471e9522",
+   "english": "translation"
   },
   {
    "id": "Italy_2020",
@@ -747,7 +867,8 @@
    "title": "Italy 1947 (rev. 2020)",
    "year": 2020,
    "words": 11466,
-   "sha256": "4956da1b57871349320ee1a11d138b6c12b2f1c0ce6d386a5d25c1ecdf63c168"
+   "sha256": "4956da1b57871349320ee1a11d138b6c12b2f1c0ce6d386a5d25c1ecdf63c168",
+   "english": "translation"
   },
   {
    "id": "Jamaica_2015",
@@ -756,7 +877,8 @@
    "title": "Jamaica 1962 (rev. 2015)",
    "year": 2015,
    "words": 36632,
-   "sha256": "3d9887977277d8d11bbc728fde06d3bf863dd4313be0520f82fa305091428343"
+   "sha256": "3d9887977277d8d11bbc728fde06d3bf863dd4313be0520f82fa305091428343",
+   "english": "original"
   },
   {
    "id": "Japan_1946",
@@ -765,7 +887,8 @@
    "title": "Japan 1946",
    "year": 1946,
    "words": 4979,
-   "sha256": "da6b7062ebc6fab42131f41a24aad25b0b70c6ab18e787f9799cce415fa4a8ee"
+   "sha256": "da6b7062ebc6fab42131f41a24aad25b0b70c6ab18e787f9799cce415fa4a8ee",
+   "english": "translation"
   },
   {
    "id": "Jordan_2016",
@@ -774,7 +897,8 @@
    "title": "Jordan 1952 (rev. 2016)",
    "year": 2016,
    "words": 10302,
-   "sha256": "84d71115125aca520972d6619a80b0bf1e89830760ce2e4c2499c962473522b4"
+   "sha256": "84d71115125aca520972d6619a80b0bf1e89830760ce2e4c2499c962473522b4",
+   "english": "translation"
   },
   {
    "id": "Kazakhstan_2017",
@@ -783,7 +907,8 @@
    "title": "Kazakhstan 1995 (rev. 2017)",
    "year": 2017,
    "words": 13583,
-   "sha256": "c76d924b8aa87215156ca83d322ea998cf77c496b7ea79f2bce48c66cf06702f"
+   "sha256": "c76d924b8aa87215156ca83d322ea998cf77c496b7ea79f2bce48c66cf06702f",
+   "english": "translation"
   },
   {
    "id": "Kenya_2010",
@@ -792,7 +917,8 @@
    "title": "Kenya 2010",
    "year": 2010,
    "words": 45342,
-   "sha256": "493196c0fca6fb73f198782848a400863cc5d43b0cd9bb11daf990cf04eba783"
+   "sha256": "493196c0fca6fb73f198782848a400863cc5d43b0cd9bb11daf990cf04eba783",
+   "english": "original"
   },
   {
    "id": "Kiribati_2013",
@@ -801,7 +927,8 @@
    "title": "Kiribati 1979 (rev. 2013)",
    "year": 2013,
    "words": 25303,
-   "sha256": "56434220b6a3d77490d406f5b82089db72b1052780cbe51449d9412a8e1354ce"
+   "sha256": "56434220b6a3d77490d406f5b82089db72b1052780cbe51449d9412a8e1354ce",
+   "english": "original"
   },
   {
    "id": "Kosovo_2016",
@@ -810,7 +937,8 @@
    "title": "Kosovo 2008 (rev. 2016)",
    "year": 2016,
    "words": 21902,
-   "sha256": "a3ace2383a0d2df564143b50e62e11ff0b5a3ce2287951ed39fd1b2a5abdd968"
+   "sha256": "a3ace2383a0d2df564143b50e62e11ff0b5a3ce2287951ed39fd1b2a5abdd968",
+   "english": "translation"
   },
   {
    "id": "Kuwait_1992",
@@ -819,7 +947,8 @@
    "title": "Kuwait 1962 (reinst. 1992)",
    "year": 1992,
    "words": 8255,
-   "sha256": "38be074e20a1905735559f27ba9ad1e550ac36e50a4f12abfa13a5cd2a046900"
+   "sha256": "38be074e20a1905735559f27ba9ad1e550ac36e50a4f12abfa13a5cd2a046900",
+   "english": "translation"
   },
   {
    "id": "Kyrgyz_Republic_2016",
@@ -828,7 +957,8 @@
    "title": "Kyrgyzstan 2010 (rev. 2016)",
    "year": 2016,
    "words": 14752,
-   "sha256": "8ee6288ff39deceb9777509ab1e6a6bda68110e5c3e471ae6775776267d826f4"
+   "sha256": "8ee6288ff39deceb9777509ab1e6a6bda68110e5c3e471ae6775776267d826f4",
+   "english": "translation"
   },
   {
    "id": "Laos_2015",
@@ -837,7 +967,8 @@
    "title": "Lao People's Democratic Republic 1991 (rev. 2015)",
    "year": 2015,
    "words": 8706,
-   "sha256": "190652c61d4b360d037c85ca29fb0644984d691f2106656f24dad9d648bef002"
+   "sha256": "190652c61d4b360d037c85ca29fb0644984d691f2106656f24dad9d648bef002",
+   "english": "translation"
   },
   {
    "id": "Latvia_2016",
@@ -846,7 +977,8 @@
    "title": "Latvia 1922 (reinst. 1991, rev. 2016)",
    "year": 2016,
    "words": 5231,
-   "sha256": "e8672ab5b1e4af4c85f0ccec6e6f0574bfb94b58557024961a53b184d0fcc978"
+   "sha256": "e8672ab5b1e4af4c85f0ccec6e6f0574bfb94b58557024961a53b184d0fcc978",
+   "english": "translation"
   },
   {
    "id": "Lebanon_2004",
@@ -855,7 +987,8 @@
    "title": "Lebanon 1926 (rev. 2004)",
    "year": 2004,
    "words": 6237,
-   "sha256": "debdc15e2f3fe32be0a7ba7d3f98fd6b6392d4c634c1de3a6553bfe72679ae78"
+   "sha256": "debdc15e2f3fe32be0a7ba7d3f98fd6b6392d4c634c1de3a6553bfe72679ae78",
+   "english": "translation"
   },
   {
    "id": "Lesotho_2018",
@@ -864,7 +997,8 @@
    "title": "Lesotho 1993 (rev. 2018)",
    "year": 2018,
    "words": 42626,
-   "sha256": "7e334d4d5b2f6b4fd27c7a3c975fe8a195addb83051058931f7fa2e09890523d"
+   "sha256": "7e334d4d5b2f6b4fd27c7a3c975fe8a195addb83051058931f7fa2e09890523d",
+   "english": "original"
   },
   {
    "id": "Liberia_1986",
@@ -873,7 +1007,8 @@
    "title": "Liberia 1986",
    "year": 1986,
    "words": 11517,
-   "sha256": "657035d4efc65b99aed68adb705f93d686c190d322e7d65ec91c9cab0096616c"
+   "sha256": "657035d4efc65b99aed68adb705f93d686c190d322e7d65ec91c9cab0096616c",
+   "english": "original"
   },
   {
    "id": "Libya_2012",
@@ -882,7 +1017,8 @@
    "title": "Libya 2011 (rev. 2012)",
    "year": 2012,
    "words": 3000,
-   "sha256": "233ae7a2dfddc370ee3cfb525a7b41147b5b605460e7fb2c2369e45ef7ac0f40"
+   "sha256": "233ae7a2dfddc370ee3cfb525a7b41147b5b605460e7fb2c2369e45ef7ac0f40",
+   "english": "translation"
   },
   {
    "id": "Liechtenstein_2011",
@@ -891,7 +1027,8 @@
    "title": "Liechtenstein 1921 (rev. 2011)",
    "year": 2011,
    "words": 9325,
-   "sha256": "481a0d2490e8d35a8a6b8a4eef2edfa0a0b92e2f118e8e0153ac559a9226c1cc"
+   "sha256": "481a0d2490e8d35a8a6b8a4eef2edfa0a0b92e2f118e8e0153ac559a9226c1cc",
+   "english": "translation"
   },
   {
    "id": "Lithuania_2019",
@@ -900,7 +1037,8 @@
    "title": "Lithuania 1992 (rev. 2019)",
    "year": 2019,
    "words": 14341,
-   "sha256": "4c8ff07daa2000dac201a31dee7db6d25a0ea2afdfe8b30ca65efdc2d726867a"
+   "sha256": "4c8ff07daa2000dac201a31dee7db6d25a0ea2afdfe8b30ca65efdc2d726867a",
+   "english": "translation"
   },
   {
    "id": "Luxembourg_2009",
@@ -909,7 +1047,8 @@
    "title": "Luxembourg 1868 (rev. 2009)",
    "year": 2009,
    "words": 6016,
-   "sha256": "cdb3188e2b9a76065d2e3af4f103df62b8a365ecfbef96aca2123132b433ce5f"
+   "sha256": "cdb3188e2b9a76065d2e3af4f103df62b8a365ecfbef96aca2123132b433ce5f",
+   "english": "translation"
   },
   {
    "id": "Macedonia_2011",
@@ -918,7 +1057,8 @@
    "title": "North Macedonia (Republic of) 1991 (rev. 2011)",
    "year": 2011,
    "words": 13132,
-   "sha256": "a738851a0ceb10d431d5edc3e4c6586b5a57c8813d9ac8ef447cf7066bfb623c"
+   "sha256": "a738851a0ceb10d431d5edc3e4c6586b5a57c8813d9ac8ef447cf7066bfb623c",
+   "english": "translation"
   },
   {
    "id": "Madagascar_2010",
@@ -927,7 +1067,8 @@
    "title": "Madagascar 2010",
    "year": 2010,
    "words": 14734,
-   "sha256": "46dc6d8ff336c0fcdab7549f80c016ebe274e52d8bbed93e78892616cfe79b84"
+   "sha256": "46dc6d8ff336c0fcdab7549f80c016ebe274e52d8bbed93e78892616cfe79b84",
+   "english": "translation"
   },
   {
    "id": "Malawi_2017",
@@ -936,7 +1077,8 @@
    "title": "Malawi 1994 (rev. 2017)",
    "year": 2017,
    "words": 31961,
-   "sha256": "178a46349379d0dd8604f69f50a83661dabe7d473055a0d43b3b77bf18afc79c"
+   "sha256": "178a46349379d0dd8604f69f50a83661dabe7d473055a0d43b3b77bf18afc79c",
+   "english": "original"
   },
   {
    "id": "Malaysia_2007",
@@ -945,7 +1087,8 @@
    "title": "Malaysia 1957 (rev. 2007)",
    "year": 2007,
    "words": 62989,
-   "sha256": "34e8252d2b9a548443242d64be4bf016988746527dd8be95f7db3c807b81fd0c"
+   "sha256": "34e8252d2b9a548443242d64be4bf016988746527dd8be95f7db3c807b81fd0c",
+   "english": "original"
   },
   {
    "id": "Maldives_2008",
@@ -954,7 +1097,8 @@
    "title": "Maldives 2008",
    "year": 2008,
    "words": 23405,
-   "sha256": "8fc6abe4724420380958e563f5e1d5b7bb6b559bea82177521fe034eb1a2c604"
+   "sha256": "8fc6abe4724420380958e563f5e1d5b7bb6b559bea82177521fe034eb1a2c604",
+   "english": "translation"
   },
   {
    "id": "Mali_1992",
@@ -963,7 +1107,8 @@
    "title": "Mali 1992",
    "year": 1992,
    "words": 7587,
-   "sha256": "1034b07c33077973f9f12a885eac36bb6269eff75ec60436c781d0f9f7d6b1e3"
+   "sha256": "1034b07c33077973f9f12a885eac36bb6269eff75ec60436c781d0f9f7d6b1e3",
+   "english": "translation"
   },
   {
    "id": "Malta_2016",
@@ -972,7 +1117,8 @@
    "title": "Malta 1964 (rev. 2016)",
    "year": 2016,
    "words": 33877,
-   "sha256": "42bdbac16bf78c632d36324583d64dd3e1686ad56c451d2169d0936194243203"
+   "sha256": "42bdbac16bf78c632d36324583d64dd3e1686ad56c451d2169d0936194243203",
+   "english": "translation"
   },
   {
    "id": "Marshall_Islands_1995",
@@ -981,7 +1127,8 @@
    "title": "Marshall Islands 1979 (rev. 1995)",
    "year": 1995,
    "words": 20991,
-   "sha256": "917507e96207117d19f3fce537ff741f2985d9fc9d8d067387c087462ee1156d"
+   "sha256": "917507e96207117d19f3fce537ff741f2985d9fc9d8d067387c087462ee1156d",
+   "english": "original"
   },
   {
    "id": "Mauritania_2012",
@@ -990,7 +1137,8 @@
    "title": "Mauritania 1991 (rev. 2012)",
    "year": 2012,
    "words": 7661,
-   "sha256": "bb3c02d818e9e58bf0130efe2c90d79c1a9d236612f895f02cbc5a959fb3e010"
+   "sha256": "bb3c02d818e9e58bf0130efe2c90d79c1a9d236612f895f02cbc5a959fb3e010",
+   "english": "translation"
   },
   {
    "id": "Mauritius_2016",
@@ -999,7 +1147,8 @@
    "title": "Mauritius 1968 (rev. 2016)",
    "year": 2016,
    "words": 36661,
-   "sha256": "d45f938854cd5275f933a3cbd2d9b7f8c9ad49d232a32d71af7f51c508829eba"
+   "sha256": "d45f938854cd5275f933a3cbd2d9b7f8c9ad49d232a32d71af7f51c508829eba",
+   "english": "original"
   },
   {
    "id": "Mexico_2015",
@@ -1008,7 +1157,8 @@
    "title": "Mexico 1917 (rev. 2015)",
    "year": 2015,
    "words": 61817,
-   "sha256": "90f7f1d286210b8417e6a25332884b54cb1efd77c468b860b69f01835dd78aca"
+   "sha256": "90f7f1d286210b8417e6a25332884b54cb1efd77c468b860b69f01835dd78aca",
+   "english": "translation"
   },
   {
    "id": "Micronesia_1990",
@@ -1017,7 +1167,8 @@
    "title": "Micronesia (Federated States of) 1978 (rev. 1990)",
    "year": 1990,
    "words": 5217,
-   "sha256": "41847b1c0a66de2e3ac0518eb3f0ea154ff7ad13b9f4e4ad968327ab61562e57"
+   "sha256": "41847b1c0a66de2e3ac0518eb3f0ea154ff7ad13b9f4e4ad968327ab61562e57",
+   "english": "original"
   },
   {
    "id": "Moldova_2016",
@@ -1026,7 +1177,8 @@
    "title": "Moldova (Republic of) 1994 (rev. 2016)",
    "year": 2016,
    "words": 12437,
-   "sha256": "5cbc9b1c22b156b236d82e3f31b31cc8f62d4b3733dcc1839e5c58c5e66cd106"
+   "sha256": "5cbc9b1c22b156b236d82e3f31b31cc8f62d4b3733dcc1839e5c58c5e66cd106",
+   "english": "translation"
   },
   {
    "id": "Monaco_2002",
@@ -1035,7 +1187,8 @@
    "title": "Monaco 1962 (rev. 2002)",
    "year": 2002,
    "words": 4370,
-   "sha256": "e652ef99087472161efcbec587aa8147fbcc32e5e7d0903db8ac124e1c1dffc7"
+   "sha256": "e652ef99087472161efcbec587aa8147fbcc32e5e7d0903db8ac124e1c1dffc7",
+   "english": "translation"
   },
   {
    "id": "Mongolia_2001",
@@ -1044,7 +1197,8 @@
    "title": "Mongolia 1992 (rev. 2001)",
    "year": 2001,
    "words": 9165,
-   "sha256": "e4729a56e11754eb2583b790870ec48fe5e0e0ea0b384bb559091cef34d4d02c"
+   "sha256": "e4729a56e11754eb2583b790870ec48fe5e0e0ea0b384bb559091cef34d4d02c",
+   "english": "translation"
   },
   {
    "id": "Montenegro_2013",
@@ -1053,7 +1207,8 @@
    "title": "Montenegro 2007 (rev. 2013)",
    "year": 2013,
    "words": 11719,
-   "sha256": "2d8028633294a58851d1947385d8b996b7d48eda3bba8e94d241045a0e5ad2d9"
+   "sha256": "2d8028633294a58851d1947385d8b996b7d48eda3bba8e94d241045a0e5ad2d9",
+   "english": "translation"
   },
   {
    "id": "Morocco_2011",
@@ -1062,7 +1217,8 @@
    "title": "Morocco 2011",
    "year": 2011,
    "words": 15873,
-   "sha256": "96e1b6a760c2a30f0ec9f2d31096d791d5eb3e6a1088d11167756cb9696b66ab"
+   "sha256": "96e1b6a760c2a30f0ec9f2d31096d791d5eb3e6a1088d11167756cb9696b66ab",
+   "english": "translation"
   },
   {
    "id": "Mozambique_2007",
@@ -1071,7 +1227,8 @@
    "title": "Mozambique 2004 (rev. 2007)",
    "year": 2007,
    "words": 23123,
-   "sha256": "1177354cd8cf3ae1ccefd5090aec0cfaa32aad614f8a91364ae16833d3d45fa6"
+   "sha256": "1177354cd8cf3ae1ccefd5090aec0cfaa32aad614f8a91364ae16833d3d45fa6",
+   "english": "translation"
   },
   {
    "id": "Myanmar_2015",
@@ -1080,7 +1237,8 @@
    "title": "Myanmar 2008 (rev. 2015)",
    "year": 2015,
    "words": 40675,
-   "sha256": "a8bc150f254d29d5292352159d814d06c736c25441fe049b2f438b712fc0b39c"
+   "sha256": "a8bc150f254d29d5292352159d814d06c736c25441fe049b2f438b712fc0b39c",
+   "english": "translation"
   },
   {
    "id": "Namibia_2014",
@@ -1089,7 +1247,8 @@
    "title": "Namibia 1990 (rev. 2014)",
    "year": 2014,
    "words": 26104,
-   "sha256": "a6f21012a95836b1e4159c74e6ac877b6cdb467a0886fdad393ba70305388fdf"
+   "sha256": "a6f21012a95836b1e4159c74e6ac877b6cdb467a0886fdad393ba70305388fdf",
+   "english": "original"
   },
   {
    "id": "Nauru_2015",
@@ -1098,7 +1257,8 @@
    "title": "Nauru 1968 (rev. 2015)",
    "year": 2015,
    "words": 13114,
-   "sha256": "798e40245587e6ea2c1e65537d4a17e05f8045eddbd016d7d03b9b4f2b303691"
+   "sha256": "798e40245587e6ea2c1e65537d4a17e05f8045eddbd016d7d03b9b4f2b303691",
+   "english": "original"
   },
   {
    "id": "Nepal_2016",
@@ -1107,7 +1267,8 @@
    "title": "Nepal 2015 (rev. 2016)",
    "year": 2016,
    "words": 49157,
-   "sha256": "290e8e8e604f8039c30c793166e815227b473cb75cddc5fb1f9fc264b4959bec"
+   "sha256": "290e8e8e604f8039c30c793166e815227b473cb75cddc5fb1f9fc264b4959bec",
+   "english": "translation"
   },
   {
    "id": "Netherlands_2008",
@@ -1116,7 +1277,8 @@
    "title": "Netherlands 1814 (rev. 2008)",
    "year": 2008,
    "words": 9215,
-   "sha256": "1a0248954476c1f02ae5b25dc324e4198b6ee750cd97fbcc8a966a7f2f173afa"
+   "sha256": "1a0248954476c1f02ae5b25dc324e4198b6ee750cd97fbcc8a966a7f2f173afa",
+   "english": "translation"
   },
   {
    "id": "New_Zealand_2014",
@@ -1125,7 +1287,8 @@
    "title": "New Zealand 1852 (rev. 2014)",
    "year": 2014,
    "words": 184641,
-   "sha256": "c1298120a3850b4a741835fb2e7ac3643834d0edb846c89d52a7de4ed2ac8a6b"
+   "sha256": "c1298120a3850b4a741835fb2e7ac3643834d0edb846c89d52a7de4ed2ac8a6b",
+   "english": "original"
   },
   {
    "id": "Nicaragua_2014",
@@ -1134,7 +1297,8 @@
    "title": "Nicaragua 1987 (rev. 2014)",
    "year": 2014,
    "words": 20722,
-   "sha256": "fe8713b7625ec2b32fc191c97bbe23075a7f3b23f424e9d26b9760ca9789700b"
+   "sha256": "fe8713b7625ec2b32fc191c97bbe23075a7f3b23f424e9d26b9760ca9789700b",
+   "english": "translation"
   },
   {
    "id": "Niger_2017",
@@ -1143,7 +1307,8 @@
    "title": "Niger 2010 (rev. 2017)",
    "year": 2017,
    "words": 14651,
-   "sha256": "091c690d33694c0979aa3d61209dc11abbc226799dc689309afc61063fc77555"
+   "sha256": "091c690d33694c0979aa3d61209dc11abbc226799dc689309afc61063fc77555",
+   "english": "translation"
   },
   {
    "id": "Nigeria_2011",
@@ -1152,7 +1317,8 @@
    "title": "Nigeria 1999 (rev. 2011)",
    "year": 2011,
    "words": 64742,
-   "sha256": "df28f1203dd264f6597fd26eaeb7675adbb33db2faebe1776b9eb398e5594f4c"
+   "sha256": "df28f1203dd264f6597fd26eaeb7675adbb33db2faebe1776b9eb398e5594f4c",
+   "english": "original"
   },
   {
    "id": "Norway_2016",
@@ -1161,7 +1327,8 @@
    "title": "Norway 1814 (rev. 2016)",
    "year": 2016,
    "words": 7372,
-   "sha256": "c0d19b2585b759c77d87e8ef889f534276040a58324dc875acc26b5af35c2660"
+   "sha256": "c0d19b2585b759c77d87e8ef889f534276040a58324dc875acc26b5af35c2660",
+   "english": "translation"
   },
   {
    "id": "Oman_2011",
@@ -1170,7 +1337,8 @@
    "title": "Oman 1996 (rev. 2011)",
    "year": 2011,
    "words": 7561,
-   "sha256": "f7feb5334336374aa6f0fbd3e1f4123770a28c2fc5e05a268d90dc488da3bc65"
+   "sha256": "f7feb5334336374aa6f0fbd3e1f4123770a28c2fc5e05a268d90dc488da3bc65",
+   "english": "translation"
   },
   {
    "id": "Pakistan_2018",
@@ -1179,7 +1347,8 @@
    "title": "Pakistan 1973 (reinst. 2002, rev. 2018)",
    "year": 2018,
    "words": 56489,
-   "sha256": "1f5eecfa493bbae184cabeff4ffec77ce0f5bb07293870032bf441c010471fb0"
+   "sha256": "1f5eecfa493bbae184cabeff4ffec77ce0f5bb07293870032bf441c010471fb0",
+   "english": "original"
   },
   {
    "id": "Palau_1992",
@@ -1188,7 +1357,8 @@
    "title": "Palau 1981 (rev. 1992)",
    "year": 1992,
    "words": 7873,
-   "sha256": "8be95e4d4c262a0204d34cc5cce7ae0e67082c2a0f9001c64ce4bcb3c7c94964"
+   "sha256": "8be95e4d4c262a0204d34cc5cce7ae0e67082c2a0f9001c64ce4bcb3c7c94964",
+   "english": "original"
   },
   {
    "id": "Palestine_2005",
@@ -1197,7 +1367,8 @@
    "title": "Palestine 2003 (rev. 2005)",
    "year": 2005,
    "words": 8354,
-   "sha256": "dda267d0616867cf9b8580f421bc633847c5f764b486b0e95fde2c2eb3e4d6ad"
+   "sha256": "dda267d0616867cf9b8580f421bc633847c5f764b486b0e95fde2c2eb3e4d6ad",
+   "english": "translation"
   },
   {
    "id": "Panama_2004",
@@ -1206,7 +1377,8 @@
    "title": "Panama 1972 (rev. 2004)",
    "year": 2004,
    "words": 25487,
-   "sha256": "a8a60b33fe5cbe169504b9b10c66efeeb242e11b9dea723b298ce094e9230e3d"
+   "sha256": "a8a60b33fe5cbe169504b9b10c66efeeb242e11b9dea723b298ce094e9230e3d",
+   "english": "translation"
   },
   {
    "id": "Papua_New_Guinea_2016",
@@ -1215,7 +1387,8 @@
    "title": "Papua New Guinea 1975 (rev. 2016)",
    "year": 2016,
    "words": 70543,
-   "sha256": "775b3f8cc2acbee333e18947b9b02fdd8479a009b52d256a44eb6f1b3e2eb86c"
+   "sha256": "775b3f8cc2acbee333e18947b9b02fdd8479a009b52d256a44eb6f1b3e2eb86c",
+   "english": "original"
   },
   {
    "id": "Paraguay_2011",
@@ -1224,7 +1397,8 @@
    "title": "Paraguay 1992 (rev. 2011)",
    "year": 2011,
    "words": 27481,
-   "sha256": "9c15bfb76f338ef0c699176e3e6d31fcb4ed54babb4a619a4149173d570dddb8"
+   "sha256": "9c15bfb76f338ef0c699176e3e6d31fcb4ed54babb4a619a4149173d570dddb8",
+   "english": "translation"
   },
   {
    "id": "Peoples_Republic_of_Korea_2016",
@@ -1233,7 +1407,8 @@
    "title": "Korea (Democratic People's Republic of) 1972 (rev. 2016)",
    "year": 2016,
    "words": 8868,
-   "sha256": "d2001b88bf620041aff11ebe9dd75897a0268949ecd83c73a4b588ec74e28ff9"
+   "sha256": "d2001b88bf620041aff11ebe9dd75897a0268949ecd83c73a4b588ec74e28ff9",
+   "english": "translation"
   },
   {
    "id": "Peru_2021",
@@ -1242,7 +1417,8 @@
    "title": "Peru 1993 (rev. 2021)",
    "year": 2021,
    "words": 18759,
-   "sha256": "d7d7b53b02bf4dbd09a85c55117fbd5b6710b67e781dbdce64c7c7f9fc80aae9"
+   "sha256": "d7d7b53b02bf4dbd09a85c55117fbd5b6710b67e781dbdce64c7c7f9fc80aae9",
+   "english": "translation"
   },
   {
    "id": "Philippines_1987",
@@ -1251,7 +1427,8 @@
    "title": "Philippines 1987",
    "year": 1987,
    "words": 21473,
-   "sha256": "c96938fb20d50bb25633750886acb5cbb87fc8ce117dd84f4c00ce35fb1e7b5a"
+   "sha256": "c96938fb20d50bb25633750886acb5cbb87fc8ce117dd84f4c00ce35fb1e7b5a",
+   "english": "original"
   },
   {
    "id": "Poland_2009",
@@ -1260,7 +1437,8 @@
    "title": "Poland 1997 (rev. 2009)",
    "year": 2009,
    "words": 19715,
-   "sha256": "7152dcf9000448219f92bb6a6f910a52fb0813cfcd1ba76d90adfc4bc568c826"
+   "sha256": "7152dcf9000448219f92bb6a6f910a52fb0813cfcd1ba76d90adfc4bc568c826",
+   "english": "translation"
   },
   {
    "id": "Portugal_2005",
@@ -1269,7 +1447,8 @@
    "title": "Portugal 1976 (rev. 2005)",
    "year": 2005,
    "words": 34953,
-   "sha256": "4d4d0eeab5a35aa55c9d7956fd64b58ee4ef3c9bcce327138d1ebe358cc56ca9"
+   "sha256": "4d4d0eeab5a35aa55c9d7956fd64b58ee4ef3c9bcce327138d1ebe358cc56ca9",
+   "english": "translation"
   },
   {
    "id": "Qatar_2003",
@@ -1278,7 +1457,8 @@
    "title": "Qatar 2003",
    "year": 2003,
    "words": 6822,
-   "sha256": "a6763b9b7ffd1e60c16efb076eabb7ab796c4e42b36f1fc1cb73296795ca489d"
+   "sha256": "a6763b9b7ffd1e60c16efb076eabb7ab796c4e42b36f1fc1cb73296795ca489d",
+   "english": "translation"
   },
   {
    "id": "Republic_of_Korea_1987",
@@ -1287,7 +1467,8 @@
    "title": "Korea (Republic of) 1948 (rev. 1987)",
    "year": 1987,
    "words": 8805,
-   "sha256": "4ced5eb0505290be15a7ae0f76c27b6b2a385970eae28b7f16fa93b6631fd318"
+   "sha256": "4ced5eb0505290be15a7ae0f76c27b6b2a385970eae28b7f16fa93b6631fd318",
+   "english": "translation"
   },
   {
    "id": "Romania_2003",
@@ -1296,7 +1477,8 @@
    "title": "Romania 1991 (rev. 2003)",
    "year": 2003,
    "words": 14185,
-   "sha256": "b47f9277d9ed409c7ed942efaff9fae38a23b64632573739181429200a7d619f"
+   "sha256": "b47f9277d9ed409c7ed942efaff9fae38a23b64632573739181429200a7d619f",
+   "english": "translation"
   },
   {
    "id": "Russia_2014",
@@ -1305,7 +1487,8 @@
    "title": "Russian Federation 1993 (rev. 2014)",
    "year": 2014,
    "words": 13429,
-   "sha256": "330bc4226e4e87260eed3ff5c9919391371802771b1ea6bec243209168120f77"
+   "sha256": "330bc4226e4e87260eed3ff5c9919391371802771b1ea6bec243209168120f77",
+   "english": "translation"
   },
   {
    "id": "Rwanda_2015",
@@ -1314,7 +1497,8 @@
    "title": "Rwanda 2003 (rev. 2015)",
    "year": 2015,
    "words": 14271,
-   "sha256": "613c2ea33fce0b1cd2d34c2d798a1fe90d9643f29d898b1784bcc26103d051a0"
+   "sha256": "613c2ea33fce0b1cd2d34c2d798a1fe90d9643f29d898b1784bcc26103d051a0",
+   "english": "original"
   },
   {
    "id": "Samoa_2017",
@@ -1323,7 +1507,8 @@
    "title": "Samoa 1962 (rev. 2017)",
    "year": 2017,
    "words": 18611,
-   "sha256": "04eae81395099d99c73174b6892c5a3b060ed25496c3cc56b1e11f80f2755da8"
+   "sha256": "04eae81395099d99c73174b6892c5a3b060ed25496c3cc56b1e11f80f2755da8",
+   "english": "original"
   },
   {
    "id": "Sao_Tome_and_Principe_2003",
@@ -1332,7 +1517,8 @@
    "title": "Sao Tome and Principe 1975 (rev. 2003)",
    "year": 2003,
    "words": 12662,
-   "sha256": "3ad506e70eaf8d1ce57f7c83873596ef5b982f3740c51857355e86c37ee099b4"
+   "sha256": "3ad506e70eaf8d1ce57f7c83873596ef5b982f3740c51857355e86c37ee099b4",
+   "english": "translation"
   },
   {
    "id": "Saudi_Arabia_2013",
@@ -1341,7 +1527,8 @@
    "title": "Saudi Arabia 1992 (rev. 2013)",
    "year": 2013,
    "words": 6757,
-   "sha256": "9642b8973962ff8098477f3783a3757493de88535e408f00370c1a8ccdc3826b"
+   "sha256": "9642b8973962ff8098477f3783a3757493de88535e408f00370c1a8ccdc3826b",
+   "english": "translation"
   },
   {
    "id": "Senegal_2016",
@@ -1350,7 +1537,8 @@
    "title": "Senegal 2001 (rev. 2016)",
    "year": 2016,
    "words": 10007,
-   "sha256": "ac01b34fe91cfa94ef943663435b5c75d34a95cbc0acf5d31423908ebb1d97f1"
+   "sha256": "ac01b34fe91cfa94ef943663435b5c75d34a95cbc0acf5d31423908ebb1d97f1",
+   "english": "translation"
   },
   {
    "id": "Serbia_2006",
@@ -1359,7 +1547,8 @@
    "title": "Serbia 2006",
    "year": 2006,
    "words": 19791,
-   "sha256": "c306062cbb5eda926297c4c96927c9f9fa192a3062e4eb0d974073c60949afd7"
+   "sha256": "c306062cbb5eda926297c4c96927c9f9fa192a3062e4eb0d974073c60949afd7",
+   "english": "translation"
   },
   {
    "id": "Seychelles_2017",
@@ -1368,7 +1557,8 @@
    "title": "Seychelles 1993 (rev. 2017)",
    "year": 2017,
    "words": 37691,
-   "sha256": "76d068689a35eaea0139906d89381acde4f02262c1589fdfccfe37d4bffc4318"
+   "sha256": "76d068689a35eaea0139906d89381acde4f02262c1589fdfccfe37d4bffc4318",
+   "english": "original"
   },
   {
    "id": "Sierra_Leone_2013",
@@ -1377,7 +1567,8 @@
    "title": "Sierra Leone 1991 (reinst. 1996, rev. 2013)",
    "year": 2013,
    "words": 43410,
-   "sha256": "b42914c053dd54a004588355dfdf1bfee7ad8604d52c3880a808ae69b3c60258"
+   "sha256": "b42914c053dd54a004588355dfdf1bfee7ad8604d52c3880a808ae69b3c60258",
+   "english": "original"
   },
   {
    "id": "Singapore_2016",
@@ -1386,7 +1577,8 @@
    "title": "Singapore 1963 (rev. 2016)",
    "year": 2016,
    "words": 47170,
-   "sha256": "0b81a2b485f1f73d4f674a6f623f43741b4a30395e286987ea9f260dbae93749"
+   "sha256": "0b81a2b485f1f73d4f674a6f623f43741b4a30395e286987ea9f260dbae93749",
+   "english": "original"
   },
   {
    "id": "Slovakia_2017",
@@ -1395,7 +1587,8 @@
    "title": "Slovakia 1992 (rev. 2017)",
    "year": 2017,
    "words": 19658,
-   "sha256": "513fc4361f0a42836a80604f5a7b5bb1cbf7de5c896604dd9b4957e8088e7c70"
+   "sha256": "513fc4361f0a42836a80604f5a7b5bb1cbf7de5c896604dd9b4957e8088e7c70",
+   "english": "translation"
   },
   {
    "id": "Slovenia_2016",
@@ -1404,7 +1597,8 @@
    "title": "Slovenia 1991 (rev. 2016)",
    "year": 2016,
    "words": 10933,
-   "sha256": "8a4ecd6cdc882f634d246b94f2d9169392e7b01c91c5cdc5eeccacc7d9681818"
+   "sha256": "8a4ecd6cdc882f634d246b94f2d9169392e7b01c91c5cdc5eeccacc7d9681818",
+   "english": "translation"
   },
   {
    "id": "Socialist_Republic_of_Vietnam_2013",
@@ -1413,7 +1607,8 @@
    "title": "Viet Nam 1992 (rev. 2013)",
    "year": 2013,
    "words": 11114,
-   "sha256": "22810de5026c030c16e7cf9335d223ba7650f0800e2e46e191a45f6d5f026799"
+   "sha256": "22810de5026c030c16e7cf9335d223ba7650f0800e2e46e191a45f6d5f026799",
+   "english": "translation"
   },
   {
    "id": "Solomon_Islands_2018",
@@ -1422,7 +1617,8 @@
    "title": "Solomon Islands 1978 (rev. 2018)",
    "year": 2018,
    "words": 32927,
-   "sha256": "b0b7059acb7ecce52aaa5642a33d3ed1533d6ad8028f955ca71a1bbdcf34fc13"
+   "sha256": "b0b7059acb7ecce52aaa5642a33d3ed1533d6ad8028f955ca71a1bbdcf34fc13",
+   "english": "original"
   },
   {
    "id": "Somalia_2012",
@@ -1431,7 +1627,8 @@
    "title": "Somalia 2012",
    "year": 2012,
    "words": 20903,
-   "sha256": "b7ae5d48aaea6a8d75bff805729659c2febd562a72700cc34df489a0c661c335"
+   "sha256": "b7ae5d48aaea6a8d75bff805729659c2febd562a72700cc34df489a0c661c335",
+   "english": "translation"
   },
   {
    "id": "South_Africa_2012",
@@ -1440,7 +1637,8 @@
    "title": "South Africa 1996 (rev. 2012)",
    "year": 2012,
    "words": 44297,
-   "sha256": "f5380bcfedf1b4c0a931eb84352f933fb1caca33b04cc143441d12870700114a"
+   "sha256": "f5380bcfedf1b4c0a931eb84352f933fb1caca33b04cc143441d12870700114a",
+   "english": "original"
   },
   {
    "id": "South_Sudan_2013",
@@ -1449,7 +1647,8 @@
    "title": "South Sudan 2011 (rev. 2013)",
    "year": 2013,
    "words": 26071,
-   "sha256": "c7263a4ce776ea2cedef6e051b9dfc9a5d7bea4b8d861186f422fe6a745f7528"
+   "sha256": "c7263a4ce776ea2cedef6e051b9dfc9a5d7bea4b8d861186f422fe6a745f7528",
+   "english": "original"
   },
   {
    "id": "Spain_2011",
@@ -1458,7 +1657,8 @@
    "title": "Spain 1978 (rev. 2011)",
    "year": 2011,
    "words": 17678,
-   "sha256": "ca5e4d031ef09629d1e1dfa4ae597cdf33582c772842c05280c3c7c798f2f340"
+   "sha256": "ca5e4d031ef09629d1e1dfa4ae597cdf33582c772842c05280c3c7c798f2f340",
+   "english": "translation"
   },
   {
    "id": "Sri_Lanka_2015",
@@ -1467,7 +1667,8 @@
    "title": "Sri Lanka 1978 (rev. 2015)",
    "year": 2015,
    "words": 62616,
-   "sha256": "6b1693b7dc22cda0782c9b4684aaa4d694aeabf83722560cdadb856a7b2d5c86"
+   "sha256": "6b1693b7dc22cda0782c9b4684aaa4d694aeabf83722560cdadb856a7b2d5c86",
+   "english": "translation"
   },
   {
    "id": "St_Kitts_and_Nevis_1983",
@@ -1476,7 +1677,8 @@
    "title": "Saint Kitts and Nevis 1983",
    "year": 1983,
    "words": 45267,
-   "sha256": "060e33daa48d9a5279894a5773854022250c9861de2b21ee07d5e50138964170"
+   "sha256": "060e33daa48d9a5279894a5773854022250c9861de2b21ee07d5e50138964170",
+   "english": "original"
   },
   {
    "id": "St_Lucia_1978",
@@ -1485,7 +1687,8 @@
    "title": "Saint Lucia 1978",
    "year": 1978,
    "words": 39074,
-   "sha256": "f2ea75515a1a3611e5f242bd50c5dc5c04b7a9f34f3ddebeadf94703b9de9823"
+   "sha256": "f2ea75515a1a3611e5f242bd50c5dc5c04b7a9f34f3ddebeadf94703b9de9823",
+   "english": "original"
   },
   {
    "id": "St_Vincent_and_the_Grenadines_1979",
@@ -1494,7 +1697,8 @@
    "title": "Saint Vincent and the Grenadines 1979",
    "year": 1979,
    "words": 32222,
-   "sha256": "944f276cfad985855208cd0be15e8e0c00decba93188f2988a40972fcb95b3a5"
+   "sha256": "944f276cfad985855208cd0be15e8e0c00decba93188f2988a40972fcb95b3a5",
+   "english": "original"
   },
   {
    "id": "Sudan_2019",
@@ -1503,7 +1707,8 @@
    "title": "Sudan 2019",
    "year": 2019,
    "words": 7659,
-   "sha256": "b3dbfb2cbb133dcdbf37c81243683539d9ac17bd4c3e0789df0011c629c7b556"
+   "sha256": "b3dbfb2cbb133dcdbf37c81243683539d9ac17bd4c3e0789df0011c629c7b556",
+   "english": "translation"
   },
   {
    "id": "Surinam_1992",
@@ -1512,7 +1717,8 @@
    "title": "Suriname 1987 (rev. 1992)",
    "year": 1992,
    "words": 12060,
-   "sha256": "df87a70d12dfc26143054172d3a2faf70e1aa1ace2a066c0d52ade78d7600798"
+   "sha256": "df87a70d12dfc26143054172d3a2faf70e1aa1ace2a066c0d52ade78d7600798",
+   "english": "translation"
   },
   {
    "id": "Swaziland_2005",
@@ -1521,7 +1727,8 @@
    "title": "Eswatini 2005",
    "year": 2005,
    "words": 47035,
-   "sha256": "3b57f6dd3d95bd36b7e62d8866df94bf45a575a25f1859b4d4892b5b8eed9b84"
+   "sha256": "3b57f6dd3d95bd36b7e62d8866df94bf45a575a25f1859b4d4892b5b8eed9b84",
+   "english": "original"
   },
   {
    "id": "Sweden_2012",
@@ -1530,7 +1737,8 @@
    "title": "Sweden 1974 (rev. 2012)",
    "year": 2012,
    "words": 59309,
-   "sha256": "0e178bf606e7878be04408edb1d25cdc33280db68ac07b8ff641f1eea69aa854"
+   "sha256": "0e178bf606e7878be04408edb1d25cdc33280db68ac07b8ff641f1eea69aa854",
+   "english": "translation"
   },
   {
    "id": "Switzerland_2014",
@@ -1539,7 +1747,8 @@
    "title": "Switzerland 1999 (rev. 2014)",
    "year": 2014,
    "words": 19081,
-   "sha256": "c0250cb850b0e747bae6cb553de23cf745a805b28e2e6c49c131618a06f4ee21"
+   "sha256": "c0250cb850b0e747bae6cb553de23cf745a805b28e2e6c49c131618a06f4ee21",
+   "english": "translation"
   },
   {
    "id": "Syria_2012",
@@ -1548,7 +1757,8 @@
    "title": "Syrian Arab Republic 2012",
    "year": 2012,
    "words": 8033,
-   "sha256": "718285fe01848cf612a0da6e52c98a1637f163a4bf646290c65a7c1be98b7f76"
+   "sha256": "718285fe01848cf612a0da6e52c98a1637f163a4bf646290c65a7c1be98b7f76",
+   "english": "translation"
   },
   {
    "id": "Taiwan_2005",
@@ -1557,7 +1767,8 @@
    "title": "Taiwan (Republic of China) 1947 (rev. 2005)",
    "year": 2005,
    "words": 11088,
-   "sha256": "3ec5125f4d5a220a2a093ef32f774df7a339b7ffde8aae06ca97bad337497a2e"
+   "sha256": "3ec5125f4d5a220a2a093ef32f774df7a339b7ffde8aae06ca97bad337497a2e",
+   "english": "translation"
   },
   {
    "id": "Tajikistan_2016",
@@ -1566,7 +1777,8 @@
    "title": "Tajikistan 1994 (rev. 2016)",
    "year": 2016,
    "words": 8226,
-   "sha256": "ccf1b6a1eb5c379d7392df5eaeb1ea5f3858e531ddc628f669d49a8cde9d357e"
+   "sha256": "ccf1b6a1eb5c379d7392df5eaeb1ea5f3858e531ddc628f669d49a8cde9d357e",
+   "english": "translation"
   },
   {
    "id": "Tanzania_2005",
@@ -1575,7 +1787,8 @@
    "title": "Tanzania (United Republic of) 1977 (rev. 2005)",
    "year": 2005,
    "words": 34485,
-   "sha256": "331e141149d2ce7d34529746ec5c869649fc8741be7ee3782655ce24ff1890c4"
+   "sha256": "331e141149d2ce7d34529746ec5c869649fc8741be7ee3782655ce24ff1890c4",
+   "english": "original"
   },
   {
    "id": "Thailand_2017",
@@ -1584,7 +1797,8 @@
    "title": "Thailand 2017",
    "year": 2017,
    "words": 43786,
-   "sha256": "58313c6da90d5c1159f49af7e4d2f15a16155ac27bcad6b1a87cfe9fd59b4d33"
+   "sha256": "58313c6da90d5c1159f49af7e4d2f15a16155ac27bcad6b1a87cfe9fd59b4d33",
+   "english": "translation"
   },
   {
    "id": "Togo_2007",
@@ -1593,7 +1807,8 @@
    "title": "Togo 1992 (rev. 2007)",
    "year": 2007,
    "words": 10519,
-   "sha256": "4ed5e0686b8b7361ffe52ffe35725aab8b48b0bf8a1ce1e69e5de5f7f330168b"
+   "sha256": "4ed5e0686b8b7361ffe52ffe35725aab8b48b0bf8a1ce1e69e5de5f7f330168b",
+   "english": "translation"
   },
   {
    "id": "Tonga_2013",
@@ -1602,7 +1817,8 @@
    "title": "Tonga 1875 (rev. 2013)",
    "year": 2013,
    "words": 12174,
-   "sha256": "87c9671058427bc3cdb4288bccb35922d9d10a5e712ed4142a36b60151928796"
+   "sha256": "87c9671058427bc3cdb4288bccb35922d9d10a5e712ed4142a36b60151928796",
+   "english": "translation"
   },
   {
    "id": "Trinidad_and_Tobago_2007",
@@ -1611,7 +1827,8 @@
    "title": "Trinidad and Tobago 1976 (rev. 2007)",
    "year": 2007,
    "words": 31445,
-   "sha256": "3f21c4946d8852a6daa12a60feca3797bdbc7062c1dc90891b7d6ba5b8149276"
+   "sha256": "3f21c4946d8852a6daa12a60feca3797bdbc7062c1dc90891b7d6ba5b8149276",
+   "english": "original"
   },
   {
    "id": "Tunisia_2014",
@@ -1620,7 +1837,8 @@
    "title": "Tunisia 2014",
    "year": 2014,
    "words": 12486,
-   "sha256": "537eadef4ab30ffa01e6acd6c8b45f531608babbd266a10a0429ac9f3d2bf3e5"
+   "sha256": "537eadef4ab30ffa01e6acd6c8b45f531608babbd266a10a0429ac9f3d2bf3e5",
+   "english": "translation"
   },
   {
    "id": "Turkey_2017",
@@ -1629,7 +1847,8 @@
    "title": "Turkey 1982 (rev. 2017)",
    "year": 2017,
    "words": 31603,
-   "sha256": "267e5f6b656ead96207fa0068da92c7060f812847b6a3f7e6ed712ef075638fc"
+   "sha256": "267e5f6b656ead96207fa0068da92c7060f812847b6a3f7e6ed712ef075638fc",
+   "english": "translation"
   },
   {
    "id": "Turkmenistan_2016",
@@ -1638,7 +1857,8 @@
    "title": "Turkmenistan 2008 (rev. 2016)",
    "year": 2016,
    "words": 7350,
-   "sha256": "cfeee41ce9510555644dbb6b78433fddbaf09087492e6743b6d936ca79ce28b0"
+   "sha256": "cfeee41ce9510555644dbb6b78433fddbaf09087492e6743b6d936ca79ce28b0",
+   "english": "translation"
   },
   {
    "id": "Tuvalu_2010",
@@ -1647,7 +1867,8 @@
    "title": "Tuvalu 1986 (rev. 2010)",
    "year": 2010,
    "words": 33322,
-   "sha256": "6f69dea6dd6838b673082047d5d9d7c1ebfb1499704ebe72a905b886273e61be"
+   "sha256": "6f69dea6dd6838b673082047d5d9d7c1ebfb1499704ebe72a905b886273e61be",
+   "english": "original"
   },
   {
    "id": "Uganda_2017",
@@ -1656,7 +1877,8 @@
    "title": "Uganda 1995 (rev. 2017)",
    "year": 2017,
    "words": 49765,
-   "sha256": "4c3a8e2e68b8c1dbd49bedbcf5bd1b6e24241a38ce5df72aa11f59ef9ad705fc"
+   "sha256": "4c3a8e2e68b8c1dbd49bedbcf5bd1b6e24241a38ce5df72aa11f59ef9ad705fc",
+   "english": "original"
   },
   {
    "id": "Ukraine_2019",
@@ -1665,7 +1887,8 @@
    "title": "Ukraine 1996 (rev. 2019)",
    "year": 2019,
    "words": 21380,
-   "sha256": "2d49963443cea4f8977fdf78c2b9b84538b2da1b3bc4642fa69a0fee4c733f07"
+   "sha256": "2d49963443cea4f8977fdf78c2b9b84538b2da1b3bc4642fa69a0fee4c733f07",
+   "english": "translation"
   },
   {
    "id": "United_Arab_Emirates_2009",
@@ -1674,7 +1897,8 @@
    "title": "United Arab Emirates 1971 (rev. 2009)",
    "year": 2009,
    "words": 10241,
-   "sha256": "afb7c3c50ba8b99c12d1ccbadb6e901d2fa87ec0b37e6f8fdcab3fa7b0fd9878"
+   "sha256": "afb7c3c50ba8b99c12d1ccbadb6e901d2fa87ec0b37e6f8fdcab3fa7b0fd9878",
+   "english": "translation"
   },
   {
    "id": "United_Kingdom_2013",
@@ -1683,7 +1907,8 @@
    "title": "United Kingdom 1215 (rev. 2013)",
    "year": 2013,
    "words": 228388,
-   "sha256": "5b2f62ff26644f35acfd980a998662fe8fa0ec7d82571f30279a622e1b8283e2"
+   "sha256": "5b2f62ff26644f35acfd980a998662fe8fa0ec7d82571f30279a622e1b8283e2",
+   "english": "translation"
   },
   {
    "id": "United_States_of_America_1992",
@@ -1692,7 +1917,8 @@
    "title": "United States of America 1789 (rev. 1992)",
    "year": 1992,
    "words": 7814,
-   "sha256": "298cdb501a38eaeca03c1e6585205cb0d03d80f9b7d4ff644b820487bca022af"
+   "sha256": "298cdb501a38eaeca03c1e6585205cb0d03d80f9b7d4ff644b820487bca022af",
+   "english": "original"
   },
   {
    "id": "Uruguay_2004",
@@ -1701,7 +1927,8 @@
    "title": "Uruguay 1966 (reinst. 1985, rev. 2004)",
    "year": 2004,
    "words": 29965,
-   "sha256": "f6b676d1cc3879205c1ee5660fc765b39431c6f3560a78b09b82bcd144f93f69"
+   "sha256": "f6b676d1cc3879205c1ee5660fc765b39431c6f3560a78b09b82bcd144f93f69",
+   "english": "translation"
   },
   {
    "id": "Uzbekistan_2011",
@@ -1710,7 +1937,8 @@
    "title": "Uzbekistan 1992 (rev. 2011)",
    "year": 2011,
    "words": 10616,
-   "sha256": "1e24d169418cc83bc18d9789202223a6c38dac40fd73efa1eb0ee5f03f692a26"
+   "sha256": "1e24d169418cc83bc18d9789202223a6c38dac40fd73efa1eb0ee5f03f692a26",
+   "english": "translation"
   },
   {
    "id": "Vanuatu_2013",
@@ -1719,7 +1947,8 @@
    "title": "Vanuatu 1980 (rev. 2013)",
    "year": 2013,
    "words": 9207,
-   "sha256": "68a0401c57d7b84d3108f911143f738f61cfc5ad2bcbb880e51c40efab660c83"
+   "sha256": "68a0401c57d7b84d3108f911143f738f61cfc5ad2bcbb880e51c40efab660c83",
+   "english": "original"
   },
   {
    "id": "Venezuela_2009",
@@ -1728,7 +1957,8 @@
    "title": "Venezuela (Bolivarian Republic of) 1999 (rev. 2009)",
    "year": 2009,
    "words": 36271,
-   "sha256": "fb425d18d30bbc1fd4db2c839bd7e41497b264eb78cf193b4280ba0921bc44af"
+   "sha256": "fb425d18d30bbc1fd4db2c839bd7e41497b264eb78cf193b4280ba0921bc44af",
+   "english": "translation"
   },
   {
    "id": "Yemen_2015",
@@ -1737,7 +1967,8 @@
    "title": "Yemen 1991 (rev. 2015)",
    "year": 2015,
    "words": 11842,
-   "sha256": "f4e22101e31e3677f9224442f380ed9fd46e1adc408677190aad3201ea87665b"
+   "sha256": "f4e22101e31e3677f9224442f380ed9fd46e1adc408677190aad3201ea87665b",
+   "english": "translation"
   },
   {
    "id": "Zambia_2016",
@@ -1746,7 +1977,8 @@
    "title": "Zambia 1991 (rev. 2016)",
    "year": 2016,
    "words": 37205,
-   "sha256": "d6233fc7b56051b7a836d4c7e840f072cf24d2dece271db453e904862c8dc4bf"
+   "sha256": "d6233fc7b56051b7a836d4c7e840f072cf24d2dece271db453e904862c8dc4bf",
+   "english": "original"
   },
   {
    "id": "Zimbabwe_2017",
@@ -1755,7 +1987,12 @@
    "title": "Zimbabwe 2013 (rev. 2017)",
    "year": 2017,
    "words": 53485,
-   "sha256": "f4089a44accf292ae10a804334c4310d972353172b63e361e51fe2543be45133"
+   "sha256": "f4089a44accf292ae10a804334c4310d972353172b63e361e51fe2543be45133",
+   "english": "original"
   }
- ]
+ ],
+ "english": {
+  "original": "English is a language in which this country adopted its constitution, so the English text is the constitution itself and no translator's work. Marked from general knowledge by the main session on 2 December 2026; each to be checked against the country's own official publication.",
+  "translation": "The English text is a translation. Whose, is not marked in this copy."
+ }
 }

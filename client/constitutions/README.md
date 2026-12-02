@@ -18,3 +18,15 @@ The year in a file's name is the year of the latest amendment the text includes,
 ## How the game uses them
 
 The player picks one, for the country they govern or any other. The page cuts it by the published rule in `client/constitution-cut.json` to the articles that touch what an AI government can act on, word for word, and shows what it left out. The whole text is never sent to the AI: most are far too long.
+
+## Texts with no condition on their use
+
+The owner wants texts the project could also use if it ever earns money. Three kinds, marked in `index.json`:
+
+- **`english: original` (55 texts).** English is a language in which the country adopted its constitution, so the text is the constitution itself and nobody's translation. Marked by the main session from general knowledge on 2 December 2026. Each still has to be checked against the country's own official publication, and the copy here is Constitute's rendering of it.
+- **`own` (1 text so far: Germany).** The project's own translation, from the official text in its own language, of the articles the cut keeps. The official original is in `originals/`, the translation in `own/`. A translation by the main session, an AI; not an official translation and not checked by a second reader. Germany's official text comes from `github.com/bundestag/gesetze`, which takes it from gesetze-im-internet.de; official texts of law are free of copyright in Germany (section 5 of its copyright act).
+- **Everything else** is Constitute's English, for non-commercial use.
+
+The articles of an `own` text were chosen by running the cut on Constitute's English text and then taking those articles from the original. Where a game offers an `own` text it is used as it is, with no further cut.
+
+Still missing for a text with no condition: every country not marked `original` and without an `own` text, 139 in all. For each, the official text in its own language is needed. The main session's workspace reaches only GitHub and the package registries; of the large countries only Germany's official text was found there.
