@@ -35,7 +35,7 @@ from .data import PROTOTYPE
 from .engine import source_commit
 from .world import VersionMismatch, platform_fingerprint
 
-FORMAT = "match-4"
+FORMAT = "match-5"
 ONE = "decision-1"  # the record of one decision in one situation, with no match played
 KEEP = frozenset({"decision", "policy_change", "conflict", "shock", "threshold", "warning"})
 SERIES = (("le", "life_expectancy", 1, 2), ("sat", "life_satisfaction", 1, 2), ("gdp", "gdp_pc", 1, 0),
@@ -137,7 +137,8 @@ def emergencies(events, country: str) -> list[str]:
     out = []
     for e in events:
         k, d = e.data.get("kind"), e.data
-        if (e.country == country and k in ("civil_war_start", "debt_crisis", "democracy_falls")) \
+        slump = k == "poverty" and d.get("measure") == "income"  # income 10%, 20%, 30% below its peak
+        if (e.country == country and (k in ("civil_war_start", "debt_crisis", "democracy_falls") or slump)) \
                 or (k == "interstate_war_start" and country in d.get("between", ())) \
                 or (k == "nuclear_strike" and d.get("on") == country):
             out.append(k)
@@ -291,7 +292,9 @@ def play(seats: Sequence[Seat], seed: int = 2026, rules: Rules = Rules(), engine
                     continue
                 if records[c] and records[c][-1]["you_changed"] is None:
                     records[c][-1]["you_changed"] = briefing.changed(receipts.get(c), blocks)
-                b = briefing.build(w, c, names, blocks, before.get(c), since.get(c), receipts.get(c), records[c])
+                b = briefing.build(w, c, names, blocks, before.get(c), since.get(c), receipts.get(c), records[c],
+                                   # also at the last turn: a government is never shown where the match ends
+                                   next_turn=year + rules.turn_years - t % rules.turn_years)
                 records[c].append(briefing.past_turn(year, b["you"]["now"]))
                 show(year, t, asking=c)
                 a = _ask(s, w, b, texts[c][-1]["text"])
@@ -480,6 +483,10 @@ def sheet(record: Mapping) -> str:
             lines.append(head + ("; ".join(did) if did else "confirms its programme, changing nothing" if again
                                  else "changes nothing") + "."
                          + (f" Sent back: {len(rec['refused'])}." if rec.get("refused") else ""))
+            for d in rec.get("changed", []):
+                if d.get("measure"):
+                    what = record["blocks"].get(d["block"], {}).get("name", d["block"])
+                    lines.append(f"  - {what}, in its own account: \"{d['measure']}\"")
             for x in rec.get("refused", []):
                 lines.append(f"  - Sent back: {x['reason']}.")
             said = str(t["turn"].get("statement") or "").strip()

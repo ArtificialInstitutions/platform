@@ -23,7 +23,7 @@ from ..schema import Field, Level
 from .catalogue import CHANNELS, INSTITUTION_INDICES, Catalogue
 from .ideas import ReferenceClass, idea_effects, reference_classes
 from ..seen import SEEN, first_estimate
-from .interpreter import MAX_RULE_ACTS, MAX_RULES, interpret
+from .interpreter import MAX_RULE_ACTS, MAX_RULES, MAX_WATCH, interpret
 
 IDEA_SLOTS = 6
 CARBON_REFERENCE = 0.00015  # tonnes of CO2 per dollar of income (2021 PPP) in the economies of the carbon tax studies
@@ -40,6 +40,16 @@ def link_field(b) -> str:
     return f"link:{b.id}"
 
 
+def _country_names() -> dict[str, str]:
+    """The countries' names in English, by code. Empty when the file is not there: codes still work."""
+    import json
+    from ..data import PROTOTYPE
+    try:
+        return {c["code"]: c["name"] for c in json.loads((PROTOTYPE / "site" / "countries.json").read_text())["countries"]}
+    except (OSError, KeyError, ValueError):
+        return {}
+
+
 class PolicyModule(Module):
     name = "policy"
     slot = Slot.POLICIES
@@ -48,6 +58,7 @@ class PolicyModule(Module):
     def __init__(self, catalogue: Catalogue | None = None, groups: dict[str, list[dict]] | None = None):
         """groups: each country's identity groups with population share and status (Ethnic Power Relations)."""
         self.catalogue = catalogue or Catalogue.load()
+        self.names = _country_names()  # so that a government may name a country as people do
         self.groups = groups or {}
         minorities = [g["size"] for gs in self.groups.values() for g in gs[1:] if g["status"] not in EXCLUDED]
         self.typical_minority = float(np.median(minorities)) if minorities else 0.05
@@ -101,6 +112,8 @@ class PolicyModule(Module):
             f.append(Field(f"idea_category:{s}", C, "index", f"Category of the idea in slot {s}"))
             f.append(Field(f"idea_strength:{s}", C, "0-1", f"Strength the government chose for slot {s}"))
             f.append(Field(f"idea_realised:{s}", C, "0-1", f"Realised strength of slot {s}"))
+        for k in range(MAX_WATCH):  # the countries a government asked to have reported in its briefings
+            f.append(Field(f"watch:{k}", C, "index", f"Country {k + 1} a government asked to have reported (-1 = none)", default=-1.0))
         for k in range(MAX_RULES):  # standing rules, kept as numbers so that a world copies and replays exactly
             f.append(Field(f"rule_figure:{k}", C, "index", f"Figure that standing rule {k + 1} reads (-1 = no rule)", default=-1.0))
             f.append(Field(f"rule_above:{k}", C, "0 or 1", f"Rule {k + 1} acts when the figure is above (1) or below (0) its value"))
@@ -132,7 +145,8 @@ class PolicyModule(Module):
             i = st.index[country]
             plan = interpret(turn.payload, country, cat, countries,
                              facts={k: float(v[i]) for k, v in facts.items()},
-                             groups=st.groups.identity_names[i], figures=[name for name, *_ in RULE_FIGURES])
+                             groups=st.groups.identity_names[i], figures=[name for name, *_ in RULE_FIGURES],
+                             names=self.names)
             self._apply(ctx, i, country, plan, turn.event_id)
         self._rules(ctx)
 
@@ -210,7 +224,15 @@ class PolicyModule(Module):
                 if share is not None:
                     st[f"target_share:{b.id}"][i] = share
             ctx.emit("policy_change", country=country, magnitude=ch.setting - before, causes=[decision_id],
-                     data={"block": b.id, "setting": ch.setting, "before": before, "target": ch.target})
+                     data={"block": b.id, "setting": ch.setting, "before": before, "target": ch.target,
+                           **({"measure": ch.measure} if ch.measure else {})})  # its own account: no module reads it
+        if plan.watch is not None:
+            want = [float(st.index[c]) for c in plan.watch] + [-1.0] * (MAX_WATCH - len(plan.watch))
+            if any(float(st[f"watch:{k}"][i]) != v for k, v in enumerate(want)):
+                for k, v in enumerate(want):
+                    st[f"watch:{k}"][i] = v
+                ctx.emit("policy_change", country=country, magnitude=float(len(plan.watch)), causes=[decision_id],
+                         data={"watch": list(plan.watch)})
         for idea in plan.ideas:
             keys = [st[f"idea_key:{s}"] for s in range(IDEA_SLOTS)]
             slot = next((s for s in range(IDEA_SLOTS) if keys[s][i] == idea.key), None)

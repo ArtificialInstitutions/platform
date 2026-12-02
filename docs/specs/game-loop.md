@@ -118,3 +118,13 @@ Engine `0.2.0` (`docs/specs/science-modules-v0.md`, "engine 0.2"). What changed 
 - A briefing inside a turn is `briefing-4`: `in_force.standing_rules`; in `budget`, a line for what ageing has added to spending, and, after a default, the years of limited borrowing.
 - New fields in the world's state: `ageing_cost`, `market_reentry`, and the rules' own.
 - A `match-3` record does not replay on this engine.
+
+## The record, format `match-5` (3 December 2026)
+
+After the first full test (`docs/specs/turn-protocol.md`, "after the first full test"). What changed for a reader of the record:
+
+- A policy in a turn may carry `measure`, the government's own account of it; the `policy_change` event and the receipt carry it too. It has no effect on the world.
+- A turn may carry `watch`; a `policy_change` event with `watch` holds the list of country codes when it changes.
+- A briefing inside a turn is `briefing-5`: `largest_powers`, `countries_you_asked_to_have_reported`, `your_last_public_statements`, `your_next_regular_turn`, and `in_force.your_own_account_of_them`; neighbours carry military spending, warheads and sanctions.
+- A turn's `why` may be `poverty`: income at home fell 10%, 20% or 30% below its peak.
+- Since engine `0.2.1` a `debt` below zero is savings.

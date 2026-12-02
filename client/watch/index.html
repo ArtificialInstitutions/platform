@@ -88,6 +88,8 @@ details td, details th { padding: 2px 12px 2px 0; text-align: right; font-weight
 .feed li { border-top: 1px solid var(--rule); padding: 12px 0; }
 .when { font: 12px var(--number); color: var(--quiet); }
 .who { font-weight: 700; }
+.measure { font: 14px/1.45 var(--reading); opacity: .8; margin: 2px 0 6px; max-width: 62ch; overflow-wrap: anywhere; }
+.measure::before { content: "In its own account: "; font-style: italic; }
 .said { font: 16px/1.5 var(--reading); margin: 6px 0; max-width: 62ch; overflow-wrap: anywhere; }
 .did { margin: 6px 0 0; padding: 0; list-style: none; font-size: 14px; }
 .did li { border: 0; padding: 1px 0; }
@@ -265,6 +267,7 @@ function answer(a, names) {
   for (const p of a.policies) {
     const li = $("li");
     li.append(p.name + ": ", $("span", "n", String(p.setting)), " " + p.unit + (p.target ? " (" + (names[p.target] || p.target) + ")" : ""));
+    if (p.measure) { const m = $("div", "measure", p.measure); m.title = "The government's own account of what this means. It does not change what the setting does."; li.append(m); }
     did.append(li);
   }
   for (const i of a.ideas) did.append($("li", null, "New idea: " + i.text));
@@ -903,7 +906,7 @@ function home() {
   every.type = "checkbox"; every.checked = form.every; every.onchange = () => { form.every = every.checked; };
   wait.type = "checkbox"; wait.checked = form.wait; wait.onchange = () => { form.wait = wait.checked; };
   const l1 = $("label"), l2 = $("label"), l3 = $("label");
-  l1.append("World number ", seed); l2.append(every, " A decision every year, not once a term"); l3.append(wait, " Wait for me at the three conventions");
+  l1.append("World number ", seed); l2.append(every, " A decision every year, not once a term (48 turns: about four times as long)"); l3.append(wait, " Wait for me at the three conventions");
   opts.append(l1, l2, l3);
   four.append(games, others, opts, $("p", "hint", "The same world number gives the same luck: play it twice to compare two constitutions."));
   main.append(four);
