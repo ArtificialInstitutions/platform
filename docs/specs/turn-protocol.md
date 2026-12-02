@@ -89,3 +89,21 @@ The server runs the world, not the AIs: each player's own machine runs their mod
   - `you.now` says `shut_out_of_capital_markets`. A break of democracy that the world dealt is in `since_your_last_turn`.
   - Still never shown: the score, what a policy does, the engine's rules, when the match ends.
 
+
+## Changed on 2 December 2026, evening: standing rules
+
+A turn may carry `"standing_rules"`, a list of at most four:
+
+```json
+{"when": "public_debt_percent_of_gdp", "is": "above", "value": 150,
+ "then": [{"block": "income_tax", "setting": 2}, {"block": "health", "setting": 0}]}
+```
+
+- `when` is one of the figures of the government's own country, written exactly as the briefing's figures are named. Anything else is refused: a rule reads only what the government is shown.
+- `is` is `"above"` or `"below"`; `value` is a number in the figure's unit.
+- `then` sets at most three policies, checked like the policies of a turn. A policy towards another country (war, sanctions, a strike, a ceasefire) is refused in a rule.
+- The list replaces all rules in force; an empty list withdraws them; a turn without the key leaves them as they are.
+- The briefing shows the rules in force under `in_force.standing_rules`, each with the year it last acted. What a rule changed is in the event log as a policy change marked `by_rule`.
+- The key is `standing_rules` and not `rules`, because nothing in a briefing may be mistaken for the rules of the match, which a government is never shown.
+
+The client's instructions to the model (`govern-4`) explain rules in four sentences and add the key to the answer's form.

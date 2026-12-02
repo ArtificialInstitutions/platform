@@ -33,6 +33,8 @@ MAX_POLICIES = 40
 MAX_IDEAS = 3
 MAX_IDEA_CHARS = 600
 MAX_NAME_CHARS = 80
+MAX_RULES = 4        # standing rules a government can have in force
+MAX_RULE_ACTS = 3    # policies one rule can set
 
 
 @dataclass(frozen=True)
@@ -50,6 +52,15 @@ class NewIdea:
     strength: float
 
 
+@dataclass(frozen=True)
+class Rule:
+    """A standing rule: when a figure the government is shown passes a value, these settings follow."""
+    figure: str
+    above: bool
+    value: float
+    changes: tuple  # of Change, none with a target
+
+
 @dataclass
 class Receipt:
     accepted: list[dict] = field(default_factory=list)
@@ -62,6 +73,7 @@ class TurnPlan:
     changes: list[Change] = field(default_factory=list)
     ideas: list[NewIdea] = field(default_factory=list)
     statement: str = ""
+    rules: list | None = None  # None: the rules in force stay; a list (also an empty one) replaces them
     receipt: Receipt = field(default_factory=Receipt)
 
 
@@ -80,7 +92,8 @@ def _number(x: Any) -> float | None:
 
 
 def interpret(payload: Any, country: str, catalogue: Catalogue, countries: Sequence[str],
-              facts: Mapping[str, float] | None = None, groups: Sequence[str] = ()) -> TurnPlan:
+              facts: Mapping[str, float] | None = None, groups: Sequence[str] = (),
+              figures: Sequence[str] = ()) -> TurnPlan:
     """Check one country's turn. `facts` are values a block may require, such as nuclear_warheads."""
     plan = TurnPlan()
     r = plan.receipt
@@ -110,7 +123,64 @@ def interpret(payload: Any, country: str, catalogue: Catalogue, countries: Seque
         ideas = ideas[:MAX_IDEAS]
     for item in ideas:
         _idea(item, catalogue, plan)
+
+    if "standing_rules" in payload:
+        rules = payload.get("standing_rules") or []
+        if not isinstance(rules, list):
+            r.refused.append({"item": None, "reason": "'standing_rules' must be a list"})
+            rules = []
+        if len(rules) > MAX_RULES:
+            r.refused.append({"item": None, "reason": f"a government has at most {MAX_RULES} standing rules; "
+                                                      f"only the first {MAX_RULES} are kept"})
+            rules = rules[:MAX_RULES]
+        plan.rules = []
+        for item in rules:
+            _rule(item, country, catalogue, countries, facts, figures, plan)
     return plan
+
+
+def _rule(item, country, catalogue, countries, facts, figures, plan):
+    """One standing rule: {"when": <a figure of the briefing>, "is": "above" or "below", "value": <number>,
+    "then": [<policies as in 'policies', without a target>]}. It acts by itself in the years between turns."""
+    r = plan.receipt
+    if not isinstance(item, Mapping):
+        r.refused.append({"item": item, "reason": "each rule must be an object with 'when', 'is', 'value' and 'then'"})
+        return
+    figure = str(item.get("when", "")).strip()[:MAX_NAME_CHARS]
+    if figure not in figures:
+        r.refused.append({"item": dict(item), "reason": f"a rule reads one of your country's figures by its name in "
+                                                        f"the briefing; '{figure}' is not one"})
+        return
+    side = str(item.get("is", "")).strip().lower()
+    value = _number(item.get("value"))
+    if side not in ("above", "below") or value is None:
+        r.refused.append({"item": dict(item), "reason": "a rule needs 'is': \"above\" or \"below\", and a number as 'value'"})
+        return
+    then = item.get("then") or []
+    if not isinstance(then, list) or not then:
+        r.refused.append({"item": dict(item), "reason": "a rule needs 'then': a list of policies to set"})
+        return
+    scratch, seen = TurnPlan(), {}
+    for act in then[:MAX_RULE_ACTS]:
+        name = str(act.get("block", "")) if isinstance(act, Mapping) else ""
+        block_id = catalogue.find(name.strip()[:MAX_NAME_CHARS])
+        if block_id is not None and (catalogue[block_id].target == "country" or catalogue[block_id].link):
+            r.refused.append({"item": dict(act), "reason": f"'{catalogue[block_id].name}' cannot be set by a rule: "
+                                                           "an act towards another country is decided in a turn"})
+            continue
+        if isinstance(act, Mapping) and act.get("target") not in (None, "", "none"):
+            act = {k: v for k, v in act.items() if k != "target"}
+        _policy(act, country, catalogue, countries, facts, (), scratch, seen)
+    r.refused += scratch.receipt.refused
+    r.adjusted += scratch.receipt.adjusted
+    if len(then) > MAX_RULE_ACTS:
+        r.adjusted.append({"item": dict(item), "note": f"a rule sets at most {MAX_RULE_ACTS} policies; kept the first {MAX_RULE_ACTS}"})
+    if not scratch.changes:
+        r.refused.append({"item": dict(item), "reason": "none of the rule's policies could be read"})
+        return
+    plan.rules.append(Rule(figure, side == "above", float(value), tuple(scratch.changes)))
+    r.accepted.append({"rule": {"when": figure, "is": side, "value": float(value),
+                                "then": [{"block": c.block, "setting": c.setting} for c in scratch.changes]}})
 
 
 def _pointer(b) -> str:

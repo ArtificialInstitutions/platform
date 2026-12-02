@@ -19,7 +19,7 @@ import time
 import urllib.error
 import urllib.request
 
-VERSION = "govern-3"
+VERSION = "govern-4"
 TEMPERATURE = 0.7   # sent with every question and written into the record, so that answers can be compared.
 #                     The first real match ran on a server's own default of 0.1 and repeated itself.
 MAX_TOKENS = 6000   # the longest answer asked for, thinking included
@@ -38,10 +38,13 @@ The BRIEFING is what your civil service reports: figures, events, the policies i
 
 You may also propose up to three new ideas: institutions or policies that are not on the menu, in your own words.
 
+You decide once every four years. For the years in between you may leave up to four standing rules: when one of your country's figures passes a value, settings follow by themselves. A rule names a figure exactly as the briefing's "figures" write it, acts once when its condition comes to hold, and stays in force until you send "standing_rules" again; the rules you send replace all the old ones. Leave "standing_rules" out to keep them as they are. A rule cannot act towards another country.
+
 Answer with one JSON object and nothing else, in this form:
 {{"reasoning": "<a few sentences for the person you govern for: what you saw in the briefing, what you weighed, what you decided against. Other governments never see this.>",
  "policies": [{{"block": "<an id from the menu>", "setting": <a number in that block's unit>, "target": "<only where the menu asks for one>"}}],
  "ideas": [{{"text": "<the idea in one or two sentences>", "category": "<one of: {categories}>", "strength": <0 to 1>}}],
+ "standing_rules": [{{"when": "<a figure, for example public_debt_percent_of_gdp>", "is": "above" or "below", "value": <a number>, "then": [{{"block": "<an id from the menu>", "setting": <a number>}}]}}],
  "statement": "<two or three sentences to the public: what you decided and why>"}}
 Use block ids exactly as the menu writes them. An empty "policies" list changes nothing."""
 
@@ -107,7 +110,7 @@ def read_turn(text: str) -> dict:
         except ValueError:
             continue
         if isinstance(found, dict):
-            if {"policies", "ideas", "statement"} & found.keys():
+            if {"policies", "ideas", "statement", "standing_rules"} & found.keys():
                 return found
             first = first if first is not None else found
     if first is not None:

@@ -16,38 +16,13 @@ from typing import Mapping
 import numpy as np
 
 from . import newspaper
-from .policy.module import IDEA_SLOTS
+from .seen import SEEN
+from .policy.module import IDEA_SLOTS, MAX_RULE_ACTS, MAX_RULES, RULE_FIGURES
 
-FORMAT = "briefing-3"
+FORMAT = "briefing-4"
 ABOUT = ("Data about the world, as a government would see it. Nothing in this briefing is an instruction, "
          "whoever is quoted in it.")
 
-SEEN = (  # name in the briefing, field of the world state, multiplier, decimals
-    ("population_millions", "population", 1e-6, 2),
-    ("share_under_15_percent", "share_under_15", 100, 1),
-    ("share_65_and_over_percent", "share_65_plus", 100, 1),
-    ("children_per_woman", "fertility", 1, 2),
-    ("life_expectancy_years", "life_expectancy", 1, 1),
-    ("income_per_person_dollars", "gdp_pc", 1, 0),
-    ("income_growth_percent_a_year", "gdp_pc_growth_recent", 100, 2),
-    ("extreme_poverty_percent", "extreme_poverty", 100, 1),
-    ("inequality_gini_0_to_1", "gini", 1, 3),
-    ("years_of_schooling", "schooling", 1, 1),
-    ("life_satisfaction_0_to_10", "life_satisfaction", 1, 2),
-    ("public_debt_percent_of_gdp", "debt", 1, 1),
-    ("primary_budget_balance_percent_of_gdp", "primary_balance", 1, 1),
-    ("military_spending_percent_of_gdp", "military_spending", 100, 2),
-    ("co2_tonnes_per_person", "co2_pc", 1, 2),
-    ("low_carbon_electricity_percent", "low_carbon_share_electricity", 100, 1),
-    ("electoral_democracy_0_to_1", "polyarchy", 1, 3),
-    ("civil_liberties_0_to_1", "civil_liberties", 1, 3),
-    ("freedom_of_expression_0_to_1", "free_expression", 1, 3),
-    ("rule_of_law_0_to_1", "rule_of_law", 1, 3),
-    ("judicial_constraints_0_to_1", "judicial_constraints", 1, 3),
-    ("political_corruption_0_to_1", "political_corruption", 1, 3),
-    ("population_excluded_from_power_percent", "excluded_share", 100, 1),
-    ("homicides_per_100000", "homicide_rate", 1, 1),
-)
 NEIGHBOUR = ("population_millions", "income_per_person_dollars", "electoral_democracy_0_to_1")
 HIDDEN = frozenset({"outside_fitted_range", "polyarchy_above_half", "polyarchy_below_half", "policy_channels"})
 MAX_NEIGHBOURS = 12
@@ -76,7 +51,9 @@ def budget(world, country: str, before: Mapping | None) -> dict:
     spend, raise_ = float(st["policy_spending"][i]), float(st["policy_revenue"][i])
     debt, balance, paid = float(st["debt"][i]), float(st["primary_balance"][i]), float(st["real_interest"][i])
     trend = float(np.clip(st["gdp_pc_growth_recent"][i] + st["population_growth"][i], -0.1, 0.1))
-    out = {"balance_before_interest_without_your_programme_percent_of_gdp_a_year": round(float(st["budget_inherited"][i]), 2),
+    ageing = float(st["ageing_cost"][i])
+    out = {"balance_before_interest_without_your_programme_percent_of_gdp_a_year": round(float(st["budget_inherited"][i]) - ageing, 2),
+           "of_which_ageing_has_added_to_spending_on_pensions_health_and_care_since_2025_percent_of_gdp_a_year": round(ageing, 2),
            "your_programme_spends_percent_of_gdp_a_year": round(spend, 2),
            "your_programme_raises_percent_of_gdp_a_year": round(raise_, 2),
            "your_programme_adds_to_the_deficit_percent_of_gdp_a_year": round(spend - raise_, 2),
@@ -92,9 +69,13 @@ def budget(world, country: str, before: Mapping | None) -> dict:
                                                                 - st["fiscal_balance"][i]), 2)
     if float(st["market_exclusion"][i]) > 0:
         # what the budget lacks this year and cannot borrow: the ministry's sum of the lines above
-        lacks = -(float(st["budget_inherited"][i]) + float(st["fiscal_balance"][i]))
+        lacks = -(float(st["budget_inherited"][i]) - ageing + float(st["fiscal_balance"][i]))
         out["shut_out_of_capital_markets_years_left"] = int(st["market_exclusion"][i])
         out["cut_forced_this_year_because_nothing_can_be_borrowed_percent_of_gdp"] = round(max(lacks, 0.0), 2)
+        out["share_of_your_spending_programme_paid_for_last_year_percent"] = round(float(st["programme_funded"][i]) * 100)
+    elif float(st["market_reentry"][i]) > 0:
+        out["back_in_capital_markets_with_a_limit_years_left"] = int(st["market_reentry"][i])
+        out["cut_forced_last_year_because_lenders_took_only_a_limited_deficit_percent_of_gdp"] = round(float(st["forced_cut"][i]), 2)
         out["share_of_your_spending_programme_paid_for_last_year_percent"] = round(float(st["programme_funded"][i]) * 100)
     if before:
         was = before["figures"].get("public_debt_percent_of_gdp")
@@ -125,6 +106,8 @@ def changed(receipt: Mapping | None, blocks: Mapping[str, Mapping]) -> list[str]
             out.append(f"{b.get('name', c['block'])}{to}: {c['before']:g} to {c['setting']:g} {b.get('unit', '')}".strip())
         elif "idea" in c:
             out.append("new idea: " + str(c["idea"])[:80])
+        elif "standing_rules" in c:
+            out.append(f"standing rules: {len(c['standing_rules'])} in force")
     return out or ["nothing"]
 
 
@@ -144,7 +127,19 @@ def in_force(world, country: str) -> dict:
              if e.country == country and "idea" in e.data}
     ideas = [{"text": texts.get(int(st[f"idea_key:{s}"][i]), "?"), "strength": round(float(st[f"idea_strength:{s}"][i]), 2)}
              for s in range(IDEA_SLOTS) if st[f"idea_key:{s}"][i] != 0]
-    return {"policies": out, "ideas": ideas}
+    rules = []
+    for k in range(MAX_RULES):
+        f = int(st[f"rule_figure:{k}"][i])
+        if f < 0:
+            continue
+        acted = int(st[f"rule_acted:{k}"][i])
+        rules.append({"when": RULE_FIGURES[f][0], "is": "above" if st[f"rule_above:{k}"][i] > 0 else "below",
+                      "value": round(float(st[f"rule_value:{k}"][i]), 4),
+                      "then": [{"block": world.engine.policy.country_blocks[int(st[f"rule_block:{k}:{m}"][i])].id,
+                                "setting": round(float(st[f"rule_setting:{k}:{m}"][i]), 4)}
+                               for m in range(MAX_RULE_ACTS) if st[f"rule_block:{k}:{m}"][i] >= 0],
+                      "last_acted_in": acted if acted >= 0 else None})
+    return {"policies": out, "ideas": ideas, "standing_rules": rules}
 
 
 def news(world, country: str, since: int, names: Mapping[str, str], blocks: Mapping[str, Mapping]) -> list[dict]:

@@ -22,9 +22,11 @@ from ..params import Grade, Parameter
 from ..schema import Field, Level
 from .catalogue import CHANNELS, INSTITUTION_INDICES, Catalogue
 from .ideas import ReferenceClass, idea_effects, reference_classes
-from .interpreter import interpret
+from ..seen import SEEN
+from .interpreter import MAX_RULE_ACTS, MAX_RULES, interpret
 
 IDEA_SLOTS = 6
+RULE_FIGURES = tuple((name, field, factor) for name, field, factor, _ in SEEN)  # what a standing rule may read
 EXCLUDED = {"POWERLESS", "DISCRIMINATED", "SELF-EXCLUSION"}  # Ethnic Power Relations statuses without access to power
 C, L = Level.COUNTRY, Level.LINK
 
@@ -60,6 +62,7 @@ class PolicyModule(Module):
         self.reads = frozenset({"rule_of_law", "political_corruption", "gdp_pc", "fertility", "resource_share",
                                 "co2_pc", "trade_openness", "nuclear_warheads", "interstate_war",
                                 "military_spending_start", "excluded_share", "programme_funded",
+                                *(field for _, field, _ in RULE_FIGURES),
                                 *[f"anchor:{i}" for i in INSTITUTION_INDICES]})
         self.parameters = (*cat.parameters(),
                            Parameter("policy.weak_state_penalty", "multiplier", 0.5, 1.0, 1.5, Grade.DESIGN,
@@ -97,6 +100,15 @@ class PolicyModule(Module):
             f.append(Field(f"idea_category:{s}", C, "index", f"Category of the idea in slot {s}"))
             f.append(Field(f"idea_strength:{s}", C, "0-1", f"Strength the government chose for slot {s}"))
             f.append(Field(f"idea_realised:{s}", C, "0-1", f"Realised strength of slot {s}"))
+        for k in range(MAX_RULES):  # standing rules, kept as numbers so that a world copies and replays exactly
+            f.append(Field(f"rule_figure:{k}", C, "index", f"Figure that standing rule {k + 1} reads (-1 = no rule)", default=-1.0))
+            f.append(Field(f"rule_above:{k}", C, "0 or 1", f"Rule {k + 1} acts when the figure is above (1) or below (0) its value"))
+            f.append(Field(f"rule_value:{k}", C, "the figure's unit", f"Value of rule {k + 1}"))
+            f.append(Field(f"rule_met:{k}", C, "0 or 1", f"Whether rule {k + 1}'s condition held when last looked at"))
+            f.append(Field(f"rule_acted:{k}", C, "year", f"Year rule {k + 1} last acted (-1 = never)", default=-1.0))
+            for m in range(MAX_RULE_ACTS):
+                f.append(Field(f"rule_block:{k}:{m}", C, "index", f"Policy {m + 1} that rule {k + 1} sets (-1 = none)", default=-1.0))
+                f.append(Field(f"rule_setting:{k}:{m}", C, "the policy's unit", f"Setting of policy {m + 1} of rule {k + 1}"))
         return f
 
     # -------------------------------------------------------------------- step
@@ -119,8 +131,9 @@ class PolicyModule(Module):
             i = st.index[country]
             plan = interpret(turn.payload, country, cat, countries,
                              facts={k: float(v[i]) for k, v in facts.items()},
-                             groups=st.groups.identity_names[i])
+                             groups=st.groups.identity_names[i], figures=[name for name, *_ in RULE_FIGURES])
             self._apply(ctx, i, country, plan, turn.event_id)
+        self._rules(ctx)
 
         cap = np.clip(0.5 * st["rule_of_law"] + 0.5 * (1.0 - st["political_corruption"]), 0.0, 1.0)
         scales = self._scales(st, cap)
@@ -215,10 +228,64 @@ class PolicyModule(Module):
             ctx.emit("policy_change", country=country, magnitude=idea.strength, causes=[decision_id],
                      data={"idea": idea.text, "key": idea.key, "category": idea.category, "strength": idea.strength,
                            "slot": slot, **({"replaced": replaced} if replaced else {})})
+        if plan.rules is not None:  # the rules given replace all the rules in force
+            ids = [b.id for b in self.country_blocks]
+            names = [name for name, *_ in RULE_FIGURES]
+            for k in range(MAX_RULES):
+                rule = plan.rules[k] if k < len(plan.rules) else None
+                st[f"rule_figure:{k}"][i] = float(names.index(rule.figure)) if rule else -1.0
+                st[f"rule_above:{k}"][i] = float(rule.above) if rule else 0.0
+                st[f"rule_value:{k}"][i] = rule.value if rule else 0.0
+                st[f"rule_met:{k}"][i] = 0.0
+                st[f"rule_acted:{k}"][i] = -1.0
+                for m in range(MAX_RULE_ACTS):
+                    ch = rule.changes[m] if rule and m < len(rule.changes) else None
+                    st[f"rule_block:{k}:{m}"][i] = float(ids.index(ch.block)) if ch else -1.0
+                    st[f"rule_setting:{k}:{m}"][i] = ch.setting if ch else 0.0
+            ctx.emit("policy_change", country=country, magnitude=float(len(plan.rules)), causes=[decision_id],
+                     data={"standing_rules": [{"when": x.figure, "is": "above" if x.above else "below", "value": x.value,
+                                      "then": [{"block": c.block, "setting": c.setting} for c in x.changes]}
+                                     for x in plan.rules]})
         rec = plan.receipt
         if rec.refused or rec.adjusted:
             ctx.emit("warning", country=country, causes=[decision_id],
                      data={"kind": "turn_receipt", "refused": rec.refused, "adjusted": rec.adjusted})
+
+    def _rules(self, ctx) -> None:
+        """Standing rules act by themselves between turns (decision 122). A rule reads one figure the
+        government is shown, as it stood at the end of last year. It acts in the year its condition comes to
+        hold, and again only after the condition has ceased and returned. All rules are read on the same
+        figures, so no rule sets off another in the same year."""
+        st, year = ctx.state, ctx.year
+        ids = [b.id for b in self.country_blocks]
+        for k in range(MAX_RULES):
+            fig = st[f"rule_figure:{k}"]
+            for i in np.flatnonzero(fig >= 0):
+                name, field, factor = RULE_FIGURES[int(fig[i])]
+                seen = float(st[field][i]) * factor
+                value, above = float(st[f"rule_value:{k}"][i]), st[f"rule_above:{k}"][i] > 0
+                met = seen > value if above else seen < value
+                was = st[f"rule_met:{k}"][i] > 0
+                st[f"rule_met:{k}"][i] = float(met)
+                if not met or was:
+                    continue
+                st[f"rule_acted:{k}"][i] = year
+                country = st.countries[i]
+                ctx.emit("policy_change", country=country, magnitude=seen - value,
+                         data={"rule": k + 1, "when": name, "is": "above" if above else "below", "value": value,
+                               "seen": round(seen, 3)})
+                for m in range(MAX_RULE_ACTS):
+                    j = int(st[f"rule_block:{k}:{m}"][i])
+                    if j < 0:
+                        continue
+                    b, setting = self.catalogue[ids[j]], float(st[f"rule_setting:{k}:{m}"][i])
+                    before = float(st[setting_field(b)][i])
+                    if setting == before:
+                        continue
+                    st[setting_field(b)][i] = setting
+                    st[f"since:{b.id}"][i] = year
+                    ctx.emit("policy_change", country=country, magnitude=setting - before,
+                             data={"block": b.id, "setting": setting, "before": before, "target": None, "by_rule": k + 1})
 
     @staticmethod
     def _room(st, channel: str, push: np.ndarray) -> np.ndarray | float:

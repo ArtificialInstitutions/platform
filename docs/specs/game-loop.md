@@ -109,3 +109,12 @@ What changed from `match-2`, for everything that reads a record:
 - Events can be of kind `democracy_falls` and `democracy_opens`, with `dealt: true` and `from_history`: a break the world dealt, not one a policy caused. A `debt_crisis` event says what share was written off and for how many years nothing can be borrowed.
 - The engine's numbers and rules changed (decisions 140 and 141; `docs/specs/science-modules-v0.md`), so a `match-2` record does not replay in this engine.
 
+
+## The record, format `match-4` (2 December 2026, evening)
+
+Engine `0.2.0` (`docs/specs/science-modules-v0.md`, "engine 0.2"). What changed for a reader of the record:
+
+- A turn may hold `standing_rules`. A rule that acts is a `policy_change` event with `rule`, `when`, `is`, `value` and `seen`; each policy it sets follows as a `policy_change` with `by_rule`.
+- A briefing inside a turn is `briefing-4`: `in_force.standing_rules`; in `budget`, a line for what ageing has added to spending, and, after a default, the years of limited borrowing.
+- New fields in the world's state: `ageing_cost`, `market_reentry`, and the rules' own.
+- A `match-3` record does not replay on this engine.

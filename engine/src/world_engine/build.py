@@ -47,7 +47,7 @@ def build_engine(science: Science | str = DEFAULT, catalogue: Catalogue | None =
                Energy(sci), Climate(sci), Institutions(sci), Wellbeing(sci), Conflict(sci), Record()]
     schema = BASE_SCHEMA.extended([*SCIENCE_FIELDS, *policy.fields])
     engine = Engine(modules, schema, strict=strict)
-    engine.science, engine.catalogue = sci, cat
+    engine.science, engine.catalogue, engine.policy = sci, cat, policy
     return engine
 
 
