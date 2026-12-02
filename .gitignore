@@ -25,3 +25,6 @@ science/raw/
 # What a player makes while playing
 /matches/
 /my-constitution.txt
+
+# The main session's working copy of its note in the Claude project
+.scratch-status/
