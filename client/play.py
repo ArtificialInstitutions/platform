@@ -79,6 +79,7 @@ def _answer(a: dict, blocks: dict) -> dict:
     return {"status": a["status"], "note": a.get("note", ""), "statement": str(statement)[:800] if statement else "",
             "policies": _policies(turn, blocks), "ideas": _ideas(turn), "receipt": a.get("receipt"),
             "reasoning": meta.get("reasoning", ""), "thinking": meta.get("thinking", ""),
+            "raw": str(a.get("raw") or "")[:govern.MAX_KEPT * 2],
             "repaired": meta.get("repaired", ""), "attempts": meta.get("attempts"),
             "seconds": meta.get("seconds"), "warning": meta.get("warning", "")}
 
@@ -151,9 +152,62 @@ def serve(folder: Path, port: int) -> ThreadingHTTPServer:
     raise Stop(f"No free port between {port} and {port + 19} for the watch page. Try --port with another number.")
 
 
+# --- the monitor --------------------------------------------------------------------------------------------
+class Monitor:
+    """What a model on this machine is writing right now, kept in memory for the page. A view for the player:
+    nothing in it reaches the engine, and what is kept of an answer is in the record as before."""
+
+    def __init__(self):
+        self.lock, self.id, self.now, self.question = threading.Lock(), 0, None, ""
+
+    def clear(self) -> None:
+        with self.lock:
+            self.now, self.question = None, ""
+
+    def begin(self, country: str, name: str, model: str, year, msgs: list[dict]) -> None:
+        with self.lock:
+            self.question = "\n\n".join(f"[{m['role']}]\n{m['content']}" for m in msgs)
+            self.now = {"country": country, "name": name, "model": model, "year": year, "attempt": 0,
+                        "asked_characters": len(self.question), "thinking": "", "answer": "",
+                        "since": time.time(), "first": None, "seconds": None, "status": None}
+
+    def feed(self, kind: str, text: str) -> None:
+        """The client calls this while the model writes: "start" opens an attempt, then "thinking" and "answer"."""
+        with self.lock:
+            if self.now is None:
+                return
+            if kind == "start":
+                self.id += 1
+                self.now.update(attempt=int(text), thinking="", answer="")
+            elif kind in ("thinking", "answer"):
+                self.now[kind] += text
+                self.now["first"] = self.now["first"] or time.time()
+
+    def end(self, status: str | None) -> None:
+        with self.lock:
+            if self.now is not None:
+                self.now.update(status=status or "stopped", seconds=round(time.time() - self.now["since"], 1))
+
+    def read(self, id: int = 0, thinking: int = 0, answer: int = 0) -> dict:
+        """What is new for a page that already holds this much of attempt `id`; everything, if it holds another."""
+        with self.lock:
+            if self.now is None:
+                return {"id": 0}
+            n = self.now
+            if id != self.id:
+                thinking = answer = 0
+            return {"id": self.id, **{k: n[k] for k in ("country", "name", "model", "year", "attempt",
+                                                         "asked_characters", "status")},
+                    "from": [thinking, answer], "thinking": n["thinking"][thinking:], "answer": n["answer"][answer:],
+                    "waited": round((n["first"] or time.time()) - n["since"], 1), "writing": n["first"] is not None,
+                    "seconds": n["seconds"] if n["seconds"] is not None else round(time.time() - n["since"], 1)}
+
+
 # --- the seats ----------------------------------------------------------------------------------------------
 class Table:
     """What the seats of one machine share: the watch page, and one pause per convention for everyone."""
+
+    monitor: Monitor | None = None
 
     def __init__(self, live: Live, pause: bool):
         self.live, self.pause, self.snap, self.seen, self.first_turn = live, pause, None, 0, None
@@ -186,7 +240,17 @@ class Player(play_match.ModelSeat):
         self.table = table
 
     def decide(self, briefing: dict, constitution: str):
-        a = super().decide(briefing, constitution)
+        screen, status = self.table.monitor, None
+        if screen:
+            screen.begin(self.country, briefing["country"]["name"], self.model, briefing["year"],
+                         govern.messages(constitution, briefing))
+            self.on_text = screen.feed
+        try:
+            a = super().decide(briefing, constitution)
+            status = a.status
+        finally:
+            if screen:
+                screen.end(status)
         if a.meta.get("out_of_memory"):
             raise Halt(f"{a.note}\n\nThe question is about {a.meta.get('prompt_characters', 0) // 4:,} tokens long. "
                        "On a machine with 24 GB a model of 7 to 14 billion parameters leaves room for it; "

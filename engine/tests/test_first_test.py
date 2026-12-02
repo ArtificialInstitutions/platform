@@ -62,6 +62,16 @@ def ollama(replies):
             if any("BRIEFING" in x["content"] for x in request["messages"]):
                 asked.append(1)
                 text = replies[min(len(asked), len(replies)) - 1]
+            if request.get("stream"):          # as Ollama streams: one JSON object a line, the counts on the last
+                self.send_response(200)
+                self.send_header("Content-Type", "application/x-ndjson")
+                self.end_headers()
+                for i in range(0, len(text), 9):
+                    self.wfile.write(json.dumps({"model": "stand-in", "message": {"content": text[i:i + 9]},
+                                                 "done": False}).encode() + b"\n")
+                self.wfile.write(json.dumps({"model": "stand-in", "message": {"content": ""}, "done": True,
+                                             "prompt_eval_count": 4000, "eval_count": 90}).encode() + b"\n")
+                return
             self.reply({"model": "stand-in", "message": {"content": text}, "prompt_eval_count": 4000, "eval_count": 90})
 
         def log_message(self, *args):
@@ -361,9 +371,125 @@ def test_the_app_plays_a_game_from_the_page_s_requests(tmp_path):
         listed = get("/api/state")["matches"]
         assert listed[0]["id"] == started["id"] and listed[0]["result"]["Italy"]["outcome"] in ("won", "level", "lost")
         assert get(f"/api/live?id={started['id']}")["state"] == "finished"
+
+        # the monitor: what the model wrote, as it wrote it, and what it was asked
+        shown = get("/api/monitor")
+        last = record["turns"][-1]
+        assert shown["id"] == len(record["turns"]) and shown["status"] == "sent" and shown["name"] == "Italy"
+        assert shown["answer"] == last["raw"] and shown["year"] == last["year"] and shown["thinking"] == ""
+        rest = get(f"/api/monitor?id={shown['id']}&t=0&a=10")       # a page that holds the first ten characters
+        assert rest["answer"] == last["raw"][10:] and rest["from"] == [0, 10]
+        assert get("/api/monitor?id=1&a=10")["answer"] == last["raw"]   # it holds another answer: everything again
+        question = urllib.request.urlopen(base + "/api/question").read().decode()
+        assert "CONSTITUTION\nDebt first." in question and "BRIEFING for" in question
+        assert live["turns"][-1]["raw"] == last["raw"] and last["meta"]["streamed"] is True
         for bad in ("/api/live?id=..", "/api/file?id=..&name=match.json", f"/api/file?id={started['id']}&name=../x"):
             with pytest.raises(urllib.error.HTTPError):
                 urllib.request.urlopen(base + bad)
     finally:
         server.shutdown()
         model.shutdown()
+
+
+# --- the monitor: the model's words as it writes them -------------------------------------------------------------
+def openai_server(chunks=None, refuses_streaming=False):
+    """A stand-in for a server that speaks the OpenAI format, as LM Studio does. It streams `chunks`, a list of
+    ("thinking" or "answer", text), as server-sent events; or it refuses to stream and answers the plain way."""
+    seen = []
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self):
+            self.send_error(404)
+
+        def do_POST(self):
+            request = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+            seen.append(request)
+            whole = "".join(text for kind, text in chunks if kind == "answer")
+            if request.get("stream") and refuses_streaming:
+                body = json.dumps({"error": {"message": "stream is not supported"}}).encode()
+                self.send_response(400)
+            elif request.get("stream"):
+                self.send_response(200)
+                self.send_header("Content-Type", "text/event-stream")
+                self.end_headers()
+                self.wfile.write(b": keep-alive\n\n")
+                for kind, text in chunks:
+                    delta = {"reasoning_content": text} if kind == "thinking" else {"content": text}
+                    self.wfile.write(b"data: " + json.dumps({"model": "stand-in", "choices": [{"delta": delta}]}).encode() + b"\n\n")
+                self.wfile.write(b'data: {"choices": [], "usage": {"prompt_tokens": 3900, "completion_tokens": 40}}\n\n')
+                self.wfile.write(b"data: [DONE]\n\n")
+                return
+            else:
+                body = json.dumps({"model": "stand-in", "choices": [{"message": {"content": whole}}],
+                                   "usage": {"prompt_tokens": 3900}}).encode()
+                self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, *args):
+            pass
+
+    govern._OLLAMA.clear()
+    server = HTTPServer(("127.0.0.1", 0), Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    return server, seen, f"http://127.0.0.1:{server.server_port}/v1"
+
+
+def test_the_client_shows_a_model_s_words_as_it_writes_them(engine):
+    briefing = m.one_decision(m.Scripted("ITA", "schools", "Schools first.", schools), engine=engine)["briefing"]
+    briefing = {**briefing, "menu": []}
+    chunks = [("thinking", "Debt is high. "), ("thinking", "Health comes first."), ("answer", TURN[:20]), ("answer", TURN[20:])]
+
+    server, seen, url = openai_server(chunks)                       # the OpenAI format, thinking beside the answer
+    try:
+        heard = []
+        r = govern.decide(url, "stand-in", "Health first.", briefing, on_text=lambda kind, text: heard.append((kind, text)))
+        plain = govern.decide(url, "stand-in", "Health first.", briefing)
+    finally:
+        server.shutdown()
+    assert heard == [("start", "1"), *chunks]
+    assert r["status"] == "sent" and r["raw"] == TURN and r["meta"]["thinking"] == "Debt is high. Health comes first."
+    assert r["meta"]["streamed"] is True and r["meta"]["usage"]["prompt_tokens"] == 3900
+    assert seen[0]["stream"] is True and seen[1]["stream"] is False
+    assert (plain["turn"], plain["raw"]) == (r["turn"], r["raw"])    # watching changes nothing in what is decided
+
+    server, seen, url = ollama([TURN])                               # Ollama's own format
+    try:
+        heard = []
+        r = govern.decide(url, "stand-in", "Health first.", briefing, on_text=lambda kind, text: heard.append((kind, text)))
+    finally:
+        server.shutdown()
+    assert heard[0] == ("start", "1") and len(heard) > 3 and "".join(t for k, t in heard[1:] if k == "answer") == TURN
+    assert r["status"] == "sent" and r["meta"]["interface"] == "ollama" and r["meta"]["usage"]["prompt_tokens"] == 4000
+    assert seen[-1][1]["stream"] is True and seen[-1][1]["options"]["num_ctx"] == govern.CONTEXT
+
+    server, seen, url = openai_server([("answer", TURN)], refuses_streaming=True)   # a server that cannot stream
+    try:
+        heard = []
+        r = govern.decide(url, "stand-in", "Health first.", briefing, on_text=lambda kind, text: heard.append((kind, text)))
+    finally:
+        server.shutdown()
+    assert r["status"] == "sent" and heard == [("start", "1"), ("start", "1"), ("answer", TURN)]
+    assert [x["stream"] for x in seen] == [True, False] and "streamed" not in r["meta"]
+
+
+def test_the_monitor_gives_a_page_only_what_is_new():
+    screen = play.Monitor()
+    assert screen.read() == {"id": 0}
+    screen.begin("ITA", "Italy", "stand-in", 2030, [{"role": "system", "content": "Govern."}, {"role": "user", "content": "BRIEFING"}])
+    assert screen.read()["writing"] is False and screen.question == "[system]\nGovern.\n\n[user]\nBRIEFING"
+    for kind, text in (("start", "1"), ("thinking", "Hm. "), ("answer", "{"), ("answer", "}")):
+        screen.feed(kind, text)
+    first = screen.read()
+    assert (first["id"], first["thinking"], first["answer"], first["status"], first["writing"]) == (1, "Hm. ", "{}", None, True)
+    assert screen.read(1, 4, 1)["answer"] == "}" and screen.read(1, 4, 1)["thinking"] == ""
+    screen.feed("start", "2")                                        # asked again: the page starts a clean sheet
+    screen.feed("answer", "{\"policies\": []}")
+    again = screen.read(1, 4, 2)
+    assert (again["id"], again["attempt"], again["answer"], again["from"]) == (2, 2, "{\"policies\": []}", [0, 0])
+    screen.end("sent")
+    assert screen.read(2)["status"] == "sent"
+    screen.clear()
+    assert screen.read(2) == {"id": 0}

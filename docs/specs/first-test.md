@@ -76,3 +76,17 @@ The owner asked that everything go through a website and that the command window
 
 Tested (`engine/tests/test_first_test.py`): the app's requests from start to finish, with three conventions and a revised constitution reaching the record; a request from another website is refused; no path outside the matches folder is served. The page was driven in a browser against a stand-in model: take a country, day one, a match alone with three conventions, the list of matches, at desktop and phone width. Not tested: on a Mac, and with a real model.
 
+## The monitor: the player's own AI, as it writes (2 December 2026, decision 134)
+
+Code: `Monitor` in `client/play.py`, the streaming in `client/govern.py`, the window in `client/watch/index.html`.
+
+The owner asked to see how his own AI thinks and answers, not only what the game does with the answer, in a small window inside the game.
+
+- **What it shows.** While a government decides, a small window on the page shows the model's words as they arrive: its thinking, where the model server gives it, and then its answer exactly as written. Before the first word it says that the model is reading the question and how long the question is. A button shows the question itself: the fixed instructions, the constitution, the menu and the briefing.
+- **Afterwards.** Every decision on the page keeps the reasoning, the thinking, and now the answer word for word.
+- **How.** The client asks the model server to stream the answer (the OpenAI format and Ollama's own both can). A server that cannot is asked the plain way, and the window shows the answer when it is whole. The app keeps only the answer being written, in memory.
+- **What does not change.** The turn that reaches the gate is read from the whole answer, as before. The record's format is unchanged; a turn's `meta` says `streamed: true` when the answer was watched. Nothing of the monitor reaches the engine, and other governments never see it.
+- **It folds away** while the game rests (a convention that waits, the end), so it does not sit on the result. It can be hidden at any time.
+
+Tested (`engine/tests/test_first_test.py`): both streaming formats give the same answer as the plain way; a server that refuses to stream is asked again plainly; the monitor gives a page only what is new; the app serves it during a game. The window was watched in a browser against a slow stand-in model, at desktop and phone width. Not tested: with a real model. LM Studio and Ollama differ in where they put a model's thinking; the window reads the three places known (`reasoning_content`, `thinking`, and `<think>` marks inside the answer).
+

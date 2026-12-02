@@ -169,9 +169,11 @@ class ModelSeat(Seat):
         self.path, self.model, self.endpoint, self.key = path, model, endpoint, key
         self.temperature, self.timeout, self.pause, self.context = temperature, timeout, pause, context
 
+    on_text = None   # set to a function to be shown the model's words as it writes them
+
     def decide(self, briefing: dict, constitution: str) -> Answer:
         r = govern.decide(self.endpoint, self.model, constitution, briefing, self.key, self.timeout, self.temperature,
-                          context=self.context)
+                          context=self.context, on_text=self.on_text)
         if r["meta"].get("warning"):
             print(f"      warning: {r['meta']['warning']}", flush=True)
         return Answer(r["turn"], r["status"], r["raw"], r["note"], r["meta"])

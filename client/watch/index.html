@@ -145,6 +145,33 @@ button:disabled { opacity: .5; cursor: default; }
 .list .n { font-family: var(--number); }
 .scroll { overflow-x: auto; }
 a.file { color: var(--text); }
+pre.raw { font: 12.5px/1.5 var(--number); white-space: pre-wrap; overflow-wrap: anywhere; margin: 6px 0 0; max-width: 78ch; }
+
+/* The monitor: what the model on this machine is writing, as it writes it. A screen, so it is dark in both themes. */
+#monitor { --m-ground: #0F1A22; --m-text: #E6EBED; --m-quiet: #9DAAB3; --m-rule: #2B3B47; --m-ball: #E9B23B;
+  position: fixed; z-index: 20; right: max(16px, env(safe-area-inset-right)); bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  width: min(460px, calc(100vw - 32px)); background: var(--m-ground); color: var(--m-text); border: 1px solid var(--m-rule);
+  border-radius: 8px; box-shadow: 0 10px 30px rgba(0, 0, 0, .28); display: flex; flex-direction: column; overflow: hidden; }
+#monitor[hidden] { display: none; }
+#monitor header { display: flex; align-items: center; gap: 10px; padding: 9px 10px 9px 14px; border-bottom: 1px solid var(--m-rule); }
+#monitor.folded header { border-bottom: 0; }
+#monitor .ball { background: var(--m-ball); width: 9px; height: 9px; }
+#monitor .title { min-width: 0; flex: 1; }
+#monitor .title b { display: block; font: 700 11px/1.2 var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--m-quiet); }
+#monitor .title span { display: block; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#monitor button { all: unset; cursor: pointer; font: 600 12px var(--body); color: var(--m-quiet); padding: 5px 8px; border-radius: 4px; flex: none; }
+#monitor button:hover, #monitor button[aria-pressed=true] { color: var(--m-text); background: var(--m-rule); }
+#monitor button:focus-visible { outline: 2px solid var(--m-ball); }
+#mon-body { height: min(34vh, 320px); overflow-y: auto; padding: 12px 14px 14px; font: 12.5px/1.55 var(--number); white-space: pre-wrap; overflow-wrap: anywhere; }
+#monitor.folded #mon-body, #monitor.folded #mon-foot { display: none; }
+#mon-body .label { display: block; font: 700 10px/1 var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--m-quiet); margin: 0 0 6px; }
+#mon-body .think { color: var(--m-quiet); font-style: italic; margin-bottom: 14px; }
+#mon-body .wait { color: var(--m-quiet); font: 13px/1.5 var(--body); white-space: normal; }
+#mon-body .cursor { display: inline-block; width: 7px; height: 14px; background: var(--m-ball); vertical-align: -2px; margin-left: 2px; animation: pulse 1s steps(2, start) infinite; }
+@media (prefers-reduced-motion: reduce) { #mon-body .cursor { animation: none; } }
+#mon-foot { padding: 7px 14px; border-top: 1px solid var(--m-rule); font-size: 12px; color: var(--m-quiet); }
+body.monitored .wrap { padding-bottom: 96px; }
+@media (max-width: 760px) { #monitor { left: max(8px, env(safe-area-inset-left)); right: max(8px, env(safe-area-inset-right)); width: auto; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); } #mon-body { height: 26vh; } }
 </style>
 </head>
 <body>
@@ -158,6 +185,16 @@ a.file { color: var(--text); }
   </div>
   <main id="main"></main>
 </div>
+<aside id="monitor" hidden aria-label="What your AI is writing now">
+  <header>
+    <span class="ball" id="mon-ball"></span>
+    <div class="title"><b>Your AI, live</b><span id="mon-who"></span></div>
+    <button id="mon-question" aria-pressed="false" title="What the model was asked: your constitution, the menu and the briefing">The question</button>
+    <button id="mon-fold" aria-label="Fold the monitor away">Hide</button>
+  </header>
+  <div id="mon-body"></div>
+  <div id="mon-foot"></div>
+</aside>
 <script>
 "use strict";
 const $ = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -189,6 +226,7 @@ function answer(a, names) {
   if (a.status !== "sent") {
     box.append($("div", "bad", a.status === "missed" ? "No turn arrived, so nothing changed." : "The answer could not be read as a turn, so nothing changed."));
     if (a.note) box.append($("div", "gate", a.note));
+    if (a.raw) { const d = $("details"); d.append($("summary", null, "What it wrote, word for word"), $("pre", "raw", a.raw)); box.append(d); }
     return box;
   }
   if (a.statement) box.append($("p", "said", "“" + a.statement + "”"));
@@ -210,6 +248,7 @@ function answer(a, names) {
   }
   if (parts.length) box.append($("div", "gate", parts.join(" ")));
   if (a.thinking) { const d = $("details"); d.append($("summary", null, "Its thinking, as the model wrote it"), $("p", "said", a.thinking)); d.lastChild.style.whiteSpace = "pre-wrap"; d.lastChild.style.fontSize = "14px"; box.append(d); }
+  if (a.raw) { const d = $("details"); d.append($("summary", null, "Its answer, word for word"), $("pre", "raw", a.raw)); box.append(d); }
   const tail = [a.seconds ? "answered in " + Math.round(a.seconds) + " s" : "", a.attempts > 1 ? "asked " + a.attempts + " times" : "", a.repaired ? "small slips in the form were set right" : "", a.warning].filter(Boolean).join(" · ");
   if (tail) box.append($("div", a.warning ? "gate bad" : "gate", tail));
   return box;
@@ -413,6 +452,8 @@ function match(d) {
 
 function game(d) {
   main.replaceChildren(); charts.length = 0;
+  mon.rest = d.state === "finished" || d.state === "stopped" || (d.state === "convention" && !!d.waiting);
+  if (!monEl.hidden) monFold();
   document.getElementById("what").textContent = (MODE[d.mode] || d.mode) + " · world " + d.seed;
   const names = Object.values(d.names || {}).join(", ");
   if (d.state === "starting") { main.append($("h1", null, names), $("p", "lede", "The world is being built.")); setState("Starting", true); }
@@ -443,6 +484,69 @@ async function tick() {
   } catch (err) { /* the file is not there yet, or the app was closed: keep the last picture */ }
   timer = setTimeout(tick, 1500);
 }
+
+// --- the monitor: what the model on this machine writes, as it writes it -----------------------------------
+const mon = { id: 0, thinking: "", answer: "", timer: null, asked: false, question: "", questionFor: -1, last: null, rest: false, peek: false };
+const monEl = document.getElementById("monitor"), monBody = document.getElementById("mon-body");
+function monChoice() { try { return localStorage.getItem("monitor") === "folded"; } catch (e) { return mon.shut === true; } }
+// While the game rests (a convention that waits, or the end) the monitor folds itself away, so it does not sit on the result.
+function monFolded() { return mon.rest ? !mon.peek : monChoice(); }
+function monFold() { monEl.classList.toggle("folded", monFolded()); document.getElementById("mon-fold").textContent = monFolded() ? "Show" : "Hide"; }
+function monParts() {            // some models write their thinking inside the answer, between <think> marks
+  const m = mon.answer.match(/^\s*<think>([\s\S]*?)(<\/think>|$)([\s\S]*)$/);
+  return m ? [(mon.thinking + "\n" + m[1]).trim(), m[2] ? m[3].replace(/^\s+/, "") : ""] : [mon.thinking, mon.answer];
+}
+function monPaint(r) {
+  const [thinking, answer] = monParts(), live = !r.status;
+  const tokens = Math.round(r.asked_characters / 4 / 100) * 100;
+  document.getElementById("mon-who").textContent = r.name + ", " + r.year + " · " + r.model;
+  document.getElementById("mon-ball").className = "ball" + (live ? " busy" : "");
+  const state = r.status === "sent" ? "Answered in " + Math.round(r.seconds) + " s"
+    : r.status === "invalid" ? "Its answer could not be read as a turn" : r.status === "missed" ? "No answer came"
+    : r.status ? "Stopped" : !r.writing ? "Reading the question · " + Math.round(r.seconds) + " s"
+    : (answer ? "Writing its answer" : "Thinking") + " · " + Math.round(r.seconds) + " s";
+  document.getElementById("mon-foot").textContent = state + (r.attempt > 1 ? " · asked again, try " + r.attempt : "")
+    + (r.writing && r.waited >= 1 ? " · read the question in " + Math.round(r.waited) + " s" : "");
+  if (mon.asked) {
+    if (mon.questionFor !== r.id) { mon.questionFor = r.id; fetch("api/question", { cache: "no-store" }).then(x => x.text()).then(t => { mon.question = t; if (mon.asked) monBody.textContent = t; }).catch(() => {}); }
+    if (monBody.dataset.shows !== "question") { monBody.textContent = mon.question || "…"; monBody.dataset.shows = "question"; monBody.scrollTop = 0; }
+    return;
+  }
+  const stick = monBody.dataset.shows !== "answer" || monBody.scrollHeight - monBody.scrollTop - monBody.clientHeight < 40;
+  monBody.dataset.shows = "answer";
+  monBody.replaceChildren();
+  if (!thinking && !answer) monBody.append($("div", "wait", live ? "The model is reading the question: your constitution, the menu of policies and the briefing of " + r.year + ", about " + tokens.toLocaleString("en-GB") + " tokens. It has not written anything yet." : "Nothing was written."));
+  if (thinking) { const t = $("div", "think"); t.append($("span", "label", "Thinking"), thinking); monBody.append(t); }
+  if (answer) { const a = $("div"); a.append($("span", "label", "Answer"), answer); monBody.append(a); }
+  if (live && (thinking || answer)) monBody.lastChild.append($("span", "cursor"));
+  if (stick) monBody.scrollTop = monBody.scrollHeight;
+}
+async function monitor() {
+  clearTimeout(mon.timer);
+  if (view !== "game" || !S || gameId) { monEl.hidden = true; document.body.classList.remove("monitored"); return; }
+  try {
+    const r = await (await fetch("api/monitor?id=" + mon.id + "&t=" + mon.thinking.length + "&a=" + mon.answer.length, { cache: "no-store" })).json();
+    if (r.id) {
+      if (r.id !== mon.id) { mon.id = r.id; mon.thinking = r.thinking; mon.answer = r.answer; }
+      else { mon.thinking += r.thinking; mon.answer += r.answer; }
+      mon.last = r;
+      monEl.hidden = false; document.body.classList.add("monitored");
+      if (!mon.rest) mon.peek = false;
+      monFold(); monPaint(r);
+    } else { monEl.hidden = true; document.body.classList.remove("monitored"); mon.last = null; }
+  } catch (err) { /* the app was closed: keep the last picture */ }
+  mon.timer = setTimeout(monitor, mon.last && !mon.last.status ? 300 : 1000);
+}
+document.getElementById("mon-fold").onclick = () => {
+  if (mon.rest) mon.peek = !mon.peek;
+  else { mon.shut = !monChoice(); try { localStorage.setItem("monitor", mon.shut ? "folded" : "open"); } catch (e) { /* kept for this visit only */ } }
+  monFold();
+};
+document.getElementById("mon-question").onclick = e => {
+  mon.asked = !mon.asked; e.currentTarget.setAttribute("aria-pressed", String(mon.asked));
+  e.currentTarget.textContent = mon.asked ? "Back to the answer" : "The question";
+  if (mon.last) monPaint(mon.last);
+};
 
 // --- taking a country and starting a game ------------------------------------------------------------------
 const form = { country: "ITA", text: null, model: null, mode: "first", seed: 2026, every: false, wait: true, others: [], find: "" };
@@ -586,6 +690,7 @@ function go(to) {
   document.getElementById("nav-game").hidden = !(S && (S.current || to === "game"));
   window.scrollTo(0, 0);
   if (to === "home") refresh(); else if (to === "matches") refresh(); else { main.replaceChildren(); tick(); }
+  monitor();
 }
 async function refresh() {
   try { S = await ask("api/state"); } catch (e) { main.replaceChildren($("h1", null, "The app is closed"), $("p", "lede", "Start it again on this machine, then reload this page.")); return; }

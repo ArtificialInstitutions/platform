@@ -190,35 +190,88 @@ def find() -> list[dict]:
     return out
 
 
+def _lines(url: str, body: dict, key: str | None, timeout: float):
+    """A streamed answer, one JSON object at a time: Ollama sends one a line, the OpenAI format sends
+    'data: {...}' lines and ends with 'data: [DONE]'."""
+    headers = {"Content-Type": "application/json", **({"Authorization": f"Bearer {key}"} if key else {})}
+    request = urllib.request.Request(url, json.dumps(body).encode(), headers)
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            for line in response:
+                line = line.decode("utf-8", "replace").strip()
+                if line.startswith("data:"):
+                    line = line[5:].strip()
+                if not line or line == "[DONE]" or line.startswith(":"):
+                    continue
+                try:
+                    piece = json.loads(line)
+                except ValueError:
+                    continue
+                if isinstance(piece, dict) and piece.get("error"):
+                    raise ServerError(500, _said(json.dumps(piece).encode()))
+                yield piece
+    except urllib.error.HTTPError as ex:
+        raise ServerError(ex.code, _said(ex.read())) from None
+
+
 def ask(endpoint: str, model: str, msgs: list[dict], key: str | None = None, timeout: float = 600,
         temperature: float | None = None, context: int | None = CONTEXT,
-        max_tokens: int | None = None) -> tuple[str, dict]:
-    """One request to a chat server. Returns the model's text and what the server reported about the call."""
-    if context and is_ollama(endpoint):
+        max_tokens: int | None = None, on_text=None) -> tuple[str, dict]:
+    """One request to a chat server. Returns the model's text and what the server reported about the call.
+    With `on_text` the answer is streamed: it is called as on_text("thinking" or "answer", new_text) while the
+    model writes, so that a player can watch their AI think. What is returned is the same either way."""
+    ollama = bool(context and is_ollama(endpoint))
+    if ollama:
         options = {"num_ctx": int(context), **({"temperature": temperature} if temperature is not None else {}),
                    **({"num_predict": int(max_tokens)} if max_tokens else {})}
-        reply = _call(endpoint.rstrip("/").removesuffix("/v1") + "/api/chat",
-                      {"model": model, "messages": msgs, "stream": False, "options": options}, key, timeout)
-        usage = {"prompt_tokens": reply.get("prompt_eval_count"), "completion_tokens": reply.get("eval_count")}
+        url = endpoint.rstrip("/").removesuffix("/v1") + "/api/chat"
+        body = {"model": model, "messages": msgs, "stream": bool(on_text), "options": options}
+    else:
+        url = endpoint.rstrip("/") + "/chat/completions"
+        body = {"model": model, "messages": msgs, "stream": bool(on_text)}
+        if temperature is not None:
+            body["temperature"] = temperature
+        if max_tokens:
+            body["max_tokens"] = int(max_tokens)
+        if on_text:
+            body["stream_options"] = {"include_usage": True}
+    info = {"served_by": model, "interface": "ollama" if ollama else "openai", **({"context": int(context)} if ollama else {})}
+
+    if on_text:
+        text, thinking, usage = [], [], {}
+        for piece in _lines(url, body, key, timeout):
+            info["served_by"] = piece.get("model") or info["served_by"]
+            if ollama:
+                said = piece.get("message") or {}
+                new, thought = said.get("content") or "", said.get("thinking") or ""
+                if piece.get("done"):
+                    usage = {"prompt_tokens": piece.get("prompt_eval_count"), "completion_tokens": piece.get("eval_count")}
+            else:
+                delta = ((piece.get("choices") or [{}])[0] or {}).get("delta") or {}
+                new, thought = delta.get("content") or "", delta.get("reasoning_content") or delta.get("reasoning") or ""
+                usage = piece.get("usage") or usage
+            if thought:
+                thinking.append(thought)
+                on_text("thinking", thought)
+            if new:
+                text.append(new)
+                on_text("answer", new)
+        return "".join(text), {**info, "usage": usage, "thinking": "".join(thinking), "streamed": True}
+
+    reply = _call(url, body, key, timeout)
+    if ollama:
         said = reply.get("message") or {}
-        return said.get("content") or "", {
-            "usage": usage, "served_by": reply.get("model", model), "interface": "ollama", "context": int(context),
-            "thinking": said.get("thinking") or ""}
-    body = {"model": model, "messages": msgs, "stream": False}
-    if temperature is not None:
-        body["temperature"] = temperature
-    if max_tokens:
-        body["max_tokens"] = int(max_tokens)
-    reply = _call(endpoint.rstrip("/") + "/chat/completions", body, key, timeout)
+        usage = {"prompt_tokens": reply.get("prompt_eval_count"), "completion_tokens": reply.get("eval_count")}
+        return said.get("content") or "", {**info, "usage": usage, "served_by": reply.get("model", model),
+                                           "thinking": said.get("thinking") or ""}
     message = reply["choices"][0]["message"]
-    return message.get("content") or "", {"usage": reply.get("usage") or {}, "served_by": reply.get("model", model),
-                                          "interface": "openai",
+    return message.get("content") or "", {**info, "usage": reply.get("usage") or {}, "served_by": reply.get("model", model),
                                           "thinking": message.get("reasoning_content") or message.get("reasoning") or ""}
 
 
 def decide(endpoint: str, model: str, constitution: str, briefing: dict, key: str | None = None,
            timeout: float = 600, temperature: float | None = None, retries: int = 1,
-           context: int | None = CONTEXT) -> dict:
+           context: int | None = CONTEXT, on_text=None) -> dict:
     """Ask the model for its turn. Returns {"turn", "status", "raw", "note", "meta"}: status is "sent" when a
     turn was read, "invalid" when the model answered but no turn could be read, "missed" when nothing came."""
     msgs = messages(constitution, briefing)
@@ -230,7 +283,16 @@ def decide(endpoint: str, model: str, constitution: str, briefing: dict, key: st
     for _ in range(retries + 1):
         meta["attempts"] += 1
         try:
-            raw, info = ask(endpoint, model, msgs, key, timeout, temperature, context, MAX_TOKENS)
+            if on_text:
+                on_text("start", str(meta["attempts"]))
+            try:
+                raw, info = ask(endpoint, model, msgs, key, timeout, temperature, context, MAX_TOKENS, on_text)
+            except ServerError as ex:
+                if not on_text or ex.memory:
+                    raise
+                on_text("start", str(meta["attempts"]))        # a server that cannot stream is asked the plain way
+                raw, info = ask(endpoint, model, msgs, key, timeout, temperature, context, MAX_TOKENS)
+                on_text("answer", raw)
         except (urllib.error.URLError, OSError, ValueError, KeyError, IndexError, TypeError) as ex:
             meta["seconds"] = round(time.time() - start, 1)
             if isinstance(ex, ServerError):
