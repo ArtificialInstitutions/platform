@@ -1,7 +1,7 @@
 {
- "version": "profile-1",
+ "version": "profile-2",
  "about": "A constitution from a profile: the player picks a political current in each field and ranks the fields; fixed rules turn the picks into a text. Nothing is generated: every article below was written in advance.",
- "basis": "The seven currents are party families of the Manifesto Project (Volkens and others, Manifesto Data Collection, WZB Berlin), which codes the election programmes of over a thousand parties by one scheme. DRAFT: the articles were written by the project from that scheme's categories and from the general record of these families. They have not yet been checked against the dataset's figures for each family, and the step from a party programme to an article of a constitution is the project's own. A label describes a text, not the people who hold those views.",
+ "basis": "The seven currents are party families as political science sorts parties (here: the families of the ParlGov database, Döring and Manow). Where each family stands was measured, not assumed: the V-Party dataset of the V-Dem Institute asks country experts where each party stood at each election, and the project averaged those measures per family for 301 parties in 37 countries, each at its last election since 2000 (science/data/party_families.csv; the script is science/party_families.py). The field \"Society and nation\" is written from those measures. The articles on the economy and on social welfare agree with the measured order of the families from left to right and on welfare. The other fields (innovation, climate, security, institutions) are not measured in V-Party; their articles remain the project's draft, written from the general record of these families. The data are mostly from Europe and other rich democracies. The step from a party's positions to an article of a constitution is the project's own. A label describes a text, not the people who hold those views.",
  "rules": [
   "Field articles: one for each field, the article of the current picked there. A field with no pick gets no article.",
   "Aim: the aim of the current picked in the field ranked first.",
@@ -121,6 +121,41 @@
     "nationalist": {
      "goal": "welfare for the nation's own people",
      "text": "Welfare is for the nation's own people. The government supports families with children so that more are born, protects pensions, and gives citizens priority in health care, housing and benefits."
+    }
+   }
+  },
+  {
+   "id": "society",
+   "title": "Society and nation",
+   "about": "Who belongs, immigration, minorities, religion and the family.",
+   "articles": {
+    "ecological": {
+     "goal": "an open and equal society",
+     "text": "The country is open to those who come to live in it, and they have the same rights as those born here. Women and men, minorities, and people of every faith or none are equal in public life. No group's way of life is the state's."
+    },
+    "left": {
+     "goal": "equal rights for all who live here",
+     "text": "All who live and work here have the same rights, wherever they were born. The state is secular. Equality of women and men and of minorities is enforced by law, and no one is kept out of power for their origin."
+    },
+    "social_democratic": {
+     "goal": "a society that holds together",
+     "text": "Immigration is open within rules, and those who come are helped to take part. Minorities are protected, state and religion are separate, and women and men are equal in work and pay."
+    },
+    "liberal": {
+     "goal": "each person free to live as they choose",
+     "text": "Each person lives as they choose. The state takes no side between faiths or ways of life, protects minorities against the majority, and admits those who come to work."
+    },
+    "christian_democratic": {
+     "goal": "strong families and a shared heritage",
+     "text": "The family is the first community, and the state supports it. The country's religious heritage has its place in public life; other faiths are free. Immigration is orderly and limited, and people in need are helped."
+    },
+    "conservative": {
+     "goal": "a nation that keeps its ways",
+     "text": "The nation's traditions and common culture are kept. Immigration is limited to what the country can absorb, and newcomers are expected to adopt its ways. Minorities are protected by the same law as everyone."
+    },
+    "nationalist": {
+     "goal": "the nation first",
+     "text": "The nation comes first. Immigration is stopped or kept very low. The language, culture and faith of the majority have first place in public life, and the will of the majority decides."
     }
    }
   },

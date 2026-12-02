@@ -119,3 +119,32 @@ def rebuild(fert_hist: np.ndarray, e0_hist: np.ndarray, population: np.ndarray) 
         pop, _, _ = advance(pop, fert_hist[:, t - 1], e0_hist[:, t - 1])
     shares = pop / pop.sum(axis=1, keepdims=True)
     return shares * np.asarray(population, dtype=float)[:, None]
+
+
+def median_age(pop: np.ndarray) -> np.ndarray:
+    """Median age of each row of a population by single year of age, with people spread evenly within a year."""
+    cum = np.cumsum(pop, axis=1)
+    half = cum[:, -1:] / 2.0
+    k = (cum < half).sum(axis=1)
+    below = np.where(k > 0, cum[np.arange(len(pop)), np.maximum(k - 1, 0)], 0.0)
+    return k + (half[:, 0] - below) / np.maximum(pop[np.arange(len(pop)), np.minimum(k, pop.shape[1] - 1)], 1e-12)
+
+
+def tilt_to_median(pop: np.ndarray, target: np.ndarray) -> np.ndarray:
+    """Tilt each country's ages so that its median age is the measured one, keeping its total. The rebuilt ages
+    know births and deaths but not who moved in or out, so they are too old where the young arrived and too
+    young where they left. One number per country, the tilt exp(-k x age), is solved for; where no median age
+    is known (NaN) the row is left as it is."""
+    out = pop.astype(float).copy()
+    ages = np.arange(pop.shape[1], dtype=float)
+    lo, hi = np.full(len(pop), -0.08), np.full(len(pop), 0.08)
+    for _ in range(40):  # the median falls as k rises: bisection
+        k = (lo + hi) / 2.0
+        m = median_age(pop * np.exp(-k[:, None] * (ages[None, :] - 40.0)))
+        older = m > target
+        lo, hi = np.where(older, k, lo), np.where(older, hi, k)
+    tilted = pop * np.exp(-((lo + hi) / 2.0)[:, None] * (ages[None, :] - 40.0))
+    tilted *= (pop.sum(axis=1) / tilted.sum(axis=1))[:, None]
+    known = ~np.isnan(target)
+    out[known] = tilted[known]
+    return out

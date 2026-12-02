@@ -8,6 +8,8 @@
 from __future__ import annotations
 
 import hashlib
+import json
+from pathlib import Path
 from typing import Mapping
 
 import numpy as np
@@ -27,6 +29,8 @@ from .schema import BASE_SCHEMA
 from .science import DEFAULT, Science, load_science, load_start
 from .state import WorldState
 from .world import World
+
+LIBRARY = Path(__file__).parent / "library"
 
 # The starting state is the data for 2025, so the first year a world simulates is 2026 and a century ends in 2125.
 # Until 28 November 2026 the first simulated year was labelled 2025: every yearly figure carried the label of the
@@ -90,9 +94,22 @@ def starting_state(engine: Engine) -> tuple[WorldState, dict[str, FieldProvenanc
     fill("fertility_trend", (past[:, 0] - past[:, 5]) / 5.0, "Fertility change 2019-2024")
     fert_hist = np.array([start[c]["history"]["fertility"] for c in codes])
     le_hist = np.array([start[c]["history"]["life_expectancy"] for c in codes])
-    fill("age_population", cohort.rebuild(fert_hist, le_hist, a["population"]),
-         "Rebuilt from fertility and life expectancy 1950-2025 (V-Dem external data), scaled to UN WPP 2025 "
-         "population; see modules/cohort.py", [("fertility_history" in start[c]["est"]) for c in codes])
+    accounts = json.loads((LIBRARY / "accounts-2025.json").read_text())
+    taken = accounts["revenue_percent_of_gdp"]
+    typical = float(np.median(list(taken.values())))
+    fill("revenue_start", [taken.get(c, typical) for c in codes], accounts["source"] + "; the median where missing",
+         [c not in taken for c in codes])
+    wpp = json.loads((LIBRARY / "median-age-2025.json").read_text())
+    medians, moved = wpp["median_age"], wpp["net_migration_per_1000"]
+    measured = np.array([medians.get(c, np.nan) for c in codes])
+    # net migration as the UN projects it for the next ten years; where it has none, the first year takes the gap between
+    # population growth and natural growth, as before
+    fill("migration_rate", np.clip([moved.get(c, np.nan) / 1000.0 for c in codes], -0.03, 0.03),
+         "UN WPP 2024, medium variant: net migration rate, mean of 2026 to 2035", [c in moved for c in codes])
+    fill("age_population", cohort.tilt_to_median(cohort.rebuild(fert_hist, le_hist, a["population"]), measured),
+         "Rebuilt from fertility and life expectancy 1950-2025 (V-Dem external data), tilted to the median age "
+         "of 2025 and scaled to the 2025 population (UN WPP 2024); see modules/cohort.py",
+         [("fertility_history" in start[c]["est"]) for c in codes])
     young = a["age_population"][:, :15].sum(axis=1) / a["population"]
     fill("share_under_15", young, prov["age_population"].source)
     fill("share_65_plus", a["age_population"][:, 65:].sum(axis=1) / a["population"], prov["age_population"].source)

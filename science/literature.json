@@ -647,6 +647,11 @@
   "url": "https://doi.org/10.1257/aer.100.2.573",
   "note": "Read: the article's first page (p. 573). The paper is about growth at different levels of public debt (median growth about one point lower above 90% of GDP), not about when a debt crisis starts. The engine cites it for 'where crises start is disputed' (public_finance.crisis_margin: the rise in debt at which a crisis becomes likely). It does not study that. Reported to the main session."
  },
+ "Reinhart, Rogoff and Savastano (2003)": {
+  "title": "Debt Intolerance",
+  "where": "Brookings Papers on Economic Activity 2003(1)",
+  "status": "unchecked"
+ },
  "Reinikka and Svensson (2004)": {
   "title": "Local capture: evidence from a central government transfer program in Uganda",
   "where": "Quarterly Journal of Economics 119(2), 679-705",

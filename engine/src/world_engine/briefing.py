@@ -58,6 +58,10 @@ def budget(world, country: str, before: Mapping | None) -> dict:
            "your_programme_raises_percent_of_gdp_a_year": round(raise_, 2),
            "your_programme_adds_to_the_deficit_percent_of_gdp_a_year": round(spend - raise_, 2),
            "counted_against": "policy as it was in 2025",
+           # the same budget in levels, as a ministry keeps it: what the state takes in, what it spends, what the debt costs
+           "public_revenue_percent_of_gdp_a_year": round(float(st["revenue_start"][i]) + raise_, 1),
+           "public_spending_before_interest_percent_of_gdp_a_year": round(float(st["revenue_start"][i]) + raise_ - balance, 1),
+           "interest_on_the_debt_percent_of_gdp_a_year_after_inflation": round(debt * paid, 1),
            "balance_before_interest_percent_of_gdp_a_year": round(balance, 2),
            "interest_paid_on_the_debt_percent_a_year_after_inflation": round(paid * 100, 2),
            "interest_asked_on_new_debt_percent_a_year_after_inflation": round(float(st["borrowing_rate"][i]) * 100, 2),

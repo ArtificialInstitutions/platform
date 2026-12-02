@@ -119,3 +119,26 @@ A debt crisis starts in 0.3% to 0.6% of country-years in rich countries and 0.7%
 - The forced cut still scales every spending line alike.
 - The whole world from 1990 to 2025 against what happened has not been run. It is the next measurement, with the hindcast from 2006 of the second design's step 0.
 - Still from the second design: accounts by function with levels, trade and world prices, agreements, figures seen late and with error.
+
+## Changed on 2 December 2026, later in the evening: debt crises by income, ages as measured, the budget in levels
+
+The owner asked for the default problem to be fixed and for the next steps to be started without waiting (decision 156).
+
+**Why rich countries defaulted too often, and what changed.** Four causes were found by tracing countries year by year.
+
+1. *The starting ages were too old where the young had moved in, and too young where they had left.* Today's ages are rebuilt from births and deaths since 1950, which know nothing of migration. Germany started with 29% of people over 65 (measured: 23%), Greece with 26% (24%). Each country's ages are now tilted so that its median age is the one the UN measures for 2025 (`cohort.tilt_to_median`), one number per country.
+2. *Greece lost 1% of its people a year to migration that does not exist.* The first year's net migration was the gap between a population growth figure and natural growth. It is now the UN's own projection, the mean of 2026 to 2035. With both corrections the share of people over 65 in 2050 is 35% in Greece (UN medium variant: 34%), 36% in Italy (36%), 37% in Japan (37%), 30% in Germany (30%), 30% in China (31%).
+3. *A country at its 2025 debt had a quarter of a percent chance of a crisis every year,* because the chance fell away below the margin over a fixed 15 points of GDP. It now falls away over 12% of the margin.
+4. *Income counted too little.* The debt a country can carry before a crisis becomes likely now rises with income to the power 0.8 (was 0.3), between 0.3 and 2.5 times the margin.
+
+The cost of ageing is set lower, 0.05% of GDP per point (range 0 to 0.15): it is what is left after the reforms governments have already legislated, and the afternoon's 0.1 with a range to 0.3 made ageing alone drive Italy and Japan into default.
+
+**Poor countries' crises come from outside the model.** With the changes above, poor countries hardly defaulted at all, which is as wrong as rich ones defaulting often. A yearly chance is added for them, 1% at an income near zero with debt of half of GDP, fading to nothing at 25,000 dollars and growing with debt. It stands for debt in foreign currency, commodity prices and lending that stops. It matches a frequency; it explains nothing, and the text of the number says so.
+
+**Measured** (five worlds of 48 years, nobody governing): a debt crisis starts in 0.14% of country-years in rich countries (was 0.3% to 0.6%), 0.5% in middle-income and 1.1% in poor ones. Italy defaults in two worlds of seven (was about half). In those two its income per person falls by a third over twenty years, a course the engine deals to a rich country about once in a hundred.
+
+**The budget in levels** (the second design's step 1, a first piece). The finance ministry's table now also says what the state takes in (IMF revenue in 2025 plus what the programme raises), what it spends before interest, and what the debt costs, as shares of GDP. The three lines add up to the balance. By function (health, schools, pensions) there are no levels yet: the data for all countries is not in the repository.
+
+**Italy again** (three worlds; gain in good life-years): health paid by taxes +0.8 to +1.2; never paid for -0.3 to -1.8 with three or four defaults; the same with a debt rule -1.1 to +1.2.
+
+**Still open.** Countries with large public assets (Singapore, the Gulf states, Norway) are judged on gross debt. Yearly growth of rich countries swings with a spread of 3.2 points, wider than the record of the advanced economies. Figures seen late and with error (decision 123), trade between countries and agreements are not started: the first needs the sizes of real revisions, the second a table of who trades with whom.

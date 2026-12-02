@@ -499,3 +499,50 @@ def test_rules_stay_until_sent_again_and_an_empty_list_withdraws_them(engine):
     assert w.state["rule_figure:0"][i] < 0 and briefing.in_force(w, "ITA")["standing_rules"] == []
     w.submit("ITA", {"standing_rules": [rule] * 6}); w.step()                           # at most four
     assert sum(w.state[f"rule_figure:{k}"][i] >= 0 for k in range(4)) == 4
+
+
+# --- 2 December, evening: crises by income, ages as measured, the budget in levels -------------------------
+def test_the_starting_ages_match_the_measured_median_age(engine):
+    from world_engine.modules import cohort
+
+    w = build_world(seed=3, params="central", engine=engine, keep_snapshots=False)
+    st = w.state
+    medians = json.loads((ROOT / "engine" / "src" / "world_engine" / "library" / "median-age-2025.json").read_text())["median_age"]
+    got = cohort.median_age(st["age_population"])
+    for code in ("ITA", "DEU", "GRC", "JPN", "NGA", "USA", "CHN"):
+        assert abs(got[st.index[code]] - medians[code]) < 0.3, code
+    share = st["share_65_plus"]
+    assert 0.22 < share[st.index["GRC"]] < 0.26 and 0.21 < share[st.index["DEU"]] < 0.25   # were 26% and 29% before the tilt
+    for _ in range(25):
+        w.step()
+    assert 0.31 < share[st.index["GRC"]] < 0.38 and 0.27 < share[st.index["DEU"]] < 0.33   # the UN's medium variant has 34% and 30% in 2050
+
+
+def test_a_rich_country_carries_more_debt_before_a_crisis_and_a_poor_one_has_crises_of_its_own(engine):
+    w = build_world(seed=3, params="central", engine=engine, keep_snapshots=False)
+    p = w.params
+    assert 0.5 <= p["public_finance.tolerance_income"] <= 1.1 and 0.004 <= p["public_finance.crisis_base"] <= 0.018
+    starts = {"rich": [0, 0], "poor": [0, 0]}
+    for seed in (1, 2, 3):
+        w = build_world(seed=seed, engine=engine, keep_snapshots=False)
+        st = w.state
+        rich, poor = st["gdp_pc"] > 25000, st["gdp_pc"] < 6000
+        for _ in range(48):
+            w.step()
+            new = st["fiscal_crisis"] == 3
+            for name, group in (("rich", rich), ("poor", poor)):
+                starts[name][0] += int((new & group).sum())
+                starts[name][1] += int(group.sum())
+    rate = {k: a / b for k, (a, b) in starts.items()}
+    assert rate["rich"] < 0.004 < rate["poor"] < 0.025, rate           # the record: rare in rich countries, about 1% to 2% in poor ones
+
+
+def test_the_budget_table_adds_up_in_levels(engine):
+    w = build_world(seed=7, engine=engine, keep_snapshots=False, governed=("ITA",))
+    w.submit("ITA", {"policies": [{"block": "health", "setting": 2.0}, {"block": "income_tax", "setting": 1.0}]})
+    for _ in range(3):
+        w.step()
+    b = briefing.budget(w, "ITA", None)
+    taken, spent = b["public_revenue_percent_of_gdp_a_year"], b["public_spending_before_interest_percent_of_gdp_a_year"]
+    assert abs(taken - spent - b["balance_before_interest_percent_of_gdp_a_year"]) < 0.11   # each line is rounded
+    assert 40 < taken < 55 and b["interest_on_the_debt_percent_of_gdp_a_year_after_inflation"] >= -3

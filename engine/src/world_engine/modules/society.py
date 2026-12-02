@@ -101,12 +101,34 @@ class PublicFinance(Module):
                    "within a decade. A design choice: no study read gives this number. Reinhart and Rogoff 2010 "
                    "and Herndon, Ash and Pollin 2014, cited here before, dispute what high debt does to growth, "
                    "not where crises start (docs/research/sensitivity-2026-12.md, item 3). With this margin, where "
-                   "nobody governs, a debt crisis starts in about 0.4% of country-years: a quarter to a half of "
-                   "the rate in the historical record, which holds many defaults of poor countries on debt in "
-                   "foreign currency that the engine does not model (docs/research/answers-2026-12-02.md, 2). "
+                   "nobody governs, a debt crisis starts in about 0.1% of country-years in rich countries, 0.5% "
+                   "in middle-income and 1% in poor ones (five worlds of 48 years); the record has 1% to 1.7% "
+                   "for all countries (docs/research/answers-2026-12-02.md, 2). "
                    "Above the margin the "
                    "chance keeps rising in step with debt, up to one in two a year; that shape is a design "
                    "choice too.", "Debt rise that makes a crisis likely"),
+            design("public_finance.tolerance_income", "elasticity", 0.5, 0.8, 1.1,
+                   "How much more debt a richer country can carry before a crisis: the margin is multiplied by "
+                   "income per person over 40,000 dollars to this power, between 0.3 and 2.5 times. Poorer "
+                   "countries have defaulted at debts that rich countries carry without trouble (debt "
+                   "intolerance, Reinhart, Rogoff and Savastano 2003). The size is a design choice, set so that "
+                   "with nobody governing a debt crisis starts in about 0.1% of country-years in rich countries: "
+                   "since 1970 Greece is almost the only rich country that defaulted (general knowledge, to "
+                   "verify). Before this change the power was 0.3 and Italy defaulted in half the worlds.",
+                   "How strongly the debt a country can carry rises with its income", grade=Grade.CONTESTED),
+            design("public_finance.crisis_base", "chance a year", 0.004, 0.01, 0.018,
+                   "Chance of a debt crisis each year in a poor country with debt of half its income, from causes "
+                   "the engine does not model: debt in foreign currency, commodity prices, lending that stops. "
+                   "It fades to nothing at an income of 25,000 dollars and grows with the debt, up to twice. It "
+                   "is set so that crises in poor countries are about as frequent as in the record: 1% to 1.7% "
+                   "of country-years for all countries (docs/research/answers-2026-12-02.md, 2). A frequency "
+                   "matched, not a cause explained.",
+                   "Yearly chance of a debt crisis from causes outside the model, in a poor country", grade=Grade.CONTESTED),
+            design("public_finance.crisis_onset_width", "share of the margin", 0.06, 0.12, 0.2,
+                   "How fast the chance of a crisis falls away below the margin, as a share of the margin. Before "
+                   "this change the width was 15 points of GDP whatever the margin, which gave a country at "
+                   "its 2025 debt a chance of a quarter of a percent a year. A design choice.",
+                   "How sharply the chance of a crisis rises as debt nears the margin"),
             design("public_finance.crisis_cost", "share of income", 0.013, 0.035, 0.06,
                    "Three crisis years at the central value lose about 10% of income, the loss found eight years "
                    "after a debt crisis by Furceri and Zdzienicka (2012); the range runs from about 4% to the 18% "
@@ -148,7 +170,7 @@ class PublicFinance(Module):
             design("public_finance.reentry_deficit", "% of GDP", 1.5, 3.0, 5.0,
                    "The deficit before interest that can be borrowed in the years of return. A design choice.",
                    "Largest deficit that can be borrowed in the years of return to capital markets"),
-            design("public_finance.ageing_cost", "% of GDP per point of people aged 65 and over", 0.0, 0.1, 0.3,
+            design("public_finance.ageing_cost", "% of GDP per point of people aged 65 and over", 0.0, 0.05, 0.15,
                    "Public spending on pensions, health and long-term care added by each point by which the share "
                    "of people aged 65 and over rises above its 2025 level, in a rich country. In the European "
                    "Union such spending is about a quarter of GDP with a fifth of people over 65, but under "
@@ -209,12 +231,17 @@ class PublicFinance(Module):
         debt = np.clip(debt * (1.0 + effective - g) - balance, 0.0, 500.0)
 
         # debt intolerance: poorer countries hit a crisis after a smaller rise
-        tolerance = p["public_finance.crisis_margin"] * np.clip((st["gdp_pc"] / 40000.0) ** 0.3, 0.5, 1.2)
+        tolerance = p["public_finance.crisis_margin"] * np.clip((st["gdp_pc"] / 40000.0) ** p["public_finance.tolerance_income"], 0.3, 2.5)
         crisis = st["fiscal_crisis"]
         rise = debt - st["debt_start"]
         hazard = 1.0 - 0.5 ** (1.0 / 10.0)  # as likely as not within a decade, at the margin
-        p_start = np.where(rise <= tolerance, 2.0 * hazard / (1.0 + np.exp(-(rise - tolerance) / 15.0)),
+        # below the margin the chance falls away fast: at half the margin it is a few in a thousand a year
+        p_start = np.where(rise <= tolerance, 2.0 * hazard / (1.0 + np.exp(-(rise - tolerance) / (tolerance * p["public_finance.crisis_onset_width"]))),
                            np.minimum(hazard * rise / tolerance, 0.5))
+        # what the engine does not model: debt in foreign currency, commodity prices, sudden stops of lending.
+        # They are why poorer countries default at debts a rich country carries; more so the more they owe.
+        exposed = np.clip((25000.0 - st["gdp_pc"]) / 20000.0, 0.0, 1.0) * np.clip(debt / 50.0, 0.3, 2.0)
+        p_start = np.minimum(p_start + p["public_finance.crisis_base"] * exposed, 0.5)
         u, share = rng.random(len(debt)), rng.random(len(debt))
         start = (crisis <= 0) & (u < p_start)
         written_off = np.clip(p["public_finance.write_off"] + (share - 0.5) * 0.2, 0.05, 0.9)
