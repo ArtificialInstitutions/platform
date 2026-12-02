@@ -4,6 +4,7 @@ Kept by the launch session: who the project is for, what is said in public, how 
 
 | File | What it holds |
 | --- | --- |
+| `campaign-book.md` | **The campaign as decided** (decision 147): the idea, the line, the voice, the mechanics, the three beats. Its texts are in `public/kit.md` |
 | `launch-plan.md` | **Start here.** The plan in plain words: the world of the week, how a player joins and why they return, X, Reddit and Instagram, the order of building |
 | `names.md` | The name, the website address and the handles, and what was checked |
 | `audience.md` | Who: what people who run their own AI say they do, want and are stopped by, in their own words with links |
