@@ -69,6 +69,7 @@ def budget(world, country: str, before: Mapping | None) -> dict:
            "interest_paid_on_the_debt_percent_a_year_after_inflation": round(paid * 100, 2),
            "interest_asked_on_new_debt_percent_a_year_after_inflation": round(float(st["borrowing_rate"][i]) * 100, 2),
            "public_debt_percent_of_gdp": round(debt, 1),
+           **({"public_savings_percent_of_gdp": round(-debt, 1)} if debt < 0 else {}),  # a debt below zero is a fund
            "public_debt_in_2025_percent_of_gdp": round(float(st["debt_start"][i]), 1),
            "public_debt_changes_by_points_of_gdp_a_year_at_this_budget": round(debt * (paid - trend) / (1 + trend) - balance, 1)}
     if float(st["interstate_wars"][i]) > 0:

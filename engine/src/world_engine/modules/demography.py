@@ -39,9 +39,9 @@ class Demography(Module):
     name = "demography"
     slot = Slot.DEMOGRAPHY
     reads = frozenset({"channel:fertility", "channel:life_expectancy", "channel:population_growth",
-                       "conflict_death_rate", "nuclear_deaths_share"})
+                       "conflict_death_rate", "nuclear_deaths_share", "gdp_pc", "civil_war"})
     writes = frozenset({"population", "population_growth", "fertility", "fertility_path", "fertility_trend",
-                        "life_expectancy", "life_expectancy_path", "migration_rate", "age_population",
+                        "life_expectancy", "life_expectancy_path", "income_peak", "migration_rate", "age_population",
                         "share_under_15", "share_65_plus", "birth_rate", "death_rate"})
 
     def __init__(self, science: Science):
@@ -60,6 +60,23 @@ class Demography(Module):
                                   "life expectancy rising steadily; Olshansky et al. (2024) argue gains are slowing. "
                                   "UN WPP 2024 projects slowing gains.", "Gain in life expectancy above 85 as a share "
                                   "of the gain at 80-85", grade=Grade.CONTESTED),
+                           design("demography.collapse_effect", "years per log point", 1.0, 2.0, 5.0,
+                                  "Life expectancy falls when income falls far below its earlier peak: Russia "
+                                  "lost five years between 1990 and 1994 (Shkolnikov, McKee and Leon 2001), while "
+                                  "Cuba and Greece lost little, and most of what moves mortality is not income "
+                                  "(Cutler, Deaton and Lleras-Muney 2006). The project's own estimate on its "
+                                  "panel, 1960 to 2019 (science/estimate/life_expectancy_shocks.py): for each "
+                                  "log point of income below the peak, 1.2 years in ordinary years, 1.8 over "
+                                  "five-year spans and 5.2 with the years of mass killing counted. The two "
+                                  "studies are cited from memory, to verify. Contested.",
+                                  "Years of life expectancy lost for each log point of income below its peak",
+                                  grade=Grade.CONTESTED),
+                           design("demography.civil_war_effect", "years", -1.0, -0.7, -0.3,
+                                  "Life expectancy during a civil war, beyond the deaths in battle that the "
+                                  "conflict module counts: disease, hunger and lost care (Ghobarah, Huth and "
+                                  "Russett 2003, from memory, to verify). The project's own estimate on its "
+                                  "panel, same script: 0.3 to 0.9 years lower in the year a civil war begins.",
+                                  "Change in life expectancy while a civil war lasts", grade=Grade.MODERATE),
                            design("demography.migration_half_life", "years", 10.0, 20.0, 40.0,
                                   "How fast each country's 2025 net migration fades. Design choice until the "
                                   "migration module.", "Half-life of 2025 net migration"),
@@ -82,7 +99,13 @@ class Demography(Module):
         gain = binned(le_path, self.le_edges, self.le_gain)
         gain = np.where(le_path >= FRONTIER, gain * p["demography.frontier_gain_share"], gain)
         le_path = le_path + gain
-        le = np.clip(le_path + st["channel:life_expectancy"], 20.0, 105.0)
+        # an economic collapse and a civil war cost years of life while they last (before 3 December 2026
+        # life expectancy rose through both: the first full test)
+        peak = np.fmax(st["income_peak"], st["gdp_pc"])
+        below = np.log(st["gdp_pc"] / peak)  # zero or less
+        hard = p["demography.collapse_effect"] * below + p["demography.civil_war_effect"] * (st["civil_war"] > 0)
+        le = np.clip(le_path + st["channel:life_expectancy"] + hard, 20.0, 105.0)
+        st["income_peak"] = peak
 
         pop = st["age_population"]
         total = pop.sum(axis=1)

@@ -299,7 +299,7 @@ def test_the_engine_s_name_changes_with_its_code_and_the_library_s_with_its_numb
     from world_engine import engine as eng
     from world_engine.build import build_library
 
-    assert re.fullmatch(r"0\.2\.0\[.+\]@[0-9a-f]{12}", engine.signature)
+    assert re.fullmatch(r"0\.2\.1\[.+\]@[0-9a-f]{12}", engine.signature)
     library = build_library(engine).version
     assert re.search(r"\+numbers@[0-9a-f]{12}$", library)
     module = next(x for x in engine.modules if x.name == "public_finance")
@@ -567,3 +567,64 @@ def test_a_government_sees_the_first_estimate_of_its_growth_and_the_record_keeps
     assert any(abs(g) > 0.05 for g in gaps) and all(abs(g) < 4 * FIRST_ESTIMATE["income_growth_percent_a_year"] for g in gaps)
     assert first_estimate(5, 2030, 3, "public_debt_percent_of_gdp") == 0.0   # other figures are shown as they are
     assert m.replay(r, engine=engine) == r["checksum"]
+
+
+# --- after the first full test (Iran, 2 December 2026) -------------------------------------------------------
+def test_a_rule_sent_again_word_for_word_is_the_same_rule_and_null_leaves_the_rules(engine):
+    w = build_world(seed=7, engine=engine, keep_snapshots=False, governed=("ITA",))
+    i = w.state.index["ITA"]
+    rule = {"when": "public_debt_percent_of_gdp", "is": "above", "value": 40, "then": [{"block": "corporate_tax", "setting": 1}]}
+    w.submit("ITA", {"standing_rules": [rule]}); w.step(); w.step()
+    assert w.state["setting:corporate_tax"][i] == 1 and w.state["rule_acted:0"][i] > 0     # Italy's debt is above 40
+    acted = w.state["rule_acted:0"][i]
+    w.submit("ITA", {"policies": [{"block": "corporate_tax", "setting": 3}], "standing_rules": [dict(rule)]}); w.step(); w.step()
+    assert w.state["setting:corporate_tax"][i] == 3 and w.state["rule_acted:0"][i] == acted   # the same rule: it does not act twice
+    w.submit("ITA", {"policies": [], "standing_rules": None}); w.step()                       # null is not an empty list
+    assert w.state["rule_figure:0"][i] >= 0
+    w.submit("ITA", {"standing_rules": [{**rule, "value": 41}]}); w.step(); w.step()          # a changed rule is a new one
+    assert w.state["setting:corporate_tax"][i] == 1
+
+
+def test_the_sheet_shows_what_a_standing_rule_did(engine):
+    r = m.play([m.Scripted("ITA", "ruler", "Debt never above 150% of GDP.", _with_rules)], seed=5, engine=engine)
+    assert "by its standing rule 1: " in m.sheet(r)
+
+
+def test_a_carbon_price_costs_more_where_income_carries_more_carbon(engine):
+    block = engine.catalogue["carbon_price"]
+    cost = next(e for e in block.effects if e.channel == "income_level")
+    assert cost.scale == "carbon_heavy"
+    w = build_world(seed=3, engine=engine, keep_snapshots=False)
+    st = w.state
+    cap = np.ones(len(st.countries))
+    scale = engine.policy._scales(st, cap)["carbon_heavy"]
+    assert scale[st.index["IRN"]] > 2.5 * scale[st.index["SWE"]] and 0.2 <= scale.min() and scale.max() <= 8.0
+
+
+def test_a_surplus_builds_savings_and_the_briefing_names_them(engine):
+    w = build_world(seed=3, engine=engine, keep_snapshots=False, governed=("NOR",))
+    i = w.state.index["NOR"]
+    w.submit("NOR", {"policies": [{"block": "income_tax", "setting": 5}, {"block": "consumption_tax", "setting": 5}]})
+    for _ in range(30):
+        w.step()
+    assert w.state["debt"][i] < 0                                    # before, the debt stopped at zero and the rest was lost
+    assert briefing.budget(w, "NOR", None)["public_savings_percent_of_gdp"] == round(-float(w.state["debt"][i]), 1)
+
+
+def test_life_expectancy_falls_with_a_collapse_of_income_and_in_a_civil_war(engine):
+    def life(change):
+        w = build_world(seed=11, engine=engine, keep_snapshots=False)
+        i = w.state.index["IRN"]
+        w.step()
+        change(w.state, i)
+        w.step()
+        return float(w.state["life_expectancy"][i])
+    usual = life(lambda st, i: None)
+
+    def halve(st, i):
+        st["gdp_pc"][i] = st["gdp_pc"][i] / 2
+
+    def war(st, i):
+        st["civil_war"][i] = 1
+    assert 0.5 < usual - life(halve) < 4.0          # 1 to 5 years for each log point: half the income is 0.69 of one
+    assert 0.2 < usual - life(war) < 1.2

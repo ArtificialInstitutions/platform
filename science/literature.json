@@ -212,6 +212,11 @@
   "url": "https://econpapers.repec.org/RePEc:aea:aejmac:v:5:y:2013:i:3:p:85-117",
   "note": "Read by the research session on 2 December 2026: the abstract, the authors' own summary (VoxEU) and the working-paper version's first pages; not the tables. 180 restructurings with foreign banks and bondholders in 68 countries, 1970 to 2010; the average loss of creditors is 37%; larger losses go with higher later spreads (about 200 basis points between high and low, years three to seven) and longer exclusion from capital markets. No number of years of exclusion was found in what was read: the engine's five years (2 to 9) is a design choice. Against: Graf von Luckner and Horn (2025, working paper) question outright exclusion after default with loan-level data; estimates of its length vary widely. The engine's write-off of 40% (25% to 55%) lies between this study's 37% and the 45% of Graf von Luckner, Meyer, Reinhart and Trebesch (2024) over two centuries."
  },
+ "Cutler, Deaton and Lleras-Muney (2006)": {
+  "title": "The determinants of mortality",
+  "where": "Journal of Economic Perspectives 20(3)",
+  "status": "unchecked"
+ },
  "Davenport (2007)": {
   "title": "State repression and political order",
   "where": "Annual Review of Political Science 10",
@@ -320,6 +325,11 @@
  "Gemmell, Kneller and Sanz (2011)": {
   "title": "The timing and persistence of fiscal policy impacts on growth: evidence from OECD countries",
   "where": "Economic Journal 121(550)",
+  "status": "unchecked"
+ },
+ "Ghobarah, Huth and Russett (2003)": {
+  "title": "Civil wars kill and maim people, long after the shooting stops",
+  "where": "American Political Science Review 97(2)",
   "status": "unchecked"
  },
  "Goodwin (2001)": {
@@ -673,6 +683,11 @@
  "Scheuer and Slemrod (2021)": {
   "title": "Taxing our wealth",
   "where": "Journal of Economic Perspectives 35(1)",
+  "status": "unchecked"
+ },
+ "Shkolnikov, McKee and Leon (2001)": {
+  "title": "Changes in life expectancy in Russia in the mid-1990s",
+  "where": "The Lancet 357",
   "status": "unchecked"
  },
  "Stoycheff (2016)": {

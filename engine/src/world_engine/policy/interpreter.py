@@ -124,8 +124,8 @@ def interpret(payload: Any, country: str, catalogue: Catalogue, countries: Seque
     for item in ideas:
         _idea(item, catalogue, plan)
 
-    if "standing_rules" in payload:
-        rules = payload.get("standing_rules") or []
+    if payload.get("standing_rules") is not None:  # left out or null: the rules in force stay
+        rules = payload["standing_rules"]
         if not isinstance(rules, list):
             r.refused.append({"item": None, "reason": "'standing_rules' must be a list"})
             rules = []

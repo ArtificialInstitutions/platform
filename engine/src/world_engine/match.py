@@ -480,11 +480,21 @@ def sheet(record: Mapping) -> str:
             lines.append(head + ("; ".join(did) if did else "confirms its programme, changing nothing" if again
                                  else "changes nothing") + "."
                          + (f" Sent back: {len(rec['refused'])}." if rec.get("refused") else ""))
+            for x in rec.get("refused", []):
+                lines.append(f"  - Sent back: {x['reason']}.")
             said = str(t["turn"].get("statement") or "").strip()
             if said:
                 lines.append(f"  - In its own words: \"{said}\"")
         by_year.setdefault(t["year"], []).extend(lines)
     for e in record["events"]:
+        if e["type"] == "policy_change" and e["data"].get("by_rule"):  # a standing rule acted: nobody decided it that year
+            d = e["data"]
+            did = newspaper.log_line({"type": "policy_change", "country": e["country"],
+                                      "data": {k: v for k, v in d.items() if k != "by_rule"}}, names, record["blocks"])
+            if did:
+                name = names[e["country"]]
+                by_year.setdefault(e["year"], []).append(
+                    f"- {name}, by its standing rule {d['by_rule']}: " + did.replace(f"{name} sets ", "") + ".")
         if e["type"] in ("conflict", "shock", "threshold") and e["line"]:
             by_year.setdefault(e["year"], []).append(f"- {e['line']}.")
     starts = [*range(first, last + 1, rules["part"]), last + 1]

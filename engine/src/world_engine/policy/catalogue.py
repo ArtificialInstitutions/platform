@@ -50,7 +50,7 @@ CHANNELS: dict[str, tuple[str, str, str]] = {
                             "policy holds") for i in INSTITUTION_INDICES},
 }
 
-SCALES = ("none", "poorer", "high_fertility", "resource_rich", "weak_state", "target_share")
+SCALES = ("none", "poorer", "high_fertility", "resource_rich", "weak_state", "target_share", "carbon_heavy")
 FISCAL = ("none", "spending", "revenue", "cost", "carbon", "tariff")
 TARGETS = ("none", "country", "group")
 LINKS = ("war", "nuclear", "ceasefire")

@@ -31,7 +31,8 @@
 # Effect fields
 #   channel, on (self | target), low, central, high, delay and ramp (years),
 #   duration (years the effect lasts; 0 = while the policy holds),
-#   scale (none | poorer | high_fertility | resource_rich | weak_state | target_share), grade, evidence
+#   scale (none | poorer | high_fertility | resource_rich | weak_state | target_share | carbon_heavy), grade, evidence
+#   carbon_heavy: the country's CO2 per dollar of income beside 0.15 kg, the economies of the carbon tax studies
 #   target_share: the population share of the group a block names (Ethnic Power Relations)
 
 version = "blocks-0.1"
@@ -176,7 +177,8 @@ capacity = 0.5
   high = 0.00005
   ramp = 5
   grade = "contested"
-  evidence = "Metcalf and Stock (2023) find no significant effect of European carbon taxes on GDP; general-equilibrium models find small losses. General knowledge, to verify."
+  scale = "carbon_heavy"
+  evidence = "Metcalf and Stock (2023) find no significant effect of European carbon taxes on GDP; general-equilibrium models find small losses. General knowledge, to verify. Those taxes collect about 1% of GDP or less, in economies that emit about 0.15 kg of CO2 for each dollar of income. A carbon price is a tax on energy: this engine assumes its cost grows with what it collects, so the effect is scaled by the country's own CO2 per dollar of income beside that 0.15 kg. At the centre, a price that collects 1.5% of GDP costs 0.5% of income, close to what the engine holds for a consumption tax of that size. The scaling is the engine's assumption, not the study's finding; before this change the effect was the same everywhere, and a price of 250 dollars collected a tenth of the income of Iran at a cost of 1%."
 
   [[block.effect]]
   channel = "inequality"
