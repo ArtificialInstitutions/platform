@@ -258,8 +258,8 @@ def serve(game: Game, port: int) -> ThreadingHTTPServer:
                 at = {k: int(v) for k, v in (p.split("=", 1) for p in query.split("&") if "=" in p) if v.isdigit()}
                 return self.json(game.monitor.read(at.get("id", 0), at.get("t", 0), at.get("a", 0)))
             if path == "/api/constitution":      # one real constitution, whole and unchanged
-                own = "own=1" in query.split("&")      # the project's own translation of the kept parts
-                file = LIBRARY / ("own" if own else "texts") / f"{which}.txt" if which and SAFE.match(which) else None
+                kind = "own" if "own=1" in query.split("&") else "digests" if "digest=1" in query.split("&") else "texts"
+                file = LIBRARY / kind / f"{which}.txt" if which and SAFE.match(which) else None   # the text, the project's translation, or its summary
                 return self.send(file.read_bytes(), "text/plain") if file and file.exists() else self.send_error(404)
             if path == "/api/question":
                 return self.send(game.monitor.question.encode(), "text/plain")

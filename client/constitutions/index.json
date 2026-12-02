@@ -140,7 +140,11 @@
    "year": 2014,
    "words": 25277,
    "sha256": "2747a3c65a532da6da9970597c8c82732009156e9032224ba73bac7e8ce21b5a",
-   "english": "translation"
+   "english": "translation",
+   "digest": {
+    "sha256": "a0ac02cb822919066363c1f12ee3657cc726677e17428aa8d97d9c81ebaec732",
+    "words": 418
+   }
   },
   {
    "id": "Barbados_2007",
@@ -240,7 +244,11 @@
    "year": 2017,
    "words": 70483,
    "sha256": "26cb4a33e272be6c9376de2609a23f67513beb91bfdcd776d24c70a6163186ae",
-   "english": "translation"
+   "english": "translation",
+   "digest": {
+    "sha256": "b1b013e73f5f0b676fa8a8664694014565905e2684745d720607d6509d8933e8",
+    "words": 412
+   }
   },
   {
    "id": "Brunei_2006",
@@ -360,7 +368,11 @@
    "year": 2018,
    "words": 11387,
    "sha256": "7f5cf648d35b2bba4537a72d511d96be2a2dfacefed4dbb4bc71a09795f95aaf",
-   "english": "translation"
+   "english": "translation",
+   "digest": {
+    "sha256": "532e1744396d4313b92b384cad1c7dd16ecebaeb35a093d346f441bf7d6e2e97",
+    "words": 357
+   }
   },
   {
    "id": "Colombia_2015",
@@ -530,7 +542,11 @@
    "year": 2019,
    "words": 21294,
    "sha256": "22070da98e49bb1f6aabb1e5096e541637810a3a1df722561a0e6f621a8cc482",
-   "english": "translation"
+   "english": "translation",
+   "digest": {
+    "sha256": "38e991a32580ddb1065fe227f5299f83d35aa72ab5e18b50ae8cb149e39e085f",
+    "words": 433
+   }
   },
   {
    "id": "El_Salvador_2014",
@@ -610,7 +626,11 @@
    "year": 2008,
    "words": 13760,
    "sha256": "d18c29cb1563d6d2ed965ea0ef040f195a996b4f80ad6c76a3192bffd50f08ad",
-   "english": "translation"
+   "english": "translation",
+   "digest": {
+    "sha256": "3e2d63beee3c3c4851fafba33d28b2ee7b8aa0c158c3d954827bd7408c298f52",
+    "words": 441
+   }
   },
   {
    "id": "Gabon_2011",
@@ -818,7 +838,11 @@
    "year": 2002,
    "words": 5749,
    "sha256": "69d810b59495aef00a8cd0c2ccf1f66945c21edaa6788fa7a399afc3e9c223dc",
-   "english": "translation"
+   "english": "translation",
+   "digest": {
+    "sha256": "92499be2a6de3b28f40e2dabbd6ef9c9762766cddad44a76f6d32a12c57a3d07",
+    "words": 384
+   }
   },
   {
    "id": "Iran_1989",
@@ -868,7 +892,11 @@
    "year": 2020,
    "words": 11466,
    "sha256": "4956da1b57871349320ee1a11d138b6c12b2f1c0ce6d386a5d25c1ecdf63c168",
-   "english": "translation"
+   "english": "translation",
+   "digest": {
+    "sha256": "5c7103bf3902c1450e3e702c69f5d2941b3395e316d6ff7497a577f0b593e0f3",
+    "words": 504
+   }
   },
   {
    "id": "Jamaica_2015",
@@ -888,7 +916,11 @@
    "year": 1946,
    "words": 4979,
    "sha256": "da6b7062ebc6fab42131f41a24aad25b0b70c6ab18e787f9799cce415fa4a8ee",
-   "english": "translation"
+   "english": "translation",
+   "digest": {
+    "sha256": "1d002debf9f93e0b8f1955a5a4cceba9e9acb394d653bf391886323bdd54055b",
+    "words": 413
+   }
   },
   {
    "id": "Jordan_2016",
@@ -1158,7 +1190,11 @@
    "year": 2015,
    "words": 61817,
    "sha256": "90f7f1d286210b8417e6a25332884b54cb1efd77c468b860b69f01835dd78aca",
-   "english": "translation"
+   "english": "translation",
+   "digest": {
+    "sha256": "bb1c850ea88b2480b3823fff9bc9fbd9272c43e688e182c382edbd3d4de424d9",
+    "words": 416
+   }
   },
   {
    "id": "Micronesia_1990",
@@ -1488,7 +1524,11 @@
    "year": 2014,
    "words": 13429,
    "sha256": "330bc4226e4e87260eed3ff5c9919391371802771b1ea6bec243209168120f77",
-   "english": "translation"
+   "english": "translation",
+   "digest": {
+    "sha256": "392ce1b0995964ed94c3b49340a20ede0699d8618b6d39ff00eb283c5821c3c1",
+    "words": 425
+   }
   },
   {
    "id": "Rwanda_2015",
@@ -1848,7 +1888,11 @@
    "year": 2017,
    "words": 31603,
    "sha256": "267e5f6b656ead96207fa0068da92c7060f812847b6a3f7e6ed712ef075638fc",
-   "english": "translation"
+   "english": "translation",
+   "digest": {
+    "sha256": "ab9389f892af1c59cdc03d4c05d0cb290dcfac4fbd43df5b8a3065e4ad876cde",
+    "words": 438
+   }
   },
   {
    "id": "Turkmenistan_2016",
@@ -1908,7 +1952,11 @@
    "year": 2013,
    "words": 228388,
    "sha256": "5b2f62ff26644f35acfd980a998662fe8fa0ec7d82571f30279a622e1b8283e2",
-   "english": "translation"
+   "english": "translation",
+   "digest": {
+    "sha256": "233fd8c618cb117b501212d96e95d446215f357648fb7c33aa592c72ca85604e",
+    "words": 510
+   }
   },
   {
    "id": "United_States_of_America_1992",
@@ -1994,5 +2042,6 @@
  "english": {
   "original": "English is a language in which this country adopted its constitution, so the English text is the constitution itself and no translator's work. Marked from general knowledge by the main session on 2 December 2026; each to be checked against the country's own official publication.",
   "translation": "The English text is a translation. Whose, is not marked in this copy."
- }
+ },
+ "digest": "A summary of the constitution's provisions on what a government in this game can act on, written by the main session (an AI) in its own words from the text in this folder and general knowledge of the constitution, with article numbers. Not the text, not checked by a second reader, and as dated as the text it draws on."
 }

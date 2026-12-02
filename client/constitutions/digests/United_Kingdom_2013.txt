@@ -1,0 +1,16 @@
+United Kingdom: the constitution in short (no single written constitution; this draws on the main constitutional statutes in the collection, to 2013)
+A summary written by this project in its own words. It is not the text of the constitution and has no legal standing.
+
+The United Kingdom has no single constitutional text. Its rules lie in Acts of Parliament, court decisions and conventions. The points below come from the statutes usually named as constitutional: Magna Carta (1215), the Bill of Rights (1689), the Acts of Union, the Parliament Acts (1911, 1949), the Human Rights Act (1998), the devolution Acts (1998), the Constitutional Reform Act (2005) and the Fixed-term Parliaments Act (2011).
+
+Aim and order. Parliament is sovereign: it can make or unmake any law, and no Parliament can bind its successors. The monarch reigns and acts on the advice of ministers who answer to Parliament.
+Elections. The House of Commons is elected; a Parliament lasts at most five years (Parliament Act 1911; Fixed-term Parliaments Act 2011). Elections of members ought to be free (Bill of Rights 1689).
+Courts. Judges are independent and ministers must uphold that independence; a Supreme Court is the final court (Constitutional Reform Act 2005). Judges hold office during good behaviour (Act of Settlement 1701). Courts cannot strike down an Act of Parliament; they may declare it incompatible with human rights (Human Rights Act 1998).
+Press and speech. Freedom of expression is protected, subject to limits prescribed by law that are necessary in a democratic society (Human Rights Act 1998, schedule 1, art. 10). Speech in Parliament cannot be questioned in any court (Bill of Rights 1689).
+Rights. The rights of the European Convention apply: life, no torture, liberty, a fair trial, private life, conscience and religion, assembly (Human Rights Act 1998). No free man is imprisoned except by lawful judgment (Magna Carta). No cruel and unusual punishments (Bill of Rights 1689).
+Groups. Rights are secured without discrimination on any ground (Human Rights Act 1998, schedule 1, art. 14). Scotland, Wales and Northern Ireland have their own parliaments or assemblies; power is shared between communities in Northern Ireland (the devolution Acts 1998).
+Public money. No money is levied for the Crown without the grant of Parliament (Bill of Rights 1689). Money bills pass without the consent of the House of Lords (Parliament Act 1911).
+Property and the economy. No one is deprived of possessions except in the public interest and under conditions provided by law (Human Rights Act 1998, first protocol). No statute sets an economic order.
+War and peace. A standing army in peacetime needs the consent of Parliament (Bill of Rights 1689). Going to war is a power of the Crown, exercised by ministers; no statute here requires a vote.
+Emergency. No constitutional statute in the collection sets a general emergency rule; in a public emergency some Convention rights may be set aside for a time, but not the right to life or the ban on torture (Human Rights Act 1998).
+Amendment. Any constitutional rule can be changed by an ordinary Act of Parliament.
