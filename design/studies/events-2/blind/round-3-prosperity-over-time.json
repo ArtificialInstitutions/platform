@@ -1,0 +1,405 @@
+{
+ "question": "You are helping test whether pictures can be understood without words. You know nothing about where they come from, and that is intended: do not look at any other file or folder, only the eight PNG files in the folder named below.\n\nEach PNG is a strip of three rough grey drawings of the same place at three moments in time: frame 1, then frame 2, then frame 3. The drawings are crude block models; judge only what you can see.\n\nFor each of the eight files, open it with the Read tool and answer:\n1. see: one short sentence on what changes from frame 1 to frame 3.\n2. story: pick exactly one of these for what is happening to this place over time:\n   war | protest | getting poorer | getting richer | natural disaster | building work, nothing more | nothing changes | cannot tell\n3. sure: 1 (a guess), 2 (fairly sure) or 3 (obvious).\n\nReply with only a JSON list, one object per file, like:\n[{\"file\": \"abcd.png\", \"see\": \"...\", \"story\": \"...\", \"sure\": 2}]\nFolder: /home/claude/pov/blind5/HEIGHT/\n",
+ "results": {
+  "sky": {
+   "street": [
+    {
+     "reader": 1,
+     "story": "getting richer",
+     "sure": 2
+    },
+    {
+     "reader": 2,
+     "story": "getting richer",
+     "sure": 2
+    }
+   ],
+   "district": [
+    {
+     "reader": 1,
+     "story": "getting richer",
+     "sure": 2
+    },
+    {
+     "reader": 2,
+     "story": "getting richer",
+     "sure": 2
+    }
+   ],
+   "city": [
+    {
+     "reader": 1,
+     "story": "getting richer",
+     "sure": 2
+    },
+    {
+     "reader": 2,
+     "story": "getting richer",
+     "sure": 2
+    }
+   ],
+   "country": [
+    {
+     "reader": 1,
+     "story": "getting richer",
+     "sure": 2
+    },
+    {
+     "reader": 2,
+     "story": "getting richer",
+     "sure": 2
+    }
+   ]
+  },
+  "fact": {
+   "street": [
+    {
+     "reader": 1,
+     "story": "getting richer",
+     "sure": 2
+    },
+    {
+     "reader": 2,
+     "story": "getting richer",
+     "sure": 2
+    }
+   ],
+   "district": [
+    {
+     "reader": 1,
+     "story": "getting richer",
+     "sure": 2
+    },
+    {
+     "reader": 2,
+     "story": "getting richer",
+     "sure": 2
+    }
+   ],
+   "city": [
+    {
+     "reader": 1,
+     "story": "getting richer",
+     "sure": 2
+    },
+    {
+     "reader": 2,
+     "story": "getting richer",
+     "sure": 2
+    }
+   ],
+   "country": [
+    {
+     "reader": 1,
+     "story": "getting richer",
+     "sure": 2
+    },
+    {
+     "reader": 2,
+     "story": "getting richer",
+     "sure": 2
+    }
+   ]
+  },
+  "road": {
+   "street": [
+    {
+     "reader": 1,
+     "story": "getting richer",
+     "sure": 2
+    },
+    {
+     "reader": 2,
+     "story": "getting richer",
+     "sure": 2
+    }
+   ],
+   "district": [
+    {
+     "reader": 1,
+     "story": "getting richer",
+     "sure": 2
+    },
+    {
+     "reader": 2,
+     "story": "getting richer",
+     "sure": 2
+    }
+   ],
+   "city": [
+    {
+     "reader": 1,
+     "story": "getting richer",
+     "sure": 2
+    },
+    {
+     "reader": 2,
+     "story": "getting richer",
+     "sure": 2
+    }
+   ],
+   "country": [
+    {
+     "reader": 1,
+     "story": "getting richer",
+     "sure": 2
+    },
+    {
+     "reader": 2,
+     "story": "getting richer",
+     "sure": 2
+    }
+   ]
+  },
+  "shop": {
+   "street": [
+    {
+     "reader": 1,
+     "story": "getting richer",
+     "sure": 2
+    },
+    {
+     "reader": 2,
+     "story": "getting richer",
+     "sure": 2
+    }
+   ],
+   "district": [
+    {
+     "reader": 1,
+     "story": "getting richer",
+     "sure": 2
+    },
+    {
+     "reader": 2,
+     "story": "getting richer",
+     "sure": 2
+    }
+   ],
+   "city": [
+    {
+     "reader": 1,
+     "story": "getting richer",
+     "sure": 2
+    },
+    {
+     "reader": 2,
+     "story": "getting richer",
+     "sure": 2
+    }
+   ],
+   "country": [
+    {
+     "reader": 1,
+     "story": "protest",
+     "sure": 1
+    },
+    {
+     "reader": 2,
+     "story": "getting richer",
+     "sure": 1
+    }
+   ]
+  },
+  "port": {
+   "street": [
+    {
+     "reader": 1,
+     "story": "getting richer",
+     "sure": 3
+    },
+    {
+     "reader": 2,
+     "story": "getting richer",
+     "sure": 3
+    }
+   ],
+   "district": [
+    {
+     "reader": 1,
+     "story": "getting richer",
+     "sure": 2
+    },
+    {
+     "reader": 2,
+     "story": "getting richer",
+     "sure": 2
+    }
+   ],
+   "city": [
+    {
+     "reader": 1,
+     "story": "getting richer",
+     "sure": 2
+    },
+    {
+     "reader": 2,
+     "story": "getting richer",
+     "sure": 2
+    }
+   ],
+   "country": [
+    {
+     "reader": 1,
+     "story": "getting richer",
+     "sure": 2
+    },
+    {
+     "reader": 2,
+     "story": "getting richer",
+     "sure": 3
+    }
+   ]
+  },
+  "home": {
+   "street": [
+    {
+     "reader": 1,
+     "story": "getting richer",
+     "sure": 2
+    },
+    {
+     "reader": 2,
+     "story": "getting richer",
+     "sure": 2
+    }
+   ],
+   "district": [
+    {
+     "reader": 1,
+     "story": "getting richer",
+     "sure": 2
+    },
+    {
+     "reader": 2,
+     "story": "getting richer",
+     "sure": 2
+    }
+   ],
+   "city": [
+    {
+     "reader": 1,
+     "story": "getting richer",
+     "sure": 2
+    },
+    {
+     "reader": 2,
+     "story": "getting richer",
+     "sure": 2
+    }
+   ],
+   "country": [
+    {
+     "reader": 1,
+     "story": "getting richer",
+     "sure": 2
+    },
+    {
+     "reader": 2,
+     "story": "getting richer",
+     "sure": 2
+    }
+   ]
+  },
+  "fact-reversed": {
+   "street": [
+    {
+     "reader": 1,
+     "story": "getting poorer",
+     "sure": 2
+    },
+    {
+     "reader": 2,
+     "story": "getting poorer",
+     "sure": 2
+    }
+   ],
+   "district": [
+    {
+     "reader": 1,
+     "story": "getting poorer",
+     "sure": 2
+    },
+    {
+     "reader": 2,
+     "story": "getting poorer",
+     "sure": 2
+    }
+   ],
+   "city": [
+    {
+     "reader": 1,
+     "story": "getting poorer",
+     "sure": 2
+    },
+    {
+     "reader": 2,
+     "story": "getting poorer",
+     "sure": 2
+    }
+   ],
+   "country": [
+    {
+     "reader": 1,
+     "story": "getting poorer",
+     "sure": 2
+    },
+    {
+     "reader": 2,
+     "story": "getting poorer",
+     "sure": 2
+    }
+   ]
+  },
+  "shop-reversed": {
+   "street": [
+    {
+     "reader": 1,
+     "story": "getting poorer",
+     "sure": 2
+    },
+    {
+     "reader": 2,
+     "story": "getting poorer",
+     "sure": 2
+    }
+   ],
+   "district": [
+    {
+     "reader": 1,
+     "story": "getting poorer",
+     "sure": 2
+    },
+    {
+     "reader": 2,
+     "story": "getting poorer",
+     "sure": 2
+    }
+   ],
+   "city": [
+    {
+     "reader": 1,
+     "story": "getting poorer",
+     "sure": 2
+    },
+    {
+     "reader": 2,
+     "story": "getting poorer",
+     "sure": 2
+    }
+   ],
+   "country": [
+    {
+     "reader": 1,
+     "story": "getting poorer",
+     "sure": 1
+    },
+    {
+     "reader": 2,
+     "story": "getting poorer",
+     "sure": 1
+    }
+   ]
+  }
+ }
+}

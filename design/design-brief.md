@@ -12,6 +12,7 @@ The record of the game's look: what the owner decided, what was built, how far i
 - That rework is done, in Claude and in `design/system/`: pale stone and slate with silver, one gold thing per view, plates and seams, a rule in nine parts, a round seal. The owner confirmed it as drawn (#100).
 - The first studies of the world are drawn (`design/studies/world-1/`, and on a design canvas in Claude): the globe in dark space, the Mediterranean, Italy with a decision, and the four events in three frames each. They wait for his verdict; nothing is rebuilt before it.
 - His verdict on them: "Only war is really understandable." He set a method for making an event readable (#117) and it was run for poverty, protest and prosperity (`design/studies/events-1/`): six grey stagings each at four camera heights, named blind by a fresh AI, then two films each in colour. Poverty is lights going out and a petrol queue (#118). The test with ten people is not done.
+- Second round, 2 December (`design/studies/events-2/`, #134): the poverty lights film stays as it is. Prosperity was drawn as a change over time, and every staging then read as "getting richer" at every camera height in the blind naming; backwards, the same pictures read as "getting poorer". Five new films, and one film that goes from orbit to a country to each event, with the close film in a plate tied to the place. Still no test with people.
 
 ## The owner's verdict of 30 November
 
@@ -97,6 +98,7 @@ What the engine has today: a civil war per country, a war between two countries 
 - **The emblem**: `design/emblem/`. Seventeen files (the seal, the head alone, a plainer head for small sizes, the head beside the name; in silver and gold, slate and gold, and one ink) and the code that draws them. Three emblems were drawn for the owner to choose from; the other two are on the design canvas in Claude.
 - **The first studies of the world**: `design/studies/world-1/`. Fifteen stills rendered in Blender: the Earth from orbit in dark space, the Mediterranean at a slant, Italy with the round seal of a decision, and war, protest, poverty and prosperity in three frames each. The land is drawn by rule; borders are seams between country plates; figures are at board scale. The same stills with the interface on a design canvas: https://claude.ai/artifact/WqCYumTbYAczfCAwFtZFsZ
 - **Events, first round**: `design/studies/events-1/`. What the record says about poverty, prosperity and protest; references; three sheets of grey sketches; the tables of what a fresh AI took each one for; six films of 5.5 seconds; the test sheet for ten people; what failed.
+- **Events, second round**: `design/studies/events-2/`. Six prosperity stagings in three moments at four heights; the blind table; five films; `films/globe-to-events.mp4`, the globe stills joined to the event films.
 - **The design system**: `design/system/`, reworked around the emblem. Colours in two themes (stone and slate) with measured contrast, 26 type styles, 20 components, a brand book of fourteen chapters, fourteen icons, the typefaces. The same system is in Claude for the owner to build from.
 - **House style 5**, the choice it grew from, with the five directions as drawn: `design/house-style/`.
 - **The hall**: `broadcast/hall/`. A realistic Earth in a dark hall, the menu in orbit, Watch mode over 48 years. Kept as a record.
@@ -130,7 +132,7 @@ The design system's themes are now `stone` and `slate`; they were `sand` and `in
 
 ## What comes next
 
-First, from the events round: the test with ten people; then the films redrawn on the land and in the light of `world-1`, at the camera height where each sign read; then prosperity again, which has no sign that reads everywhere.
+First, from the two events rounds: the test with ten people; then the close views redrawn on the land and in the light of `world-1`, so the plate and the globe look like one world; then the same before-and-after reading tried on poverty (shutters coming down, a factory going cold).
 
 1. Studies for the owner: stills of the world in the new rendering, and a storyboard of war, protest, poverty and prosperity, in the reworked look, as still pictures on one board (#101). First board drawn (`design/studies/world-1/`); next round after his verdict. No build before he has seen them.
 2. Rebuild the world and the events to decisions 48 to 52, from the design system, reading a match record (format `match-1`).

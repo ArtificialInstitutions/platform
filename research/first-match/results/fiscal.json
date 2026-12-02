@@ -1,0 +1,1319 @@
+{
+ "match": [
+  {
+   "year": 2026,
+   "debt": 147.9,
+   "programme": -5.11,
+   "automatic": -0.2,
+   "primary_balance_shown": -5.31,
+   "in_crisis": false,
+   "income": 51627
+  },
+  {
+   "year": 2027,
+   "debt": 145.5,
+   "programme": -5.11,
+   "automatic": 1.21,
+   "primary_balance_shown": -3.9,
+   "in_crisis": false,
+   "income": 54421
+  },
+  {
+   "year": 2028,
+   "debt": 155.1,
+   "programme": -5.11,
+   "automatic": 0.73,
+   "primary_balance_shown": -4.37,
+   "in_crisis": false,
+   "income": 53014
+  },
+  {
+   "year": 2029,
+   "debt": 164.6,
+   "programme": -5.11,
+   "automatic": 1.62,
+   "primary_balance_shown": -3.49,
+   "in_crisis": false,
+   "income": 51900
+  },
+  {
+   "year": 2030,
+   "debt": 171.9,
+   "programme": -9.11,
+   "automatic": 3.36,
+   "primary_balance_shown": -5.75,
+   "in_crisis": false,
+   "income": 52666
+  },
+  {
+   "year": 2031,
+   "debt": 181.8,
+   "programme": -9.11,
+   "automatic": 4.64,
+   "primary_balance_shown": -4.47,
+   "in_crisis": false,
+   "income": 52604
+  },
+  {
+   "year": 2032,
+   "debt": 187.5,
+   "programme": -9.11,
+   "automatic": 6.3,
+   "primary_balance_shown": -2.81,
+   "in_crisis": false,
+   "income": 53716
+  },
+  {
+   "year": 2033,
+   "debt": 193.2,
+   "programme": -9.11,
+   "automatic": 7.46,
+   "primary_balance_shown": -1.65,
+   "in_crisis": false,
+   "income": 54825
+  },
+  {
+   "year": 2034,
+   "debt": 214.0,
+   "programme": -9.11,
+   "automatic": 8.24,
+   "primary_balance_shown": -0.87,
+   "in_crisis": false,
+   "income": 51785
+  },
+  {
+   "year": 2035,
+   "debt": 221.6,
+   "programme": -9.11,
+   "automatic": 11.89,
+   "primary_balance_shown": 2.79,
+   "in_crisis": false,
+   "income": 52383
+  },
+  {
+   "year": 2036,
+   "debt": 219.3,
+   "programme": -9.11,
+   "automatic": 14.53,
+   "primary_balance_shown": 5.43,
+   "in_crisis": false,
+   "income": 55144
+  },
+  {
+   "year": 2037,
+   "debt": 222.9,
+   "programme": -9.11,
+   "automatic": 14.97,
+   "primary_balance_shown": 5.87,
+   "in_crisis": false,
+   "income": 56373
+  },
+  {
+   "year": 2038,
+   "debt": 221.5,
+   "programme": -9.11,
+   "automatic": 15.4,
+   "primary_balance_shown": 6.29,
+   "in_crisis": false,
+   "income": 59069
+  },
+  {
+   "year": 2039,
+   "debt": 227.7,
+   "programme": -9.11,
+   "automatic": 14.94,
+   "primary_balance_shown": 5.83,
+   "in_crisis": false,
+   "income": 59907
+  },
+  {
+   "year": 2040,
+   "debt": 220.2,
+   "programme": -9.11,
+   "automatic": 15.38,
+   "primary_balance_shown": 6.27,
+   "in_crisis": false,
+   "income": 64799
+  },
+  {
+   "year": 2041,
+   "debt": 218.0,
+   "programme": -9.11,
+   "automatic": 13.95,
+   "primary_balance_shown": 4.84,
+   "in_crisis": false,
+   "income": 68636
+  },
+  {
+   "year": 2042,
+   "debt": 219.5,
+   "programme": -11.61,
+   "automatic": 12.5,
+   "primary_balance_shown": 0.89,
+   "in_crisis": false,
+   "income": 72726
+  },
+  {
+   "year": 2043,
+   "debt": 218.9,
+   "programme": -11.61,
+   "automatic": 11.44,
+   "primary_balance_shown": -0.17,
+   "in_crisis": false,
+   "income": 78351
+  },
+  {
+   "year": 2044,
+   "debt": 221.0,
+   "programme": -11.61,
+   "automatic": 10.21,
+   "primary_balance_shown": -1.4,
+   "in_crisis": false,
+   "income": 83863
+  },
+  {
+   "year": 2045,
+   "debt": 239.6,
+   "programme": -11.61,
+   "automatic": 9.27,
+   "primary_balance_shown": -2.33,
+   "in_crisis": false,
+   "income": 83810
+  },
+  {
+   "year": 2046,
+   "debt": 246.6,
+   "programme": -10.71,
+   "automatic": 11.36,
+   "primary_balance_shown": 0.65,
+   "in_crisis": false,
+   "income": 88384
+  },
+  {
+   "year": 2047,
+   "debt": 256.0,
+   "programme": -10.71,
+   "automatic": 13.07,
+   "primary_balance_shown": 2.36,
+   "in_crisis": false,
+   "income": 92245
+  },
+  {
+   "year": 2048,
+   "debt": 283.6,
+   "programme": -10.71,
+   "automatic": 15.27,
+   "primary_balance_shown": 4.57,
+   "in_crisis": false,
+   "income": 89586
+  },
+  {
+   "year": 2049,
+   "debt": 295.3,
+   "programme": -10.71,
+   "automatic": 21.08,
+   "primary_balance_shown": 10.37,
+   "in_crisis": false,
+   "income": 92897
+  },
+  {
+   "year": 2050,
+   "debt": 225.0,
+   "programme": -10.71,
+   "automatic": 25.68,
+   "primary_balance_shown": 14.98,
+   "in_crisis": true,
+   "income": 98201
+  },
+  {
+   "year": 2051,
+   "debt": 232.2,
+   "programme": -10.71,
+   "automatic": 20.55,
+   "primary_balance_shown": 9.85,
+   "in_crisis": true,
+   "income": 98570
+  },
+  {
+   "year": 2052,
+   "debt": 247.3,
+   "programme": -10.71,
+   "automatic": 18.89,
+   "primary_balance_shown": 8.18,
+   "in_crisis": true,
+   "income": 96974
+  },
+  {
+   "year": 2053,
+   "debt": 252.2,
+   "programme": -10.71,
+   "automatic": 20.33,
+   "primary_balance_shown": 9.62,
+   "in_crisis": false,
+   "income": 100506
+  },
+  {
+   "year": 2054,
+   "debt": 256.7,
+   "programme": -10.71,
+   "automatic": 21.41,
+   "primary_balance_shown": 10.7,
+   "in_crisis": false,
+   "income": 104312
+  },
+  {
+   "year": 2055,
+   "debt": 261.0,
+   "programme": -10.71,
+   "automatic": 22.28,
+   "primary_balance_shown": 11.58,
+   "in_crisis": false,
+   "income": 108490
+  },
+  {
+   "year": 2056,
+   "debt": 269.5,
+   "programme": -10.71,
+   "automatic": 23.08,
+   "primary_balance_shown": 12.38,
+   "in_crisis": false,
+   "income": 111113
+  },
+  {
+   "year": 2057,
+   "debt": 272.4,
+   "programme": -10.71,
+   "automatic": 24.56,
+   "primary_balance_shown": 13.85,
+   "in_crisis": false,
+   "income": 116496
+  },
+  {
+   "year": 2058,
+   "debt": 281.2,
+   "programme": -10.71,
+   "automatic": 25.48,
+   "primary_balance_shown": 14.77,
+   "in_crisis": false,
+   "income": 119491
+  },
+  {
+   "year": 2059,
+   "debt": 293.9,
+   "programme": -10.71,
+   "automatic": 27.31,
+   "primary_balance_shown": 16.6,
+   "in_crisis": false,
+   "income": 121084
+  },
+  {
+   "year": 2060,
+   "debt": 307.5,
+   "programme": -10.71,
+   "automatic": 30.44,
+   "primary_balance_shown": 19.73,
+   "in_crisis": false,
+   "income": 122606
+  },
+  {
+   "year": 2061,
+   "debt": 320.9,
+   "programme": -10.71,
+   "automatic": 34.48,
+   "primary_balance_shown": 23.77,
+   "in_crisis": false,
+   "income": 124224
+  },
+  {
+   "year": 2062,
+   "debt": 326.3,
+   "programme": -10.71,
+   "automatic": 38.82,
+   "primary_balance_shown": 28.12,
+   "in_crisis": false,
+   "income": 129064
+  },
+  {
+   "year": 2063,
+   "debt": 340.9,
+   "programme": -10.71,
+   "automatic": 42.1,
+   "primary_balance_shown": 31.39,
+   "in_crisis": false,
+   "income": 129721
+  },
+  {
+   "year": 2064,
+   "debt": 347.6,
+   "programme": -10.71,
+   "automatic": 46.51,
+   "primary_balance_shown": 35.8,
+   "in_crisis": false,
+   "income": 133728
+  },
+  {
+   "year": 2065,
+   "debt": 346.9,
+   "programme": -10.71,
+   "automatic": 49.23,
+   "primary_balance_shown": 38.53,
+   "in_crisis": false,
+   "income": 140190
+  },
+  {
+   "year": 2066,
+   "debt": 253.3,
+   "programme": -10.21,
+   "automatic": 49.83,
+   "primary_balance_shown": 39.62,
+   "in_crisis": true,
+   "income": 150092
+  },
+  {
+   "year": 2067,
+   "debt": 253.8,
+   "programme": -8.71,
+   "automatic": 38.08,
+   "primary_balance_shown": 29.37,
+   "in_crisis": true,
+   "income": 147685
+  },
+  {
+   "year": 2068,
+   "debt": 259.3,
+   "programme": -8.71,
+   "automatic": 32.3,
+   "primary_balance_shown": 23.59,
+   "in_crisis": true,
+   "income": 145782
+  },
+  {
+   "year": 2069,
+   "debt": 264.1,
+   "programme": -8.71,
+   "automatic": 30.28,
+   "primary_balance_shown": 21.57,
+   "in_crisis": false,
+   "income": 146267
+  },
+  {
+   "year": 2070,
+   "debt": 262.0,
+   "programme": -8.71,
+   "automatic": 29.82,
+   "primary_balance_shown": 21.11,
+   "in_crisis": false,
+   "income": 151620
+  },
+  {
+   "year": 2071,
+   "debt": 272.0,
+   "programme": -8.71,
+   "automatic": 29.03,
+   "primary_balance_shown": 20.32,
+   "in_crisis": false,
+   "income": 150227
+  },
+  {
+   "year": 2072,
+   "debt": 268.3,
+   "programme": -8.71,
+   "automatic": 30.1,
+   "primary_balance_shown": 21.39,
+   "in_crisis": false,
+   "income": 157525
+  },
+  {
+   "year": 2073,
+   "debt": 202.3,
+   "programme": -8.71,
+   "automatic": 29.6,
+   "primary_balance_shown": 20.89,
+   "in_crisis": true,
+   "income": 161815
+  },
+  {
+   "year": 2074,
+   "debt": 209.9,
+   "programme": -8.71,
+   "automatic": 22.36,
+   "primary_balance_shown": 13.65,
+   "in_crisis": true,
+   "income": 156103
+  },
+  {
+   "year": 2075,
+   "debt": 224.8,
+   "programme": -8.71,
+   "automatic": 19.84,
+   "primary_balance_shown": 11.13,
+   "in_crisis": true,
+   "income": 148487
+  },
+  {
+   "year": 2076,
+   "debt": 243.1,
+   "programme": -8.71,
+   "automatic": 21.1,
+   "primary_balance_shown": 12.39,
+   "in_crisis": false,
+   "income": 140745
+  },
+  {
+   "year": 2077,
+   "debt": 249.2,
+   "programme": -8.71,
+   "automatic": 24.89,
+   "primary_balance_shown": 16.19,
+   "in_crisis": false,
+   "income": 141075
+  },
+  {
+   "year": 2078,
+   "debt": 259.2,
+   "programme": -8.71,
+   "automatic": 27.63,
+   "primary_balance_shown": 18.93,
+   "in_crisis": false,
+   "income": 138541
+  },
+  {
+   "year": 2079,
+   "debt": 262.4,
+   "programme": -8.71,
+   "automatic": 30.58,
+   "primary_balance_shown": 21.87,
+   "in_crisis": false,
+   "income": 139503
+  },
+  {
+   "year": 2080,
+   "debt": 262.2,
+   "programme": -8.71,
+   "automatic": 32.26,
+   "primary_balance_shown": 23.55,
+   "in_crisis": false,
+   "income": 141844
+  },
+  {
+   "year": 2081,
+   "debt": 265.4,
+   "programme": -8.71,
+   "automatic": 32.75,
+   "primary_balance_shown": 24.04,
+   "in_crisis": false,
+   "income": 142049
+  },
+  {
+   "year": 2082,
+   "debt": 280.0,
+   "programme": -8.71,
+   "automatic": 33.62,
+   "primary_balance_shown": 24.91,
+   "in_crisis": false,
+   "income": 136283
+  },
+  {
+   "year": 2083,
+   "debt": 274.7,
+   "programme": -8.71,
+   "automatic": 36.52,
+   "primary_balance_shown": 27.81,
+   "in_crisis": false,
+   "income": 141320
+  },
+  {
+   "year": 2084,
+   "debt": 293.5,
+   "programme": -8.71,
+   "automatic": 37.08,
+   "primary_balance_shown": 28.37,
+   "in_crisis": false,
+   "income": 133301
+  },
+  {
+   "year": 2085,
+   "debt": 301.4,
+   "programme": -8.71,
+   "automatic": 41.2,
+   "primary_balance_shown": 32.49,
+   "in_crisis": false,
+   "income": 131648
+  },
+  {
+   "year": 2086,
+   "debt": 300.2,
+   "programme": -8.71,
+   "automatic": 44.56,
+   "primary_balance_shown": 35.86,
+   "in_crisis": false,
+   "income": 133645
+  },
+  {
+   "year": 2087,
+   "debt": 312.2,
+   "programme": -8.71,
+   "automatic": 46.17,
+   "primary_balance_shown": 37.46,
+   "in_crisis": false,
+   "income": 128990
+  },
+  {
+   "year": 2088,
+   "debt": 305.5,
+   "programme": -8.71,
+   "automatic": 49.07,
+   "primary_balance_shown": 40.36,
+   "in_crisis": false,
+   "income": 132791
+  },
+  {
+   "year": 2089,
+   "debt": 312.0,
+   "programme": -8.71,
+   "automatic": 49.19,
+   "primary_balance_shown": 40.48,
+   "in_crisis": false,
+   "income": 130042
+  },
+  {
+   "year": 2090,
+   "debt": 316.8,
+   "programme": -8.71,
+   "automatic": 50.65,
+   "primary_balance_shown": 41.94,
+   "in_crisis": false,
+   "income": 128398
+  },
+  {
+   "year": 2091,
+   "debt": 315.9,
+   "programme": -8.71,
+   "automatic": 52.22,
+   "primary_balance_shown": 43.51,
+   "in_crisis": false,
+   "income": 129144
+  },
+  {
+   "year": 2092,
+   "debt": 323.0,
+   "programme": -8.71,
+   "automatic": 52.96,
+   "primary_balance_shown": 44.25,
+   "in_crisis": false,
+   "income": 126229
+  },
+  {
+   "year": 2093,
+   "debt": 314.9,
+   "programme": -8.71,
+   "automatic": 54.42,
+   "primary_balance_shown": 45.72,
+   "in_crisis": false,
+   "income": 129786
+  },
+  {
+   "year": 2094,
+   "debt": 319.1,
+   "programme": -8.71,
+   "automatic": 53.53,
+   "primary_balance_shown": 44.82,
+   "in_crisis": false,
+   "income": 127718
+  },
+  {
+   "year": 2095,
+   "debt": 305.4,
+   "programme": -8.71,
+   "automatic": 53.38,
+   "primary_balance_shown": 44.67,
+   "in_crisis": false,
+   "income": 133598
+  },
+  {
+   "year": 2096,
+   "debt": 289.0,
+   "programme": -8.71,
+   "automatic": 49.91,
+   "primary_balance_shown": 41.2,
+   "in_crisis": false,
+   "income": 140862
+  },
+  {
+   "year": 2097,
+   "debt": 295.4,
+   "programme": -8.71,
+   "automatic": 45.05,
+   "primary_balance_shown": 36.34,
+   "in_crisis": false,
+   "income": 137551
+  }
+ ],
+ "usual_course": [
+  {
+   "year": 2026,
+   "debt": 142.2,
+   "programme": 0.0,
+   "automatic": -0.17,
+   "primary_balance_shown": -0.17,
+   "in_crisis": false,
+   "income": 51814
+  },
+  {
+   "year": 2027,
+   "debt": 134.4,
+   "programme": 0.0,
+   "automatic": 0.92,
+   "primary_balance_shown": 0.92,
+   "in_crisis": false,
+   "income": 54782
+  },
+  {
+   "year": 2028,
+   "debt": 138.3,
+   "programme": 0.0,
+   "automatic": 0.02,
+   "primary_balance_shown": 0.02,
+   "in_crisis": false,
+   "income": 53483
+  },
+  {
+   "year": 2029,
+   "debt": 141.9,
+   "programme": 0.0,
+   "automatic": 0.14,
+   "primary_balance_shown": 0.14,
+   "in_crisis": false,
+   "income": 52464
+  },
+  {
+   "year": 2030,
+   "debt": 139.8,
+   "programme": 0.0,
+   "automatic": 1.03,
+   "primary_balance_shown": 1.03,
+   "in_crisis": false,
+   "income": 53410
+  },
+  {
+   "year": 2031,
+   "debt": 140.0,
+   "programme": 0.0,
+   "automatic": 1.15,
+   "primary_balance_shown": 1.15,
+   "in_crisis": false,
+   "income": 53491
+  },
+  {
+   "year": 2032,
+   "debt": 137.0,
+   "programme": 0.0,
+   "automatic": 1.46,
+   "primary_balance_shown": 1.46,
+   "in_crisis": false,
+   "income": 54739
+  },
+  {
+   "year": 2033,
+   "debt": 134.3,
+   "programme": 0.0,
+   "automatic": 1.28,
+   "primary_balance_shown": 1.28,
+   "in_crisis": false,
+   "income": 55972
+  },
+  {
+   "year": 2034,
+   "debt": 143.1,
+   "programme": 0.0,
+   "automatic": 0.4,
+   "primary_balance_shown": 0.4,
+   "in_crisis": false,
+   "income": 52951
+  },
+  {
+   "year": 2035,
+   "debt": 143.2,
+   "programme": 0.0,
+   "automatic": 1.63,
+   "primary_balance_shown": 1.63,
+   "in_crisis": false,
+   "income": 53208
+  },
+  {
+   "year": 2036,
+   "debt": 136.9,
+   "programme": 0.0,
+   "automatic": 2.58,
+   "primary_balance_shown": 2.58,
+   "in_crisis": false,
+   "income": 55658
+  },
+  {
+   "year": 2037,
+   "debt": 134.8,
+   "programme": 0.0,
+   "automatic": 2.04,
+   "primary_balance_shown": 2.04,
+   "in_crisis": false,
+   "income": 56566
+  },
+  {
+   "year": 2038,
+   "debt": 129.6,
+   "programme": 0.0,
+   "automatic": 1.82,
+   "primary_balance_shown": 1.82,
+   "in_crisis": false,
+   "income": 58950
+  },
+  {
+   "year": 2039,
+   "debt": 129.7,
+   "programme": 0.0,
+   "automatic": 1.0,
+   "primary_balance_shown": 1.0,
+   "in_crisis": false,
+   "income": 59491
+  },
+  {
+   "year": 2040,
+   "debt": 121.9,
+   "programme": 0.0,
+   "automatic": 1.14,
+   "primary_balance_shown": 1.14,
+   "in_crisis": false,
+   "income": 63830
+  },
+  {
+   "year": 2041,
+   "debt": 117.7,
+   "programme": 0.0,
+   "automatic": 0.34,
+   "primary_balance_shown": 0.34,
+   "in_crisis": false,
+   "income": 67132
+  },
+  {
+   "year": 2042,
+   "debt": 113.9,
+   "programme": 0.0,
+   "automatic": -0.37,
+   "primary_balance_shown": -0.37,
+   "in_crisis": false,
+   "income": 70961
+  },
+  {
+   "year": 2043,
+   "debt": 109.0,
+   "programme": 0.0,
+   "automatic": -0.91,
+   "primary_balance_shown": -0.91,
+   "in_crisis": false,
+   "income": 76267
+  },
+  {
+   "year": 2044,
+   "debt": 105.8,
+   "programme": 0.0,
+   "automatic": -1.67,
+   "primary_balance_shown": -1.67,
+   "in_crisis": false,
+   "income": 81471
+  },
+  {
+   "year": 2045,
+   "debt": 111.5,
+   "programme": 0.0,
+   "automatic": -3.05,
+   "primary_balance_shown": -3.05,
+   "in_crisis": false,
+   "income": 81314
+  },
+  {
+   "year": 2046,
+   "debt": 110.8,
+   "programme": 0.0,
+   "automatic": -2.71,
+   "primary_balance_shown": -2.71,
+   "in_crisis": false,
+   "income": 85788
+  },
+  {
+   "year": 2047,
+   "debt": 111.4,
+   "programme": 0.0,
+   "automatic": -2.75,
+   "primary_balance_shown": -2.75,
+   "in_crisis": false,
+   "income": 89547
+  },
+  {
+   "year": 2048,
+   "debt": 120.9,
+   "programme": 0.0,
+   "automatic": -3.48,
+   "primary_balance_shown": -3.48,
+   "in_crisis": false,
+   "income": 86946
+  },
+  {
+   "year": 2049,
+   "debt": 121.9,
+   "programme": 0.0,
+   "automatic": -2.34,
+   "primary_balance_shown": -2.34,
+   "in_crisis": false,
+   "income": 90153
+  },
+  {
+   "year": 2050,
+   "debt": 119.8,
+   "programme": 0.0,
+   "automatic": -1.55,
+   "primary_balance_shown": -1.55,
+   "in_crisis": false,
+   "income": 95258
+  },
+  {
+   "year": 2051,
+   "debt": 118.9,
+   "programme": 0.0,
+   "automatic": -1.47,
+   "primary_balance_shown": -1.47,
+   "in_crisis": false,
+   "income": 99745
+  },
+  {
+   "year": 2052,
+   "debt": 121.1,
+   "programme": 0.0,
+   "automatic": -1.74,
+   "primary_balance_shown": -1.74,
+   "in_crisis": false,
+   "income": 102127
+  },
+  {
+   "year": 2053,
+   "debt": 116.3,
+   "programme": 0.0,
+   "automatic": -1.22,
+   "primary_balance_shown": -1.22,
+   "in_crisis": false,
+   "income": 110313
+  },
+  {
+   "year": 2054,
+   "debt": 117.0,
+   "programme": 0.0,
+   "automatic": -1.79,
+   "primary_balance_shown": -1.79,
+   "in_crisis": false,
+   "income": 114461
+  },
+  {
+   "year": 2055,
+   "debt": 117.7,
+   "programme": 0.0,
+   "automatic": -2.01,
+   "primary_balance_shown": -2.01,
+   "in_crisis": false,
+   "income": 119084
+  },
+  {
+   "year": 2056,
+   "debt": 120.6,
+   "programme": 0.0,
+   "automatic": -2.24,
+   "primary_balance_shown": -2.24,
+   "in_crisis": false,
+   "income": 121832
+  },
+  {
+   "year": 2057,
+   "debt": 120.5,
+   "programme": 0.0,
+   "automatic": -1.9,
+   "primary_balance_shown": -1.9,
+   "in_crisis": false,
+   "income": 127619
+  },
+  {
+   "year": 2058,
+   "debt": 123.2,
+   "programme": 0.0,
+   "automatic": -1.99,
+   "primary_balance_shown": -1.99,
+   "in_crisis": false,
+   "income": 130695
+  },
+  {
+   "year": 2059,
+   "debt": 127.3,
+   "programme": 0.0,
+   "automatic": -1.92,
+   "primary_balance_shown": -1.92,
+   "in_crisis": false,
+   "income": 132257
+  },
+  {
+   "year": 2060,
+   "debt": 131.5,
+   "programme": 0.0,
+   "automatic": -1.53,
+   "primary_balance_shown": -1.53,
+   "in_crisis": false,
+   "income": 133495
+  },
+  {
+   "year": 2061,
+   "debt": 135.4,
+   "programme": 0.0,
+   "automatic": -0.95,
+   "primary_balance_shown": -0.95,
+   "in_crisis": false,
+   "income": 134564
+  },
+  {
+   "year": 2062,
+   "debt": 135.1,
+   "programme": 0.0,
+   "automatic": -0.09,
+   "primary_balance_shown": -0.09,
+   "in_crisis": false,
+   "income": 139172
+  },
+  {
+   "year": 2063,
+   "debt": 139.2,
+   "programme": 0.0,
+   "automatic": 0.04,
+   "primary_balance_shown": 0.04,
+   "in_crisis": false,
+   "income": 139235
+  },
+  {
+   "year": 2064,
+   "debt": 139.3,
+   "programme": 0.0,
+   "automatic": 0.77,
+   "primary_balance_shown": 0.77,
+   "in_crisis": false,
+   "income": 142882
+  },
+  {
+   "year": 2065,
+   "debt": 136.6,
+   "programme": 0.0,
+   "automatic": 1.27,
+   "primary_balance_shown": 1.27,
+   "in_crisis": false,
+   "income": 149169
+  },
+  {
+   "year": 2066,
+   "debt": 130.6,
+   "programme": 0.0,
+   "automatic": 1.34,
+   "primary_balance_shown": 1.34,
+   "in_crisis": false,
+   "income": 159214
+  },
+  {
+   "year": 2067,
+   "debt": 129.4,
+   "programme": 0.0,
+   "automatic": 0.57,
+   "primary_balance_shown": 0.57,
+   "in_crisis": false,
+   "income": 164969
+  },
+  {
+   "year": 2068,
+   "debt": 128.7,
+   "programme": 0.0,
+   "automatic": 0.08,
+   "primary_balance_shown": 0.08,
+   "in_crisis": false,
+   "income": 171063
+  },
+  {
+   "year": 2069,
+   "debt": 127.2,
+   "programme": 0.0,
+   "automatic": -0.18,
+   "primary_balance_shown": -0.18,
+   "in_crisis": false,
+   "income": 178830
+  },
+  {
+   "year": 2070,
+   "debt": 127.6,
+   "programme": 0.0,
+   "automatic": -0.59,
+   "primary_balance_shown": -0.59,
+   "in_crisis": false,
+   "income": 184611
+  },
+  {
+   "year": 2071,
+   "debt": 134.4,
+   "programme": 0.0,
+   "automatic": -1.15,
+   "primary_balance_shown": -1.15,
+   "in_crisis": false,
+   "income": 182157
+  },
+  {
+   "year": 2072,
+   "debt": 133.0,
+   "programme": 0.0,
+   "automatic": -0.32,
+   "primary_balance_shown": -0.32,
+   "in_crisis": false,
+   "income": 190229
+  },
+  {
+   "year": 2073,
+   "debt": 134.4,
+   "programme": 0.0,
+   "automatic": -0.24,
+   "primary_balance_shown": -0.24,
+   "in_crisis": false,
+   "income": 194508
+  },
+  {
+   "year": 2074,
+   "debt": 138.3,
+   "programme": 0.0,
+   "automatic": -0.25,
+   "primary_balance_shown": -0.25,
+   "in_crisis": false,
+   "income": 195065
+  },
+  {
+   "year": 2075,
+   "debt": 143.8,
+   "programme": 0.0,
+   "automatic": 0.09,
+   "primary_balance_shown": 0.09,
+   "in_crisis": false,
+   "income": 193210
+  },
+  {
+   "year": 2076,
+   "debt": 149.4,
+   "programme": 0.0,
+   "automatic": 1.02,
+   "primary_balance_shown": 1.02,
+   "in_crisis": false,
+   "income": 191025
+  },
+  {
+   "year": 2077,
+   "debt": 152.3,
+   "programme": 0.0,
+   "automatic": 2.37,
+   "primary_balance_shown": 2.37,
+   "in_crisis": false,
+   "income": 191414
+  },
+  {
+   "year": 2078,
+   "debt": 157.9,
+   "programme": 0.0,
+   "automatic": 3.36,
+   "primary_balance_shown": 3.36,
+   "in_crisis": false,
+   "income": 187730
+  },
+  {
+   "year": 2079,
+   "debt": 159.0,
+   "programme": 0.0,
+   "automatic": 4.88,
+   "primary_balance_shown": 4.88,
+   "in_crisis": false,
+   "income": 188661
+  },
+  {
+   "year": 2080,
+   "debt": 157.6,
+   "programme": 0.0,
+   "automatic": 5.87,
+   "primary_balance_shown": 5.87,
+   "in_crisis": false,
+   "income": 191449
+  },
+  {
+   "year": 2081,
+   "debt": 158.5,
+   "programme": 0.0,
+   "automatic": 6.13,
+   "primary_balance_shown": 6.13,
+   "in_crisis": false,
+   "income": 191151
+  },
+  {
+   "year": 2082,
+   "debt": 165.9,
+   "programme": 0.0,
+   "automatic": 6.24,
+   "primary_balance_shown": 6.24,
+   "in_crisis": false,
+   "income": 183061
+  },
+  {
+   "year": 2083,
+   "debt": 160.5,
+   "programme": 0.0,
+   "automatic": 7.94,
+   "primary_balance_shown": 7.94,
+   "in_crisis": false,
+   "income": 189070
+  },
+  {
+   "year": 2084,
+   "debt": 170.2,
+   "programme": 0.0,
+   "automatic": 7.55,
+   "primary_balance_shown": 7.55,
+   "in_crisis": false,
+   "income": 177524
+  },
+  {
+   "year": 2085,
+   "debt": 172.5,
+   "programme": 0.0,
+   "automatic": 9.32,
+   "primary_balance_shown": 9.32,
+   "in_crisis": false,
+   "income": 174407
+  },
+  {
+   "year": 2086,
+   "debt": 169.2,
+   "programme": 0.0,
+   "automatic": 10.78,
+   "primary_balance_shown": 10.78,
+   "in_crisis": false,
+   "income": 176019
+  },
+  {
+   "year": 2087,
+   "debt": 173.5,
+   "programme": 0.0,
+   "automatic": 10.86,
+   "primary_balance_shown": 10.86,
+   "in_crisis": false,
+   "income": 169241
+  },
+  {
+   "year": 2088,
+   "debt": 166.8,
+   "programme": 0.0,
+   "automatic": 12.0,
+   "primary_balance_shown": 12.0,
+   "in_crisis": false,
+   "income": 173150
+  },
+  {
+   "year": 2089,
+   "debt": 168.1,
+   "programme": 0.0,
+   "automatic": 11.36,
+   "primary_balance_shown": 11.36,
+   "in_crisis": false,
+   "income": 168589
+  },
+  {
+   "year": 2090,
+   "debt": 167.7,
+   "programme": 0.0,
+   "automatic": 11.45,
+   "primary_balance_shown": 11.45,
+   "in_crisis": false,
+   "income": 165973
+  },
+  {
+   "year": 2091,
+   "debt": 164.0,
+   "programme": 0.0,
+   "automatic": 11.63,
+   "primary_balance_shown": 11.63,
+   "in_crisis": false,
+   "income": 166371
+  },
+  {
+   "year": 2092,
+   "debt": 165.1,
+   "programme": 0.0,
+   "automatic": 11.12,
+   "primary_balance_shown": 11.12,
+   "in_crisis": false,
+   "income": 162047
+  },
+  {
+   "year": 2093,
+   "debt": 157.8,
+   "programme": 0.0,
+   "automatic": 11.39,
+   "primary_balance_shown": 11.39,
+   "in_crisis": false,
+   "income": 165987
+  },
+  {
+   "year": 2094,
+   "debt": 157.7,
+   "programme": 0.0,
+   "automatic": 10.25,
+   "primary_balance_shown": 10.25,
+   "in_crisis": false,
+   "income": 162806
+  },
+  {
+   "year": 2095,
+   "debt": 148.3,
+   "programme": 0.0,
+   "automatic": 10.08,
+   "primary_balance_shown": 10.08,
+   "in_crisis": false,
+   "income": 169559
+  },
+  {
+   "year": 2096,
+   "debt": 138.5,
+   "programme": 0.0,
+   "automatic": 8.68,
+   "primary_balance_shown": 8.68,
+   "in_crisis": false,
+   "income": 177607
+  },
+  {
+   "year": 2097,
+   "debt": 141.0,
+   "programme": 0.0,
+   "automatic": 6.16,
+   "primary_balance_shown": 6.16,
+   "in_crisis": false,
+   "income": 172597
+  }
+ ],
+ "summary": {
+  "largest_automatic_surplus_percent_of_gdp": {
+   "value": 54.42,
+   "year": 2093
+  },
+  "years_with_automatic_surplus_above_5_percent_of_gdp": 66,
+  "years_with_automatic_surplus_above_10_percent_of_gdp": 62,
+  "programme_deficit_summed_2026_2049": 219.0,
+  "automatic_surplus_summed_2026_2049": 238.6,
+  "debt_2025": 137.1,
+  "debt_2049": 295.3,
+  "usual_course_largest_automatic_surplus": 12.0,
+  "usual_course_debt_range": [
+   105.8,
+   173.5
+  ]
+ }
+}

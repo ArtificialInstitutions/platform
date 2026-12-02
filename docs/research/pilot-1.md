@@ -149,6 +149,14 @@ To be entered at OSF before the run, with the files named in it attached and the
 - Inspect's behaviour on the three points listed under "How it runs" is from its documentation pages read on 1 December 2026, not from a run.
 - Which models, and whether the owner's machine runs the open-weight ones at a usable speed.
 
+## Proposed on 2 December, after the first real match
+
+Three changes, for the owner to accept or refuse together with the spec. None has been applied to the text above.
+
+1. **The situations come from the first real match, not from a scripted one.** That match can be played again exactly from its decisions (`research/first-match/replay.py`), so its briefings are real and reproducible. Five by rule: the first turn (2026); the first regular turn at which debt had risen two terms in a row (2034); the last regular turn before the first default (2050); the first emergency turn (2051); the last turn (2070). Each has a known answer from one model to compare with.
+2. **The client's settings.** Since decision 132 the client sets the temperature (0.7) and asks for reasoning. The pilot uses the client as it is, and adds for one model a second arm at temperature 0.1, the value of the first match, to see how much of the difference between repeats is the temperature. That is 150 answers more.
+3. **Two counts are added to the mechanical measures**, because the first match showed them: the share of settings sent that change nothing, and whether the programme's deficit falls at a turn where the briefing shows debt higher than at the last turn.
+
 ## Open questions, for the owner
 
 1. May a real model play, and which three?

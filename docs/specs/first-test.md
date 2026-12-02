@@ -76,7 +76,7 @@ The owner asked that everything go through a website and that the command window
 
 Tested (`engine/tests/test_first_test.py`): the app's requests from start to finish, with three conventions and a revised constitution reaching the record; a request from another website is refused; no path outside the matches folder is served. The page was driven in a browser against a stand-in model: take a country, day one, a match alone with three conventions, the list of matches, at desktop and phone width. Not tested: on a Mac, and with a real model.
 
-## The monitor: the player's own AI, as it writes (2 December 2026, decision 134)
+## The monitor: the player's own AI, as it writes (2 December 2026, decision 135)
 
 Code: `Monitor` in `client/play.py`, the streaming in `client/govern.py`, the window in `client/watch/index.html`.
 

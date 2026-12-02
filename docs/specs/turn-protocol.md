@@ -82,5 +82,5 @@ The server runs the world, not the AIs: each player's own machine runs their mod
 
 ## Changed on 2 December 2026
 
-- **Watching an answer being written (decision 134).** When a player watches, the client asks the server to stream the answer and passes the words on as they arrive. The turn is read from the whole answer, as before; `meta.streamed` is true. The client's name stays `govern-3`: the question, the settings and what counts as a turn are unchanged.
+- **Watching an answer being written (decision 135).** When a player watches, the client asks the server to stream the answer and passes the words on as they arrive. The turn is read from the whole answer, as before; `meta.streamed` is true. The client's name stays `govern-3`: the question, the settings and what counts as a turn are unchanged.
 
