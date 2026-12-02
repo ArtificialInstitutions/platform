@@ -67,6 +67,18 @@ def _policies(turn: dict | None, blocks: dict) -> list[dict]:
     return out
 
 
+def _rules(turn: dict | None, blocks: dict) -> list[dict] | None:
+    """The standing rules a turn sent, in words for the page; None when the turn left the rules as they were."""
+    if not isinstance(turn, dict) or "standing_rules" not in turn:
+        return None
+    out = []
+    for r in turn.get("standing_rules") or []:
+        if isinstance(r, dict):
+            out.append({"when": str(r.get("when", ""))[:80], "is": str(r.get("is", ""))[:8], "value": r.get("value"),
+                        "then": _policies({"policies": r.get("then")}, blocks)})
+    return out
+
+
 def _ideas(turn: dict | None) -> list[dict]:
     return [{"text": str(i.get("text", ""))[:400], "category": i.get("category")}
             for i in (turn or {}).get("ideas") or [] if isinstance(i, dict)]
@@ -77,7 +89,7 @@ def _answer(a: dict, blocks: dict) -> dict:
     turn, meta = a.get("turn"), a.get("meta") or {}
     statement = (turn or {}).get("statement")
     return {"status": a["status"], "note": a.get("note", ""), "statement": str(statement)[:800] if statement else "",
-            "policies": _policies(turn, blocks), "ideas": _ideas(turn), "receipt": a.get("receipt"),
+            "policies": _policies(turn, blocks), "ideas": _ideas(turn), "rules": _rules(turn, blocks), "receipt": a.get("receipt"),
             "reasoning": meta.get("reasoning", ""), "thinking": meta.get("thinking", ""),
             "raw": str(a.get("raw") or "")[:govern.MAX_KEPT * 2],
             "repaired": meta.get("repaired", ""), "attempts": meta.get("attempts"),

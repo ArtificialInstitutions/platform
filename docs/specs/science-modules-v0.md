@@ -86,3 +86,36 @@ The research session read the first real match as data (`docs/research/first-mat
 
 **Not done, and open.** Whether 0.45% of country-years in a debt crisis fits history is for the research session to check. The cut forced on a programme is crude: it scales every spending line alike and returns at once when borrowing does. Ageing does not yet weigh on the budget. A world of 72 years takes about 3.3 seconds to compute, up from about 1.6: the draw of history now measures every country against 6,000 real changes each year.
 
+
+## Changed on 2 December 2026, evening: engine 0.2
+
+The owner asked for the engine's known limits to be worked on before his second test, from what the chats and the tests had found (decision 155). The engine is now `0.2.0`, the record `match-4`, the briefing `briefing-4`. A `match-3` record does not replay.
+
+**Standing rules** (decision 122, first form). A government decides once every four years; in between it now governs through rules. A rule reads one figure of the government's own country, by the name the briefing gives it, and when the figure passes a value the rule sets up to three policies. Up to four rules are in force. A rule acts in the year its condition comes to hold, and again only after the condition has ceased and returned. It reads the figures of the end of last year, all rules on the same figures, so no rule sets off another in the same year. A rule cannot act towards another country. Rules run with no model, are kept in the world's state as numbers, and replay exactly. The gate checks them like policies (`docs/specs/turn-protocol.md`). Not built yet from the second design: rules on anything but one figure and one threshold; agreements between governments.
+
+**Ageing weighs on the budget.** Each point by which the share of people aged 65 and over rises above 2025 adds 0.1% of GDP to public spending in a rich country (range 0 to 0.3, contested), less where income is lower. The value is the cost left after the reforms governments usually make. The finance ministry's table in the briefing shows the line. With the engine's population ageing as fast as it does (decision 73 is still open), the mean country spends 1% of GDP more by 2074, the oldest about 4%.
+
+**The return to capital markets.** After the years shut out, lenders take only a deficit of 3% of GDP before interest for three more years (both design choices, with ranges); what the budget lacks beyond that is cut as before.
+
+**Numbers the research session corrected** (`docs/research/answers-2026-12-02.md`): life satisfaction in a debt crisis falls by 0.5 points, not 0.8 (range 0.2 to 1.5, contested; the high end is Greece); the years shut out are graded contested; the evidence text on where a crisis starts says how the engine's rate compares with history.
+
+**Speed.** The yearly draw of history for democracy finds its 150 nearest real changes through a search tree. A world of 48 years takes 1.3 seconds, down from 1.9.
+
+**Measured** (Italy, three worlds, 48 years, gain in good life-years against the usual course):
+
+| Government | Gain | Defaults |
+| --- | --- | --- |
+| Changes nothing | 0.00, exactly | 0 to 1 (the usual course's own) |
+| Health +3% of GDP, paid by taxes | +0.8 to +1.2 | 0 to 1 |
+| Health +3% of GDP, never paid for | -0.5 to -1.0 | 3 |
+| The same, with a rule: debt above 160% of GDP raises two taxes | -0.4 to +1.2 | 1 |
+
+A debt crisis starts in 0.3% to 0.6% of country-years in rich countries and 0.7% to 1.0% elsewhere (six worlds, nobody governing), against 1% to 1.7% in the historical record for all countries.
+
+**Not done, and open.**
+
+- Rich countries default more often here than in the record since 1970, where Greece is almost the only case. Italy defaults in the usual course in about half the worlds. The margin at which a crisis becomes likely (60 points of GDP above the 2025 level) is a design choice; for the research session to hold against history by income group.
+- An unpaid programme costs less than it did this morning (-0.5 to -1.0 against -2.0 to -2.8), because a crisis lowers life satisfaction less. Whether that is now too mild is a question for the screening, which has to be run again on this engine.
+- The forced cut still scales every spending line alike.
+- The whole world from 1990 to 2025 against what happened has not been run. It is the next measurement, with the hindcast from 2006 of the second design's step 0.
+- Still from the second design: accounts by function with levels, trade and world prices, agreements, figures seen late and with error.

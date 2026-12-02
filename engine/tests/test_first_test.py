@@ -164,7 +164,7 @@ def test_the_launcher_plays_day_one_and_a_match_alone(tmp_path):
         assert play.main(["solo", "--country", "ITA", "--out", str(tmp_path / "solo"), *common]) == 0
         record = json.loads((tmp_path / "solo" / "match.json").read_text())
         live = json.loads((tmp_path / "solo" / "live.json").read_text())
-        assert record["format"] == "match-3" and list(record["seats"]) == ["ITA"]
+        assert record["format"] == "match-4" and list(record["seats"]) == ["ITA"]
         assert [t["status"] for t in record["turns"]][:2] == ["invalid", "sent"]
         assert (live["state"], live["files"]["replays"]) == ("finished", True)
         assert live["result"]["seats"]["ITA"] == record["result"]["seats"]["ITA"]
@@ -354,7 +354,7 @@ def test_the_app_plays_a_game_from_the_page_s_requests(tmp_path):
         assert hashlib.sha256(text).hexdigest() == italy_s["sha256"] and b"Italy is a democratic Republic" in text
         with pytest.raises(urllib.error.HTTPError):
             urllib.request.urlopen(base + "/api/constitution?id=../index")
-        assert state["guide"]["version"] == "guide-1" and len(families) == 17 and len({f["id"] for f in families}) == 17
+        assert state["guide"]["version"] == "guide-2" and len(families) == 17 and len({f["id"] for f in families}) == 17
         assert all(len(f["examples"]) >= 2 and f["ask"].endswith("?") and f["article"] for f in families)
         italy = next(c for c in state["countries"] if c["code"] == "ITA")
         assert italy["name"] == "Italy" and italy["public_debt_percent_of_gdp"] > 100
@@ -371,7 +371,7 @@ def test_the_app_plays_a_game_from_the_page_s_requests(tmp_path):
             post("/api/start", {"mode": "solo", "model": "stand-in", "endpoint": url, "seats": [{"country": "ITA", "constitution": " "}]})
         assert "empty" in json.loads(empty.value.read())["error"]
 
-        how = {"version": "guide-1", "answers": {"aim": {"text": "Health first.", "started_from_example": None}},
+        how = {"version": "guide-2", "answers": {"aim": {"text": "Health first.", "started_from_example": None}},
                "text_changed_after": False}
         started = post("/api/start", {"mode": "solo", "model": "stand-in", "endpoint": url, "seed": 7, "wait": True,
                                       "seats": [{"country": "Italy", "constitution": "Health first.", "guide": how}]})
@@ -392,7 +392,7 @@ def test_the_app_plays_a_game_from_the_page_s_requests(tmp_path):
         # how the text was written is kept beside the match and named in the record
         assert json.loads((tmp_path / "matches" / started["id"] / "constitution-ITA.guide.json").read_text()) == how
         declared = record["seats"]["ITA"]["declared"]
-        assert declared["constitution_written_with"] == "guide-1" and declared["server_says"]["server"] == "ollama"
+        assert declared["constitution_written_with"] == "guide-2" and declared["server_says"]["server"] == "ollama"
         listed = get("/api/state")["matches"]
         assert listed[0]["id"] == started["id"] and listed[0]["result"]["Italy"]["outcome"] in ("won", "level", "lost")
         assert get(f"/api/live?id={started['id']}")["state"] == "finished"

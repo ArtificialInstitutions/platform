@@ -66,15 +66,21 @@ class PublicFinance(Module):
     2003); the chance keeps rising with debt. A crisis costs income for three years, writes off part of the debt,
     and shuts the country out of capital markets for some years: while it is shut out it cannot run a deficit
     before interest, and what its budget lacks is cut, at a cost to income. The cut falls first on the
-    government's own spending programme, which then buys that much less.
+    government's own spending programme, which then buys that much less. When the years shut out are over,
+    lenders come back step by step: for some years more the country can borrow only a limited deficit.
+
+    Ageing weighs on the budget. Each point by which the share of people aged 65 and over rises above its 2025
+    level adds to public spending on pensions, health and care, more where income is higher and such systems
+    cover more people. Nobody decides it; the usual response of governments answers the debt it makes, and a
+    government in the match can answer it sooner, for example with its setting for pensions.
     """
     name = "public_finance"
     slot = Slot.PUBLIC_FINANCE
     reads = frozenset({"policy_spending", "policy_revenue", "gdp_pc_growth", "population_growth", "gdp_pc_growth_recent",
-                       "interstate_wars", "gdp_pc", "debt_start", "primary_balance_start", "governed"})
+                       "interstate_wars", "gdp_pc", "debt_start", "primary_balance_start", "governed", "share_65_plus"})
     writes = frozenset({"debt", "debt_shadow", "real_interest_shadow", "extra_debt", "primary_balance", "real_interest", "fiscal_balance", "fiscal_crisis",
                         "fiscal_crisis_hit", "budget_inherited", "consolidation", "forced_cut", "market_exclusion",
-                        "borrowing_rate", "programme_funded"})
+                        "borrowing_rate", "programme_funded", "ageing_cost", "share_65_start", "market_reentry"})
     event_types = frozenset({"shock"})
 
     def __init__(self, science: Science):
@@ -94,7 +100,11 @@ class PublicFinance(Module):
                    "Rise in debt above the 2025 level, in a rich country, at which a crisis becomes as likely as not "
                    "within a decade. A design choice: no study read gives this number. Reinhart and Rogoff 2010 "
                    "and Herndon, Ash and Pollin 2014, cited here before, dispute what high debt does to growth, "
-                   "not where crises start (docs/research/sensitivity-2026-12.md, item 3). Above the margin the "
+                   "not where crises start (docs/research/sensitivity-2026-12.md, item 3). With this margin, where "
+                   "nobody governs, a debt crisis starts in about 0.4% of country-years: a quarter to a half of "
+                   "the rate in the historical record, which holds many defaults of poor countries on debt in "
+                   "foreign currency that the engine does not model (docs/research/answers-2026-12-02.md, 2). "
+                   "Above the margin the "
                    "chance keeps rising in step with debt, up to one in two a year; that shape is a design "
                    "choice too.", "Debt rise that makes a crisis likely"),
             design("public_finance.crisis_cost", "share of income", 0.013, 0.035, 0.06,
@@ -128,7 +138,26 @@ class PublicFinance(Module):
             design("public_finance.exclusion_years", "years", 2.0, 5.0, 9.0,
                    "Years a country cannot borrow after a default. Larger losses for creditors go with longer "
                    "exclusion from capital markets (Cruces and Trebesch (2013), from the abstract). The length is "
-                   "a design choice.", "Years shut out of capital markets after a default"),
+                   "a design choice, and the research session grades it contested: the study gives no number of "
+                   "years (docs/research/answers-2026-12-02.md, 1).",
+                   "Years shut out of capital markets after a default", grade=Grade.CONTESTED),
+            design("public_finance.reentry_years", "years", 1.0, 3.0, 6.0,
+                   "Years after the exclusion during which lenders take only a limited deficit. Countries return "
+                   "to capital markets gradually after a restructuring. The length is a design choice.",
+                   "Years of limited borrowing after a country returns to capital markets"),
+            design("public_finance.reentry_deficit", "% of GDP", 1.5, 3.0, 5.0,
+                   "The deficit before interest that can be borrowed in the years of return. A design choice.",
+                   "Largest deficit that can be borrowed in the years of return to capital markets"),
+            design("public_finance.ageing_cost", "% of GDP per point of people aged 65 and over", 0.0, 0.1, 0.3,
+                   "Public spending on pensions, health and long-term care added by each point by which the share "
+                   "of people aged 65 and over rises above its 2025 level, in a rich country. In the European "
+                   "Union such spending is about a quarter of GDP with a fifth of people over 65, but under "
+                   "today's laws it is projected to rise far less than in step with ageing, because pension "
+                   "reforms lower what each pensioner gets: the Ageing Report, European Commission (2024), general "
+                   "knowledge, to verify. The value is what is left after the reforms governments usually make; the "
+                   "range runs from full offset to little reform. Poorer countries, whose "
+                   "systems cover fewer people, get a smaller share of it: a design choice.",
+                   "Public spending added by each point of ageing", grade=Grade.CONTESTED),
         )
 
     def step(self, ctx):
@@ -140,6 +169,12 @@ class PublicFinance(Module):
                             p["public_finance.growth_response"])
         fade = 0.5 ** (1.0 / p["public_finance.rate_half_life"])
         premium, shut = p["public_finance.risk_premium"], st["market_exclusion"] > 0
+        returning = (st["market_reentry"] > 0) & ~shut
+        if np.isnan(st["share_65_start"]).any():
+            st["share_65_start"] = np.where(np.isnan(st["share_65_start"]), st["share_65_plus"], st["share_65_start"])
+        # ageing: pensions, health and care cost more as the share of the old rises; less where systems cover fewer
+        cover = np.clip((st["gdp_pc"] / 40000.0) ** 0.5, 0.15, 1.0)
+        ageing = p["public_finance.ageing_cost"] * cover * (st["share_65_plus"] - st["share_65_start"]) * 100.0
 
         def rates(owed, paid):
             """What new debt costs, and what is paid on the whole debt as it rolls over. Nothing rolls over
@@ -160,12 +195,17 @@ class PublicFinance(Module):
                          np.maximum(p["public_finance.surplus_limit"], st["primary_balance_start"]))
         war = p["public_finance.war_spending"] * st["interstate_wars"]
         policy = st["policy_revenue"] - st["policy_spending"] - war
-        balance = own + policy
-        # shut out of capital markets: nothing can be borrowed for the budget, so what it lacks is cut
-        forced = np.where(shut, np.maximum(-balance, 0.0), 0.0)
+        balance = own + policy - ageing
+        # shut out of capital markets: nothing can be borrowed for the budget, so what it lacks is cut; in the
+        # years of return only a limited deficit can be borrowed
+        limit = p["public_finance.reentry_deficit"]
+        forced = np.where(shut, np.maximum(-balance, 0.0), np.where(returning, np.maximum(-balance - limit, 0.0), 0.0))
         balance = balance + forced
         # the debt without the programme: everything above except what the government in the match chose
-        shadow = np.clip(basis * (1.0 + basis_rate - g) - np.where(shut, np.maximum(own - war, 0.0), own - war), 0.0, 500.0)
+        bare = own - war - ageing
+        shadow = np.clip(basis * (1.0 + basis_rate - g)
+                         - np.where(shut, np.maximum(bare, 0.0), np.where(returning, np.maximum(bare, -limit), bare)),
+                         0.0, 500.0)
         debt = np.clip(debt * (1.0 + effective - g) - balance, 0.0, 500.0)
 
         # debt intolerance: poorer countries hit a crisis after a smaller rise
@@ -190,8 +230,12 @@ class PublicFinance(Module):
         st["fiscal_crisis"] = np.where(start, 3.0, np.maximum(crisis - 1.0, 0.0))
         st["fiscal_crisis_hit"] = (np.where(crisis > 0, p["public_finance.crisis_cost"], 0.0)
                                    + p["public_finance.tightening_cost"] * (tightening - st["consolidation"]))
+        ended = (st["market_exclusion"] == 1.0) & ~start   # the last year shut out: the return begins next year
+        st["market_reentry"] = np.where(start, 0.0, np.where(ended, np.round(p["public_finance.reentry_years"]),
+                                                             np.maximum(st["market_reentry"] - 1.0, 0.0)))
         st["market_exclusion"] = np.where(start, np.round(p["public_finance.exclusion_years"]),
                                           np.maximum(st["market_exclusion"] - 1.0, 0.0))
+        st["ageing_cost"] = ageing
         st["consolidation"] = tightening
         st["forced_cut"] = forced
         st["programme_funded"] = np.clip(1.0 - forced / np.maximum(st["policy_spending"], 1e-9), 0.0, 1.0)
@@ -276,14 +320,16 @@ class Wellbeing(Module):
                            design("wellbeing.war_effect", "ladder points", -1.5, -0.6, -0.2,
                                   "Life satisfaction falls sharply in war (Ukraine 2022, Gallup World Poll; "
                                   "general knowledge). Design range.", "Change in life satisfaction during a war"),
-                           design("wellbeing.crisis_effect", "ladder points", -1.5, -0.8, -0.3,
+                           design("wellbeing.crisis_effect", "ladder points", -1.5, -0.5, -0.2,
                                   "Life satisfaction in a debt crisis falls by more than the loss of income "
-                                  "explains. In Greece it fell by almost 1.5 points on the 0 to 10 ladder between "
-                                  "2005-2007 and 2012-2014, the largest fall of any country in those years (the "
-                                  "World Happiness Report of 2015, as reported at its release). One case: the "
-                                  "size is a design choice.",
+                                  "explains. The high end is Greece, where it fell by almost 1.5 points on the 0 "
+                                  "to 10 ladder, among the largest falls of any country in those years (the "
+                                  "World Happiness Report of 2015, as reported at its release); the other crisis "
+                                  "countries of Europe fell far less. The centre was 0.8 until the research "
+                                  "session read further (docs/research/answers-2026-12-02.md, 3). The figures "
+                                  "were not read from the report's table.",
                                   "Change in life satisfaction while a country is in a debt crisis or shut out "
-                                  "of capital markets"))
+                                  "of capital markets", grade=Grade.CONTESTED))
 
     def step(self, ctx):
         st, p = ctx.state, ctx.params

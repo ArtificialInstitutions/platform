@@ -85,6 +85,10 @@ SCIENCE_FIELDS = [
                                           "year: below 1 while cuts are forced", default=1.0),
     Field("market_exclusion", C, "years", "Years left shut out of capital markets after a default (0 = none)"),
     Field("borrowing_rate", C, "per year", "Real interest asked on new public debt this year, with the risk premium"),
+    Field("market_reentry", C, "years", "Years left in which only a limited deficit can be borrowed, after the "
+                                        "years shut out of capital markets (0 = none)"),
+    Field("ageing_cost", C, "% of GDP", "Public spending on pensions, health and care added by ageing since 2025"),
+    Field("share_65_start", C, "share", "Share of the population aged 65 and over in 2025", default=float("nan")),
     # energy and climate
     Field("carbon_intensity_path", C, "t CO2 per dollar (2021 PPP)", "Carbon intensity of income without policy"),
     Field("world_co2", W, "Gt CO2 per year", "Fossil CO2 emitted worldwide this year"),

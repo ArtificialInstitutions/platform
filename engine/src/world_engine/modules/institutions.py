@@ -18,6 +18,7 @@ lasts.
 from __future__ import annotations
 
 import numpy as np
+from scipy.spatial import cKDTree
 
 from ..module import Module, Slot
 from ..policy.catalogue import INSTITUTION_INDICES
@@ -47,6 +48,7 @@ class Institutions(Module):
         self.labels = list(t["change_labels"])
         # one unit of distance: the spread of each across the real changes
         self.level_sd, self.income_sd = float(self.levels.std()), float(self.incomes.std())
+        self.tree = cKDTree(np.column_stack([self.levels / self.level_sd, self.incomes / self.income_sd]).astype(float))
         self.central_sd = {i: science[f"institutions.{i}_shock_sd"].central for i in INSTITUTION_INDICES}
         self.parameters = (*science.prefixed("institutions."),
                            design("institutions.war_physical_integrity", "logit points", -1.5, -0.8, -0.3,
@@ -61,10 +63,8 @@ class Institutions(Module):
         # electoral democracy and in income. Income matters: at one level of democracy, a fall of the index is
         # ten times as frequent in poor countries as in rich ones, and before 2 December 2026 the draw went by
         # level alone, so a rich democracy could draw a poor country's coup.
-        income = np.log(np.maximum(st["income_2011"], 1.0)).astype(np.float32)
-        d = (((st["polyarchy"].astype(np.float32)[:, None] - self.levels[None, :]) / self.level_sd) ** 2
-             + ((income[:, None] - self.incomes[None, :]) / self.income_sd) ** 2)
-        near = np.argpartition(d, k, axis=1)[:, :k]
+        income = np.log(np.maximum(st["income_2011"], 1.0))
+        _, near = self.tree.query(np.column_stack([st["polyarchy"] / self.level_sd, income / self.income_sd]), k=k)
         # Which of its k rows: every row of history gets a number for the year and every country an offset; a
         # country takes the row of its k with the smallest sum. The number belongs to the row, not to its place
         # among the k, so two worlds with the same seed that differ a little still draw the same year of

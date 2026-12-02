@@ -268,7 +268,13 @@ function answer(a, names) {
     did.append(li);
   }
   for (const i of a.ideas) did.append($("li", null, "New idea: " + i.text));
-  if (!a.policies.length && !a.ideas.length) did.append($("li", null, "It changed nothing."));
+  for (const r of a.rules || []) {
+    const li = $("li"), words = String(r.when).replace(/_/g, " ");
+    li.append("Standing rule: when " + words + " is " + r.is + " ", $("span", "n", String(r.value)), ", then " + r.then.map(p => p.name + " " + p.setting + " " + p.unit).join("; "));
+    did.append(li);
+  }
+  if (a.rules && !a.rules.length) did.append($("li", null, "It withdrew its standing rules."));
+  if (!a.policies.length && !a.ideas.length && !a.rules) did.append($("li", null, "It changed nothing."));
   box.append(did);
   const r = a.receipt, parts = [];
   if (r) {

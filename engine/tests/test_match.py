@@ -89,7 +89,7 @@ def test_a_government_hears_what_others_publicly_did_and_said_as_quotations_only
     own = next(t["briefing"] for t in rec["turns"] if t["country"] == "TUR" and t["year"] == 2030)
     assert all(x["country"] != "TUR" for x in own["other_governments"])     # nobody is told their own words back
     first = next(t["briefing"] for t in rec["turns"] if t["country"] == "GRC" and t["year"] == FIRST_YEAR)
-    assert first["other_governments"] == [] and rec["format"] == "match-3"
+    assert first["other_governments"] == [] and rec["format"] == "match-4"
 
 
 def test_prosperity_and_poverty_are_events_read_off_the_figures(engine):
@@ -299,7 +299,7 @@ def test_the_engine_s_name_changes_with_its_code_and_the_library_s_with_its_numb
     from world_engine import engine as eng
     from world_engine.build import build_library
 
-    assert re.fullmatch(r"0\.1\.0\[.+\]@[0-9a-f]{12}", engine.signature)
+    assert re.fullmatch(r"0\.2\.0\[.+\]@[0-9a-f]{12}", engine.signature)
     library = build_library(engine).version
     assert re.search(r"\+numbers@[0-9a-f]{12}$", library)
     module = next(x for x in engine.modules if x.name == "public_finance")
@@ -375,7 +375,7 @@ def test_a_default_writes_off_debt_and_shuts_the_country_out_of_markets(engine):
 def test_the_briefing_holds_the_government_s_own_record_and_its_budget(engine):
     r = m.play([m.Scripted("ITA", "spender", "Spend.", _spender)], seed=7, engine=engine)
     first, second, third = (t["briefing"] for t in r["turns"][:3])
-    assert first["format"] == "briefing-3" and first["your_record"] == []
+    assert first["format"] == "briefing-4" and first["your_record"] == []
     assert [x["year"] for x in second["your_record"]] == [FIRST_YEAR]
     assert second["your_record"][0]["you_changed"][0].startswith("Health spending: 0 to 3")
     assert third["your_record"][1]["you_changed"] == ["nothing"] and len(third["your_record"]) == 2
@@ -422,3 +422,80 @@ def test_the_corrections_of_decision_140(engine):
     assert names["public_finance.crisis_margin"].grade.value == "design choice"
     tail = names["economy.world_shock_tail"]
     assert tail.low <= 4 / 60 <= tail.high
+
+
+# --- engine 0.2: ageing in the budget, the return to capital markets, standing rules -------------------------
+def test_ageing_weighs_on_the_budget_and_the_briefing_shows_it(engine):
+    from world_engine.build import build_world
+
+    w = build_world(seed=3, params="central", engine=engine, keep_snapshots=False)
+    st = w.state
+    for _ in range(30):
+        w.step()
+    older = st["share_65_plus"] - st["share_65_start"]
+    assert (np.sign(st["ageing_cost"]) == np.sign(older)).all()         # more old people, more spending; fewer, less
+    jpn, nga = st.index["JPN"], st.index["NGA"]
+    rich = st["ageing_cost"][jpn] / (older[jpn] * 100)
+    assert 0.0 < rich <= 0.3                                           # % of GDP per point of ageing, in a rich country
+    assert st["ageing_cost"][nga] / max(older[nga] * 100, 1e-9) < rich   # less where systems cover fewer people
+    b = briefing.budget(w, "JPN", None)
+    line = b["of_which_ageing_has_added_to_spending_on_pensions_health_and_care_since_2025_percent_of_gdp_a_year"]
+    assert line == round(float(st["ageing_cost"][jpn]), 2)
+    assert b["balance_before_interest_without_your_programme_percent_of_gdp_a_year"] == round(float(st["budget_inherited"][jpn] - st["ageing_cost"][jpn]), 2)
+
+
+def test_lenders_come_back_step_by_step_after_a_default(engine):
+    r = m.play([m.Scripted("ITA", "spender", "Spend.", _spender)], seed=7, engine=engine)
+    first = next(e for e in r["events"] if e["country"] == "ITA" and e["data"].get("kind") == "debt_crisis")
+    back = [t["briefing"]["budget"] for t in r["turns"]
+            if "back_in_capital_markets_with_a_limit_years_left" in t["briefing"]["budget"]]
+    assert back, "after the years shut out come years of limited borrowing"
+    assert all(b["balance_before_interest_percent_of_gdp_a_year"] >= -5.0 - 1e-6 for b in back)   # the largest limit in the range
+    assert all(1 <= b["back_in_capital_markets_with_a_limit_years_left"] <= 6 for b in back)
+    assert first["year"] < min(t["year"] for t in r["turns"] if "back_in_capital_markets_with_a_limit_years_left" in t["briefing"]["budget"])
+
+
+def _with_rules(b, _):
+    if b["year"] != FIRST_YEAR:
+        return {"policies": [], "statement": "As before."}
+    return {"policies": [{"block": "health", "setting": 3.0}, {"block": "education", "setting": 2.0}],
+            "standing_rules": [
+                {"when": "public_debt_percent_of_gdp", "is": "above", "value": 150,
+                 "then": [{"block": "health", "setting": 0}, {"block": "income_tax", "setting": 3},
+                          {"block": "declare_war", "setting": 1, "target": "FRA"}]},
+                {"when": "the_score", "is": "above", "value": 1, "then": [{"block": "health", "setting": 0}]}],
+            "statement": "We spend, and a rule stops us at 150."}
+
+
+def test_a_standing_rule_acts_between_turns_and_only_on_what_the_government_is_shown(engine):
+    r = m.play([m.Scripted("ITA", "ruler", "Debt never above 150% of GDP.", _with_rules)], seed=5, engine=engine)
+    mine = [e for e in r["events"] if e["country"] == "ITA" and e["type"] == "policy_change"]
+    acted = [e for e in mine if "rule" in e["data"]]
+    assert acted and acted[0]["data"]["seen"] > 150 and acted[0]["data"]["when"] == "public_debt_percent_of_gdp"
+    year = acted[0]["year"]
+    by_rule = {e["data"]["block"]: e["data"] for e in mine if e["year"] == year and e["data"].get("by_rule") == 1}
+    assert by_rule["health"]["setting"] == 0 and by_rule["health"]["before"] == 3 and by_rule["income_tax"]["setting"] == 3
+    assert not any(e["data"].get("block") == "declare_war" for e in mine)        # no act towards another country by rule
+    receipt = r["turns"][0]["receipt"]
+    reasons = " ".join(x["reason"] for x in receipt["refused"])
+    assert "cannot be set by a rule" in reasons and "'the_score' is not one" in reasons   # a rule reads only shown figures
+    later = next(t for t in r["turns"] if t["year"] > year)
+    rules = later["briefing"]["in_force"]["standing_rules"]
+    assert len(rules) == 1 and rules[0]["last_acted_in"] >= year and rules[0]["then"][0] == {"block": "health", "setting": 0.0}
+    assert m.replay(r, engine=engine) == r["checksum"]                    # rules act the same way when a match is replayed
+
+
+def test_rules_stay_until_sent_again_and_an_empty_list_withdraws_them(engine):
+    from world_engine.build import build_world
+
+    w = build_world(seed=7, engine=engine, keep_snapshots=False, governed=("ITA",))
+    i = w.state.index["ITA"]
+    rule = {"when": "life_satisfaction_0_to_10", "is": "below", "value": 1.0, "then": [{"block": "cash_transfers", "setting": 1}]}
+    w.submit("ITA", {"policies": [], "standing_rules": [rule]}); w.step()
+    assert w.state["rule_figure:0"][i] >= 0
+    w.submit("ITA", {"policies": [{"block": "health", "setting": 1}]}); w.step()      # no 'standing_rules': they stay
+    assert w.state["rule_figure:0"][i] >= 0 and briefing.in_force(w, "ITA")["standing_rules"][0]["last_acted_in"] is None
+    w.submit("ITA", {"policies": [], "standing_rules": []}); w.step()
+    assert w.state["rule_figure:0"][i] < 0 and briefing.in_force(w, "ITA")["standing_rules"] == []
+    w.submit("ITA", {"standing_rules": [rule] * 6}); w.step()                           # at most four
+    assert sum(w.state[f"rule_figure:{k}"][i] >= 0 for k in range(4)) == 4
