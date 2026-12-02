@@ -1,0 +1,182 @@
+{
+ "gain": {
+  "matter_before": 66,
+  "matter_after": 67,
+  "top_ten_before": [
+   "wellbeing.satisfaction",
+   "public_finance.crisis_cost",
+   "policy.basic_income.2",
+   "public_finance.crisis_margin",
+   "policy.health.0",
+   "public_finance.reaction",
+   "policy.weak_state_penalty",
+   "policy.elections.0",
+   "policy.repression.5",
+   "policy.cash_transfers.4"
+  ],
+  "top_ten_after": [
+   "policy.basic_income.2",
+   "wellbeing.satisfaction",
+   "policy.health.0",
+   "public_finance.crisis_cost",
+   "economy.democracy_effect",
+   "public_finance.crisis_margin",
+   "policy.weak_state_penalty",
+   "policy.elections.0",
+   "policy.repression.5",
+   "public_finance.reaction"
+  ],
+  "top_ten_in_both": 9,
+  "rank_correlation_of_size_all_factors": 0.988,
+  "summed_size_before": 1.107,
+  "summed_size_after": 0.941,
+  "changed_most": [
+   {
+    "factor": "public_finance.crisis_margin",
+    "before": 0.0717,
+    "after": 0.04,
+    "rank_before": 4,
+    "rank_after": 6
+   },
+   {
+    "factor": "wellbeing.satisfaction",
+    "before": 0.0871,
+    "after": 0.0555,
+    "rank_before": 1,
+    "rank_after": 2
+   },
+   {
+    "factor": "public_finance.crisis_cost",
+    "before": 0.0755,
+    "after": 0.0461,
+    "rank_before": 2,
+    "rank_after": 4
+   },
+   {
+    "factor": "public_finance.reaction",
+    "before": 0.0427,
+    "after": 0.0246,
+    "rank_before": 6,
+    "rank_after": 10
+   },
+   {
+    "factor": "economy.growth",
+    "before": 0.0335,
+    "after": 0.0261,
+    "rank_before": null,
+    "rank_after": null
+   },
+   {
+    "factor": "institutions.rule_of_law",
+    "before": 0.0215,
+    "after": 0.0142,
+    "rank_before": null,
+    "rank_after": null
+   },
+   {
+    "factor": "policy.repression.2",
+    "before": 0.014,
+    "after": 0.0078,
+    "rank_before": null,
+    "rank_after": null
+   },
+   {
+    "factor": "economy.frontier_growth",
+    "before": 0.0185,
+    "after": 0.0128,
+    "rank_before": null,
+    "rank_after": null
+   }
+  ]
+ },
+ "level": {
+  "matter_before": 33,
+  "matter_after": 32,
+  "top_ten_before": [
+   "economy.frontier_growth",
+   "wellbeing.satisfaction",
+   "demography.frontier_gain_share",
+   "economy.democracy_effect",
+   "economy.world_shock_tail",
+   "economy.growth",
+   "economy.residual_half_life",
+   "wellbeing.war_effect",
+   "public_finance.crisis_margin",
+   "conflict.onset"
+  ],
+  "top_ten_after": [
+   "economy.frontier_growth",
+   "wellbeing.satisfaction",
+   "demography.frontier_gain_share",
+   "economy.democracy_effect",
+   "economy.world_shock_tail",
+   "economy.growth",
+   "economy.residual_half_life",
+   "wellbeing.war_effect",
+   "conflict.onset",
+   "public_finance.crisis_margin"
+  ],
+  "top_ten_in_both": 10,
+  "rank_correlation_of_size_all_factors": 0.986,
+  "summed_size_before": 3.795,
+  "summed_size_after": 3.693,
+  "changed_most": [
+   {
+    "factor": "public_finance.crisis_margin",
+    "before": 0.1225,
+    "after": 0.0684,
+    "rank_before": 9,
+    "rank_after": 10
+   },
+   {
+    "factor": "public_finance.crisis_cost",
+    "before": 0.0444,
+    "after": 0.0304,
+    "rank_before": 15,
+    "rank_after": 16
+   },
+   {
+    "factor": "institutions.political_corruption",
+    "before": 0.0124,
+    "after": 0.0,
+    "rank_before": 22,
+    "rank_after": null
+   },
+   {
+    "factor": "wellbeing.satisfaction",
+    "before": 0.6631,
+    "after": 0.6531,
+    "rank_before": 2,
+    "rank_after": 2
+   },
+   {
+    "factor": "economy.frontier_growth",
+    "before": 0.8329,
+    "after": 0.8243,
+    "rank_before": 1,
+    "rank_after": 1
+   },
+   {
+    "factor": "economy.growth",
+    "before": 0.2017,
+    "after": 0.2052,
+    "rank_before": 6,
+    "rank_after": 6
+   },
+   {
+    "factor": "economy.world_shock_tail",
+    "before": 0.261,
+    "after": 0.2586,
+    "rank_before": 5,
+    "rank_after": 5
+   },
+   {
+    "factor": "economy.spell_income_slope",
+    "before": 0.0089,
+    "after": 0.0073,
+    "rank_before": 26,
+    "rank_after": 25
+   }
+  ]
+ }
+}

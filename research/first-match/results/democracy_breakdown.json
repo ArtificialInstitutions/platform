@@ -1,0 +1,66 @@
+{
+ "definition": {
+  "index_at_least": 0.7,
+  "income_per_person_at_least": 20000.0,
+  "falls_below": 0.5
+ },
+ "history": {
+  "years": "1950-2024",
+  "rich_democracy_country_years": 1332,
+  "one_year_falls_below_half": [],
+  "per_1000_country_years": 0.0,
+  "any_income": {
+   "country_years_with_index_at_least_0.7": 2791,
+   "one_year_falls_below_half": [
+    [
+     "SUR",
+     1980,
+     0.737,
+     0.216,
+     null
+    ],
+    [
+     "SUR",
+     1991,
+     0.726,
+     0.45,
+     null
+    ]
+   ],
+   "per_1000_country_years": 0.72
+  }
+ },
+ "engine": {
+  "seeds": 31,
+  "years": 72,
+  "share_of_rich_democracies_that_fall_below_half_within_the_match": {
+   "mean": 0.076,
+   "lowest_seed": 0.02,
+   "highest_seed": 0.157
+  },
+  "country_years_at_risk": 104506,
+  "one_year_falls_from_at_least_0.7_to_below_0.5": 58,
+  "per_1000_country_years": 0.55,
+  "seed_2026": {
+   "rich_democracies": 51,
+   "fell_below_half_at_least_once": 4,
+   "one_year_falls_from_0.7_to_below_0.5": {
+    "ITA": [
+     2027,
+     0.748,
+     0.229
+    ],
+    "GBR": [
+     2051,
+     0.736,
+     0.217
+    ],
+    "MCO": [
+     2060,
+     0.738,
+     0.221
+    ]
+   }
+  }
+ }
+}

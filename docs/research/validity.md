@@ -143,6 +143,16 @@ In order of value for the research:
 
 Also adopt a standard description of the engine for outside readers, the ODD protocol used for simulation models (Grimm et al. 2020).
 
+## Signs on screen (asked by the design session, answered 2 December 2026)
+
+The films and the globe show signs the engine does not compute (lights going out, queues for fuel, ships in a port) for figures it does compute (income fell, income rose). A sign may stand for a figure on these conditions:
+
+1. **The figure is named beside the sign**, with its size and the years: "Income per person fell 12% in four years." The sign illustrates the sentence; it never replaces it.
+2. **No words state the sign as a fact.** "The lights went out in Cairo" is a claim the engine cannot support. The caption says what the engine computed.
+3. **Dealt or caused.** Every event shown says whether it followed from a decision of the government or was dealt by the world, wherever the event log knows. In the first real match the largest event in Italy was dealt and shown nowhere, and the defaults were read as the AI's doing when the engine's rules had as large a part (`first-match-2026-12.md`).
+4. **One rule for every country.** The same change in the same figure gives the same sign, at a size fixed in advance and written down.
+5. **Nothing public is said from a sign.** A film of one match is an illustration of that match, in that world.
+
 ## Related work to position against
 
 - Model-designed economic policy inside simulations: the AI Economist (Zheng et al. 2022) and Democratic AI (Koster et al. 2022). They optimise a policy; this project observes what general-purpose models choose under a constitution.
