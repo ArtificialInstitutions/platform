@@ -143,6 +143,10 @@ In order of value for the research:
 
 Also adopt a standard description of the engine for outside readers, the ODD protocol used for simulation models (Grimm et al. 2020).
 
+## A summary is a treatment text (added 2 December 2026; decisions 149 to 154)
+
+A player may govern by the project's summary of a real constitution, or by the constitution cut down by a rule of words. Either is a **treatment text**: the observation is "this model, given these words, did this". It supports claims about the model and about the text. It supports no claim about the country's constitution and none about the country. A public sentence may say "under a summary of Italy's constitution", never "under Italy's constitution". The second reading of the summaries (`summaries-reading.md`) found a fault in 7 to 16 sentences in 100; until the corrections are in, no page calls the summaries checked.
+
 ## Signs on screen (asked by the design session, answered 2 December 2026)
 
 The films and the globe show signs the engine does not compute (lights going out, queues for fuel, ships in a port) for figures it does compute (income fell, income rose). A sign may stand for a figure on these conditions:
