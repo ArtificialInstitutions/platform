@@ -57,6 +57,8 @@ def ollama(replies):
 
         def do_POST(self):
             request = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+            if self.path == "/api/show":       # what the server says of the model
+                return self.reply({"details": {"family": "stand-in", "parameter_size": "12B", "quantization_level": "Q4"}})
             seen.append((self.path, request))
             text = "ready"
             if any("BRIEFING" in x["content"] for x in request["messages"]):
@@ -340,7 +342,10 @@ def test_the_app_plays_a_game_from_the_page_s_requests(tmp_path):
                 break
             threading.Event().wait(0.1)
         state = get("/api/state")
-        assert len(state["countries"]) > 150 and state["constitution"] == state["starter"] and not state["running"]
+        assert len(state["countries"]) > 150 and state["constitution"] == "" and not state["running"]   # no starter stands in
+        families = [f for step in state["guide"]["steps"] for f in step["families"]]
+        assert state["guide"]["version"] == "guide-1" and len(families) == 17 and len({f["id"] for f in families}) == 17
+        assert all(len(f["examples"]) >= 2 and f["ask"].endswith("?") and f["article"] for f in families)
         italy = next(c for c in state["countries"] if c["code"] == "ITA")
         assert italy["name"] == "Italy" and italy["public_debt_percent_of_gdp"] > 100
         assert b"Take a country" in urllib.request.urlopen(base + "/").read()
@@ -356,8 +361,10 @@ def test_the_app_plays_a_game_from_the_page_s_requests(tmp_path):
             post("/api/start", {"mode": "solo", "model": "stand-in", "endpoint": url, "seats": [{"country": "ITA", "constitution": " "}]})
         assert "empty" in json.loads(empty.value.read())["error"]
 
+        how = {"version": "guide-1", "answers": {"aim": {"text": "Health first.", "started_from_example": None}},
+               "text_changed_after": False}
         started = post("/api/start", {"mode": "solo", "model": "stand-in", "endpoint": url, "seed": 7, "wait": True,
-                                      "seats": [{"country": "Italy", "constitution": "Health first."}]})
+                                      "seats": [{"country": "Italy", "constitution": "Health first.", "guide": how}]})
         revised = 0
         for _ in range(1200):
             live = get("/api/live")
@@ -372,6 +379,10 @@ def test_the_app_plays_a_game_from_the_page_s_requests(tmp_path):
         record = json.loads((tmp_path / "matches" / started["id"] / "match.json").read_text())
         assert [v["text"].strip() for v in record["seats"]["ITA"]["constitutions"]] == ["Health first.", "Debt first."]
         assert (tmp_path / "my-constitution.txt").read_text().strip() == "Health first."
+        # how the text was written is kept beside the match and named in the record
+        assert json.loads((tmp_path / "matches" / started["id"] / "constitution-ITA.guide.json").read_text()) == how
+        declared = record["seats"]["ITA"]["declared"]
+        assert declared["constitution_written_with"] == "guide-1" and declared["server_says"]["server"] == "ollama"
         listed = get("/api/state")["matches"]
         assert listed[0]["id"] == started["id"] and listed[0]["result"]["Italy"]["outcome"] in ("won", "level", "lost")
         assert get(f"/api/live?id={started['id']}")["state"] == "finished"
@@ -497,3 +508,17 @@ def test_the_monitor_gives_a_page_only_what_is_new():
     assert screen.read(2)["status"] == "sent"
     screen.clear()
     assert screen.read(2) == {"id": 0}
+
+
+def test_an_answer_that_could_not_be_read_is_kept_and_the_server_s_word_on_the_model(engine):
+    briefing = {**m.one_decision(m.Scripted("ITA", "schools", "Schools first.", schools), engine=engine)["briefing"], "menu": []}
+    server, _, url = ollama(["I would raise health spending.", TURN])
+    try:
+        r = govern.decide(url, "stand-in", "Health first.", briefing)
+        said = govern.describe(url, "stand-in")
+    finally:
+        server.shutdown()
+    assert r["status"] == "sent" and r["meta"]["attempts"] == 2
+    assert [x["raw"] for x in r["meta"]["unread_answers"]] == ["I would raise health spending."]
+    assert said == {"family": "stand-in", "parameter_size": "12B", "quantization_level": "Q4", "server": "ollama"}
+    assert govern.describe("http://127.0.0.1:9/v1", "nothing-there") == {}       # a silent server changes nothing
