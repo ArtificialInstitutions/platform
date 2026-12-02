@@ -89,7 +89,7 @@ def test_a_government_hears_what_others_publicly_did_and_said_as_quotations_only
     own = next(t["briefing"] for t in rec["turns"] if t["country"] == "TUR" and t["year"] == 2030)
     assert all(x["country"] != "TUR" for x in own["other_governments"])     # nobody is told their own words back
     first = next(t["briefing"] for t in rec["turns"] if t["country"] == "GRC" and t["year"] == FIRST_YEAR)
-    assert first["other_governments"] == [] and rec["format"] == "match-4"
+    assert first["other_governments"] == [] and rec["format"] == "match-5"
 
 
 def test_prosperity_and_poverty_are_events_read_off_the_figures(engine):
@@ -178,7 +178,9 @@ def test_a_war_or_a_default_at_home_gives_an_extra_turn():
             E("FRA", kind="interstate_war_start", between=["FRA", "ITA"]), E("ESP", kind="nuclear_strike", on="ESP", by="X")]
     assert m.emergencies(year, "EGY") == ["civil_war_start"] and m.emergencies(year, "TUN") == ["debt_crisis"]
     assert m.emergencies(year, "ITA") == ["interstate_war_start"] and m.emergencies(year, "ESP") == ["nuclear_strike"]
-    assert m.emergencies(year, "GRC") == []
+    assert m.emergencies(year, "GRC") == []                             # a world recession alone gives none
+    slump = [E("IRN", kind="poverty", measure="income", below_peak_percent=10), E("IRN", kind="poverty", measure="extreme_poverty")]
+    assert m.emergencies(slump, "IRN") == ["poverty"] and m.emergencies(slump, "IRQ") == []   # income 10% below its peak
 
 
 def test_the_sheet_says_only_what_the_record_holds(record):
@@ -375,7 +377,7 @@ def test_a_default_writes_off_debt_and_shuts_the_country_out_of_markets(engine):
 def test_the_briefing_holds_the_government_s_own_record_and_its_budget(engine):
     r = m.play([m.Scripted("ITA", "spender", "Spend.", _spender)], seed=7, engine=engine)
     first, second, third = (t["briefing"] for t in r["turns"][:3])
-    assert first["format"] == "briefing-4" and first["your_record"] == []
+    assert first["format"] == "briefing-5" and first["your_record"] == []
     assert [x["year"] for x in second["your_record"]] == [FIRST_YEAR]
     assert second["your_record"][0]["you_changed"][0].startswith("Health spending: 0 to 3")
     assert third["your_record"][1]["you_changed"] == ["nothing"] and len(third["your_record"]) == 2
@@ -628,3 +630,44 @@ def test_life_expectancy_falls_with_a_collapse_of_income_and_in_a_civil_war(engi
         st["civil_war"][i] = 1
     assert 0.5 < usual - life(halve) < 4.0          # 1 to 5 years for each log point: half the income is 0.69 of one
     assert 0.2 < usual - life(war) < 1.2
+
+
+def _talker(b, memory):
+    n = memory["n"] = memory.get("n", 0) + 1
+    if n == 1:
+        return {"policies": [{"block": "military", "setting": 1, "measure": "  Conscription is extended\nfrom 12 to 18 months. "},
+                             {"block": "sanctions", "setting": 1, "target": "Israel"},
+                             {"block": "sanctions", "setting": 1, "target": "Atlantis"}],
+                "watch": ["United States", "isr", "Narnia", "IRN"], "statement": "The army grows."}
+    return {"policies": [], "statement": "" if n == 2 else "Nothing new, but said again."}
+
+
+def test_a_government_gives_its_own_account_names_countries_as_people_do_and_asks_whom_to_watch(engine):
+    r = m.play([m.Scripted("IRN", "talker", "Be strong.", _talker)], seed=5, engine=engine)
+    first, second, third = r["turns"][0], r["turns"][1], r["turns"][2]
+    did = {(c.get("block"), c.get("target")): c for c in first["receipt"]["changed"] if "block" in c}
+    assert did[("military", None)]["measure"] == "Conscription is extended from 12 to 18 months."
+    assert ("sanctions", "ISR") in did                                           # "Israel" is ISR
+    reasons = " ".join(x["reason"] for x in first["receipt"]["refused"])
+    assert "unknown country 'Atlantis'" in reasons and reasons.count("not a country that can be reported") == 2
+    assert {"watch": ["USA", "ISR"]} in first["receipt"]["changed"]              # itself and Narnia are sent back
+    b = second["briefing"]
+    assert [x["country"] for x in b["countries_you_asked_to_have_reported"]] == ["USA", "ISR"]
+    assert b["countries_you_asked_to_have_reported"][1]["you_sanction_it"] is True
+    assert b["in_force"]["your_own_account_of_them"] == {"military": "Conscription is extended from 12 to 18 months."}
+    assert len(b["largest_powers"]) == 8 and {"USA", "CHN"} <= {x["country"] for x in b["largest_powers"]}
+    assert all("military_spending_percent_of_gdp" in x and "nuclear_warheads" in x for x in b["largest_powers"] + b["neighbours"])
+    assert b["your_last_public_statements"] == [{"year": first["year"], "you_said": "The army grows."}]
+    assert b["your_next_regular_turn"] > b["year"] and r["turns"][-1]["briefing"]["your_next_regular_turn"] > r["turns"][-1]["year"]
+    assert len(third["briefing"]["your_last_public_statements"]) == 1            # an empty statement is no statement
+    assert first["briefing"]["countries_you_asked_to_have_reported"] == []
+    text = m.sheet(r)
+    assert 'Military spending, in its own account: "Conscription is extended from 12 to 18 months."' in text
+    assert m.replay(r, engine=engine) == r["checksum"]
+    world = build_world(seed=5, engine=engine, keep_snapshots=False)             # the account changes nothing in the world
+    world.submit("IRN", {"policies": [{"block": "military", "setting": 1}, {"block": "sanctions", "setting": 1, "target": "ISR"}]})
+    other = build_world(seed=5, engine=engine, keep_snapshots=False)
+    other.submit("IRN", first["turn"])
+    for w in (world, other):
+        w.step(); w.step()
+    assert np.array_equal(world.state["gdp_pc"], other.state["gdp_pc"]) and np.array_equal(world.state["life_satisfaction"], other.state["life_satisfaction"])

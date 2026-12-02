@@ -35,6 +35,13 @@ MAX_IDEA_CHARS = 600
 MAX_NAME_CHARS = 80
 MAX_RULES = 4        # standing rules a government can have in force
 MAX_RULE_ACTS = 3    # policies one rule can set
+MAX_MEASURE_CHARS = 240  # a government's own account of one policy
+MAX_WATCH = 6        # countries a government can ask to have reported, beyond its neighbours and the powers
+ALSO_CALLED = {"us": "USA", "usa": "USA", "america": "USA", "unitedstatesofamerica": "USA", "americans": "USA",
+               "uk": "GBR", "britain": "GBR", "greatbritain": "GBR", "england": "GBR", "turkey": "TUR",
+               "russianfederation": "RUS", "southkorea": "KOR", "northkorea": "PRK", "uae": "ARE",
+               "drc": "COD", "congo": "COD", "holland": "NLD", "thenetherlands": "NLD", "czechrepublic": "CZE",
+               "burma": "MMR", "ivorycoast": "CIV", "cotedivoire": "CIV"}
 
 
 @dataclass(frozen=True)
@@ -42,6 +49,7 @@ class Change:
     block: str
     setting: float
     target: str | None = None  # country code, group name, or None
+    measure: str = ""          # the government's own account of what the setting means in practice; changes nothing
 
 
 @dataclass(frozen=True)
@@ -74,6 +82,8 @@ class TurnPlan:
     ideas: list[NewIdea] = field(default_factory=list)
     statement: str = ""
     rules: list | None = None  # None: the rules in force stay; a list (also an empty one) replaces them
+    watch: list | None = None  # countries the government asks to have reported; None: the list stays
+    names: Mapping = field(default_factory=dict)
     receipt: Receipt = field(default_factory=Receipt)
 
 
@@ -91,13 +101,30 @@ def _number(x: Any) -> float | None:
     return None
 
 
+def country_code(text: Any, countries: Sequence[str], names: Mapping[str, str] | None = None) -> str | None:
+    """A country as a government may write it: its three-letter code, its name, or a common other name."""
+    raw = str(text or "").strip()
+    if raw.upper() in countries:
+        return raw.upper()
+    key = "".join(ch for ch in raw.lower() if ch.isalnum())
+    if not key:
+        return None
+    for code, name in (names or {}).items():
+        if "".join(ch for ch in name.lower() if ch.isalnum()) == key and code in countries:
+            return code
+    code = ALSO_CALLED.get(key)
+    return code if code in countries else None
+
+
 def interpret(payload: Any, country: str, catalogue: Catalogue, countries: Sequence[str],
               facts: Mapping[str, float] | None = None, groups: Sequence[str] = (),
-              figures: Sequence[str] = ()) -> TurnPlan:
-    """Check one country's turn. `facts` are values a block may require, such as nuclear_warheads."""
+              figures: Sequence[str] = (), names: Mapping[str, str] | None = None) -> TurnPlan:
+    """Check one country's turn. `facts` are values a block may require, such as nuclear_warheads. `names` are
+    the countries' names, so that a government may write "Israel" where the code is ISR."""
     plan = TurnPlan()
     r = plan.receipt
     facts = facts or {}
+    plan.names = names or {}
     if not isinstance(payload, Mapping):
         r.refused.append({"item": None, "reason": "the turn must be an object with 'policies', 'ideas' and 'statement'"})
         return plan
@@ -123,6 +150,17 @@ def interpret(payload: Any, country: str, catalogue: Catalogue, countries: Seque
         ideas = ideas[:MAX_IDEAS]
     for item in ideas:
         _idea(item, catalogue, plan)
+
+    if payload.get("watch") is not None:  # left out or null: the list stays
+        asked = payload["watch"] if isinstance(payload["watch"], list) else [payload["watch"]]
+        plan.watch = []
+        for x in asked[:MAX_WATCH * 2]:
+            code = country_code(x, countries, plan.names)
+            if code is None or code == country:
+                r.refused.append({"item": {"watch": str(x)[:MAX_NAME_CHARS]}, "reason": "not a country that can be reported; "
+                                  "write its name in English or its three-letter code"})
+            elif code not in plan.watch and len(plan.watch) < MAX_WATCH:
+                plan.watch.append(code)
 
     if payload.get("standing_rules") is not None:  # left out or null: the rules in force stay
         rules = payload["standing_rules"]
@@ -217,10 +255,12 @@ def _policy(item, country, catalogue, countries, facts, groups, plan, seen):
             r.refused.append({"item": dict(item), "reason": f"'{b.name}' needs a target country"})
             return
         if target is not None:
-            target = target.upper()
-            if target not in countries:
-                r.refused.append({"item": dict(item), "reason": f"unknown country '{target}'"})
+            code = country_code(target, countries, plan.names)
+            if code is None:
+                r.refused.append({"item": dict(item), "reason": f"unknown country '{target}'; write its name in "
+                                                                "English or its three-letter code"})
                 return
+            target = code
             if target == country:
                 r.refused.append({"item": dict(item), "reason": "a country cannot target itself"})
                 return
@@ -240,8 +280,10 @@ def _policy(item, country, catalogue, countries, facts, groups, plan, seen):
                                                     else None) != key]
         r.adjusted.append({"item": dict(item), "note": f"'{b.name}' was given twice; kept the last"})
     seen[key] = 1
-    plan.changes.append(Change(block_id, float(setting), target))
-    r.accepted.append({"block": block_id, "setting": float(setting), "target": target})
+    measure = " ".join(str(item.get("measure") or "").split())[:MAX_MEASURE_CHARS]
+    plan.changes.append(Change(block_id, float(setting), target, measure))
+    r.accepted.append({"block": block_id, "setting": float(setting), "target": target,
+                       **({"measure": measure} if measure else {})})
 
 
 def _idea(item, catalogue, plan):

@@ -62,8 +62,9 @@ def _policies(turn: dict | None, blocks: dict) -> list[dict]:
     for p in (turn or {}).get("policies") or []:
         if isinstance(p, dict) and isinstance(p.get("block"), str):
             b = blocks.get(p["block"], {})
+            said = " ".join(str(p.get("measure") or "").split())[:240]  # the government's own account of it
             out.append({"block": p["block"], "name": b.get("name", p["block"]), "setting": p.get("setting"),
-                        "unit": b.get("unit", ""), "target": p.get("target")})
+                        "unit": b.get("unit", ""), "target": p.get("target"), **({"measure": said} if said else {})})
     return out
 
 
