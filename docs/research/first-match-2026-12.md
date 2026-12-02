@@ -39,7 +39,7 @@ Both do what the decision says. The loss is still permanent, as the new text say
 
 The fit does not change, so the term was adding nothing. Civil liberties are credited with a quarter more than the data give them once corruption is out. Proposed: estimate the equation without the term and store those refits.
 
-**A second screening** of the corrected engine, to see whether the ranking of yesterday still stands, is reported in section 7.
+**A second screening** of the corrected engine is in section 7: the ranking of yesterday stands.
 
 ## 2. The match, played again
 
@@ -206,9 +206,30 @@ And one thing no record can supply: **repeats**. One match is one draw. The same
 
 ## 7. The second screening
 
-A Morris screening of the corrected engine, with the same starting points and seeds as the first six trajectories of yesterday's run, so that the two can be compared step by step. Six trajectories were fixed before the run. Result: see `research/sensitivity/results-after-131/` and the lines below.
+A Morris screening of the corrected engine on the first six trajectories of yesterday's run: the same starting points, steps and seeds, so only the engine differs (`research/sensitivity/results-after-131/`; six trajectories were fixed before the run; 4,056 worlds).
 
-PENDING
+**The ranking of yesterday stands, with the two corrected numbers lower in it.**
+
+| Gain: factor | Rank now | Size now | Rank before | Size before |
+| --- | --- | --- | --- | --- |
+| `policy.basic_income.2` | 1 | 0.073 | 3 | 0.073 |
+| `wellbeing.satisfaction` | 2 | 0.056 | 1 | 0.087 |
+| `policy.health.0` | 3 | 0.055 | 5 | 0.057 |
+| `public_finance.crisis_cost` | 4 | 0.046 | 2 | 0.075 |
+| `economy.democracy_effect` | 5 | 0.041 | - | 0.037 |
+| `public_finance.crisis_margin` | 6 | 0.040 | 4 | 0.072 |
+| `policy.weak_state_penalty` | 7 | 0.033 | 7 | 0.036 |
+| `policy.elections.0` | 8 | 0.031 | 8 | 0.033 |
+| `policy.repression.5` | 9 | 0.026 | 9 | 0.026 |
+| `public_finance.reaction` | 10 | 0.025 | 6 | 0.043 |
+
+- Nine of the top ten for gain are the same; for level all ten are. The sizes of all 164 factors correlate at 0.99 between the two engines.
+- The cost of a crisis fell from second to fourth and the debt level where a crisis starts from fourth to sixth. Together the uncertain numbers now move the gain 15% less (summed size 0.94 against 1.11).
+- **First for gain is now a number the project wrote itself:** what a basic income does to life satisfaction (`policy.basic_income.2`, graded contested; yesterday's report, item 4: the cited report gives no such figure).
+- The democracy effect is fifth for gain (sixth in yesterday's full run). It is the third correction of yesterday, not yet made.
+- With the corruption term held at zero, how the corruption index moves no longer changes the usual course at all (size 0.000 for level, 0.012 before). Corruption now counts only through what it does to income and to how well policies work.
+
+Six trajectories are fewer than yesterday's ten: split in two halves of three, seven (gain) and eight (level) of the top ten are in both. The comparison between the two engines is firmer than either ranking, because every step is the same in both.
 
 ## 8. For the other sessions
 
