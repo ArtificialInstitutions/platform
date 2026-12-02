@@ -54,6 +54,8 @@ SCIENCE_FIELDS = [
     Field("excluded_now", C, "share of population", "Excluded share after policy (written by conflict)"),
     Field("income_shift_applied", C, "log points", "Policy effect on income already passed into income"),
     Field("growth_spell", C, "per year", "Current growth spell: persistent luck in growth"),
+    Field("democracy_income", C, "log points", "Income that goes with the country's electoral democracy and has "
+                                               "already arrived", default=NAN),
     Field("passing_noise", C, "log points", "Passing deviation of income from its path"),
     Field("climate_damage_applied", C, "log points", "Climate damage already passed into income, against 2025"),
     Field("world_growth_shock", W, "per year", "Worldwide growth shock this year"),
@@ -79,6 +81,8 @@ SCIENCE_FIELDS = [
     Field("consolidation", C, "% of GDP", "Budget tightening that no policy chose: the usual response of governments "
                                           "to debt, and cuts forced while nothing can be borrowed"),
     Field("forced_cut", C, "% of GDP", "Cut forced this year because nothing can be borrowed"),
+    Field("programme_funded", C, "share", "Share of the government's spending programme that was paid for this "
+                                          "year: below 1 while cuts are forced", default=1.0),
     Field("market_exclusion", C, "years", "Years left shut out of capital markets after a default (0 = none)"),
     Field("borrowing_rate", C, "per year", "Real interest asked on new public debt this year, with the risk premium"),
     # energy and climate

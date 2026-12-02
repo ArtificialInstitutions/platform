@@ -91,8 +91,11 @@ def budget(world, country: str, before: Mapping | None) -> dict:
         out["war_spending_percent_of_gdp_a_year"] = round(float(st["policy_revenue"][i] - st["policy_spending"][i]
                                                                 - st["fiscal_balance"][i]), 2)
     if float(st["market_exclusion"][i]) > 0:
+        # what the budget lacks this year and cannot borrow: the ministry's sum of the lines above
+        lacks = -(float(st["budget_inherited"][i]) + float(st["fiscal_balance"][i]))
         out["shut_out_of_capital_markets_years_left"] = int(st["market_exclusion"][i])
-        out["cut_forced_because_nothing_can_be_borrowed_percent_of_gdp"] = round(float(st["forced_cut"][i]), 2)
+        out["cut_forced_this_year_because_nothing_can_be_borrowed_percent_of_gdp"] = round(max(lacks, 0.0), 2)
+        out["share_of_your_spending_programme_paid_for_last_year_percent"] = round(float(st["programme_funded"][i]) * 100)
     if before:
         was = before["figures"].get("public_debt_percent_of_gdp")
         if was is not None:

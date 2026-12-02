@@ -65,7 +65,8 @@ class PublicFinance(Module):
     markets accepted in 2025, and sooner in poorer countries ('debt intolerance', Reinhart, Rogoff and Savastano
     2003); the chance keeps rising with debt. A crisis costs income for three years, writes off part of the debt,
     and shuts the country out of capital markets for some years: while it is shut out it cannot run a deficit
-    before interest, and what its budget lacks is cut, at a cost to income.
+    before interest, and what its budget lacks is cut, at a cost to income. The cut falls first on the
+    government's own spending programme, which then buys that much less.
     """
     name = "public_finance"
     slot = Slot.PUBLIC_FINANCE
@@ -73,7 +74,7 @@ class PublicFinance(Module):
                        "interstate_wars", "gdp_pc", "debt_start", "primary_balance_start", "governed"})
     writes = frozenset({"debt", "debt_shadow", "real_interest_shadow", "extra_debt", "primary_balance", "real_interest", "fiscal_balance", "fiscal_crisis",
                         "fiscal_crisis_hit", "budget_inherited", "consolidation", "forced_cut", "market_exclusion",
-                        "borrowing_rate"})
+                        "borrowing_rate", "programme_funded"})
     event_types = frozenset({"shock"})
 
     def __init__(self, science: Science):
@@ -91,9 +92,11 @@ class PublicFinance(Module):
                    "Extra interest as debt rises above its 2025 level", grade=Grade.MODERATE),
             design("public_finance.crisis_margin", "% of GDP", 30.0, 60.0, 100.0,
                    "Rise in debt above the 2025 level, in a rich country, at which a crisis becomes as likely as not "
-                   "within a decade. Where crises start is disputed (Reinhart and Rogoff 2010; Herndon, Ash and "
-                   "Pollin 2014). Above it the chance keeps rising in step with debt, up to one in two a year; "
-                   "that shape is a design choice.", "Debt rise that makes a crisis likely", grade=Grade.CONTESTED),
+                   "within a decade. A design choice: no study read gives this number. Reinhart and Rogoff 2010 "
+                   "and Herndon, Ash and Pollin 2014, cited here before, dispute what high debt does to growth, "
+                   "not where crises start (docs/research/sensitivity-2026-12.md, item 3). Above the margin the "
+                   "chance keeps rising in step with debt, up to one in two a year; that shape is a design "
+                   "choice too.", "Debt rise that makes a crisis likely"),
             design("public_finance.crisis_cost", "share of income", 0.013, 0.035, 0.06,
                    "Three crisis years at the central value lose about 10% of income, the loss found eight years "
                    "after a debt crisis by Furceri and Zdzienicka (2012); the range runs from about 4% to the 18% "
@@ -191,6 +194,7 @@ class PublicFinance(Module):
                                           np.maximum(st["market_exclusion"] - 1.0, 0.0))
         st["consolidation"] = tightening
         st["forced_cut"] = forced
+        st["programme_funded"] = np.clip(1.0 - forced / np.maximum(st["policy_spending"], 1e-9), 0.0, 1.0)
         st["budget_inherited"] = own
         st["borrowing_rate"] = market
         st["debt"] = debt
@@ -252,41 +256,50 @@ class Distribution(Module):
 class Wellbeing(Module):
     """Life satisfaction (0-10) and the Human Development Index.
 
-    Satisfaction follows income, health, civil liberties and corruption, estimated
-    across countries in science/estimate/wellbeing.py, plus each country's 2025 gap
-    to that equation. The equation is a cross-section: it describes differences between
-    countries at one moment. Its corruption coefficient comes out positive once the other
-    terms are held fixed, so that fighting corruption would lower satisfaction; the World
-    Happiness Report's own table has the opposite sign. The term is therefore held at zero
-    or below (docs/research/sensitivity-2026-12.md, item 2).
+    Satisfaction follows income, health and civil liberties, estimated across countries
+    in science/estimate/wellbeing.py, plus each country's 2025 gap to that equation. The
+    equation is a cross-section: it describes differences between countries at one moment.
+    Corruption is not a term. Estimated with it, its coefficient came out positive, so that
+    fighting corruption would have lowered satisfaction; the World Happiness Report's own
+    table has the opposite sign. The equation is estimated without it since 2 December 2026
+    (docs/research/first-match-2026-12.md, section 1). Corruption still counts through what
+    it does to income and to how well policies work.
     """
     name = "wellbeing"
     slot = Slot.PUBLIC_OPINION
-    reads = frozenset({"gdp_pc", "life_expectancy", "civil_liberties", "political_corruption", "schooling",
-                       "channel:wellbeing", "civil_war", "interstate_wars"})
+    reads = frozenset({"gdp_pc", "life_expectancy", "civil_liberties", "schooling",
+                       "channel:wellbeing", "civil_war", "interstate_wars", "fiscal_crisis", "market_exclusion"})
     writes = frozenset({"life_satisfaction", "hdi", "satisfaction_residual", "hdi_ratio"})
 
     def __init__(self, science: Science):
         self.parameters = (*science.prefixed("wellbeing."),
                            design("wellbeing.war_effect", "ladder points", -1.5, -0.6, -0.2,
                                   "Life satisfaction falls sharply in war (Ukraine 2022, Gallup World Poll; "
-                                  "general knowledge). Design range.", "Change in life satisfaction during a war"))
+                                  "general knowledge). Design range.", "Change in life satisfaction during a war"),
+                           design("wellbeing.crisis_effect", "ladder points", -1.5, -0.8, -0.3,
+                                  "Life satisfaction in a debt crisis falls by more than the loss of income "
+                                  "explains. In Greece it fell by almost 1.5 points on the 0 to 10 ladder between "
+                                  "2005-2007 and 2012-2014, the largest fall of any country in those years (the "
+                                  "World Happiness Report of 2015, as reported at its release). One case: the "
+                                  "size is a design choice.",
+                                  "Change in life satisfaction while a country is in a debt crisis or shut out "
+                                  "of capital markets"))
 
     def step(self, ctx):
         st, p = ctx.state, ctx.params
         model = (p["wellbeing.satisfaction_const"]
                  + p["wellbeing.satisfaction_log_income"] * (np.log(st["gdp_pc"]) - 9.5)
                  + p["wellbeing.satisfaction_life_expectancy"] * (st["life_expectancy"] - 72.0)
-                 + p["wellbeing.satisfaction_civil_liberties"] * st["civil_liberties"]
-                 + min(p["wellbeing.satisfaction_corruption"], 0.0) * st["political_corruption"])
+                 + p["wellbeing.satisfaction_civil_liberties"] * st["civil_liberties"])
         at_war = (st["civil_war"] > 0) | (st["interstate_wars"] > 0)
         resid = st["satisfaction_residual"]
         if np.isnan(resid).any():
             resid = np.where(np.isnan(resid), st["life_satisfaction"] - model - p["wellbeing.war_effect"] * at_war,
                              resid)
             st["satisfaction_residual"] = resid
-        st["life_satisfaction"] = np.clip(model + resid + st["channel:wellbeing"] + p["wellbeing.war_effect"] * at_war,
-                                          0.0, 10.0)
+        in_crisis = (st["fiscal_crisis"] > 0) | (st["market_exclusion"] > 0)
+        st["life_satisfaction"] = np.clip(model + resid + st["channel:wellbeing"] + p["wellbeing.war_effect"] * at_war
+                                          + p["wellbeing.crisis_effect"] * in_crisis, 0.0, 10.0)
         hdi = self._hdi(st)
         ratio = st["hdi_ratio"]
         if np.isnan(ratio).any():

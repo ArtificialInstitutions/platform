@@ -99,3 +99,13 @@ What changed from `match-1`, for everything that reads a record:
 - **A turn's `meta`** may hold `reasoning` (the AI's own account for its player), `thinking` (a model's own thinking, when the server gives it), `repaired`, and the `temperature` and `max_tokens` the client sent (decision 132). None of it enters the world or another government's briefing.
 - **The sheet** says "confirms its programme, changing nothing" when a government sent its settings again unchanged.
 - Two engine numbers changed (decision 131), so a `match-1` record does not replay in this engine.
+
+## The record, format `match-3` (2 December 2026)
+
+What changed from `match-2`, for everything that reads a record:
+
+- `engine` now ends in a fingerprint of the engine's code (`0.1.0[...]@1a2b3c4d5e6f`) and `library` in a fingerprint of every number the engine uses (`...+numbers@...`). Two engines that would run a world differently no longer carry one name. `commit` names the commit of the checkout that wrote the record, when there was one.
+- A briefing inside a turn is `briefing-3` (`docs/specs/turn-protocol.md`).
+- Events can be of kind `democracy_falls` and `democracy_opens`, with `dealt: true` and `from_history`: a break the world dealt, not one a policy caused. A `debt_crisis` event says what share was written off and for how many years nothing can be borrowed.
+- The engine's numbers and rules changed (decisions 140 and 141; `docs/specs/science-modules-v0.md`), so a `match-2` record does not replay in this engine.
+

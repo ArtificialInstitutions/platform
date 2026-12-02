@@ -14,7 +14,7 @@ import numpy as np
 from .params import Grade, JointGroup, Parameter
 
 LIBRARY_DIR = Path(__file__).resolve().parent / "library"
-DEFAULT = "science-0.2"
+DEFAULT = "science-0.3"
 
 
 class Science:

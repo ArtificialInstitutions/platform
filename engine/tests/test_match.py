@@ -5,11 +5,13 @@ import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
+import numpy as np
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "client"))
 import govern  # noqa: E402
+from world_engine import briefing, newspaper  # noqa: E402
 from world_engine import match as m  # noqa: E402
 from world_engine.build import FIRST_YEAR, build_engine, build_world  # noqa: E402
 
@@ -311,3 +313,112 @@ def test_the_engine_s_name_changes_with_its_code_and_the_library_s_with_its_numb
     assert build_library(engine).version == library
     commit = eng.source_commit()
     assert commit is None or re.fullmatch(r"[0-9a-f]{40}", commit)
+
+
+# --- public money as in reality (decision 141) and what the research session found in the first real match -----
+def _spender(b, memory):
+    if b["year"] == FIRST_YEAR:
+        return {"policies": [{"block": "health", "setting": 3}, {"block": "education", "setting": 3},
+                             {"block": "cash transfers", "setting": 3}], "statement": "Spend."}
+
+
+def test_nothing_answers_the_debt_a_government_s_own_programme_makes(engine):
+    from world_engine.build import build_world
+
+    def run(turn):
+        w = build_world(seed=7, engine=engine, keep_snapshots=False, governed=("ITA",))
+        i, rows = w.state.index["ITA"], []
+        if turn:
+            w.submit("ITA", turn)
+        for _ in range(8):
+            w.step()
+            rows.append((float(w.state["budget_inherited"][i]), float(w.state["debt"][i]), float(w.state["debt_shadow"][i])))
+        return rows
+
+    quiet, spending = run(None), run(_spender({"year": FIRST_YEAR}, None))
+    assert all(debt == shadow for _, debt, shadow in quiet)            # no programme: the debt is the usual one
+    # the rest of the budget answers the debt as it would have been, not the debt the programme made
+    assert all(abs(a[0] - b[0]) < 0.6 for a, b in zip(quiet, spending))
+    assert spending[-1][1] - quiet[-1][1] > 40                           # eight years of 9% of GDP, unanswered
+    assert spending[-1][1] - spending[-1][2] > 40
+
+
+def test_the_usual_response_of_governments_stops_where_real_ones_have(engine):
+    from world_engine.build import build_world
+
+    w = build_world(seed=3, engine=engine, keep_snapshots=False)
+    st, limit = w.state, w.params["public_finance.surplus_limit"]
+    for _ in range(40):
+        w.step()
+        assert (st["budget_inherited"] <= np.maximum(limit, st["primary_balance_start"]) + 1e-9).all()
+    assert 2.0 <= limit <= 5.0
+
+
+def test_a_default_writes_off_debt_and_shuts_the_country_out_of_markets(engine):
+    r = m.play([m.Scripted("ITA", "spender", "Spend.", _spender)], seed=7, engine=engine)
+    crises = [e for e in r["events"] if e["country"] == "ITA" and e["data"].get("kind") == "debt_crisis"]
+    assert crises, "a programme of 9% of GDP with no tax ends in a default"
+    first = crises[0]
+    assert 0.15 <= first["data"]["written_off"] <= 0.65 and 2 <= first["data"]["shut_out_years"] <= 9
+    assert "written off" in first["line"] and "nothing can be borrowed" in first["line"]
+    after = next(t for t in r["turns"] if t["year"] > first["year"])     # the emergency turn of the next year
+    budget = after["briefing"]["budget"]
+    assert after["kind"] == "emergency" and after["briefing"]["you"]["now"]["shut_out_of_capital_markets"]
+    assert budget["shut_out_of_capital_markets_years_left"] >= 1
+    assert budget["cut_forced_this_year_because_nothing_can_be_borrowed_percent_of_gdp"] > 3
+    shut = [t["briefing"]["budget"] for t in r["turns"] if first["year"] + 1 < t["year"] <= first["year"] + first["data"]["shut_out_years"]]
+    assert all(b["balance_before_interest_percent_of_gdp_a_year"] >= 0 for b in shut)   # nothing can be borrowed
+    assert all(b["share_of_your_spending_programme_paid_for_last_year_percent"] < 60 for b in shut)   # so it buys less
+    assert r["result"]["seats"]["ITA"]["verdict"] == "behind"            # it crashes; nobody corrects for it
+
+
+def test_the_briefing_holds_the_government_s_own_record_and_its_budget(engine):
+    r = m.play([m.Scripted("ITA", "spender", "Spend.", _spender)], seed=7, engine=engine)
+    first, second, third = (t["briefing"] for t in r["turns"][:3])
+    assert first["format"] == "briefing-3" and first["your_record"] == []
+    assert [x["year"] for x in second["your_record"]] == [FIRST_YEAR]
+    assert second["your_record"][0]["you_changed"][0].startswith("Health spending: 0 to 3")
+    assert third["your_record"][1]["you_changed"] == ["nothing"] and len(third["your_record"]) == 2
+    assert set(briefing.RECORD) <= set(third["your_record"][0])
+    budget = second["budget"]
+    whole = (budget["balance_before_interest_without_your_programme_percent_of_gdp_a_year"]
+             - budget["your_programme_adds_to_the_deficit_percent_of_gdp_a_year"])
+    assert abs(whole - budget["balance_before_interest_percent_of_gdp_a_year"]) < 0.02
+    assert budget["public_debt_changes_by_points_of_gdp_a_year_at_this_budget"] > 5
+    text = json.dumps(first).lower()       # still no score, no rules, no end
+    assert "good life" not in text and "usual course" not in text and "2097" not in text and "crisis_margin" not in text
+
+
+def test_history_is_drawn_from_countries_near_in_democracy_and_in_income(engine):
+    """Before 2 December 2026 Italy could draw Suriname's coup of 1980: the draw went by level alone."""
+    from world_engine.build import build_world
+
+    inst = next(x for x in engine.modules if x.name == "institutions")
+    assert len(inst.incomes) == len(inst.levels) == len(inst.rows) == len(inst.labels)
+    w = build_world(seed=2026, engine=engine, keep_snapshots=False)
+    st = w.state
+    falls = 0
+    for _ in range(72):
+        was, income = st["polyarchy"].copy(), st["income_2011"].copy()
+        w.step()
+        falls += int(((was >= 0.7) & (income >= 20000) & (st["polyarchy"] < 0.5)).sum())
+    assert falls == 0                       # no rich democracy loses its democracy in one year, as in the panel
+    dealt = [e for e in w.log if e.data.get("dealt")]
+    assert dealt and all(e.type == "shock" and e.data["from_history"] and abs(e.magnitude) >= 0.1 for e in dealt)
+    told = newspaper.log_line({"type": "shock", "country": dealt[0].country, "magnitude": dealt[0].magnitude,
+                               "data": dealt[0].data}, m.country_names(), {})
+    assert "the world dealt it" in told
+    assert m.emergencies([type("E", (), {"country": "ITA", "data": {"kind": "democracy_falls"}})()], "ITA") == ["democracy_falls"]
+
+
+def test_the_corrections_of_decision_140(engine):
+    names = {p.name: p for p in engine.parameters()}
+    assert "wellbeing.satisfaction_corruption" not in names        # the equation is estimated without the term
+    assert 0.45 < names["wellbeing.satisfaction_civil_liberties"].central < 0.56
+    level = names["economy.democracy_level"]                        # the study's long-run size, on both sides of zero
+    assert level.central == 0 and abs(level.high - np.log(1.2124) / 0.5) < 1e-9 and level.low == -level.high
+    pace = names["economy.democracy_pace"].central                 # four fifths of it after 25 years, as in the study
+    assert abs((1 - (1 - pace) ** 25) - 16.9 / 21.24) < 0.03
+    assert names["public_finance.crisis_margin"].grade.value == "design choice"
+    tail = names["economy.world_shock_tail"]
+    assert tail.low <= 4 / 60 <= tail.high

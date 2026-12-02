@@ -59,7 +59,7 @@ class PolicyModule(Module):
         self.writes = frozenset({*(f.name for f in self.fields), "military_spending"})
         self.reads = frozenset({"rule_of_law", "political_corruption", "gdp_pc", "fertility", "resource_share",
                                 "co2_pc", "trade_openness", "nuclear_warheads", "interstate_war",
-                                "military_spending_start", "excluded_share",
+                                "military_spending_start", "excluded_share", "programme_funded",
                                 *[f"anchor:{i}" for i in INSTITUTION_INDICES]})
         self.parameters = (*cat.parameters(),
                            Parameter("policy.weak_state_penalty", "multiplier", 0.5, 1.0, 1.5, Grade.DESIGN,
@@ -133,6 +133,8 @@ class PolicyModule(Module):
             age = np.where(since >= 0, year - since, 1e9)
             need = b.capacity
             mult = np.clip(1.0 - need * penalty * (1.0 - cap), 0.1, 1.0)
+            if b.fiscal == "spending":  # money that was cut because nothing could be borrowed buys nothing
+                mult = np.where(setting > 0, mult * st["programme_funded"], mult)
             for e in b.effects:
                 if e.on != "self":
                     continue

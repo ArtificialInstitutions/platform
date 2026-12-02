@@ -148,11 +148,20 @@ def run(report_only=False):
             est.append(Estimate.from_draws(n, unit, coefs[c], draws[:, i], "moderate", ev,
                                            f"Effect on yearly growth of income per person ({c})"))
     i = X.index("polyarchy")
-    est.append(Estimate("economy.democracy_effect", "per year per index point", 0.0,
-                        float(min(np.percentile(draws[:, i], 2.5), coefs["polyarchy"])), 0.016, "contested",
+    # Democracy and income. Acemoglu, Naidu, Restrepo and Robinson find income 21.24% higher in the long run
+    # after a democratisation (Table 2, column 3; read by the research session, docs/research/
+    # sensitivity-2026-12.md, item 7). A democratisation is about half a point of the index, so the high end is
+    # ln(1.2124) / 0.5 per index point. This pooled panel gives the opposite sign, and re-estimates that let
+    # countries differ find about half the paper's size. The range is therefore the paper's size on both sides
+    # of zero. Before 2 December 2026 the engine took the paper's yearly push and let it fade at its own slower
+    # pace, which gave 88% in the long run.
+    long_run = float(np.log(1.2124) / 0.5)
+    est.append(Estimate("economy.democracy_level", "log points of income in the long run per index point", 0.0,
+                        -long_run, long_run, "contested",
                         ev + "; Acemoglu, Naidu, Restrepo and Robinson (2019), JPE 127(1)",
-                        "Effect of electoral democracy on growth: negative in this pooled panel, positive with "
-                        "country fixed effects in Acemoglu et al. (about +0.016 per year per index point)."))
+                        "Long-run effect of electoral democracy on income: negative in this pooled panel "
+                        f"(growth coefficient {coefs['polyarchy']:+.3f} per index point), positive with country "
+                        "fixed effects in Acemoglu et al. (21% for a democratisation)."))
     est.append(Estimate("economy.baseline", "per year", base, base - 0.01, base + 0.01, "contested", ev,
                         "Growth term shared by all countries: the pace of the world technology frontier. "
                         "Its future is uncertain; the range is plus or minus 1 point a year."))

@@ -137,7 +137,7 @@ def emergencies(events, country: str) -> list[str]:
     out = []
     for e in events:
         k, d = e.data.get("kind"), e.data
-        if (e.country == country and k in ("civil_war_start", "debt_crisis")) \
+        if (e.country == country and k in ("civil_war_start", "debt_crisis", "democracy_falls")) \
                 or (k == "interstate_war_start" and country in d.get("between", ())) \
                 or (k == "nuclear_strike" and d.get("on") == country):
             out.append(k)

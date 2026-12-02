@@ -355,8 +355,8 @@ capacity = 0.6
   delay = 1
   ramp = 10
   scale = "poorer"
-  grade = "moderate"
-  evidence = "Public health spending lowers mortality, more in poorer countries and where governance is better (Bokhari, Gai and Gottret 2007; Moreno-Serra and Smith 2015). General knowledge, to verify."
+  grade = "design choice"
+  evidence = "Public health spending lowers mortality, more in poorer countries and where governance is better (Bokhari, Gai and Gottret 2007; Moreno-Serra and Smith 2015: elasticities of child and maternal mortality, read from abstracts). The conversion to years of life per % of GDP is the project's own and is written down nowhere, so the number is a design choice (docs/research/sensitivity-2026-12.md, item 6)."
 
   [[block.effect]]
   channel = "wellbeing"
@@ -471,7 +471,7 @@ capacity = 0.3
   high = 0.04
   ramp = 2
   grade = "contested"
-  evidence = "Higher life satisfaction in the Finnish experiment (Kangas et al. 2019). General knowledge, to verify."
+  evidence = "The Finnish experiment's first results report better self-rated health and less stress among recipients (Kangas et al. 2019); a figure for life satisfaction is in the later evaluation, not in that report. The number is the project's own (docs/research/sensitivity-2026-12.md, item 4)."
 
   [[block.effect]]
   channel = "fertility"
@@ -870,11 +870,11 @@ tradeoff = "Costs arise in other modules: partial democracies have the highest r
   [[block.effect]]
   channel = "institution:polyarchy"
   low = 1.2
-  central = 2.0
+  central = 2.4
   high = 3.0
   ramp = 4
   grade = "design choice"
-  evidence = "Sized to democratic transitions and breakdowns in V-Dem: moving between closed autocracy (about 0.1) and electoral democracy (about 0.7) is 2-3 logit points; to be estimated from the Episodes of Regime Transformation data (Maerz et al. 2023). Scaled by the room a country has to move."
+  evidence = "Sized to democratic transitions and breakdowns in V-Dem: moving between closed autocracy (about 0.1) and electoral democracy (about 0.7) is 3.0 logit points; in the project's panel a transition moves the index by 2.47 at the median and a breakdown by 2.34 (docs/research/sensitivity-2026-12.md, item 10). To be estimated from the Episodes of Regime Transformation data (Maerz et al. 2023). Scaled by the room a country has to move."
 
   [[block.effect]]
   channel = "institution:participatory_democracy"
