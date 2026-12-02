@@ -159,7 +159,9 @@ def log_line(e: Mapping, names: Mapping[str, str], blocks: Mapping[str, Mapping]
             return f"War between {x} and {y} " + ("begins" if kind.endswith("start") else "ends")
     if e["type"] == "shock":
         if kind == "debt_crisis":
-            return f"{name} defaults, with debt at {round(float(d['debt']))}% of a year's income"
+            more = (f"; {round(float(d['written_off']) * 100)}% of the debt is written off and nothing can be "
+                    f"borrowed for {int(d['shut_out_years'])} years") if "written_off" in d else ""
+            return f"{name} defaults, with debt at {round(float(d['debt']))}% of a year's income{more}"
         if kind == "world_recession":
             return f"World recession: {abs(float(e['magnitude'])) * 100:.1f} points off growth everywhere"
         if kind == "nuclear_strike":

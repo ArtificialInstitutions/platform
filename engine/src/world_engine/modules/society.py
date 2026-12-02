@@ -40,27 +40,40 @@ class Education(Module):
 
 
 class PublicFinance(Module):
-    """Public debt from the IMF's 2025 figures, moved by policy, interest, growth and the government's response.
+    """Public debt from the IMF's 2025 figures, moved by policy, interest and growth.
 
     Each year:
-        primary balance = moves from its 2025 level towards the balance that holds debt steady, plus the
-                          estimated response to debt above its 2025 level and to growth (fiscal reaction,
-                          Bohn 1998, estimated on IMF data 1990-2025): the part of fiscal policy that AI
-                          governments do not set
-                          + the balance of every policy the government chose, minus war spending
-    A sustained policy deficit therefore raises debt until the rest of government's response offsets it.
+        primary balance = the budget without the programme of a government in the match
+                          + the balance of every policy that government chose, minus war spending
+                          + cuts forced while the country is shut out of capital markets
         debt next year  = debt x (1 + real interest - growth) - primary balance
-    Real interest starts at each country's 2025 rate (IMF interest paid over debt, less inflation) and moves to a
-    world rate; a risk premium grows with debt. A debt crisis becomes likely when debt rises far above the level
+
+    The budget without the programme follows what real governments have done: it moves from its 2025 level
+    towards the balance that holds debt steady, and answers debt above the 2025 level and growth (fiscal
+    reaction, Bohn 1998, estimated on IMF data 1990-2025). It stops at the surplus real governments have been
+    able to hold, and tightening costs income.
+
+    Where a government in the match decides, that response answers only the debt the country would have had
+    without that government's programme (decision 141). Nothing answers the debt the programme itself makes:
+    it is the government's to deal with, and if it does not, the country ends in a crisis. A government that
+    changes nothing therefore stays on the country's usual course.
+
+    Real interest paid on the debt starts at each country's 2025 rate (IMF interest paid over debt, less
+    inflation). New debt costs a world rate plus a risk premium that grows with debt, and the rate paid on the
+    whole debt moves to that as the debt is rolled over. A default resets it to the world rate: what is left of
+    the debt has been restructured. A debt crisis becomes likely when debt rises far above the level
     markets accepted in 2025, and sooner in poorer countries ('debt intolerance', Reinhart, Rogoff and Savastano
-    2003). A crisis costs income for three years and writes off part of the debt.
+    2003); the chance keeps rising with debt. A crisis costs income for three years, writes off part of the debt,
+    and shuts the country out of capital markets for some years: while it is shut out it cannot run a deficit
+    before interest, and what its budget lacks is cut, at a cost to income.
     """
     name = "public_finance"
     slot = Slot.PUBLIC_FINANCE
     reads = frozenset({"policy_spending", "policy_revenue", "gdp_pc_growth", "population_growth", "gdp_pc_growth_recent",
-                       "interstate_wars", "gdp_pc", "debt_start"})
-    writes = frozenset({"debt", "extra_debt", "primary_balance", "real_interest", "fiscal_balance", "fiscal_crisis",
-                        "fiscal_crisis_hit"})
+                       "interstate_wars", "gdp_pc", "debt_start", "primary_balance_start", "governed"})
+    writes = frozenset({"debt", "debt_shadow", "real_interest_shadow", "extra_debt", "primary_balance", "real_interest", "fiscal_balance", "fiscal_crisis",
+                        "fiscal_crisis_hit", "budget_inherited", "consolidation", "forced_cut", "market_exclusion",
+                        "borrowing_rate"})
     event_types = frozenset({"shock"})
 
     def __init__(self, science: Science):
@@ -79,7 +92,8 @@ class PublicFinance(Module):
             design("public_finance.crisis_margin", "% of GDP", 30.0, 60.0, 100.0,
                    "Rise in debt above the 2025 level, in a rich country, at which a crisis becomes as likely as not "
                    "within a decade. Where crises start is disputed (Reinhart and Rogoff 2010; Herndon, Ash and "
-                   "Pollin 2014).", "Debt rise that makes a crisis likely", grade=Grade.CONTESTED),
+                   "Pollin 2014). Above it the chance keeps rising in step with debt, up to one in two a year; "
+                   "that shape is a design choice.", "Debt rise that makes a crisis likely", grade=Grade.CONTESTED),
             design("public_finance.crisis_cost", "share of income", 0.013, 0.035, 0.06,
                    "Three crisis years at the central value lose about 10% of income, the loss found eight years "
                    "after a debt crisis by Furceri and Zdzienicka (2012); the range runs from about 4% to the 18% "
@@ -90,43 +104,101 @@ class PublicFinance(Module):
             design("public_finance.war_spending", "% of GDP per war", 1.0, 3.0, 8.0,
                    "Military spending rises sharply in wars between states (SIPRI, general knowledge). Design range.",
                    "Extra spending for each war with another country"),
+            design("public_finance.surplus_limit", "% of GDP", 2.0, 3.5, 5.0,
+                   "The largest surplus before interest that the usual response of governments reaches. A surplus of "
+                   "at least 5% of GDP held for ten years is found three times among high- and middle-income "
+                   "countries (Eichengreen and Panizza (2016), from the abstract). The value is a design choice "
+                   "below that mark.", "Largest surplus the usual response of governments reaches"),
+            design("public_finance.tightening_cost", "share of income per % of GDP", 0.0, 0.005, 0.01,
+                   "Income lost for each point of GDP by which a budget is tightened without a policy that names "
+                   "how: the usual response of governments, and cuts forced while nothing can be borrowed. "
+                   "Tightening lowers demand and income in the short term (Guajardo, Leigh and Pescatori (2014), "
+                   "from the abstract); how much and for how long is disputed. The loss lasts as long as the "
+                   "tightening does. The size is a design choice.",
+                   "Income lost per point of unchosen budget tightening", grade=Grade.CONTESTED),
+            design("public_finance.write_off", "share of debt", 0.25, 0.40, 0.55,
+                   "Share of the debt written off in a default. Creditors' losses in the restructurings of 1970 to "
+                   "2010 are measured by Cruces and Trebesch (2013); the research session reports about 37% on "
+                   "average there and about 45% over two centuries (docs/research/first-match-2026-12.md, 3.3). "
+                   "Each default draws its own share within 10 points of this value.",
+                   "Share of debt written off in a default", grade=Grade.MODERATE),
+            design("public_finance.exclusion_years", "years", 2.0, 5.0, 9.0,
+                   "Years a country cannot borrow after a default. Larger losses for creditors go with longer "
+                   "exclusion from capital markets (Cruces and Trebesch (2013), from the abstract). The length is "
+                   "a design choice.", "Years shut out of capital markets after a default"),
         )
 
     def step(self, ctx):
         st, p, rng = ctx.state, ctx.params, ctx.rng
         debt = st["debt"]
+        governed = st["governed"] > 0
         g = np.clip(st["gdp_pc_growth"] + st["population_growth"], -0.3, 0.3)
         rho, beta, gamma = (p["public_finance.balance_persistence"], p["public_finance.debt_response"],
                             p["public_finance.growth_response"])
         fade = 0.5 ** (1.0 / p["public_finance.rate_half_life"])
-        rate = p["public_finance.real_rate"] + (st["real_interest"] - p["public_finance.real_rate"]) * fade
-        effective = np.minimum(rate + p["public_finance.risk_premium"] * np.maximum(debt - st["debt_start"], 0.0), 0.15)
+        premium, shut = p["public_finance.risk_premium"], st["market_exclusion"] > 0
+
+        def rates(owed, paid):
+            """What new debt costs, and what is paid on the whole debt as it rolls over. Nothing rolls over
+            while a country is shut out of capital markets."""
+            new = np.minimum(p["public_finance.real_rate"] + premium * np.maximum(owed - st["debt_start"], 0.0), 0.15)
+            return new, np.where(shut, paid, new + (paid - new) * fade)
+
+        market, effective = rates(debt, st["real_interest"])
         trend = np.clip(st["gdp_pc_growth_recent"] + st["population_growth"], -0.1, 0.1)
-        steady = debt * (effective - trend) / (1.0 + trend)  # the balance that holds debt where it is
-        target = steady + beta / (1.0 - rho) * (debt - st["debt_start"])
-        own = (rho * (st["primary_balance"] - st["fiscal_balance"]) + (1.0 - rho) * target
-               + gamma * (g - trend) * 100)  # automatic stabilisers: deficits in bad years, surpluses in good ones
-        policy = st["policy_revenue"] - st["policy_spending"] - p["public_finance.war_spending"] * st["interstate_wars"]
+        stabilisers = gamma * (g - trend) * 100  # deficits in bad years, surpluses in good ones: nobody decides them
+        # The usual response of governments answers the debt without the programme of a government in the match.
+        # Where nobody governs that is the debt itself.
+        basis = np.where(governed, st["debt_shadow"], debt)
+        _, basis_rate = rates(basis, np.where(governed, st["real_interest_shadow"], st["real_interest"]))
+        steady = basis * (basis_rate - trend) / (1.0 + trend)  # the balance that holds that debt where it is
+        target = steady + beta / (1.0 - rho) * (basis - st["debt_start"])
+        own = np.minimum(rho * st["budget_inherited"] + (1.0 - rho) * target + stabilisers,
+                         np.maximum(p["public_finance.surplus_limit"], st["primary_balance_start"]))
+        war = p["public_finance.war_spending"] * st["interstate_wars"]
+        policy = st["policy_revenue"] - st["policy_spending"] - war
         balance = own + policy
+        # shut out of capital markets: nothing can be borrowed for the budget, so what it lacks is cut
+        forced = np.where(shut, np.maximum(-balance, 0.0), 0.0)
+        balance = balance + forced
+        # the debt without the programme: everything above except what the government in the match chose
+        shadow = np.clip(basis * (1.0 + basis_rate - g) - np.where(shut, np.maximum(own - war, 0.0), own - war), 0.0, 500.0)
         debt = np.clip(debt * (1.0 + effective - g) - balance, 0.0, 500.0)
 
         # debt intolerance: poorer countries hit a crisis after a smaller rise
         tolerance = p["public_finance.crisis_margin"] * np.clip((st["gdp_pc"] / 40000.0) ** 0.3, 0.5, 1.2)
         crisis = st["fiscal_crisis"]
-        hazard = 1.0 - 0.5 ** (1.0 / 10.0)
-        p_start = hazard / (1.0 + np.exp(-(debt - st["debt_start"] - tolerance) / 15.0))
-        u = rng.random(len(debt))
+        rise = debt - st["debt_start"]
+        hazard = 1.0 - 0.5 ** (1.0 / 10.0)  # as likely as not within a decade, at the margin
+        p_start = np.where(rise <= tolerance, 2.0 * hazard / (1.0 + np.exp(-(rise - tolerance) / 15.0)),
+                           np.minimum(hazard * rise / tolerance, 0.5))
+        u, share = rng.random(len(debt)), rng.random(len(debt))
         start = (crisis <= 0) & (u < p_start)
+        written_off = np.clip(p["public_finance.write_off"] + (share - 0.5) * 0.2, 0.05, 0.9)
         for i in np.flatnonzero(start):
             ctx.emit("shock", country=st.countries[i], magnitude=float(debt[i]),
-                     data={"kind": "debt_crisis", "debt": round(float(debt[i]), 1)})
-        debt = np.where(start, debt * 0.75, debt)  # restructuring writes off part of the debt
+                     data={"kind": "debt_crisis", "debt": round(float(debt[i]), 1),
+                           "written_off": round(float(written_off[i]), 2),
+                           "shut_out_years": int(round(p["public_finance.exclusion_years"]))})
+        debt = np.where(start, debt * (1.0 - written_off), debt)  # restructuring writes off part of the debt
+        shadow = np.where(start, shadow * (1.0 - written_off), shadow)
+        # tightening nobody chose as a policy costs income while it lasts; loosening gives it back
+        tightening = own - st["primary_balance_start"] - stabilisers + forced
         st["fiscal_crisis"] = np.where(start, 3.0, np.maximum(crisis - 1.0, 0.0))
-        st["fiscal_crisis_hit"] = np.where(crisis > 0, p["public_finance.crisis_cost"], 0.0)
+        st["fiscal_crisis_hit"] = (np.where(crisis > 0, p["public_finance.crisis_cost"], 0.0)
+                                   + p["public_finance.tightening_cost"] * (tightening - st["consolidation"]))
+        st["market_exclusion"] = np.where(start, np.round(p["public_finance.exclusion_years"]),
+                                          np.maximum(st["market_exclusion"] - 1.0, 0.0))
+        st["consolidation"] = tightening
+        st["forced_cut"] = forced
+        st["budget_inherited"] = own
+        st["borrowing_rate"] = market
         st["debt"] = debt
+        st["debt_shadow"] = np.where(governed, shadow, debt)
         st["extra_debt"] = debt - st["debt_start"]
         st["primary_balance"] = balance
-        st["real_interest"] = rate
+        st["real_interest"] = np.where(start, p["public_finance.real_rate"], effective)  # what is left is restructured
+        st["real_interest_shadow"] = np.where(start, p["public_finance.real_rate"], np.where(governed, basis_rate, effective))
         st["fiscal_balance"] = policy
 
 

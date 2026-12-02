@@ -64,11 +64,23 @@ SCIENCE_FIELDS = [
     Field("real_interest_start", C, "per year", "Interest paid over debt, less inflation, 2025 (IMF WEO)"),
     Field("debt", C, "% of GDP", "General government gross debt"),
     Field("primary_balance", C, "% of GDP", "General government balance before interest"),
-    Field("real_interest", C, "per year", "Real interest rate on public debt, before the risk premium"),
+    Field("real_interest", C, "per year", "Real interest paid on the whole public debt: it moves to the rate on new "
+                                          "debt as the debt is rolled over"),
+    Field("real_interest_shadow", C, "per year", "The same for the debt without the programme of the government in "
+                                                 "the match"),
     Field("extra_debt", C, "% of GDP", "Debt above its 2025 level"),
     Field("fiscal_balance", C, "% of GDP", "Balance of the policies the government chose, against 2025"),
     Field("fiscal_crisis", C, "years", "Years left of a debt crisis (0 = none)"),
-    Field("fiscal_crisis_hit", C, "log points", "Income lost to a debt crisis this year"),
+    Field("fiscal_crisis_hit", C, "log points", "Income lost this year to a debt crisis and to budget tightening"),
+    Field("governed", C, "0 or 1", "1 where a government in the match decides for this country; 0 where nobody does"),
+    Field("budget_inherited", C, "% of GDP", "Primary balance without the programme of the government in the match"),
+    Field("debt_shadow", C, "% of GDP", "The debt as it would stand without the programme of the government in the "
+                                        "match: what the usual response of governments answers"),
+    Field("consolidation", C, "% of GDP", "Budget tightening that no policy chose: the usual response of governments "
+                                          "to debt, and cuts forced while nothing can be borrowed"),
+    Field("forced_cut", C, "% of GDP", "Cut forced this year because nothing can be borrowed"),
+    Field("market_exclusion", C, "years", "Years left shut out of capital markets after a default (0 = none)"),
+    Field("borrowing_rate", C, "per year", "Real interest asked on new public debt this year, with the risk premium"),
     # energy and climate
     Field("carbon_intensity_path", C, "t CO2 per dollar (2021 PPP)", "Carbon intensity of income without policy"),
     Field("world_co2", W, "Gt CO2 per year", "Fossil CO2 emitted worldwide this year"),

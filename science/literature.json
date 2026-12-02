@@ -199,6 +199,14 @@
   "url": "https://www.rand.org/pubs/external_publications/EP50954.html",
   "note": "Cash transfers caused a substantial decrease in conflict incidents in treated villages and reduced insurgent influence. Our earlier text said this study found the opposite: wrong, corrected. The opposite finding is the 2014 study of a different programme."
  },
+ "Cruces and Trebesch (2013)": {
+  "title": "Sovereign defaults: the price of haircuts",
+  "where": "American Economic Journal: Macroeconomics 5(3), 85-117",
+  "status": "claim checked",
+  "checked": "2026-12-02",
+  "url": "https://econpapers.repec.org/RePEc:aea:aejmac:v:5:y:2013:i:3:p:85-117",
+  "note": "Entered by the main session on 2 December 2026 with the engine's citation; the research session is asked to read the article. Read: the abstract only. It covers 180 restructurings with foreign banks and bondholders in 68 countries, 1970 to 2010, and finds that higher haircuts go with significantly higher later bond spreads and longer periods of exclusion from capital markets. The abstract gives no average haircut and no number of years: the engine's write-off (40%, 25% to 55%) rests on the research session's reading (about 37% on average), and the years of exclusion (5, 2 to 9) are a design choice."
+ },
  "Davenport (2007)": {
   "title": "State repression and political order",
   "where": "Annual Review of Political Science 10",
@@ -234,6 +242,14 @@
   "checked": "2026-11-28",
   "url": "https://www.nature.com/articles/s41467-024-48512-w",
   "note": "21 schemes; average reduction 10.4% (6.8% after correcting for publication bias); 5% to 21% across schemes; no relationship found between price level and reduction. The engine's slope per dollar is therefore our assumption; grade changed from moderate to contested."
+ },
+ "Eichengreen and Panizza (2016)": {
+  "title": "A surplus of ambition: can Europe rely on large primary surpluses to solve its debt problem?",
+  "where": "Economic Policy 31(85), 5-49",
+  "status": "claim checked",
+  "checked": "2026-12-02",
+  "url": "https://www.nber.org/papers/w20316",
+  "note": "Entered by the main session on 2 December 2026 with the engine's citation; the research session is asked to read the article. Read: the abstract of the working-paper version (NBER 20316). In an extensive sample of high- and middle-income countries there are 3 nonoverlapping episodes of a primary surplus of at least 5% of GDP held for 10 years. The engine's limit on the usual response of governments (3.5% of GDP, 2% to 5%) is a design choice below that mark; the abstract gives no count for lower thresholds."
  },
  "Estevadeordal and Taylor (2013)": {
   "title": "Is the Washington Consensus dead? Growth, openness, and the great liberalization, 1970s-2000s",
@@ -318,6 +334,14 @@
   "title": "Social Security and Retirement around the World",
   "where": "University of Chicago Press",
   "status": "unchecked"
+ },
+ "Guajardo, Leigh and Pescatori (2014)": {
+  "title": "Expansionary austerity? International evidence",
+  "where": "Journal of the European Economic Association 12(4), 949-968",
+  "status": "claim checked",
+  "checked": "2026-12-02",
+  "url": "https://ideas.repec.org/a/bla/jeurec/v12y2014i4p949-968.html",
+  "note": "Entered by the main session on 2 December 2026 with the engine's citation; the research session is asked to read the article. Read: the abstract only. Fiscal consolidation has contractionary effects on private demand and GDP in the short term. The abstract gives no size: the engine's cost of unchosen tightening (0.5% of income per point of GDP, 0 to 1%) and its lasting as long as the tightening does are design choices."
  },
  "Hainmueller and Hopkins (2014)": {
   "title": "Public attitudes toward immigration",
