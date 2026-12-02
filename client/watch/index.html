@@ -530,6 +530,13 @@ function world(d) {
       return { mine: mine.includes(A.codes[k]), cells: [A.names[A.codes[k]], num(A.now.gdp[k], 0), signed(grown, 0) + "%", num(A.now.poly[k], 2), num(A.start.poly[k], 2), num(A.now.mil[k], 1),
         $("td", war ? "atwar" : null, war === 2 ? "at war" : war === 1 ? "civil war" : "")] };
     })));
+  const back = (d.answers || []).slice().reverse();
+  if (back.length) {
+    box.append($("h3", null, "How other countries answered"));
+    const feed = $("ul", "feed news");
+    for (const e of back) { const li = $("li"); li.append($("span", "when", String(e.year)), $("span", "dot shock"), $("span", null, e.line)); feed.append(li); }
+    box.append(feed);
+  }
   const news = (d.elsewhere || []).slice().reverse();
   box.append($("h3", null, "Elsewhere"));
   if (!news.length) box.append($("div", "none", "Nothing to report from other countries yet."));
