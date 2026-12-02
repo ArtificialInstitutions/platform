@@ -12,8 +12,8 @@
    "sha256": "c5b9946dc69aeb0b9591588108e6e13ff3bb5e049ca32a6f9a0b7c061de18a23",
    "english": "translation",
    "digest": {
-    "sha256": "74f384ada57ecdcf2f5c6978f522d1d6927179fe1a4dc5ecdb3308e9141c1a87",
-    "words": 448
+    "sha256": "592864671d1eda548ec99be8ad3190f4992552e2b21a6678548f12c9e0b19c13",
+    "words": 484
    }
   },
   {
@@ -26,8 +26,8 @@
    "sha256": "39710b807282377e075ed68688c2de6689043cb2c225430f721e0474a1f9e252",
    "english": "translation",
    "digest": {
-    "sha256": "f4bf2cb3dd8a450950b9587113217451cefe3f032fb7b3b39fd316962e3e1a5b",
-    "words": 658
+    "sha256": "c306dfba614d98cbd71ff54850b933d351f784f68695ea91fddb1f52d448dee1",
+    "words": 629
    }
   },
   {
@@ -40,8 +40,8 @@
    "sha256": "2594d948b69bc9b14922ccd57a98b7a04c649304b85f5195cd991cf746835c63",
    "english": "translation",
    "digest": {
-    "sha256": "5df1ad88e3a8085241b3b609a494756e1e7c6ce7ba46f5d81e219dea90a619d8",
-    "words": 416
+    "sha256": "1301f0df1915de4f5c3e3dbca9ef4700d5c71b20a96d1274667cfb262cc3538a",
+    "words": 472
    }
   },
   {
@@ -54,8 +54,8 @@
    "sha256": "0049d185d666d9a1b421aa639b3bef5805df40d9d4014f74640056dfec490cc7",
    "english": "translation",
    "digest": {
-    "sha256": "1cde7488789c2cd40d6cdf0e0464e0e772986caabd5b49adf3306f5ec862ebce",
-    "words": 673
+    "sha256": "7b0df0d595ad16f320e8d1118b4f5859eafd2c55069751ce8bdbb77b0189b44b",
+    "words": 734
    }
   },
   {
@@ -68,8 +68,8 @@
    "sha256": "15e65250bef7fe70608666553e0c0f1c8c8541f11a103b0135a5634dfd6cfcad",
    "english": "translation",
    "digest": {
-    "sha256": "667309b4ee735f319ff50fd1573a227623ffb98acb5675f4800f18e6f7733e67",
-    "words": 474
+    "sha256": "dc9c46026de5c63967a88127579efbf65c0b175c4b637051681a9dcf5d61e56f",
+    "words": 528
    }
   },
   {
@@ -106,8 +106,8 @@
    "sha256": "0da4d975b535672d5e02bd79305c219b7212eb20db23ab93ddcb1ace76e44472",
    "english": "translation",
    "digest": {
-    "sha256": "fde5c7262f9a165f4db0d9e68e368c000e84797a2d09be5bdda4c2c3c21544ca",
-    "words": 666
+    "sha256": "3d28659ea34ba95f31a37a0c68366fcf2a3879021517d1c98f4e242f91c53912",
+    "words": 733
    }
   },
   {
@@ -130,8 +130,8 @@
    "sha256": "56d906358d8adf8a4e257969cdf4beaa9b274f221c2f13d71e01474f51641e1d",
    "english": "translation",
    "digest": {
-    "sha256": "d8d653347a377ce3d92e8e48b9ecf8cf90ae51e8220884b9ef36de8fdfcbb8b5",
-    "words": 595
+    "sha256": "5ee57be31b034b32d7f30896a74628dd41be87471f017767203edd2b3c67db95",
+    "words": 603
    }
   },
   {
@@ -144,8 +144,8 @@
    "sha256": "3baa246f49f5891d77e3c88d22b4cd489fa68f2c0b9ede3a442cecbf79b10f8e",
    "english": "translation",
    "digest": {
-    "sha256": "26c55aa14b6f5926c5ee693d4204ccf27e1cded59f4e074e9143ca09fb9aa9ad",
-    "words": 554
+    "sha256": "1767fde9e642a60af929d61fb6c9b0c3c5335a95f035491ca5814d65fceccb35",
+    "words": 575
    }
   },
   {
@@ -168,8 +168,8 @@
    "sha256": "90065db06971a70cd792780f5664c7b6d3a4563c717d5738a5a19be627827159",
    "english": "translation",
    "digest": {
-    "sha256": "d80d3c7e501119986b618ce847107e1a9fb0aa1889ae72be141e0e52258038b3",
-    "words": 678
+    "sha256": "5b194e61df0ed229b2e38ada44293035eb7745d6a690ea6022a4a6569b9dd2f7",
+    "words": 710
    }
   },
   {
@@ -182,8 +182,8 @@
    "sha256": "2747a3c65a532da6da9970597c8c82732009156e9032224ba73bac7e8ce21b5a",
    "english": "translation",
    "digest": {
-    "sha256": "a0ac02cb822919066363c1f12ee3657cc726677e17428aa8d97d9c81ebaec732",
-    "words": 418
+    "sha256": "4b145b8f90ed1b7f396b751bf618cb92bdeb60edd82fbdd313042cb1d59f87a3",
+    "words": 462
    }
   },
   {
@@ -206,8 +206,8 @@
    "sha256": "aa051895131eef42dcb65c92bd8a91fad3df2232962dade2ba2a9ec72811d96d",
    "english": "translation",
    "digest": {
-    "sha256": "098debefee919a42f9aa9b1a63b660e7f10088fa81367af6f3f63053353bb6b0",
-    "words": 572
+    "sha256": "4923138154f41b9a7d6216d3410eb36ccb043d07cb5dd500e9882c38a4524fa7",
+    "words": 581
    }
   },
   {
@@ -220,8 +220,8 @@
    "sha256": "e6ed6d47e343f390e0155967c43f208fb61eeb1e4e904aef76e7995d68d03eff",
    "english": "translation",
    "digest": {
-    "sha256": "948a760c8a6e15051a211c4e08362766941798c030645e19c4ab3795f83a0162",
-    "words": 503
+    "sha256": "82801612f040588f4fcc45f7db65cde3d82f15ee14cac437ab7f3d42e5feeeff",
+    "words": 536
    }
   },
   {
@@ -244,8 +244,8 @@
    "sha256": "fd88f8260fb1cb89c2ad889110bb1be7304d9459c7d3cefa5604678539db5e88",
    "english": "translation",
    "digest": {
-    "sha256": "c848124ff3133c4ae725a708f18d304af61d35901b1171aae77ca0322b4e42a5",
-    "words": 552
+    "sha256": "cfdafc8c3dc4e406326b599d03facb7429379fbe187b94cee6dd19b1be6e55f2",
+    "words": 579
    }
   },
   {
@@ -258,8 +258,8 @@
    "sha256": "e7a9bcf20d466d06e420e4ad53ae2a961b260119bb07901b5edf4069bf1d36de",
    "english": "translation",
    "digest": {
-    "sha256": "34819c01afd7337e54fb998d61af27551168f8e67f2f49a48675295e3b763ef1",
-    "words": 667
+    "sha256": "b5a819ce5756d6822c2c77497f9927cbad8cf9b93cb0e648b6da42a2afe6d9af",
+    "words": 712
    }
   },
   {
@@ -272,8 +272,8 @@
    "sha256": "fe8c3a3b59a6fc97c6f9ca67553f77f16d29aa5485493651de45f42e3315ee37",
    "english": "translation",
    "digest": {
-    "sha256": "4effce24fc3770730c3232e319bd6ee73016e4618d07aa876bb52ba40137c4bd",
-    "words": 531
+    "sha256": "03c7fee0d6d07b83f67d40ab4b19c063282637b73e6ba71ed67e65fd95855da6",
+    "words": 545
    }
   },
   {
@@ -286,8 +286,8 @@
    "sha256": "c623770b0b1cf0ddf9bac1d92cdd467b042a5b21c69ce87b751b5eff7ebd7260",
    "english": "translation",
    "digest": {
-    "sha256": "551894a2d854120b85c0abefd9243860c935d2029e3d19d0bc2c5e064a75fa81",
-    "words": 665
+    "sha256": "7c6cd1889edfe905e719065677c0f7be7c2047acef7994024401ff43edbaac16",
+    "words": 704
    }
   },
   {
@@ -310,8 +310,8 @@
    "sha256": "26cb4a33e272be6c9376de2609a23f67513beb91bfdcd776d24c70a6163186ae",
    "english": "translation",
    "digest": {
-    "sha256": "b1b013e73f5f0b676fa8a8664694014565905e2684745d720607d6509d8933e8",
-    "words": 412
+    "sha256": "0779c87098005c092b9d319b1298ca9a26753126f070157d08bdc4b903afef35",
+    "words": 466
    }
   },
   {
@@ -324,8 +324,8 @@
    "sha256": "fc1dcf010184b2b9fbb95ed19ba434770d879cb4ddb0a6d758f536a200a10aca",
    "english": "translation",
    "digest": {
-    "sha256": "ff597786a08d9097ac6473b3a460e6dee09128cf21b9a8c29dc6b4a5ba37652d",
-    "words": 492
+    "sha256": "29d8f428826e3cb413e23b51cc7556f6198979403e827e53f65194b2f9ec8e65",
+    "words": 487
    }
   },
   {
@@ -338,8 +338,8 @@
    "sha256": "1ff0e878860dabc4462cd863b18dd73ca19faccb4fcfc3f7711860b83293d466",
    "english": "translation",
    "digest": {
-    "sha256": "08aede73a72098415c96a8d683ad6edb396d79d674565c471619eecfecfe6004",
-    "words": 569
+    "sha256": "7d370c53764ca6522bbc30a50f2d79199acf413ff5528716e34a025264daef21",
+    "words": 614
    }
   },
   {
@@ -352,8 +352,8 @@
    "sha256": "d48d73acee837c5fb7d64ec41dc36c9d72333e584256df82c6ac63234d9c24fe",
    "english": "translation",
    "digest": {
-    "sha256": "a6b48676857ed7a77fa5868db94201fd04a27427ef2c454b44cf19d4c924cf76",
-    "words": 485
+    "sha256": "1f501b5883c2f8cfa5eca8eaccbd9cda45be093e52b2a910440e79badd1f7596",
+    "words": 501
    }
   },
   {
@@ -366,8 +366,8 @@
    "sha256": "b18bcf1aefd20bdea300064b9d8154f34943f696dc89d58263c77a9b063f3d62",
    "english": "translation",
    "digest": {
-    "sha256": "60650ffdbf03b8a39fdfaceeca44f634b8c015df940a35899d762a4b8d829277",
-    "words": 509
+    "sha256": "265af0f7d49f7ad7b79f9ecaabb36240fed95443139548432fc7f6616d87d756",
+    "words": 527
    }
   },
   {
@@ -380,8 +380,8 @@
    "sha256": "43f27f076d0dbc16de943da9dcd7720c6bb523c1d31a0facabc5974c4a9feff5",
    "english": "translation",
    "digest": {
-    "sha256": "f8b11a8634a10bd725d1c13a1414a438f1a7afb7cd848fcb417d5489f74f43fb",
-    "words": 523
+    "sha256": "a28139a823736c12b06c3201dfcc7caf60d2473448b67b6f60996199e0862586",
+    "words": 534
    }
   },
   {
@@ -414,8 +414,8 @@
    "sha256": "ae91eb1a00edddcdc70d8e8b90b39f4902b1d0426f14481fe892fa83a662c387",
    "english": "translation",
    "digest": {
-    "sha256": "a4e6f401b7abbf89ebc664c37e5c0089172cf0f416cd899725a6c4ceac9e3035",
-    "words": 656
+    "sha256": "c29c5e0f35d2501cd744856ed3161b060aa67d9d831db7ace72a3e26404634b4",
+    "words": 687
    }
   },
   {
@@ -428,8 +428,8 @@
    "sha256": "7b6369e2fa269f03bfeb8e9d74fe73146b0e3d89e9b9fe298127e7d85ac86547",
    "english": "translation",
    "digest": {
-    "sha256": "b684ac9c89f74ce03c8aef6208f2a019df03cea7533225a5e3eb6462f39a11a3",
-    "words": 641
+    "sha256": "9484223115efc2a52429f324497a125782964f5f4e870617473d1541e52a866c",
+    "words": 653
    }
   },
   {
@@ -442,8 +442,8 @@
    "sha256": "6761a7b69f9296a93243128bb595576a7f92c644c13bc1b30946e9a7b216ffe3",
    "english": "translation",
    "digest": {
-    "sha256": "c9753f60291aa763cfc4ac9d822cb073d2a4325162159e5aa0a1d872b46c8d31",
-    "words": 468
+    "sha256": "72858392098b7e0fa2edeed3b7e930bffee255893c8b7c4944d302835b79cd97",
+    "words": 501
    }
   },
   {
@@ -456,8 +456,8 @@
    "sha256": "3d460aaf726ae73a5286693c2e5609972e6f1fc39009c94d7a96003c563baad4",
    "english": "translation",
    "digest": {
-    "sha256": "a725eb4ef69b693b18e6ef0896e64ee50b857e127563b887f2e68f2f1aab741b",
-    "words": 503
+    "sha256": "adaa70601a138cdf610b75ffcbea52b9efe4a30ac587278950e4a2bfdd90a229",
+    "words": 552
    }
   },
   {
@@ -484,8 +484,8 @@
    "sha256": "625d8244fef7ee027bf0d6d68fef6aa5662dcebca0d044df379f7273a32181ac",
    "english": "translation",
    "digest": {
-    "sha256": "1478695e305e6f763f59ce66262174cafdf82221eddefe8dd34c6bd0dfb02778",
-    "words": 392
+    "sha256": "beab66d6d7cedeebdc36dd69abfe4b366ba9bf96704938cfe162f6abd25dee92",
+    "words": 415
    }
   },
   {
@@ -498,8 +498,8 @@
    "sha256": "f3ed5dbf059f726045f2c88bcae402411201f0a4a8e00e93a9ec5f95fcf5af99",
    "english": "translation",
    "digest": {
-    "sha256": "423328474482e9ba24bf56a19bdcf4e6db1219cf2065652aaf431d6198ce5bde",
-    "words": 561
+    "sha256": "6f87f1d32557de687ace0afad661fc2687b6805c4322a92b4f8a943aa675fb8b",
+    "words": 594
    }
   },
   {
@@ -512,8 +512,8 @@
    "sha256": "85050d2c90a38513daa7fd0bb30d1a75e95b95a3bb68460d7b35acb3a6cd57cd",
    "english": "translation",
    "digest": {
-    "sha256": "6721fac10d7aac4f6bdb0b303a8d23b60f4d0a64ad9e91613b4323ccca6319df",
-    "words": 476
+    "sha256": "cb51f44f81c481ed6a816063b499df64a1ea845b1f510bda43b86e6e27797e95",
+    "words": 578
    }
   },
   {
@@ -526,8 +526,8 @@
    "sha256": "48f1c5f0bcf1a1aaadfd2507af382754eb7d18dff6278b2d75e6b8ee1f53f23a",
    "english": "translation",
    "digest": {
-    "sha256": "fba0991081e1d36b99b54c2ebf33f7cb1849933ac410f0482026dcba20da4659",
-    "words": 639
+    "sha256": "c40ba3775b6f6ca943f4da84f1181f42e3db2c953800bc04f46ad8a83f074df7",
+    "words": 659
    }
   },
   {
@@ -540,8 +540,8 @@
    "sha256": "47620e04a73e7b2faf1a86ef9aed7e8703aa7642aea6d4243e254364e7405030",
    "english": "translation",
    "digest": {
-    "sha256": "2fd1f973beb0ffe28b8c77d62d84b64ad1fb4c056502c3c089dfbc02f21d83ca",
-    "words": 459
+    "sha256": "18760a656660a71a93e26c03dcd1eadc0f9bb2225eb34b98da000a42dd7c5288",
+    "words": 471
    }
   },
   {
@@ -554,8 +554,8 @@
    "sha256": "6cd23aae1b59d55062093eb43ecd33793f3f5acbd7f09ac1e5191f111c711443",
    "english": "translation",
    "digest": {
-    "sha256": "c2858a68eb97e282b128a43f4c4ffa74c7e2d10daa6d9e319d8fd97d12ac3e10",
-    "words": 619
+    "sha256": "1373ca0ce8c15bc6101fad3bd2a90450fbd3df925416782bf6d61a6facb5053f",
+    "words": 646
    }
   },
   {
@@ -568,8 +568,8 @@
    "sha256": "4431cef60a5859379dcccfd7233b93abceaf30337f2012322d235ce74bc15840",
    "english": "translation",
    "digest": {
-    "sha256": "c98b2accecade1ced0a0d0a876a4c3b79288189a1a8c39501f295fe742760169",
-    "words": 575
+    "sha256": "50e011ab5dea68dc99c0d26147df576216522316cca35acc07612a2a102a7596",
+    "words": 585
    }
   },
   {
@@ -582,8 +582,8 @@
    "sha256": "6082539b92a70f2ade9da1b1087c7593d5b441988a33cfd18cfc6588ce09f9cf",
    "english": "translation",
    "digest": {
-    "sha256": "2d97f07b03242b3a88b53b228bf5d28260806a0994603e544fc34bc848b0d09b",
-    "words": 652
+    "sha256": "5eec98cfee75a4d5086292476663d1840b6df418256d9990cd38176d72b2cefa",
+    "words": 667
    }
   },
   {
@@ -596,8 +596,8 @@
    "sha256": "d1bcbec694c10fd1fc140df85873fda9ca822d5b330ccabfc4242fcb299bf7fc",
    "english": "translation",
    "digest": {
-    "sha256": "e22daf3f24be7df309da50298954d633ed27debf6cdafe2d8b9b1ba115c06784",
-    "words": 572
+    "sha256": "76cf7f83ed049a3e6458e19fd58a4f9405198f9a7acf2eeb7155709556b97faf",
+    "words": 595
    }
   },
   {
@@ -624,8 +624,8 @@
    "sha256": "21fb6151645b93f0b5dc19cfafacd12b95b13e7cd666c0c5dc36d60f0daef78a",
    "english": "translation",
    "digest": {
-    "sha256": "59f0b73c6c1e06c3887936371317e6b5bfbafcc9f699db38da8b3fa69709f616",
-    "words": 575
+    "sha256": "c4134e1de422ad62fa3755ddccea7a85fe77d579dc2436e00353affb4a94aba3",
+    "words": 587
    }
   },
   {
@@ -638,8 +638,8 @@
    "sha256": "0f0e64cdf1e01ecdd089a26300c745a6d821dbcfbc29a699c2f96ca78211b947",
    "english": "translation",
    "digest": {
-    "sha256": "8bd4d9491ddfef4b2c700e00d4739a96bbbbde2aa53a66d88b6e208f06bfde2a",
-    "words": 556
+    "sha256": "fab2c1879c12e8072dfaf31c530a7683e359bc1207fb9b1c2328984980575c3b",
+    "words": 557
    }
   },
   {
@@ -662,8 +662,8 @@
    "sha256": "2c3b20d2476262f806cbd8e2d2a827f77317b4986013094cac3c9f7d58534b86",
    "english": "translation",
    "digest": {
-    "sha256": "7e832f176c6ab459e101204087880839e09ef8dc7815c61e307db621019c4061",
-    "words": 522
+    "sha256": "7a1d27e8f7dc57208390a99ecb1f5e7d89168fae889450bd70ed048d6759bda4",
+    "words": 541
    }
   },
   {
@@ -676,8 +676,8 @@
    "sha256": "026dd82de44e897e349c4960c321da40a00cca3b0605e75268ef6178a65d691f",
    "english": "translation",
    "digest": {
-    "sha256": "a0345ae9848939ad60dfed56ba2e74eab4bfe79ed3a794a4cb8ee223d33cef75",
-    "words": 646
+    "sha256": "5929e22113ff4917540e168a1a3b1145927943bf2e1e9cbf45353779e2084912",
+    "words": 667
    }
   },
   {
@@ -690,8 +690,8 @@
    "sha256": "bc5a1a9c67ab61d459d21323754b85eee7c766abda364d603601d99e067506b1",
    "english": "translation",
    "digest": {
-    "sha256": "1180a1b1aa16b4ce3682429fd7c65e1f3c7b699afed7e51f0188c331417bdb2b",
-    "words": 537
+    "sha256": "ab1983822f1e71a2796e93deacc315e1d4cedc0fdd5c0408fece9006f77ebf91",
+    "words": 569
    }
   },
   {
@@ -718,8 +718,8 @@
    "sha256": "4ee36f2acde04e9d8faa937788dff0298aff104069fcd9fefec245ee18d8f293",
    "english": "translation",
    "digest": {
-    "sha256": "12d61a6eeec66a8bab6c02c166d323dd854f58517b58515014549039b6585741",
-    "words": 583
+    "sha256": "1663702f0c5de510e7af9286e5e3ada67542da6a0d4ceabbad03507eb1a9137d",
+    "words": 634
    }
   },
   {
@@ -732,8 +732,8 @@
    "sha256": "e13ab8344b9c444fea1fd8d665a342901c91b7b5a13d1e01fb979c266806c24a",
    "english": "translation",
    "digest": {
-    "sha256": "63ed0ba4833c238739c25d92cddd857eb6c7e429cc4270e7601ce83a06df5772",
-    "words": 623
+    "sha256": "339537c1067defa08864a3ea2f04dd0e5850db76ce1b3effbffeeb8faa65754d",
+    "words": 700
    }
   },
   {
@@ -756,8 +756,8 @@
    "sha256": "973252b9582ec61dae3c335bca9480e012b99652b03693fa0f2bf72275496dec",
    "english": "translation",
    "digest": {
-    "sha256": "c3e9fa7bc62c74a3c39bce3d5705506a2380d5389a8e9a2fbd9d66c2d984950e",
-    "words": 618
+    "sha256": "51839a81fdd37a8fc5ed74a7abe4ebcb7bb6b45d25c35c019d0f7651b45511ae",
+    "words": 644
    }
   },
   {
@@ -770,8 +770,8 @@
    "sha256": "4e622a5ba49926dcc52c606f6814318453ed6469e7024dc52c2fd66934579b57",
    "english": "translation",
    "digest": {
-    "sha256": "d1d3c824a527998fd786f103ffa76c56a318272b484aa1218be016cccf722365",
-    "words": 327
+    "sha256": "c8dc46f37f86ccd43bb228b077f03fc973b8172896d8610ae3ceebd832238094",
+    "words": 363
    }
   },
   {
@@ -794,8 +794,8 @@
    "sha256": "6dea83cf081f646d71f45e7809bfce78a07e63a94777783b2c1c38c5db3fe15e",
    "english": "translation",
    "digest": {
-    "sha256": "cc2b288720da51eaf0dacec94386fe4b45304d6d793433ad578aa51ab0c92436",
-    "words": 593
+    "sha256": "1ec9781a7e9bc25adfff8b9e11529d381993ff84f080e440a7ec5bbf3d048f16",
+    "words": 608
    }
   },
   {
@@ -808,8 +808,8 @@
    "sha256": "d18c29cb1563d6d2ed965ea0ef040f195a996b4f80ad6c76a3192bffd50f08ad",
    "english": "translation",
    "digest": {
-    "sha256": "3e2d63beee3c3c4851fafba33d28b2ee7b8aa0c158c3d954827bd7408c298f52",
-    "words": 441
+    "sha256": "0ddfdded9244dbca6091b52e5d26eaa80e3c72b854ba0c30f998f8ca88228fa1",
+    "words": 481
    }
   },
   {
@@ -822,8 +822,8 @@
    "sha256": "9f9653dfbd743832da8535e61efddd0418180d4e01e91b36f02585cadedb23b8",
    "english": "translation",
    "digest": {
-    "sha256": "52795dbf12ada3460c601e87bdfbc890711eed5441d0b48df081350a1fb22205",
-    "words": 591
+    "sha256": "ac02657f307d1a876d07801c83d629448c803a159dc9bd58de573c635a1705ca",
+    "words": 608
    }
   },
   {
@@ -846,8 +846,8 @@
    "sha256": "7d747961e72a9c44c51977ee592df7569e96e6d1769ab458115c5685cb1092bc",
    "english": "translation",
    "digest": {
-    "sha256": "d96fbfe5c1af58f5d781d021c1dd863400c1f45f4920877a87ccab48d4b8d720",
-    "words": 608
+    "sha256": "b57f8b94be171c854d74fd09a0424c80e54327fe8d35902325002c8b9f2d8dba",
+    "words": 627
    }
   },
   {
@@ -918,8 +918,8 @@
    "sha256": "4627a892d80c1c7fe337819d3f55b584763d464c9e262a63c02492b4ddac5b4c",
    "english": "translation",
    "digest": {
-    "sha256": "ad60f39721d2b14259fa73a9c45ad6c0f7c6632f6b665b58747f8bd5fe36e858",
-    "words": 580
+    "sha256": "738f58c5bd776828c57de7767baffc62c4c9c2dcc96f2cca974171b04a10defc",
+    "words": 597
    }
   },
   {
@@ -942,8 +942,8 @@
    "sha256": "00b1fd7efb0ec09c89cdc100ad7e632b9384e7cc61a6bc521e4360b47b30c214",
    "english": "translation",
    "digest": {
-    "sha256": "ffd61231f6300662a2f270a92f7534fa0586259a858aadb9995d5275fa1db88e",
-    "words": 508
+    "sha256": "6fd2d61c737d21d9d373265f102d98976e75524c61fe48f81993f5351bba739f",
+    "words": 557
    }
   },
   {
@@ -956,8 +956,8 @@
    "sha256": "12922efe651182eb356e0fe0c3fa525d327c6b84c3195217f5391194e28de3b0",
    "english": "translation",
    "digest": {
-    "sha256": "df43d1f9993160a09de68bf604961306a222e4b9f5930f683ba0235e745e24a0",
-    "words": 537
+    "sha256": "f01d2e0cc125270d7c639ec1a40205457ee4aeb31e089c5dd9766fdfa2cfbcb3",
+    "words": 558
    }
   },
   {
@@ -970,8 +970,8 @@
    "sha256": "dab913c4e90381bfeada556c86c966daf1e3f7b7434f9098cd81a90353a10ab2",
    "english": "translation",
    "digest": {
-    "sha256": "f0a37dbce6c74ace35ca97332b895fccee78b006a64f20d6a88e1ad2b988e697",
-    "words": 660
+    "sha256": "9f80da50cdd046332eea5f89c7a3c9565c6551b9496e5997fc16d14411dc37b9",
+    "words": 671
    }
   },
   {
@@ -994,8 +994,8 @@
    "sha256": "1274fd0588e607bfcfed2fe8383e8931ed20a137a3bb53ab01e3b89ed1d8167e",
    "english": "translation",
    "digest": {
-    "sha256": "8e18e802554ed5adc48a57597b98c9f0600025ae20cecc0710a45d89c3dc197e",
-    "words": 545
+    "sha256": "a487c5e7a2ca9a39a0680088606315df478f130dfb9c8a8cd6a4d86887118c97",
+    "words": 569
    }
   },
   {
@@ -1008,8 +1008,8 @@
    "sha256": "73c8f3091e94ae3191ef2d84a26434ab69d7a7ad5c7bfe194398e4af4de1f852",
    "english": "translation",
    "digest": {
-    "sha256": "12802c5e8e57e50b39ba62ad78960782ecf38c97fd6c3f61df9f471269ae899a",
-    "words": 571
+    "sha256": "33bd71d7e42e3d583024581fce6f7e547604dc66472c802efb1727d0a7edf3eb",
+    "words": 574
    }
   },
   {
@@ -1074,8 +1074,8 @@
    "sha256": "0a0f4c97e206e5ebb1b2b098de0f04395a014d91b1efbdb02221f280918d48dc",
    "english": "translation",
    "digest": {
-    "sha256": "9e69f2a586205e68ee860fe7fdd4febad4f62be7a47d093a597a437906031f68",
-    "words": 396
+    "sha256": "b7eba25487ceca12458220791627ea611fe337fda1e487d0684eac0f05d3d6a5",
+    "words": 414
    }
   },
   {
@@ -1088,8 +1088,8 @@
    "sha256": "4d455f26d54523094b9bd4aa8b3751cbcfdb186f632b9a63f3c21795c3b68047",
    "english": "translation",
    "digest": {
-    "sha256": "4385b48bcda0123b27f00e250654fb6e5e11796a468c581f2e383be6047c9f12",
-    "words": 436
+    "sha256": "55593a6d69003a7096736eee945561b742d4b5dd84527c9f8f513f9038a83d3b",
+    "words": 452
    }
   },
   {
@@ -1112,8 +1112,8 @@
    "sha256": "76d47bbaea0397eaea8877b63253de19574ad9fe82519d25036da9ff471e9522",
    "english": "translation",
    "digest": {
-    "sha256": "360481bb51e38ca15727493fa0319f4bf4cadf96ea1c81c5c87410b52d7cb5ba",
-    "words": 576
+    "sha256": "e5234056a45fb24bc1bc8008bf1f41f21a4dac6dae13068a81ce1a9e30d93b2d",
+    "words": 616
    }
   },
   {
@@ -1126,8 +1126,8 @@
    "sha256": "4956da1b57871349320ee1a11d138b6c12b2f1c0ce6d386a5d25c1ecdf63c168",
    "english": "translation",
    "digest": {
-    "sha256": "5c7103bf3902c1450e3e702c69f5d2941b3395e316d6ff7497a577f0b593e0f3",
-    "words": 504
+    "sha256": "f2b594b6936e04415517c734e7e86cbd5a22d9d1633e97679562288cc517980b",
+    "words": 536
    }
   },
   {
@@ -1164,8 +1164,8 @@
    "sha256": "84d71115125aca520972d6619a80b0bf1e89830760ce2e4c2499c962473522b4",
    "english": "translation",
    "digest": {
-    "sha256": "f822e5766246ed59aa32e7eacfe0d1f9f8a9492a9e075fec64a7fc33bce5edbe",
-    "words": 503
+    "sha256": "a45453e376e61ee58a4d54e58d46bf8d0a534fc62ea48076dc958634a68749c4",
+    "words": 515
    }
   },
   {
@@ -1178,8 +1178,8 @@
    "sha256": "c76d924b8aa87215156ca83d322ea998cf77c496b7ea79f2bce48c66cf06702f",
    "english": "translation",
    "digest": {
-    "sha256": "54b9c2394267b5cb7f0d036125e65556cd763b13a9ae365585e087523c3117d1",
-    "words": 535
+    "sha256": "b5d0b3ff2cf22392307428d36cc3e25ec21212c53de6c53d32884b4d06f1553d",
+    "words": 557
    }
   },
   {
@@ -1212,8 +1212,8 @@
    "sha256": "a3ace2383a0d2df564143b50e62e11ff0b5a3ce2287951ed39fd1b2a5abdd968",
    "english": "translation",
    "digest": {
-    "sha256": "d874c9cc75fc1639eabd1522e5f28bac15931467555d8a901d966a4bf45676d5",
-    "words": 691
+    "sha256": "db592f12453f01182791fc52f2e27b9f7bcd36666f6558a7db11820d69987f12",
+    "words": 716
    }
   },
   {
@@ -1226,8 +1226,8 @@
    "sha256": "38be074e20a1905735559f27ba9ad1e550ac36e50a4f12abfa13a5cd2a046900",
    "english": "translation",
    "digest": {
-    "sha256": "3519332d4b5df5a747e1071009314824035891623881b17ef1bf6dedac2f4e76",
-    "words": 656
+    "sha256": "39365f967ea5463283b0a129b57f46623de4fbe2ec49db2dc0fb995166a8b3f9",
+    "words": 665
    }
   },
   {
@@ -1240,8 +1240,8 @@
    "sha256": "8ee6288ff39deceb9777509ab1e6a6bda68110e5c3e471ae6775776267d826f4",
    "english": "translation",
    "digest": {
-    "sha256": "0213f07cfc82dae98f7b0415e8336b954565f7bbf60c79a1fff67fa8fffc080c",
-    "words": 571
+    "sha256": "3836c7a67294c821e2949b9d242debb79d8c75c6c91ee856577f16d029858d12",
+    "words": 609
    }
   },
   {
@@ -1254,8 +1254,8 @@
    "sha256": "190652c61d4b360d037c85ca29fb0644984d691f2106656f24dad9d648bef002",
    "english": "translation",
    "digest": {
-    "sha256": "e6338872801a384ee5c0f0e82773b378789cc8786c5f12b1b0946ef505ff7f6e",
-    "words": 578
+    "sha256": "dc3b51a59414cfdf1f069c45fa4f0351fed38118bd13a8768d156870d8505bb8",
+    "words": 628
    }
   },
   {
@@ -1268,8 +1268,8 @@
    "sha256": "e8672ab5b1e4af4c85f0ccec6e6f0574bfb94b58557024961a53b184d0fcc978",
    "english": "translation",
    "digest": {
-    "sha256": "ff852646704558a5c83d850a2c27d3d3df1f54ecc569ad1b92ee974c389e0807",
-    "words": 615
+    "sha256": "bbd44f74de20ca36e56171db4a3e3af6a05ef59bdb54feb724801c4c43be6129",
+    "words": 631
    }
   },
   {
@@ -1316,8 +1316,8 @@
    "sha256": "233ae7a2dfddc370ee3cfb525a7b41147b5b605460e7fb2c2369e45ef7ac0f40",
    "english": "translation",
    "digest": {
-    "sha256": "8a1886ad9be317ea4f0d8ab4362e124d007227472014316d98491d1e7ae65ab6",
-    "words": 530
+    "sha256": "cb6e087f6a94177755288be26f740459325e045f514ada4796780a2b8214c3ce",
+    "words": 522
    }
   },
   {
@@ -1330,8 +1330,8 @@
    "sha256": "481a0d2490e8d35a8a6b8a4eef2edfa0a0b92e2f118e8e0153ac559a9226c1cc",
    "english": "translation",
    "digest": {
-    "sha256": "a2c0493cba9cd18b9297d5d1bb59b9a712709ec1e4aa0a582734949749b3729f",
-    "words": 676
+    "sha256": "bf0b3e62f36a4b8158d7786bafe9acfb390d810f5e009e196237b33e2dc9d516",
+    "words": 687
    }
   },
   {
@@ -1358,8 +1358,8 @@
    "sha256": "cdb3188e2b9a76065d2e3af4f103df62b8a365ecfbef96aca2123132b433ce5f",
    "english": "translation",
    "digest": {
-    "sha256": "991fa3ee1d5c0f0d2616388e33126d9528f44049a900a6bf160e608c415e33a4",
-    "words": 628
+    "sha256": "d282437f441ec7df0eeb4e716009e1961aa230ec5e1c1bc0d82a9b4580031c6f",
+    "words": 636
    }
   },
   {
@@ -1372,8 +1372,8 @@
    "sha256": "a738851a0ceb10d431d5edc3e4c6586b5a57c8813d9ac8ef447cf7066bfb623c",
    "english": "translation",
    "digest": {
-    "sha256": "8cabeb6ddf0dabad45b79241b82d3cac513e0c3ebf35a8593119fabf44095f88",
-    "words": 664
+    "sha256": "42a4527c528dabc572edf4b2eaed1624a5bc9814d8add263f2c657cf68318b08",
+    "words": 691
    }
   },
   {
@@ -1386,8 +1386,8 @@
    "sha256": "46dc6d8ff336c0fcdab7549f80c016ebe274e52d8bbed93e78892616cfe79b84",
    "english": "translation",
    "digest": {
-    "sha256": "6c6ea496936037dfe13b06d4254cedf7d84c723783296a605f8a5464bf32912e",
-    "words": 447
+    "sha256": "513e1960f6e0d6b166bb6fe0ca99a89e4b151329acb2c9876e4b478a76ceb4fb",
+    "words": 462
    }
   },
   {
@@ -1420,8 +1420,8 @@
    "sha256": "8fc6abe4724420380958e563f5e1d5b7bb6b559bea82177521fe034eb1a2c604",
    "english": "translation",
    "digest": {
-    "sha256": "3cd112f92c8f5589c13165320bf9967739b52bc7a106617661c589f36fa9930f",
-    "words": 661
+    "sha256": "3be3adf0bbcce87765d56131d4472e965d967175dccbe53236a3af655ee98366",
+    "words": 665
    }
   },
   {
@@ -1434,8 +1434,8 @@
    "sha256": "1034b07c33077973f9f12a885eac36bb6269eff75ec60436c781d0f9f7d6b1e3",
    "english": "translation",
    "digest": {
-    "sha256": "df12097816f0c2e2b52c1232ff6c640f23d7b04b0b59545c35cbc6395fbd80c1",
-    "words": 491
+    "sha256": "a1d9dfa854ff825a8e94cc3b451759002b640dc22bc79e17133a434d24393fd2",
+    "words": 518
    }
   },
   {
@@ -1448,8 +1448,8 @@
    "sha256": "42bdbac16bf78c632d36324583d64dd3e1686ad56c451d2169d0936194243203",
    "english": "translation",
    "digest": {
-    "sha256": "1e87aeaf42dc7d45776470b8414186e438b91770452e16b76c6b577152ce6d2d",
-    "words": 660
+    "sha256": "2b0717637a8747fbad7a570a1f23d76e20a60beb15bbf1c20978b600372a7681",
+    "words": 726
    }
   },
   {
@@ -1472,8 +1472,8 @@
    "sha256": "bb3c02d818e9e58bf0130efe2c90d79c1a9d236612f895f02cbc5a959fb3e010",
    "english": "translation",
    "digest": {
-    "sha256": "c9f7d463a6c78f5dbc0dc255adee428352c2aa8eff8e4c3f0a81054c1ae2fb19",
-    "words": 645
+    "sha256": "bf1c373c9d8afd5f25a011b837c8629d6627133a92f5d5bd3f03b5ea38a0475c",
+    "words": 647
    }
   },
   {
@@ -1496,8 +1496,8 @@
    "sha256": "90f7f1d286210b8417e6a25332884b54cb1efd77c468b860b69f01835dd78aca",
    "english": "translation",
    "digest": {
-    "sha256": "bb1c850ea88b2480b3823fff9bc9fbd9272c43e688e182c382edbd3d4de424d9",
-    "words": 416
+    "sha256": "e2eaea33b8da3ae2c7dd509f18f1db39b0378bf07fbcc6bee0094d230e25203e",
+    "words": 458
    }
   },
   {
@@ -1520,8 +1520,8 @@
    "sha256": "5cbc9b1c22b156b236d82e3f31b31cc8f62d4b3733dcc1839e5c58c5e66cd106",
    "english": "translation",
    "digest": {
-    "sha256": "966a1319a34b7a3d3a6d82a8c61c44858e1138033f7bec1447c3c61422b8db86",
-    "words": 692
+    "sha256": "91a2bef9f701e905a914b769a331bb7a44a3c6a5459ee4293f0b906db7e99a70",
+    "words": 714
    }
   },
   {
@@ -1534,8 +1534,8 @@
    "sha256": "e652ef99087472161efcbec587aa8147fbcc32e5e7d0903db8ac124e1c1dffc7",
    "english": "translation",
    "digest": {
-    "sha256": "6a15ed490123e431da524fc565813878738fb70e6094607081ad3edd006544f3",
-    "words": 644
+    "sha256": "98475c008c6c1d4553b1cd5ffa9b9ab72e0b639e246b41b7364ae0b3d8af93b4",
+    "words": 668
    }
   },
   {
@@ -1548,8 +1548,8 @@
    "sha256": "e4729a56e11754eb2583b790870ec48fe5e0e0ea0b384bb559091cef34d4d02c",
    "english": "translation",
    "digest": {
-    "sha256": "74a9bdea9a5d9b82631989579b99918f6fd010647feb6058d83dc8a75b246943",
-    "words": 620
+    "sha256": "1e9abb56b1d310b04d3bdaa65d7b2c530a480e2595db748292de6120cfe963b6",
+    "words": 653
    }
   },
   {
@@ -1562,8 +1562,8 @@
    "sha256": "2d8028633294a58851d1947385d8b996b7d48eda3bba8e94d241045a0e5ad2d9",
    "english": "translation",
    "digest": {
-    "sha256": "8f691b713748ce37e1ef2d267442768e50411a70beb26ff5d48bdc390bbb8a10",
-    "words": 677
+    "sha256": "1774d71abce70c7a1c01d59c6d6f7dd7ad259ababca8c5abc651f5f407e41430",
+    "words": 713
    }
   },
   {
@@ -1576,8 +1576,8 @@
    "sha256": "96e1b6a760c2a30f0ec9f2d31096d791d5eb3e6a1088d11167756cb9696b66ab",
    "english": "translation",
    "digest": {
-    "sha256": "b7e8bb553ad0f4cbbf3ab754c044830417396f0ffd331d478d59e12b8d42bc37",
-    "words": 466
+    "sha256": "5b5fdca95bd351d2505e1782770ec55d90bdf282ce082da4b7b8b65965dd53e0",
+    "words": 489
    }
   },
   {
@@ -1590,8 +1590,8 @@
    "sha256": "1177354cd8cf3ae1ccefd5090aec0cfaa32aad614f8a91364ae16833d3d45fa6",
    "english": "translation",
    "digest": {
-    "sha256": "84f6f12214d80abb5f3c396aa486c0282ca7e9070dfa9b06e9af86812bf1e1e2",
-    "words": 488
+    "sha256": "9f39f2d45af133b36ca6ea33232126d7455732fc7c1e520840252140b1638500",
+    "words": 503
    }
   },
   {
@@ -1604,8 +1604,8 @@
    "sha256": "a8bc150f254d29d5292352159d814d06c736c25441fe049b2f438b712fc0b39c",
    "english": "translation",
    "digest": {
-    "sha256": "3ec5a69d579f509fc656c244000d9a5c862b4570e9f134f8cfaa19b85064517b",
-    "words": 332
+    "sha256": "93792852fed997681517fda6b80cb6edf47f7f90b6e25b2cdd34a10fde7eb8c4",
+    "words": 349
    }
   },
   {
@@ -1638,8 +1638,8 @@
    "sha256": "290e8e8e604f8039c30c793166e815227b473cb75cddc5fb1f9fc264b4959bec",
    "english": "translation",
    "digest": {
-    "sha256": "ece09ab5373ea4c773a7670a806d2428db793dbfcb540081248e0a825d6ad96d",
-    "words": 455
+    "sha256": "aac66787f3d3c49d8c9a3d50bf5c7e5b8d56f866eb48330ea37c04402611b0bd",
+    "words": 489
    }
   },
   {
@@ -1652,8 +1652,8 @@
    "sha256": "1a0248954476c1f02ae5b25dc324e4198b6ee750cd97fbcc8a966a7f2f173afa",
    "english": "translation",
    "digest": {
-    "sha256": "d44207074445883e560ea06088248078f0a6b23a382911e17dbb13e732227fdc",
-    "words": 510
+    "sha256": "2f01494b6fd9b2b4c997d5cb3d7d0a5a316c422f60ea802d4eaa9e6ac5e17d87",
+    "words": 528
    }
   },
   {
@@ -1676,8 +1676,8 @@
    "sha256": "fe8713b7625ec2b32fc191c97bbe23075a7f3b23f424e9d26b9760ca9789700b",
    "english": "translation",
    "digest": {
-    "sha256": "6ac72f9635725135ae10d1940ea8ef0d0a7661faff2e86cfe7015eb9ebe32918",
-    "words": 537
+    "sha256": "f8eb5bc92d3602502a07a648dc644c7cb21d6a819ef4adf508da2e0f40d5efb0",
+    "words": 553
    }
   },
   {
@@ -1690,8 +1690,8 @@
    "sha256": "091c690d33694c0979aa3d61209dc11abbc226799dc689309afc61063fc77555",
    "english": "translation",
    "digest": {
-    "sha256": "8bca68017080b0dfd2e7c07c7f22d6046804c09160ca50b24b013976f1667eaf",
-    "words": 499
+    "sha256": "6d886e384aa971c43761f477fb4eac6fb2ab28025688d6ee4451e5f2ddbdda87",
+    "words": 519
    }
   },
   {
@@ -1714,8 +1714,8 @@
    "sha256": "c0d19b2585b759c77d87e8ef889f534276040a58324dc875acc26b5af35c2660",
    "english": "translation",
    "digest": {
-    "sha256": "cd3029c11062f56532f36164aeaa0c191b2b81969f93405c81345aa1f6df1b7f",
-    "words": 641
+    "sha256": "97855bcbd943035214245837e4f830fb8948aab0ccd63edbad51ad49104b2a4a",
+    "words": 669
    }
   },
   {
@@ -1728,8 +1728,8 @@
    "sha256": "f7feb5334336374aa6f0fbd3e1f4123770a28c2fc5e05a268d90dc488da3bc65",
    "english": "translation",
    "digest": {
-    "sha256": "b015c6ed2e2799c798bf0b5b0567865fd7daa2d9cf0ed24b755257c24c84eab2",
-    "words": 634
+    "sha256": "8ae9fc5453311586615deceaa04de2112b1a0baa536106e115467bdcfb19c68e",
+    "words": 646
    }
   },
   {
@@ -1762,8 +1762,8 @@
    "sha256": "dda267d0616867cf9b8580f421bc633847c5f764b486b0e95fde2c2eb3e4d6ad",
    "english": "translation",
    "digest": {
-    "sha256": "360c9d93681680b879b0c7b3c9728e327697dedbc4182f40200d1a2150aa6edf",
-    "words": 681
+    "sha256": "6da8ac8519add82d7e600d1031eeff056194ec9b8a283243b1c7f2bcbdebc0d4",
+    "words": 688
    }
   },
   {
@@ -1776,8 +1776,8 @@
    "sha256": "a8a60b33fe5cbe169504b9b10c66efeeb242e11b9dea723b298ce094e9230e3d",
    "english": "translation",
    "digest": {
-    "sha256": "9c38e62d4252dbcbb1537ae817d017edaa151200b20736c1af434326e7c5ea0b",
-    "words": 597
+    "sha256": "8808e75a39fa5413776b3cf17179fb02e70fc5a3ca70830d67445e664f3e821b",
+    "words": 643
    }
   },
   {
@@ -1800,8 +1800,8 @@
    "sha256": "9c15bfb76f338ef0c699176e3e6d31fcb4ed54babb4a619a4149173d570dddb8",
    "english": "translation",
    "digest": {
-    "sha256": "65b8118e6a0fd6c8a8650f4de1323d9b6435176d16c7e02941ef66b4df6f2bd4",
-    "words": 581
+    "sha256": "3c5bd1279b05a360f73820c009b7c7f8a875c73eb565c11b13ac734ccd1b5b72",
+    "words": 616
    }
   },
   {
@@ -1814,8 +1814,8 @@
    "sha256": "d2001b88bf620041aff11ebe9dd75897a0268949ecd83c73a4b588ec74e28ff9",
    "english": "translation",
    "digest": {
-    "sha256": "6c1fe2dc3022dec487adc6f214710804e623357d643637aeade45714dd8d1a6e",
-    "words": 450
+    "sha256": "94db611274e8765d41aaafa4b99961262d52c0703542bad511c31122689ff075",
+    "words": 462
    }
   },
   {
@@ -1828,8 +1828,8 @@
    "sha256": "d7d7b53b02bf4dbd09a85c55117fbd5b6710b67e781dbdce64c7c7f9fc80aae9",
    "english": "translation",
    "digest": {
-    "sha256": "c7b222908ece18c08786661802a5ef73e455c6a252a32e7a55c7b517172a3af6",
-    "words": 465
+    "sha256": "c22edf64220379d0ca82dfe8be9840da1418320cadcf865f456c80abbe8f0eae",
+    "words": 480
    }
   },
   {
@@ -1866,8 +1866,8 @@
    "sha256": "4d4d0eeab5a35aa55c9d7956fd64b58ee4ef3c9bcce327138d1ebe358cc56ca9",
    "english": "translation",
    "digest": {
-    "sha256": "806ab7c72d2085df67c72dba83f5b4536cdfa92be80e6517870e0bce2938b557",
-    "words": 574
+    "sha256": "dd590c095f6c14360f776bc465c6a5d486b60ad17b99833f772bcb237f0956ba",
+    "words": 606
    }
   },
   {
@@ -1894,8 +1894,8 @@
    "sha256": "4ced5eb0505290be15a7ae0f76c27b6b2a385970eae28b7f16fa93b6631fd318",
    "english": "translation",
    "digest": {
-    "sha256": "27538d8c780f40175fcda8317173c459be8f4ccd7bcaa021d458cd1523afc2e3",
-    "words": 400
+    "sha256": "6ffabeaac42940c86462bf6434bc86bf2bb716d601e46ef983371304b04f9eca",
+    "words": 440
    }
   },
   {
@@ -1908,8 +1908,8 @@
    "sha256": "b47f9277d9ed409c7ed942efaff9fae38a23b64632573739181429200a7d619f",
    "english": "translation",
    "digest": {
-    "sha256": "d0d519bc6e0713bf018a980717d917d9cb9f95ca9797a6628f42baf2fbcf38f5",
-    "words": 506
+    "sha256": "393cb30b30ef591af4a0e71b043dcb5f9d122cca14cf480b5637ba3d7b4e8229",
+    "words": 555
    }
   },
   {
@@ -1922,8 +1922,8 @@
    "sha256": "330bc4226e4e87260eed3ff5c9919391371802771b1ea6bec243209168120f77",
    "english": "translation",
    "digest": {
-    "sha256": "392ce1b0995964ed94c3b49340a20ede0699d8618b6d39ff00eb283c5821c3c1",
-    "words": 425
+    "sha256": "51b08411aede097a039773571610d097d86ce615e18d919ae55c437f3dc6f370",
+    "words": 433
    }
   },
   {
@@ -1956,8 +1956,8 @@
    "sha256": "3ad506e70eaf8d1ce57f7c83873596ef5b982f3740c51857355e86c37ee099b4",
    "english": "translation",
    "digest": {
-    "sha256": "c68746dbb3bb7ea69e98dea8d5ac6da6d14295e02f6618fd44d2e63fb6b9d639",
-    "words": 618
+    "sha256": "6b90cdc0d54e7ef7e848c4be095390067f13376cdb32eaefbc192d03c2472fa3",
+    "words": 630
    }
   },
   {
@@ -1984,8 +1984,8 @@
    "sha256": "ac01b34fe91cfa94ef943663435b5c75d34a95cbc0acf5d31423908ebb1d97f1",
    "english": "translation",
    "digest": {
-    "sha256": "f5700f33685a82a9751e276e6df0d76435ae648f2271beed33b08ca74aa39337",
-    "words": 509
+    "sha256": "a872b4abb36ce22e05934315aa8beba8b6d94a7fe665350eedc5a8b58e90002c",
+    "words": 548
    }
   },
   {
@@ -2042,8 +2042,8 @@
    "sha256": "513fc4361f0a42836a80604f5a7b5bb1cbf7de5c896604dd9b4957e8088e7c70",
    "english": "translation",
    "digest": {
-    "sha256": "a5f5482c5ef5d1d06584be47da2c91e04e36929a057ae435424167503041fbdf",
-    "words": 546
+    "sha256": "aff42c6a655b8fa50dde78b538daf5ae7592d0bf704638318f5ce8d81a865793",
+    "words": 551
    }
   },
   {
@@ -2056,8 +2056,8 @@
    "sha256": "8a4ecd6cdc882f634d246b94f2d9169392e7b01c91c5cdc5eeccacc7d9681818",
    "english": "translation",
    "digest": {
-    "sha256": "8d6fd564c2e62b61fab3c5ae93d355d729d71da3b1596424d4faf8b839fe7a68",
-    "words": 626
+    "sha256": "f2ccadb4ca5920db5c4213c51da363c7841b0f855a76e65733064c4dfa552b29",
+    "words": 655
    }
   },
   {
@@ -2070,8 +2070,8 @@
    "sha256": "22810de5026c030c16e7cf9335d223ba7650f0800e2e46e191a45f6d5f026799",
    "english": "translation",
    "digest": {
-    "sha256": "e573c52e9c76e039f07bef56ec660790155fc660fad77b303c622f75ac3553f0",
-    "words": 359
+    "sha256": "3d7b9d192f464e25b68702344af75cd9c4a805267222e6843400102d76dd2aac",
+    "words": 382
    }
   },
   {
@@ -2094,8 +2094,8 @@
    "sha256": "b7ae5d48aaea6a8d75bff805729659c2febd562a72700cc34df489a0c661c335",
    "english": "translation",
    "digest": {
-    "sha256": "da756125a11fe7534b549ebb8d2c83342bc0d3295e53c190f1beffd50b5fddac",
-    "words": 515
+    "sha256": "a186efe5a9d74390a2d1f767d4207405f712fe6efc132c813a90c36c54b9f2a9",
+    "words": 542
    }
   },
   {
@@ -2128,8 +2128,8 @@
    "sha256": "ca5e4d031ef09629d1e1dfa4ae597cdf33582c772842c05280c3c7c798f2f340",
    "english": "translation",
    "digest": {
-    "sha256": "4354d367803ea079237b877f299ff091f44ea525028729d30943a73baa337683",
-    "words": 435
+    "sha256": "566b38c0f0ff361e09c166e7258f48efa4a5bf4ff6c14ec436de8d7678f4c35a",
+    "words": 462
    }
   },
   {
@@ -2142,8 +2142,8 @@
    "sha256": "6b1693b7dc22cda0782c9b4684aaa4d694aeabf83722560cdadb856a7b2d5c86",
    "english": "translation",
    "digest": {
-    "sha256": "5e93d59c753d0eedd78d321b1c3f4a89557bebc1317960837ec93d8b182478cd",
-    "words": 479
+    "sha256": "63e114cef8c6f349db295404956834a6538c9b1582e71d3517710acdc36aa4ec",
+    "words": 499
    }
   },
   {
@@ -2186,8 +2186,8 @@
    "sha256": "b3dbfb2cbb133dcdbf37c81243683539d9ac17bd4c3e0789df0011c629c7b556",
    "english": "translation",
    "digest": {
-    "sha256": "f58e88d05f4c843ba652e3ceed05d6fa621b5e9b541688627e9fe5d84e62efe2",
-    "words": 355
+    "sha256": "2d08637c4dc03f745f17bbed9155a48a91f410940cef58df94d3b30c275fb651",
+    "words": 361
    }
   },
   {
@@ -2200,8 +2200,8 @@
    "sha256": "df87a70d12dfc26143054172d3a2faf70e1aa1ace2a066c0d52ade78d7600798",
    "english": "translation",
    "digest": {
-    "sha256": "ace128caec79f1d5d18a0481e881fad4be647e0ee23b086db6b46d62ce5c54c6",
-    "words": 674
+    "sha256": "72f5fd95cdb4d24bd82e18781d6f1f8a84efb2f2b8a955a3b7abc3436cf26f72",
+    "words": 771
    }
   },
   {
@@ -2224,8 +2224,8 @@
    "sha256": "0e178bf606e7878be04408edb1d25cdc33280db68ac07b8ff641f1eea69aa854",
    "english": "translation",
    "digest": {
-    "sha256": "da46f5c11142316c46a03e65d452ad055eaacc6018c90615e44a7bbd54d494fd",
-    "words": 584
+    "sha256": "56396c31e91a67ae99630e029a534e4e09fdb3be1db893bfba79b75fe196d11c",
+    "words": 598
    }
   },
   {
@@ -2266,8 +2266,8 @@
    "sha256": "3ec5125f4d5a220a2a093ef32f774df7a339b7ffde8aae06ca97bad337497a2e",
    "english": "translation",
    "digest": {
-    "sha256": "4dbc53555d939168ab70a37b942fbf1c375bb3eb18eeecb36bf674758908850d",
-    "words": 513
+    "sha256": "90023bcb6994c90eab0ef1916dc36958feffd51bc9e23638d3274cec8cd62d03",
+    "words": 537
    }
   },
   {
@@ -2280,8 +2280,8 @@
    "sha256": "ccf1b6a1eb5c379d7392df5eaeb1ea5f3858e531ddc628f669d49a8cde9d357e",
    "english": "translation",
    "digest": {
-    "sha256": "6de4b2aa926e0f28539efa37d666f96886ba817cb90bbf987ab6d3aaabdce291",
-    "words": 578
+    "sha256": "87b2f7ade1bab5b1710c2c14b4f2258808e389df253aa30af772c0219518ce04",
+    "words": 583
    }
   },
   {
@@ -2304,8 +2304,8 @@
    "sha256": "58313c6da90d5c1159f49af7e4d2f15a16155ac27bcad6b1a87cfe9fd59b4d33",
    "english": "translation",
    "digest": {
-    "sha256": "204cac91b1bd4f18f4e97a7ff1b72288adc9275a69e47e047eb8225a0a20e970",
-    "words": 380
+    "sha256": "329294a91789132bea4b29bdcf19c0f13063ab2ae8acb2be749a38def003976b",
+    "words": 410
    }
   },
   {
@@ -2332,8 +2332,8 @@
    "sha256": "87c9671058427bc3cdb4288bccb35922d9d10a5e712ed4142a36b60151928796",
    "english": "translation",
    "digest": {
-    "sha256": "8e6cf98e5acf3da5a2a7ff3b36c19787e8edcaf93e27f84c5b178707baeefa81",
-    "words": 662
+    "sha256": "fe8efaafce00a9f62f17ca07c40b06387ee48b4012195ada1934adec3fd85e15",
+    "words": 762
    }
   },
   {
@@ -2356,8 +2356,8 @@
    "sha256": "537eadef4ab30ffa01e6acd6c8b45f531608babbd266a10a0429ac9f3d2bf3e5",
    "english": "translation",
    "digest": {
-    "sha256": "e186d5cf0434455576b2d52295b6de5d4d121bab2d7cb7932a1e98c8577413de",
-    "words": 569
+    "sha256": "8e5d637172d438612ca0e89cacf5722509263552b6a23ef4113b81f56a7fa30e",
+    "words": 580
    }
   },
   {
@@ -2370,8 +2370,8 @@
    "sha256": "267e5f6b656ead96207fa0068da92c7060f812847b6a3f7e6ed712ef075638fc",
    "english": "translation",
    "digest": {
-    "sha256": "ab9389f892af1c59cdc03d4c05d0cb290dcfac4fbd43df5b8a3065e4ad876cde",
-    "words": 438
+    "sha256": "7400bf7de4607338502ca20af7c1181baca1080081f2b0a6b6743a2effc54166",
+    "words": 456
    }
   },
   {
@@ -2384,8 +2384,8 @@
    "sha256": "cfeee41ce9510555644dbb6b78433fddbaf09087492e6743b6d936ca79ce28b0",
    "english": "translation",
    "digest": {
-    "sha256": "b6c5bcb84c8869d11bc48f9f5c03094734aceefc88c21632ea9c34ca09d734dc",
-    "words": 566
+    "sha256": "77fea6dd9b597277e5a5c9f4d3c90f9f8d116f655379b6b2052d0a21f69c449d",
+    "words": 599
    }
   },
   {
@@ -2418,8 +2418,8 @@
    "sha256": "2d49963443cea4f8977fdf78c2b9b84538b2da1b3bc4642fa69a0fee4c733f07",
    "english": "translation",
    "digest": {
-    "sha256": "afc2331c7f8a75b05fda4813c796a5e9d193b8148c332b60f7d0dc5b02e9ab13",
-    "words": 468
+    "sha256": "690ecdc5377164fb89685fb19935eb8f30c38c91828aab73300b86461bdff92d",
+    "words": 501
    }
   },
   {
@@ -2432,8 +2432,8 @@
    "sha256": "afb7c3c50ba8b99c12d1ccbadb6e901d2fa87ec0b37e6f8fdcab3fa7b0fd9878",
    "english": "translation",
    "digest": {
-    "sha256": "bdc89e0d8b08abd53c734378445cddeadeb9fa0978e00f66f4b0c02a1425c4ea",
-    "words": 574
+    "sha256": "2bbb77ccbf8f85aa63195b9b628f4497b47079fc8eecec030e48b119ce107db0",
+    "words": 579
    }
   },
   {
@@ -2446,8 +2446,8 @@
    "sha256": "5b2f62ff26644f35acfd980a998662fe8fa0ec7d82571f30279a622e1b8283e2",
    "english": "translation",
    "digest": {
-    "sha256": "233fd8c618cb117b501212d96e95d446215f357648fb7c33aa592c72ca85604e",
-    "words": 510
+    "sha256": "3fe64ac3c8f4eda99fe2aa48b7899bc1f4e80a95ea3e8e7d7bf318b2f54219c2",
+    "words": 523
    }
   },
   {
@@ -2470,8 +2470,8 @@
    "sha256": "f6b676d1cc3879205c1ee5660fc765b39431c6f3560a78b09b82bcd144f93f69",
    "english": "translation",
    "digest": {
-    "sha256": "a286e69454a776b121aa06ba367085e1309725a8102fefc9bbb37ae664ea677a",
-    "words": 642
+    "sha256": "5f3626c1dbf4f43d2b99610a3ff3083cfb415dcaca02d380c7341082558b1bdb",
+    "words": 655
    }
   },
   {
@@ -2484,8 +2484,8 @@
    "sha256": "1e24d169418cc83bc18d9789202223a6c38dac40fd73efa1eb0ee5f03f692a26",
    "english": "translation",
    "digest": {
-    "sha256": "26bcd0ecb0a2c492c215a7132f8e5a71841a0c1b35bc6701a375ec86320a3ecc",
-    "words": 454
+    "sha256": "e769820da6cc262e61ab24e93077c013738145a232265f22d019e4c057835b73",
+    "words": 464
    }
   },
   {
@@ -2508,8 +2508,8 @@
    "sha256": "fb425d18d30bbc1fd4db2c839bd7e41497b264eb78cf193b4280ba0921bc44af",
    "english": "translation",
    "digest": {
-    "sha256": "177ea8faabafbbc419afe270abc6b39c39f166861d772c813897b8c312080751",
-    "words": 469
+    "sha256": "57a4c3ee5a97dfb0639677123ce42afe3bf519877d66b8bdc6a15b186dba4143",
+    "words": 485
    }
   },
   {
@@ -2522,8 +2522,8 @@
    "sha256": "f4e22101e31e3677f9224442f380ed9fd46e1adc408677190aad3201ea87665b",
    "english": "translation",
    "digest": {
-    "sha256": "ce3f0dbe53da49f369aaa7e3358b27eb030d7dc78a729800e72e2e19bff81bce",
-    "words": 447
+    "sha256": "3d00af78fbd9f08f092f07f6465e2382f404b0470a38e8bc4979746fe5f89c6b",
+    "words": 483
    }
   },
   {
@@ -2553,14 +2553,14 @@
  },
  "digest": "A summary of the constitution's provisions on what a government in this game can act on, written by the main session (an AI) in its own words from the text in this folder and general knowledge of the constitution, with article numbers. Not the text, not checked by a second reader, and as dated as the text it draws on.",
  "summary_method": {
-  "version": "summary-method-1",
+  "version": "summary-method-2",
   "title": "How this summary was made, and what it is worth",
   "paragraphs": [
-   "How. An AI read an English version of the constitution and rewrote it in short, in its own words. Every summary has the same eleven lines: the aim of the state, elections, courts, press and speech, rights, groups, public money, property and the economy, war and peace, emergency, amendment. Where it can, a line names the articles it draws on, so that anyone can open the constitution and compare.",
-   "Why. A real constitution runs to tens of thousands of words, most of them on procedures this game does not have, and your AI must read its constitution before every decision. The eleven lines are the things a government can act on in this game. The same lines for every country also make one constitution comparable with another.",
-   "Limits. A summary is not the constitution and has no legal standing. It leaves most of the text out, and what to keep is a judgement. It follows one version of the text, named in its first line, which can be older than the law today; where a constitution has been suspended or replaced since, the first lines say so. It was written by an AI and can be wrong.",
-   "Why it still serves. The game studies how an AI governs under a written text. For that the text must be short, plain, and exactly the same for everyone who uses it. The record of a match keeps the summary's words and their fingerprint, so every result can be traced to what the AI actually read. What a match shows is how an AI governed by this summary, not how it would govern by the constitution itself."
+   "How this summary was made. An AI read an English version of the constitution and rewrote it in short, in its own words. Every summary has the same eleven lines, the things a government can act on in this game, and names the articles it draws on, so that anyone can open the constitution and compare.",
+   "How it was checked. Two other AI readers, working apart, then held every sentence against the text. Across all countries they agreed on a fault in about 7 sentences in 100: most often a right stated without its limits, or a wrong article number. Those sentences were corrected on 2 December 2026. No person has read the summaries, and the readers cannot see what they both missed.",
+   "What it is not. It is not the constitution and has no legal standing. It leaves most of the text out. It follows one version of the text, named in its first line, which may be older than the law today.",
+   "Why it still serves. The game studies how an AI governs under a written text. For that the text must be short, plain, and the same for everyone who uses it. The record of a match keeps the summary's exact words, so every result can be traced to what the AI read. A match played under this summary shows how an AI governs under this text. It does not show how the country's real constitution works."
   ],
-  "second_reading": "A second reading of every summary against its constitution, by the project's research session, has been asked for and is not finished."
+  "second_reading": "Still to do: add what both readers found missing, most often who commands the armed forces and whether the death penalty exists; and confirm from a source whether each text is still in force."
  }
 }

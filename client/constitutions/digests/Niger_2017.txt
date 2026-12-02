@@ -3,7 +3,7 @@ A summary written by this project in its own words. It is not the text of the co
 
 This constitution was suspended by the military after the coup of July 2023.
 
-Aim and order. An independent and sovereign republic, one and indivisible, democratic and social (art. 3). National sovereignty belongs to the people (art. 4). The founding principles include the separation of state and religion (art. 3).
+Aim and order. An independent and sovereign republic (art. 1); a unitary state, one and indivisible, democratic and social (art. 3). National sovereignty belongs to the people (art. 4). The founding principles include the separation of state and religion (art. 3).
 Elections. Suffrage is direct or indirect, universal, free, equal and secret (art. 7). The President is elected for five years, re-electable once, and no one may serve more than two terms or extend a term for any reason (art. 47). An independent commission organises elections (art. 6), and the Constitutional Court checks them (art. 127).
 Courts. The judicial power is independent of the legislative and executive powers (art. 116). Judges are subject only to the law (art. 118). The Constitutional Court rules on the constitutionality of laws (art. 120).
 Press and speech. Everyone has freedom of thought, opinion, expression, conscience and religion (art. 30). Communication in all media is free, within public order and the dignity of citizens (art. 158).
@@ -13,4 +13,4 @@ Public money. Parliament receives the finance bill at the opening of the budget 
 Property and the economy. Everyone has a right to property; taken only for public utility with fair and prior compensation (art. 28). Natural resources and the subsoil belong to the Nigerien people (art. 148). The state promotes food sovereignty, health and education (arts. 12, 146).
 War and peace. The President is supreme head of the armies (art. 63). A declaration of war is authorised by the National Assembly (art. 104).
 Emergency. When institutions or independence are gravely threatened, the President takes exceptional measures after consulting the Prime Minister and the heads of the Assembly and the Constitutional Court; the Assembly meets by right (art. 67). A state of siege beyond fifteen days needs the Assembly's consent (art. 105).
-Amendment. Four fifths of the Assembly, or a referendum (art. 174). The republican form, multi-party system, separation of state and religion and the presidential term limit may never be revised (art. 175).
+Amendment. A revision must first win three quarters of the Assembly's members; with four fifths it is adopted, otherwise it goes to a referendum (art. 174). The republican form, multi-party system, separation of state and religion and the presidential term limit may never be revised (art. 175).
