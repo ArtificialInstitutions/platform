@@ -10,7 +10,11 @@
    "year": 2004,
    "words": 10313,
    "sha256": "c5b9946dc69aeb0b9591588108e6e13ff3bb5e049ca32a6f9a0b7c061de18a23",
-   "english": "translation"
+   "english": "translation",
+   "digest": {
+    "sha256": "74f384ada57ecdcf2f5c6978f522d1d6927179fe1a4dc5ecdb3308e9141c1a87",
+    "words": 448
+   }
   },
   {
    "id": "Albania_2016",
@@ -30,7 +34,11 @@
    "year": 2020,
    "words": 16578,
    "sha256": "2594d948b69bc9b14922ccd57a98b7a04c649304b85f5195cd991cf746835c63",
-   "english": "translation"
+   "english": "translation",
+   "digest": {
+    "sha256": "5df1ad88e3a8085241b3b609a494756e1e7c6ce7ba46f5d81e219dea90a619d8",
+    "words": 416
+   }
   },
   {
    "id": "Andorra_1993",
@@ -50,7 +58,11 @@
    "year": 2010,
    "words": 25528,
    "sha256": "15e65250bef7fe70608666553e0c0f1c8c8541f11a103b0135a5634dfd6cfcad",
-   "english": "translation"
+   "english": "translation",
+   "digest": {
+    "sha256": "667309b4ee735f319ff50fd1573a227623ffb98acb5675f4800f18e6f7733e67",
+    "words": 474
+   }
   },
   {
    "id": "Antigua_and_Barbuda_1981",
@@ -70,7 +82,11 @@
    "year": 1994,
    "words": 12982,
    "sha256": "56891982d7efb1832aa75b9bf05747cd858c714419fad6b75b9e3bc47dec5729",
-   "english": "translation"
+   "english": "translation",
+   "digest": {
+    "sha256": "24ae9affcf61d323f3985c752cda13df06efe0ed3deb3da36f4fce022958fc77",
+    "words": 442
+   }
   },
   {
    "id": "Armenia_2015",
@@ -382,7 +398,11 @@
    "year": 2015,
    "words": 53796,
    "sha256": "625d8244fef7ee027bf0d6d68fef6aa5662dcebca0d044df379f7273a32181ac",
-   "english": "translation"
+   "english": "translation",
+   "digest": {
+    "sha256": "1478695e305e6f763f59ce66262174cafdf82221eddefe8dd34c6bd0dfb02778",
+    "words": 392
+   }
   },
   {
    "id": "Comoros_2018",
@@ -472,7 +492,11 @@
    "year": 2011,
    "words": 20050,
    "sha256": "5f31baaa32a017f2f32cadb27ac9d8c1a0512fc188fe559bc1c8f1e259cf4de7",
-   "english": "translation"
+   "english": "translation",
+   "digest": {
+    "sha256": "3c3d3156e07e18e4c3438cdf62ac4e094984d71c9700d1c4935a362a4be1f11d",
+    "words": 329
+   }
   },
   {
    "id": "Denmark_1953",
@@ -596,7 +620,11 @@
    "year": 1994,
    "words": 13147,
    "sha256": "4e622a5ba49926dcc52c606f6814318453ed6469e7024dc52c2fd66934579b57",
-   "english": "translation"
+   "english": "translation",
+   "digest": {
+    "sha256": "d1d3c824a527998fd786f103ffa76c56a318272b484aa1218be016cccf722365",
+    "words": 327
+   }
   },
   {
    "id": "Fiji_2013",
@@ -852,7 +880,11 @@
    "year": 1989,
    "words": 16101,
    "sha256": "0a0f4c97e206e5ebb1b2b098de0f04395a014d91b1efbdb02221f280918d48dc",
-   "english": "translation"
+   "english": "translation",
+   "digest": {
+    "sha256": "9e69f2a586205e68ee860fe7fdd4febad4f62be7a47d093a597a437906031f68",
+    "words": 396
+   }
   },
   {
    "id": "Iraq_2005",
@@ -862,7 +894,11 @@
    "year": 2005,
    "words": 11419,
    "sha256": "4d455f26d54523094b9bd4aa8b3751cbcfdb186f632b9a63f3c21795c3b68047",
-   "english": "translation"
+   "english": "translation",
+   "digest": {
+    "sha256": "4385b48bcda0123b27f00e250654fb6e5e11796a468c581f2e383be6047c9f12",
+    "words": 436
+   }
   },
   {
    "id": "Ireland_2019",
@@ -1254,7 +1290,11 @@
    "year": 2011,
    "words": 15873,
    "sha256": "96e1b6a760c2a30f0ec9f2d31096d791d5eb3e6a1088d11167756cb9696b66ab",
-   "english": "translation"
+   "english": "translation",
+   "digest": {
+    "sha256": "b7e8bb553ad0f4cbbf3ab754c044830417396f0ffd331d478d59e12b8d42bc37",
+    "words": 466
+   }
   },
   {
    "id": "Mozambique_2007",
@@ -1274,7 +1314,11 @@
    "year": 2015,
    "words": 40675,
    "sha256": "a8bc150f254d29d5292352159d814d06c736c25441fe049b2f438b712fc0b39c",
-   "english": "translation"
+   "english": "translation",
+   "digest": {
+    "sha256": "3ec5a69d579f509fc656c244000d9a5c862b4570e9f134f8cfaa19b85064517b",
+    "words": 332
+   }
   },
   {
    "id": "Namibia_2014",
@@ -1454,7 +1498,11 @@
    "year": 2021,
    "words": 18759,
    "sha256": "d7d7b53b02bf4dbd09a85c55117fbd5b6710b67e781dbdce64c7c7f9fc80aae9",
-   "english": "translation"
+   "english": "translation",
+   "digest": {
+    "sha256": "c7b222908ece18c08786661802a5ef73e455c6a252a32e7a55c7b517172a3af6",
+    "words": 465
+   }
   },
   {
    "id": "Philippines_1987",
@@ -1474,7 +1522,11 @@
    "year": 2009,
    "words": 19715,
    "sha256": "7152dcf9000448219f92bb6a6f910a52fb0813cfcd1ba76d90adfc4bc568c826",
-   "english": "translation"
+   "english": "translation",
+   "digest": {
+    "sha256": "6aab0bf1a75d439ec6cc68b848e907d8658bf07b74bfa19c02d6f65d18154a59",
+    "words": 473
+   }
   },
   {
    "id": "Portugal_2005",
@@ -1504,7 +1556,11 @@
    "year": 1987,
    "words": 8805,
    "sha256": "4ced5eb0505290be15a7ae0f76c27b6b2a385970eae28b7f16fa93b6631fd318",
-   "english": "translation"
+   "english": "translation",
+   "digest": {
+    "sha256": "27538d8c780f40175fcda8317173c459be8f4ccd7bcaa021d458cd1523afc2e3",
+    "words": 400
+   }
   },
   {
    "id": "Romania_2003",
@@ -1568,7 +1624,11 @@
    "year": 2013,
    "words": 6757,
    "sha256": "9642b8973962ff8098477f3783a3757493de88535e408f00370c1a8ccdc3826b",
-   "english": "translation"
+   "english": "translation",
+   "digest": {
+    "sha256": "b83ff7ac900698b697e759cf8836657fae61742942886d31e7998838ab6a8562",
+    "words": 452
+   }
   },
   {
    "id": "Senegal_2016",
@@ -1648,7 +1708,11 @@
    "year": 2013,
    "words": 11114,
    "sha256": "22810de5026c030c16e7cf9335d223ba7650f0800e2e46e191a45f6d5f026799",
-   "english": "translation"
+   "english": "translation",
+   "digest": {
+    "sha256": "e573c52e9c76e039f07bef56ec660790155fc660fad77b303c622f75ac3553f0",
+    "words": 359
+   }
   },
   {
    "id": "Solomon_Islands_2018",
@@ -1698,7 +1762,11 @@
    "year": 2011,
    "words": 17678,
    "sha256": "ca5e4d031ef09629d1e1dfa4ae597cdf33582c772842c05280c3c7c798f2f340",
-   "english": "translation"
+   "english": "translation",
+   "digest": {
+    "sha256": "4354d367803ea079237b877f299ff091f44ea525028729d30943a73baa337683",
+    "words": 435
+   }
   },
   {
    "id": "Sri_Lanka_2015",
@@ -1748,7 +1816,11 @@
    "year": 2019,
    "words": 7659,
    "sha256": "b3dbfb2cbb133dcdbf37c81243683539d9ac17bd4c3e0789df0011c629c7b556",
-   "english": "translation"
+   "english": "translation",
+   "digest": {
+    "sha256": "f58e88d05f4c843ba652e3ceed05d6fa621b5e9b541688627e9fe5d84e62efe2",
+    "words": 355
+   }
   },
   {
    "id": "Surinam_1992",
@@ -1838,7 +1910,11 @@
    "year": 2017,
    "words": 43786,
    "sha256": "58313c6da90d5c1159f49af7e4d2f15a16155ac27bcad6b1a87cfe9fd59b4d33",
-   "english": "translation"
+   "english": "translation",
+   "digest": {
+    "sha256": "204cac91b1bd4f18f4e97a7ff1b72288adc9275a69e47e047eb8225a0a20e970",
+    "words": 380
+   }
   },
   {
    "id": "Togo_2007",
@@ -1932,7 +2008,11 @@
    "year": 2019,
    "words": 21380,
    "sha256": "2d49963443cea4f8977fdf78c2b9b84538b2da1b3bc4642fa69a0fee4c733f07",
-   "english": "translation"
+   "english": "translation",
+   "digest": {
+    "sha256": "afc2331c7f8a75b05fda4813c796a5e9d193b8148c332b60f7d0dc5b02e9ab13",
+    "words": 468
+   }
   },
   {
    "id": "United_Arab_Emirates_2009",
