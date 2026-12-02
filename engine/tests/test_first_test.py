@@ -581,6 +581,8 @@ def test_the_library_of_real_constitutions_is_whole_and_says_where_it_is_from():
     short = [t for t in index["texts"] if t.get("digest")]
     assert len(short) == 139 and {"ITA", "CHN", "GBR", "BRA"} <= {t["country"] for t in short}
     assert all(t.get("english") == "original" or t.get("own") or t.get("digest") for t in index["texts"])   # no text without a free form
+    how = index["summary_method"]    # the page tells how a summary was made, its limits, and whether it has had a second reading
+    assert how["version"] and len(how["paragraphs"]) == 4 and how["second_reading"] and "summary_method" in (ROOT / "client" / "watch" / "index.html").read_text()
     for t in short:
         d = (folder / "digests" / f"{t['id']}.txt").read_text()
         assert hashlib.sha256(d.encode()).hexdigest() == t["digest"]["sha256"] and 300 < len(d.split()) < 700
