@@ -82,6 +82,15 @@ details { margin-top: 10px; font-size: 12px; color: var(--quiet); }
 details table { border-collapse: collapse; margin-top: 6px; font-family: var(--number); }
 details td, details th { padding: 2px 12px 2px 0; text-align: right; font-weight: 400; }
 
+.world { margin: 34px 0 10px; }
+.world h3 { font: 700 15px var(--number); margin: 18px 0 2px; }
+.world .wide { overflow-x: auto; }
+.world table { border-collapse: collapse; font: 14px var(--number); margin: 6px 0 18px; }
+.world td, .world th { padding: 4px 16px 4px 0; text-align: right; font-weight: 400; white-space: nowrap; border-top: 1px solid var(--rule); }
+.world th { color: var(--quiet); border-top: 0; }
+.world td:first-child, .world th:first-child { text-align: left; }
+.world tr.mine td { font-weight: 700; }
+.world .atwar { color: var(--war); }
 .cols { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 28px; }
 @media (max-width: 820px) { .cols { grid-template-columns: minmax(0, 1fr); } h1 { font-size: 34px; } }
 .feed { list-style: none; margin: 0; padding: 0; }
@@ -487,6 +496,47 @@ function match(d) {
   }
   right.append(shown.length ? news : $("div", "none", "Nothing to report yet."));
   cols.append(left, right); main.append(cols);
+  const w = world(d); if (w) main.append(w);
+}
+
+function world(d) {
+  const A = d.atlas; if (!A || !A.now || !A.now.gdp) return null;
+  const box = $("section", "world"), n = A.codes.length, year = d.first_year - 1 + d.done, from = d.first_year - 1;
+  const mine = Object.keys(d.names), place = (arr, i) => 1 + arr.filter(v => v > arr[i]).length;
+  const grid = (heads, rows) => {
+    const w = $("div", "wide"), t = $("table"), h = $("tr"); for (const x of heads) h.append($("th", null, x)); t.append(h);
+    for (const r of rows) { const tr = $("tr", r.mine ? "mine" : null); for (const x of r.cells) tr.append(typeof x === "string" ? $("td", null, x) : x); t.append(tr); }
+    w.append(t); return w;
+  };
+  box.append($("h2", null, "The world in " + year));
+  const wars = A.now.war.filter(x => x > 0).length, was = A.start.war.filter(x => x > 0).length;
+  box.append($("p", "hint", wars + " of " + n + " countries are at war (" + was + " in " + from + "). Places are among all " + n + " countries; 1 is the highest."));
+  const lines = [["gdp", "Income per person, dollars", 0], ["le", "Life expectancy, years", 1], ["sat", "Life satisfaction, 0 to 10", 2], ["poly", "Electoral democracy, 0 to 1", 2], ["mil", "Military spending, % of GDP", 1]];
+  for (const c of mine) {
+    const i = A.codes.indexOf(c); if (i < 0) continue;
+    if (mine.length > 1) box.append($("h3", null, d.names[c]));
+    box.append(grid([mine.length > 1 ? "" : d.names[c], "in " + year, "place", "in " + from, "place"],
+      lines.map(([k, label, dec]) => ({ cells: [label, num(A.now[k][i], dec), String(place(A.now[k], i)), num(A.start[k][i], dec), String(place(A.start[k], i))] }))));
+  }
+  const size = k => A.now.gdp[k] * A.now.pop[k];
+  const top = A.codes.map((c, k) => k).sort((a, b) => size(b) - size(a)).slice(0, 10);
+  for (const c of mine) { const i = A.codes.indexOf(c); if (i >= 0 && !top.includes(i)) top.push(i); }
+  box.append($("h3", null, "The ten largest economies"));
+  box.append(grid(["", "income per person", "since " + from, "democracy", "in " + from, "army, % of GDP", ""],
+    top.map(k => {
+      const grown = A.start.gdp[k] ? (A.now.gdp[k] / A.start.gdp[k] - 1) * 100 : 0, war = A.now.war[k];
+      return { mine: mine.includes(A.codes[k]), cells: [A.names[A.codes[k]], num(A.now.gdp[k], 0), signed(grown, 0) + "%", num(A.now.poly[k], 2), num(A.start.poly[k], 2), num(A.now.mil[k], 1),
+        $("td", war ? "atwar" : null, war === 2 ? "at war" : war === 1 ? "civil war" : "")] };
+    })));
+  const news = (d.elsewhere || []).slice().reverse();
+  box.append($("h3", null, "Elsewhere"));
+  if (!news.length) box.append($("div", "none", "Nothing to report from other countries yet."));
+  else {
+    const item = e => { const li = $("li"); li.append($("span", "when", String(e.year)), $("span", "dot " + (/war|strike/.test(e.kind) ? "conflict" : "shock")), $("span", null, e.line)); return li; };
+    const feed = $("ul", "feed news"); for (const e of news.slice(0, 10)) feed.append(item(e)); box.append(feed);
+    if (news.length > 10) { const more = $("details"), rest = $("ul", "feed news"); more.append($("summary", null, "Earlier (" + (news.length - 10) + ")")); for (const e of news.slice(10)) rest.append(item(e)); more.append(rest); box.append(more); }
+  }
+  return box;
 }
 
 function game(d) {

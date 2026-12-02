@@ -128,3 +128,5 @@ After the first full test (`docs/specs/turn-protocol.md`, "after the first full 
 - A briefing inside a turn is `briefing-5`: `largest_powers`, `countries_you_asked_to_have_reported`, `your_last_public_statements`, `your_next_regular_turn`, and `in_force.your_own_account_of_them`; neighbours carry military spending, warheads and sanctions.
 - A turn's `why` may be `poverty`: income at home fell 10%, 20% or 30% below its peak.
 - Since engine `0.2.1` a `debt` below zero is savings.
+- `countries`: every country in every year, for a screen that shows the world: `codes`, `names`, and for each of `gdp` (income per person), `le`, `sat`, `poly`, `mil` (military spending, % of GDP), `pop` (millions) and `war` (0 none, 1 a civil war, 2 a war with another country) one row per year from the year before the match, in the order of `codes`.
+- `elsewhere`: the news from countries no government in the match holds: wars that start and end, defaults, breaks and openings of democracy, each with its year, country, kind and line. `events` holds the seats' own and the world's, as before.

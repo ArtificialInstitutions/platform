@@ -122,6 +122,7 @@ class Live:
                    events=[{"year": e["year"], "country": e["country"], "type": e["type"],
                             "kind": e["data"].get("kind"), "line": e["line"]} for e in snap["events"]
                            if e["type"] != "decision"],
+                   atlas=snap.get("atlas"), elsewhere=[x for x in snap.get("elsewhere") or [] if x.get("line")][-60:],
                    result=result, files=files, **more)
 
     def first(self, state: str, country: str, name: str, record: dict | None = None) -> None:

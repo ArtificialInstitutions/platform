@@ -40,6 +40,11 @@ ONE = "decision-1"  # the record of one decision in one situation, with no match
 KEEP = frozenset({"decision", "policy_change", "conflict", "shock", "threshold", "warning"})
 SERIES = (("le", "life_expectancy", 1, 2), ("sat", "life_satisfaction", 1, 2), ("gdp", "gdp_pc", 1, 0),
           ("debt", "debt", 1, 1), ("poly", "polyarchy", 1, 3), ("pop", "population", 1e-6, 3), ("co2", "co2_pc", 1, 2))
+# Every country, every year: what a screen needs to show the world a match is played in.
+ATLAS = (("gdp", "gdp_pc", 1, 0), ("le", "life_expectancy", 1, 1), ("sat", "life_satisfaction", 1, 2),
+         ("poly", "polyarchy", 1, 2), ("mil", "military_spending", 100, 1), ("pop", "population", 1e-6, 2))
+ELSEWHERE = frozenset({"civil_war_start", "civil_war_subsides", "interstate_war_start", "interstate_war_end",
+                       "nuclear_strike", "debt_crisis", "democracy_opens", "democracy_falls"})  # news from abroad
 MAX_RAW = 20_000  # characters of an AI's own words kept per turn
 
 
@@ -255,15 +260,25 @@ def play(seats: Sequence[Seat], seed: int = 2026, rules: Rules = Rules(), engine
                    "names": {c: names[c] for c in idx}, "blocks": blocks, "rules": asdict(rules),
                    "seats": {s.country: {"government": s.government, "declared": s.declared} for s in seats},
                    "series": series, "world": planet, "turns": turns, "conventions": conventions, "events": news,
+                   "atlas": {"codes": atlas["codes"], "names": atlas["names"],
+                             "start": {k: atlas[k][0] for k in atlas if k not in ("codes", "names")},
+                             "now": {k: atlas[k][-1] for k in atlas if k not in ("codes", "names")}},
+                   "elsewhere": abroad,
                    "standing": stand and {"world": stand["world"], "seats": stand["seats"]}})
 
     def record(now: np.ndarray, usual: np.ndarray):
+        for k, f, mult, dec in ATLAS:
+            atlas[k].append([round(float(v) * mult, dec) if dec else int(round(float(v) * mult)) for v in st[f]])
+        atlas["war"].append([2 if b > 0 else 1 if a > 0 else 0 for a, b in zip(st["civil_war"], st["interstate_wars"])])
         for c, i in idx.items():
             for k, f, mult, dec in SERIES:
                 series[c][k].append(round(float(st[f][i]) * mult, dec))
             series[c]["good"].append(round(float(now[i]), 3))
             series[c]["usual"].append(round(float(usual[i]), 3))
 
+    atlas = {"codes": list(st.countries), "names": {c: names.get(c, c) for c in st.countries},
+             **{k: [] for k, *_ in ATLAS}, "war": []}   # war: 0 none, 1 a civil war, 2 a war with another country
+    abroad = []
     record(good(st), good(st))  # the data for the year before the match: every series starts there
     for t in range(total):
         year = w.year
@@ -322,6 +337,11 @@ def play(seats: Sequence[Seat], seed: int = 2026, rules: Rules = Rules(), engine
         for c in sent:
             receipts[c] = receipt(w.log, year, c)
             next(x for x in reversed(turns) if x["country"] == c)["receipt"] = receipts[c]
+        abroad.extend({"year": e.year, "country": e.country, "kind": e.data.get("kind"),
+                       "line": newspaper.log_line({"type": e.type, "country": e.country, "magnitude": e.magnitude,
+                                                   "data": e.data}, names, blocks)}
+                      for e in w.log.in_year(year)
+                      if e.country is not None and e.country not in idx and e.data.get("kind") in ELSEWHERE)
         if watch:
             news.extend(_line(e, names, blocks) for e in w.log.in_year(year) if _kept(e, idx))
             show(year, t + 1)
@@ -350,6 +370,7 @@ def play(seats: Sequence[Seat], seed: int = 2026, rules: Rules = Rules(), engine
         "seats": {s.country: {"government": s.government, "declared": s.declared, "constitutions": texts[s.country]}
                   for s in seats},
         "turns": turns, "conventions": conventions, "events": events, "series": series, "world": planet,
+        "countries": atlas, "elsewhere": [x for x in abroad if x["line"]],
         "result": result,
     }
 
@@ -478,6 +499,8 @@ def sheet(record: Mapping) -> str:
             did = [newspaper.log_line({"type": "policy_change", "country": t["country"], "data": d}, names,
                                       record["blocks"]) for d in rec.get("changed", [])]
             did = [x.replace(f"{name} sets ", "").replace(f"{name} tries ", "tries ") for x in did if x]
+            did += ["asks for reports on " + (", ".join(d["watch"]) or "no other country") for d in rec.get("changed", [])
+                    if "watch" in d]
             head = f"- {name}" + (" (emergency turn)" if t["kind"] == "emergency" else "") + ": "
             again = not did and bool((t["turn"] or {}).get("policies"))
             lines.append(head + ("; ".join(did) if did else "confirms its programme, changing nothing" if again
