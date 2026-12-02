@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Artificial Institutions: a match on the globe</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Saira+Condensed:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--ground:#0F1A22;--raised:#17242E;--band:#1F2E3A;--text:#E6EBED;--quiet:#9DAAB3;--rule:#2B3B47;--strong:#6F808B;--gold:#E9B23B;--loss:#FF6B81;--gain:#B4F0E2;--crisis:#F08A45;--space:#070B0F}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--ground);color:var(--text);font:400 16px/1.45 'IBM Plex Sans',system-ui,sans-serif;-webkit-text-size-adjust:100%}
+h1,h2,p,ul{margin:0;padding:0}
+ul{list-style:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.app{display:grid;grid-template-rows:56vh auto;min-height:100%}
+.stage{position:relative;background:var(--space);overflow:hidden;touch-action:none;min-height:300px}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#ov{pointer-events:none}
+.plate{background:var(--ground);border-radius:3px}
+.year{position:absolute;left:12px;top:12px;padding:6px 14px 4px;font:800 40px/1 'Saira Condensed','Arial Narrow',sans-serif;letter-spacing:.01em}
+.year small{display:block;font:400 13px/1.3 'IBM Plex Sans',sans-serif;color:var(--quiet);padding-bottom:4px;max-width:11em}
+.zoom{position:absolute;right:12px;top:12px;display:grid;gap:4px}
+.zoom button{width:44px;height:44px;background:var(--ground);border-radius:3px;font:600 26px/1 'Saira Condensed',sans-serif}
+.zoom button:hover{background:var(--band)}
+.world{position:absolute;left:12px;top:74px;max-width:min(300px,calc(100% - 80px));padding:8px 12px;font-size:14px;line-height:1.35;border-left:4px solid var(--crisis)}
+.world[hidden],.film[hidden],.end[hidden],.nogl[hidden]{display:none}
+.nogl{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:var(--quiet)}
+.film{position:absolute;left:12px;right:12px;bottom:12px;max-width:520px;margin:0 auto;background:var(--ground);clip-path:polygon(18px 0,100% 0,100% 100%,0 100%,0 18px);padding:6px}
+.film .media{display:block;width:100%;height:24vh;min-height:130px;object-fit:cover;background:#000}
+.film .media[hidden]{display:none}
+.film .cap{padding:10px 44px 2px 8px;font-size:15px;line-height:1.35}
+.film .why{padding:2px 8px 0;font-size:13px;color:var(--quiet)}
+.film .sign{padding:2px 8px 6px;font-size:13px;color:var(--quiet)}
+.film .bar{position:absolute;left:6px;top:6px;bottom:6px;width:4px}
+.film .close{position:absolute;right:6px;bottom:6px;width:44px;height:44px;font:600 24px/1 'Saira Condensed',sans-serif;color:var(--quiet)}
+.film .close:hover{color:var(--text)}
+.sheet{padding:14px 16px 28px;display:grid;gap:18px;align-content:start;grid-auto-rows:max-content;grid-template-columns:minmax(0,1fr)}
+.clock{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center}
+.play{min-width:76px;height:44px;padding:0 14px;background:var(--text);color:var(--ground);font:600 18px/44px 'Saira Condensed',sans-serif;letter-spacing:.02em;clip-path:polygon(10px 0,100% 0,100% 100%,0 100%,0 10px)}
+.play:hover{background:#fff}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:linear-gradient(90deg,var(--text) 0 var(--governed),var(--strong) var(--governed) 100%)}
+input[type=range]::-moz-range-track{height:4px;background:linear-gradient(90deg,var(--text) 0 var(--governed),var(--strong) var(--governed) 100%)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--gold);margin-top:-7px;border:0}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--gold);border:0}
+.phase{grid-column:1/-1;font-size:13px;color:var(--quiet);margin-top:-8px}
+.chips{min-height:40px;display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;height:36px;padding:0 12px;border:1px solid var(--strong);border-radius:3px;font:600 16px/34px 'Saira Condensed',sans-serif;letter-spacing:.02em;color:var(--quiet)}
+.chips button[aria-pressed=true]{background:var(--text);color:var(--ground);border-color:var(--text)}
+h1{font:800 34px/1 'Saira Condensed','Arial Narrow',sans-serif;letter-spacing:.01em}
+.gov{color:var(--quiet);font-size:14px;margin-top:6px}
+.law{margin-top:8px;padding-left:12px;border-left:2px solid var(--strong);font-size:15px}
+h2{font:600 19px/1.1 'Saira Condensed',sans-serif;letter-spacing:.03em;margin-bottom:8px}
+.rows li{border-top:1px solid var(--rule);font-size:15px}
+.rows li:last-child{border-bottom:1px solid var(--rule)}
+.rows .row{display:grid;grid-template-columns:22px 1fr;gap:8px;align-items:start;width:100%;text-align:left;padding:10px 0;min-height:44px}
+.rows button.row:hover{background:var(--raised)}
+.rows .row small{display:block;color:var(--quiet);font-size:13px}
+.rows .none{padding:10px 0;color:var(--quiet)}
+.mark{width:16px;height:16px;margin-top:3px}
+.figs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.fig{background:var(--raised);border-radius:3px;padding:10px}
+.fig b{display:block;font:800 26px/1 'Saira Condensed',sans-serif}
+.fig span{display:block;font-size:13px;color:var(--quiet);margin-top:4px}
+.end{background:var(--raised);border-radius:3px;padding:12px;font-size:15px}
+.foot{font-size:13px;color:var(--quiet);border-top:1px solid var(--rule);padding-top:12px}
+@media (min-width:900px){
+  .app{grid-template-rows:none;grid-template-columns:1fr 420px;height:100%}
+  .sheet{overflow-y:auto;padding:20px 22px 32px}
+  .film{left:auto;right:16px;bottom:16px;width:440px;margin:0}
+  .film .media{height:auto;aspect-ratio:16/9}
+}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<main class="app">
+  <section class="stage" id="stage" aria-label="The globe">
+    <canvas id="gl"></canvas>
+    <canvas id="ov"></canvas>
+    <p class="nogl" id="nogl" hidden>This browser cannot draw the globe. The match is still readable below.</p>
+    <div class="plate year" aria-live="polite"><span id="year">2026</span><small id="yearnote"></small></div>
+    <div class="zoom"><button id="zin" aria-label="Closer">+</button><button id="zout" aria-label="Further">−</button><button id="zall" aria-label="The whole globe" style="font-size:16px">All</button></div>
+    <div class="plate world" id="world" hidden></div>
+    <div class="film" id="film" hidden>
+      <span class="bar" id="filmbar"></span>
+      <video class="media" id="vid" muted playsinline loop></video>
+      <img class="media" id="pic" alt="" hidden>
+      <p class="cap" id="cap"></p>
+      <p class="why" id="why"></p>
+      <p class="sign" id="sign"></p>
+      <button class="close" id="close" aria-label="Close the picture">×</button>
+    </div>
+  </section>
+  <section class="sheet">
+    <div class="clock">
+      <button class="play" id="play">Play</button>
+      <input type="range" id="scrub" min="2026" max="2097" step="1" value="2026" aria-label="Year">
+      <p class="phase" id="phase"></p>
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="Country"></div>
+    <div>
+      <h1 id="cname"></h1>
+      <p class="gov" id="gov"></p>
+      <p class="law" id="law"></p>
+    </div>
+    <div>
+      <h2>What the government did</h2>
+      <ul class="rows" id="did"></ul>
+    </div>
+    <div>
+      <h2>What happened</h2>
+      <ul class="rows" id="happened"></ul>
+    </div>
+    <div class="figs" id="figs"></div>
+    <div class="end" id="end" hidden></div>
+    <p class="foot" id="foot"></p>
+  </section>
+</main>
+<script src="data.js"></script>
+<script>
+(function(){
+'use strict';
+var M = window.MATCH, Y0 = 2025, FIRST = M.first_year, LAST = FIRST + M.rules.years - 1, END = LAST + M.rules.after;
+var C = Object.keys(M.names);
+var COL = {text:'#E6EBED',quiet:'#9DAAB3',gold:'#E9B23B',loss:'#FF6B81',gain:'#B4F0E2',crisis:'#F08A45',ground:'#0F1A22',silver:'#C9D1D6'};
+var $ = function(id){return document.getElementById(id)};
+var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ---------- what the record says, year by year
+// A sign for low life satisfaction (decision 136): the first year a country's life satisfaction
+// is 0.5 or more below its highest since 2025, and again only after it has recovered.
+var derived = [];
+C.forEach(function(c){
+  var sat = M.series[c].sat, hi = -1, down = false;
+  for (var i = 0; i < sat.length; i++){
+    hi = Math.max(hi, sat[i]);
+    var gap = hi - sat[i];
+    if (gap >= 0.5 && !down){ down = true;
+      derived.push({id:'p'+c+i, y:Y0+i, t:'sign', k:'protest', c:c, causes:[], gap:gap,
+        line:'Life satisfaction in '+M.names[c]+' is '+gap.toFixed(1)+' below its highest since 2025 ('+sat[i].toFixed(1)+' of 10)'}); }
+    if (gap < 0.25) down = false;
+  }
+});
+var EV = M.events.concat(derived);
+var decYear = {}; M.decisions.forEach(function(d){decYear[d.id] = d.y});
+
+// One rule for every country: the same change in the same figure gives the same picture.
+function picture(e){
+  if (e.t === 'threshold' && e.k === 'poverty') return e.measure !== 'income' ? 'fall_shop.mp4' : e.m >= 30 ? 'fall_fact.mp4' : e.m >= 20 ? 'pov_petrol.mp4' : 'pov_lights.mp4';
+  if (e.t === 'threshold' && e.k === 'prosperity') return e.measure !== 'income' ? 'rise_home.mp4' : e.m >= 4 ? 'rise_home.mp4' : e.m >= 3 ? 'rise_fact.mp4' : e.m >= 2 ? 'rise_sky.mp4' : 'ric_port.mp4';
+  if (e.t === 'shock' && e.k === 'debt_crisis') return 'fall_shop.mp4';
+  if (e.t === 'conflict') return e.k === 'civil_war_start' ? 'war_during.jpg' : 'war_after.jpg';
+  if (e.t === 'sign') return 'pro_march.mp4';
+  return null;
+}
+function kind(e){
+  if (e.t === 'conflict') return 'war';
+  if (e.t === 'threshold' && e.k === 'poverty') return 'loss';
+  if (e.t === 'threshold' && e.k === 'prosperity') return 'gain';
+  if (e.t === 'shock') return 'crisis';
+  if (e.t === 'sign') return 'unrest';
+  return 'note';
+}
+var KCOL = {war:COL.loss, loss:COL.loss, gain:COL.gain, crisis:COL.crisis, unrest:COL.crisis, note:COL.quiet};
+function cause(e){
+  if (e.t === 'sign') return 'Worked out on this page from the record’s figure. The engine has no protest.';
+  if (e.causes && e.causes.length){
+    var ys = e.causes.map(function(i){return decYear[i]}).filter(Boolean);
+    return ys.length ? 'Followed from the government’s decision of ' + ys[0] + '.' : 'Followed from an earlier event in the record.';
+  }
+  if (e.t === 'shock' && e.k === 'world_recession') return 'Dealt by the world.';
+  if (e.t === 'conflict' && e.k === 'civil_war_start') return 'Drawn by chance. The record names no decision behind it.';
+  return 'The record names no cause.';
+}
+function signNote(e, src){
+  if (!src) return '';
+  if (e.t === 'sign') return 'The film is a sign of low life satisfaction, not an event in the match.';
+  if (e.t === 'conflict') return 'The picture stands for the event. It is not this country.';
+  return 'The film is a sign for the figure above. The engine does not compute what it shows.';
+}
+function svgMark(k){
+  var c = KCOL[k], s = '<svg class="mark" viewBox="0 0 16 16" aria-hidden="true">';
+  if (k === 'loss') s += '<path d="M2 3h12L8 14z" fill="'+c+'"/>';
+  else if (k === 'gain') s += '<path d="M2 13h12L8 2z" fill="'+c+'"/>';
+  else if (k === 'war') s += '<path d="M3 3l10 10M13 3L3 13" stroke="'+c+'" stroke-width="3"/>';
+  else if (k === 'crisis') s += '<path d="M8 1l7 7-7 7-7-7z" fill="'+c+'"/>';
+  else if (k === 'unrest') s += '<circle cx="8" cy="8" r="5.5" fill="none" stroke="'+c+'" stroke-width="3"/>';
+  else s += '<rect x="5" y="5" width="6" height="6" fill="'+c+'"/>';
+  return s + '</svg>';
+}
+function esc(s){return String(s).replace(/[&<>"]/g, function(ch){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]})}
+
+// ---------- state
+var S = {year: FIRST, sel: 'ITA', open: null, playing: false};
+var view = {lon: 14, lat: 36, zoom: 1};          // degrees; zoom 1 shows the whole globe
+var stage = $('stage'), glc = $('gl'), ovc = $('ov'), ctx = ovc.getContext('2d');
+var W = 1, H = 1, DPR = 1, dirty = true;
+function baseR(){return Math.min(W, H) * 0.44}
+function R(){return baseR() * view.zoom}
+
+// ---------- the globe: one textured sphere drawn in a fragment shader, in dark space
+var gl = null, prog = null, U = {}, hasMed = 0;
+function initGL(){
+  try { gl = glc.getContext('webgl', {antialias:false, alpha:false}) || glc.getContext('experimental-webgl'); } catch (err) { gl = null; }
+  if (!gl){ $('nogl').hidden = false; return; }
+  var vs = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
+  var fs = [
+  '#ifdef GL_FRAGMENT_PRECISION_HIGH','precision highp float;','#else','precision mediump float;','#endif',
+  'uniform vec2 uC;uniform float uR,uLon,uLat,uHasM;uniform sampler2D uT,uM;',
+  'const float PI=3.14159265359;',
+  'void main(){',
+  ' vec3 bg=vec3(0.027,0.043,0.059);',
+  ' vec2 p=(gl_FragCoord.xy-uC)/uR;float r=length(p);',
+  ' if(r>1.0){gl_FragColor=vec4(bg,1.);return;}',
+  ' float z=sqrt(max(0.,1.-r*r));',
+  ' float y1=p.y*cos(uLat)+z*sin(uLat);float z1=-p.y*sin(uLat)+z*cos(uLat);',
+  ' float lat=asin(clamp(y1,-1.,1.));float lon=uLon+atan(p.x,z1);',
+  ' lon=mod(lon+PI,2.*PI)-PI;',
+  ' vec3 col=texture2D(uT,vec2(lon/(2.*PI)+.5,.5-lat/PI)).rgb;',
+  ' vec2 m=vec2((degrees(lon)+9.)/52.,(49.-degrees(lat))/22.);',
+  ' vec2 e=min(m,1.-m);float w=smoothstep(0.,.03,min(e.x,e.y))*uHasM;',
+  ' if(w>0.){col=mix(col,texture2D(uM,clamp(m,0.,1.)).rgb,w);}',
+  ' float d=dot(vec3(p,z),normalize(vec3(-.38,.46,.80)));',
+  ' col*=.50+.56*smoothstep(-.15,.95,d);',
+  ' col*=mix(.45,1.,smoothstep(0.,.42,z));',
+  ' float a=1.-smoothstep(1.-2.5/uR,1.,r);',
+  ' gl_FragColor=vec4(mix(bg,col,a),1.);',
+  '}'].join('\n');
+  function sh(type, src){var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s;}
+  try {
+    prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+  } catch (err) { console.error(err); gl = null; $('nogl').hidden = false; return; }
+  gl.useProgram(prog);
+  var b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,1,-1,-1,1,1,1]), gl.STATIC_DRAW);
+  var a = gl.getAttribLocation(prog, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+  ['uC','uR','uLon','uLat','uHasM','uT','uM'].forEach(function(n){U[n] = gl.getUniformLocation(prog, n)});
+  var maxT = gl.getParameter(gl.MAX_TEXTURE_SIZE);
+  function tex(unit, src, wrapS, done){
+    var t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([20,45,70,255]));
+    var im = new Image();
+    im.onload = function(){
+      var source = im;
+      if (im.width > maxT){            // a small screen's limit: draw the picture down first
+        var cv = document.createElement('canvas'); cv.width = maxT; cv.height = Math.round(im.height * maxT / im.width);
+        cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); source = cv;
+      }
+      gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      if (done) done(); dirty = true;
+    };
+    im.src = src;
+  }
+  tex(0, 'tex/globe.jpg');
+  tex(1, 'tex/med.jpg', 0, function(){hasMed = 1});
+}
+function drawGL(){
+  if (!gl) return;
+  gl.viewport(0, 0, glc.width, glc.height);
+  gl.uniform2f(U.uC, glc.width / 2, glc.height / 2); gl.uniform1f(U.uR, R() * DPR);
+  gl.uniform1f(U.uLon, view.lon * Math.PI / 180); gl.uniform1f(U.uLat, view.lat * Math.PI / 180);
+  gl.uniform1f(U.uHasM, hasMed); gl.uniform1i(U.uT, 0); gl.uniform1i(U.uM, 1);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+}
+
+// ---------- from a place to the screen and back
+function project(lon, lat){
+  var l = (lon - view.lon) * Math.PI / 180, f = lat * Math.PI / 180, f0 = view.lat * Math.PI / 180;
+  var x1 = Math.cos(f) * Math.sin(l), y1 = Math.sin(f), z1 = Math.cos(f) * Math.cos(l);
+  var y = y1 * Math.cos(f0) - z1 * Math.sin(f0), z = y1 * Math.sin(f0) + z1 * Math.cos(f0);
+  return {x: W / 2 + x1 * R(), y: H / 2 - y * R(), z: z};
+}
+function unproject(sx, sy){
+  var x = (sx - W / 2) / R(), y = (H / 2 - sy) / R(), r2 = x * x + y * y;
+  if (r2 > 1) return null;
+  var z = Math.sqrt(1 - r2), f0 = view.lat * Math.PI / 180;
+  var y1 = y * Math.cos(f0) + z * Math.sin(f0), z1 = -y * Math.sin(f0) + z * Math.cos(f0);
+  return {lon: view.lon + Math.atan2(x, z1) * 180 / Math.PI, lat: Math.asin(Math.max(-1, Math.min(1, y1))) * 180 / Math.PI};
+}
+function inside(lon, lat, ring){
+  var c = false;
+  for (var i = 0, j = ring.length - 1; i < ring.length; j = i++){
+    var a = ring[i], b = ring[j];
+    if ((a[1] > lat) !== (b[1] > lat) && lon < (b[0] - a[0]) * (lat - a[1]) / (b[1] - a[1]) + a[0]) c = !c;
+  }
+  return c;
+}
+function countryAt(sx, sy){
+  var g = unproject(sx, sy); if (!g) return null;
+  var lon = ((g.lon + 540) % 360) - 180;
+  for (var i = 0; i < C.length; i++){
+    var rings = M.shapes[C[i]];
+    for (var k = 0; k < rings.length; k++) if (inside(lon, g.lat, rings[k])) return C[i];
+  }
+  return null;
+}
+
+// ---------- marks on the globe
+function eventsOf(c, y){return EV.filter(function(e){return e.c === c && e.y === y && e.t !== 'policy_change' && e.t !== 'warning'})}
+function atWar(c, y){
+  var on = false;
+  EV.forEach(function(e){ if (e.c === c && e.t === 'conflict' && e.y <= y) on = e.k === 'civil_war_start'; });   // the record lists events in order
+  return on;
+}
+function decided(c, y){return M.turns.some(function(t){return t.c === c && t.y === y})}
+var hits = [];
+function shape(k, x, y, s){
+  ctx.beginPath();
+  if (k === 'loss'){ctx.moveTo(x - s, y - s * .8); ctx.lineTo(x + s, y - s * .8); ctx.lineTo(x, y + s); ctx.closePath(); ctx.fill();}
+  else if (k === 'gain'){ctx.moveTo(x - s, y + s * .8); ctx.lineTo(x + s, y + s * .8); ctx.lineTo(x, y - s); ctx.closePath(); ctx.fill();}
+  else if (k === 'crisis'){ctx.moveTo(x, y - s); ctx.lineTo(x + s, y); ctx.lineTo(x, y + s); ctx.lineTo(x - s, y); ctx.closePath(); ctx.fill();}
+  else if (k === 'war'){ctx.lineWidth = 3.5; ctx.moveTo(x - s * .8, y - s * .8); ctx.lineTo(x + s * .8, y + s * .8); ctx.moveTo(x + s * .8, y - s * .8); ctx.lineTo(x - s * .8, y + s * .8); ctx.stroke();}
+  else if (k === 'unrest'){ctx.lineWidth = 3.5; ctx.arc(x, y, s * .8, 0, 7); ctx.stroke();}
+}
+function drawOverlay(){
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H);
+  hits = [];
+  var r = R();
+  C.forEach(function(c){
+    var sel = c === S.sel;
+    ctx.beginPath();
+    M.shapes[c].forEach(function(ring){
+      var pen = false;
+      for (var i = 0; i < ring.length; i++){
+        var p = project(ring[i][0], ring[i][1]);
+        if (p.z <= 0.02){pen = false; continue;}
+        if (pen) ctx.lineTo(p.x, p.y); else {ctx.moveTo(p.x, p.y); pen = true;}
+      }
+    });
+    ctx.lineJoin = 'round'; ctx.lineWidth = sel ? 2 : 1; ctx.strokeStyle = sel ? COL.text : 'rgba(201,209,214,.55)'; ctx.stroke();
+  });
+  C.forEach(function(c){
+    var sel = c === S.sel, ce = M.centre[c], p = project(ce[0], ce[1]);
+    if (p.z <= 0.15) return;
+    // the seal of a decision: a broken ring of nine arcs; gold only on the country in view
+    if (decided(c, S.year)){
+      var rr = Math.max(16, Math.min(46, r * 0.045));
+      ctx.lineWidth = sel ? 4 : 2.5; ctx.strokeStyle = sel ? COL.gold : COL.silver; ctx.lineCap = 'butt';
+      for (var i = 0; i < 9; i++){ctx.beginPath(); var a0 = -Math.PI / 2 + i * (2 * Math.PI / 9) + .09; ctx.arc(p.x, p.y, rr, a0, a0 + 2 * Math.PI / 9 - .18); ctx.stroke();}
+    }
+    var list = eventsOf(c, S.year), marks = list.map(function(e){return {k: kind(e), e: e}});
+    if (atWar(c, S.year) && !list.some(function(e){return e.t === 'conflict'})) marks.unshift({k: 'war', e: null});
+    var s = 8, gap = 24, x0 = p.x - (marks.length - 1) * gap / 2, y = p.y;
+    marks.forEach(function(m, i){
+      var x = x0 + i * gap;
+      ctx.beginPath(); ctx.arc(x, y, 13, 0, 7); ctx.fillStyle = COL.ground; ctx.fill();
+      if (m.e && S.open && S.open.id === m.e.id){ctx.lineWidth = 2; ctx.strokeStyle = COL.text; ctx.stroke();}
+      ctx.fillStyle = ctx.strokeStyle = KCOL[m.k]; shape(m.k, x, y, s);
+      if (m.e) hits.push({x: x, y: y, e: m.e});
+    });
+    if (view.zoom >= 1.6 || sel){
+      var name = M.names[c].toUpperCase(), ly = y + (marks.length || decided(c, S.year) ? 34 : 6);
+      ctx.font = "600 " + (sel ? 16 : 14) + "px 'Saira Condensed','Arial Narrow',sans-serif"; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(15,26,34,.9)'; ctx.lineJoin = 'round'; ctx.strokeText(name, p.x, ly);
+      ctx.fillStyle = sel ? COL.text : COL.silver; ctx.fillText(name, p.x, ly);
+    }
+  });
+}
+function frame(){
+  if (dirty){dirty = false; drawGL(); drawOverlay();}
+  requestAnimationFrame(frame);
+}
+function resize(){
+  var b = stage.getBoundingClientRect(); W = Math.max(1, b.width); H = Math.max(1, b.height); DPR = Math.min(window.devicePixelRatio || 1, 2);
+  [glc, ovc].forEach(function(cv){cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR)});
+  dirty = true;
+}
+
+// ---------- turning and zooming
+var fly = null;
+function flyTo(lon, lat, zoom){
+  if (reduce){view.lon = lon; view.lat = lat; view.zoom = zoom; dirty = true; return;}
+  var a = {lon: view.lon, lat: view.lat, zoom: view.zoom}, t0 = performance.now();
+  var dl = ((lon - a.lon + 540) % 360) - 180;
+  fly = function(now){
+    var t = Math.min(1, (now - t0) / 700), k = t * t * (3 - 2 * t);
+    view.lon = a.lon + dl * k; view.lat = a.lat + (lat - a.lat) * k; view.zoom = Math.exp(Math.log(a.zoom) + (Math.log(zoom) - Math.log(a.zoom)) * k);
+    dirty = true;
+    if (t < 1 && fly) requestAnimationFrame(fly); else fly = null;
+  };
+  requestAnimationFrame(fly);
+}
+function setZoom(z){view.zoom = Math.max(0.8, Math.min(9, z)); dirty = true}
+var pts = {}, moved = 0, pinch = 0;
+stage.addEventListener('pointerdown', function(ev){
+  if (ev.target.closest('button,.film')) return;
+  fly = null; pts[ev.pointerId] = {x: ev.clientX, y: ev.clientY}; moved = 0;
+  try {stage.setPointerCapture(ev.pointerId)} catch (err) {}
+  var ids = Object.keys(pts);
+  if (ids.length === 2) pinch = Math.hypot(pts[ids[0]].x - pts[ids[1]].x, pts[ids[0]].y - pts[ids[1]].y);
+});
+stage.addEventListener('pointermove', function(ev){
+  var p = pts[ev.pointerId]; if (!p) return;
+  var dx = ev.clientX - p.x, dy = ev.clientY - p.y; p.x = ev.clientX; p.y = ev.clientY;
+  var ids = Object.keys(pts);
+  if (ids.length === 2){
+    var d = Math.hypot(pts[ids[0]].x - pts[ids[1]].x, pts[ids[0]].y - pts[ids[1]].y);
+    if (pinch > 0) setZoom(view.zoom * d / pinch); pinch = d; moved += 10; return;
+  }
+  moved += Math.abs(dx) + Math.abs(dy);
+  var k = 180 / Math.PI / R();
+  view.lon -= dx * k / Math.max(.3, Math.cos(view.lat * Math.PI / 180)); view.lat = Math.max(-85, Math.min(85, view.lat + dy * k));
+  dirty = true;
+});
+function up(ev){
+  var p = pts[ev.pointerId]; if (!p) return; delete pts[ev.pointerId]; pinch = 0;
+  if (moved < 8){
+    var b = stage.getBoundingClientRect(), sx = ev.clientX - b.left, sy = ev.clientY - b.top;
+    for (var i = 0; i < hits.length; i++) if (Math.hypot(hits[i].x - sx, hits[i].y - sy) < 20){select(hits[i].e.c, false); openEvent(hits[i].e); return;}
+    var c = countryAt(sx, sy); if (c) select(c, true);
+  }
+}
+stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', function(ev){delete pts[ev.pointerId]; pinch = 0});
+stage.addEventListener('wheel', function(ev){ev.preventDefault(); setZoom(view.zoom * Math.exp(-ev.deltaY * 0.0015))}, {passive: false});
+$('zin').onclick = function(){setZoom(view.zoom * 1.5)};
+$('zout').onclick = function(){setZoom(view.zoom / 1.5)};
+$('zall').onclick = function(){flyTo(14, 30, 1)};
+
+// ---------- the sheet
+function fmt(n){return Math.round(n).toLocaleString('en-GB')}
+function change(now, then, unit, digits){
+  var d = now - then, a = Math.abs(d);
+  if (a < Math.pow(10, -digits) / 2) return 'as in 2025';
+  return (d > 0 ? '▲ ' : '▼ ') + (unit === '%' ? Math.round(a / then * 100) + '%' : a.toFixed(digits)) + (d > 0 ? ' up' : ' down') + ' on 2025';
+}
+function render(){
+  var y = S.year, c = S.sel, name = M.names[c], i = y - Y0, s = M.series[c];
+  $('year').textContent = y;
+  $('yearnote').textContent = y > LAST ? 'No more decisions' : '';
+  $('scrub').value = y;
+  $('phase').textContent = y <= LAST ? 'Governed from ' + FIRST + ' to ' + LAST + '. A decision every ' + M.rules.turn_years + ' years, and in an emergency.'
+    : 'After ' + LAST + ' nobody decides. What was chosen plays out until ' + END + '.';
+  $('cname').textContent = name;
+  var seat = M.seats[c], law = seat.constitutions.filter(function(k){return k.from <= y}).pop() || seat.constitutions[0];
+  $('gov').textContent = 'Governed by: ' + seat.government + (seat.kind === 'scripted' ? '. Not an AI: a fixed rule used to try the engine.' : '');
+  $('law').textContent = 'Its constitution: “' + law.text + '”';
+  [].forEach.call($('chips').children, function(b){var on = b.dataset.c === c; if (on && b.getAttribute('aria-pressed') !== 'true' && b.scrollIntoView) b.parentNode.scrollLeft = Math.max(0, b.offsetLeft - b.parentNode.offsetLeft - 40); b.setAttribute('aria-pressed', on)});
+
+  var turn = M.turns.filter(function(t){return t.c === c && t.y === y})[0];
+  var pol = EV.filter(function(e){return e.c === c && e.y === y && (e.t === 'policy_change' || e.t === 'warning')});
+  var did = '';
+  if (y > LAST) did = '<li class="none">Its time in office is over.</li>';
+  else if (!turn) {
+    var last = M.turns.filter(function(t){return t.c === c && t.y < y}).pop();
+    did = '<li class="none">No decision this year.' + (last ? ' The last was in ' + last.y + '.' : '') + '</li>';
+  } else {
+    if (turn.kind === 'emergency') did += '<li><div class="row">' + svgMark('note') + '<span>Called to decide in an emergency<small>' + esc(turn.why.join(', ').replace(/_/g, ' ')) + '</small></span></div></li>';
+    pol.forEach(function(e){did += '<li><div class="row">' + svgMark('note') + '<span>' + esc(e.line) + '</span></div></li>'});
+    if (!pol.length) did += '<li class="none">It decided, and changed nothing.</li>';
+  }
+  $('did').innerHTML = did;
+
+  var hap = eventsOf(c, y), world = EV.filter(function(e){return !e.c && e.y === y}), html = '';
+  hap.forEach(function(e){
+    var k = kind(e), src = picture(e);
+    html += '<li><button class="row" data-id="' + e.id + '">' + svgMark(k) + '<span>' + esc(e.line) + '<small>' + esc(cause(e)) + (src ? ' Show the picture.' : '') + '</small></span></button></li>';
+  });
+  world.forEach(function(e){html += '<li><div class="row">' + svgMark('crisis') + '<span>' + esc(e.line) + '<small>' + esc(cause(e)) + '</small></span></div></li>'});
+  if (atWar(c, y) && !hap.some(function(e){return e.t === 'conflict'})) html += '<li><div class="row">' + svgMark('war') + '<span>The war in ' + esc(name) + ' goes on</span></div></li>';
+  $('happened').innerHTML = html || '<li class="none">Nothing the record marks this year.</li>';
+  [].forEach.call($('happened').querySelectorAll('button'), function(b){
+    b.onclick = function(){var id = b.dataset.id; openEvent(EV.filter(function(e){return String(e.id) === id})[0])};
+  });
+
+  var w = $('world');
+  if (world.length){w.hidden = false; w.textContent = world.map(function(e){return e.line}).join('. ') + '.'} else w.hidden = true;
+
+  $('figs').innerHTML =
+    '<div class="fig"><b>$' + fmt(s.gdp[i]) + '</b><span>Income per person<br>' + change(s.gdp[i], s.gdp[0], '%', 0) + '</span></div>' +
+    '<div class="fig"><b>' + s.sat[i].toFixed(1) + '</b><span>Life satisfaction, of 10<br>' + change(s.sat[i], s.sat[0], '', 1) + '</span></div>' +
+    '<div class="fig"><b>' + Math.round(s.debt[i]) + '%</b><span>Public debt, of a year’s income<br>' + change(s.debt[i], s.debt[0], '', 0).replace(/(\d+) (up|down)/, '$1 points $2') + '</span></div>';
+
+  var end = $('end');
+  if (y >= END){
+    var r = M.result.seats[c], g = r.gain;
+    end.hidden = false;
+    end.textContent = 'Over the whole match ' + name + ' ended ' + (Math.abs(g) < 0.005 ? 'level with' : Math.abs(g).toFixed(2) + ' good life-years ' + (g > 0 ? 'above' : 'below')) +
+      ' its usual course: the same world in which no country changes any policy. ' +
+      (r.verdict === 'level' ? 'A difference this small counts as neither a gain nor a loss.' : 'That counts as ' + (r.verdict === 'ahead' ? 'a gain.' : 'a loss.')) +
+      ' One match shows what this government chose in this world, not whether it is good.';
+  } else end.hidden = true;
+  if (S.open && (S.open.y !== y || S.open.c !== c)) closeFilm();
+  dirty = true;
+}
+function select(c, flyThere){
+  S.sel = c; render();
+  if (flyThere) flyTo(M.centre[c][0], M.centre[c][1] - 3, Math.max(view.zoom, 3.4));
+}
+function setYear(y){S.year = Math.max(FIRST, Math.min(END, y)); render()}
+
+// ---------- the picture plate
+function openEvent(e){
+  if (!e) return;
+  var src = picture(e); S.open = e;
+  var v = $('vid'), im = $('pic');
+  $('cap').textContent = e.line + '.';
+  $('why').textContent = cause(e);
+  $('sign').textContent = signNote(e, src);
+  $('filmbar').style.background = KCOL[kind(e)];
+  if (src && /\.mp4$/.test(src)){im.hidden = true; v.hidden = false; v.src = 'films/' + src; var p = v.play(); if (p && p.catch) p.catch(function(){});}
+  else if (src){v.pause(); v.hidden = true; im.hidden = false; im.src = 'films/' + src;}
+  else {v.pause(); v.hidden = true; im.hidden = true;}
+  $('film').hidden = false;
+  if (S.playing) togglePlay();
+  var ce = M.centre[e.c]; flyTo(ce[0], ce[1] - (W < 900 ? 14 : 3), Math.min(Math.max(view.zoom, 3.0), 4.5));
+  dirty = true;
+}
+function closeFilm(){S.open = null; $('vid').pause(); $('film').hidden = true; dirty = true}
+$('close').onclick = closeFilm;
+
+// ---------- the clock
+var timer = null;
+function togglePlay(){
+  S.playing = !S.playing; $('play').textContent = S.playing ? 'Pause' : 'Play';
+  clearInterval(timer);
+  if (S.playing){
+    if (S.year >= END) setYear(FIRST);
+    timer = setInterval(function(){ if (S.year >= END){togglePlay(); return;} setYear(S.year + 1); }, 900);
+  }
+}
+$('play').onclick = togglePlay;
+$('scrub').oninput = function(){if (S.playing) togglePlay(); setYear(+this.value)};
+$('scrub').style.setProperty('--governed', ((LAST - FIRST) / (END - FIRST) * 100).toFixed(1) + '%');
+$('scrub').max = END; $('scrub').min = FIRST;
+document.addEventListener('keydown', function(ev){ if (ev.key === 'Escape' && S.open) closeFilm(); });
+
+C.forEach(function(c){
+  var b = document.createElement('button'); b.textContent = M.names[c]; b.dataset.c = c; b.onclick = function(){select(c, true)}; $('chips').appendChild(b);
+});
+$('foot').textContent = 'Record ' + M.format + ', seed ' + M.seed + ', engine ' + M.engine + '. Every sentence beside a mark is the record’s own. The films are signs, drawn the same way for every country.';
+
+initGL(); resize(); window.addEventListener('resize', resize);
+if (window.ResizeObserver) new ResizeObserver(resize).observe(stage);
+view.lon = 14; view.lat = 36; view.zoom = W < 900 ? 2.6 : 2.2;
+render(); requestAnimationFrame(frame);
+window.__ai = {S: S, view: view, setYear: setYear, select: select, openEvent: openEvent, EV: EV};
+})();
+</script>
+</body>
+</html>

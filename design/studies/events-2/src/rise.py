@@ -145,7 +145,7 @@ STREET = dict(sky=4.6, shop=0.9, fact=2.2, road=1.9, home=2.2, port=2.4)
 WHAT = dict(sky='a skyline goes up', shop='a shop street comes to life', fact='a factory starts up', road='a road fills with traffic', home='new homes spread over a field', port='a port fills')
 
 
-ZOOM = 1.0; TILT = 0
+ZOOM = 1.0; TILT = 0; GREYDAY = False
 FZOOM = dict(sky=2.0, shop=1.0, fact=1.6, road=1.3, home=1.35, port=1.5); FTILT = dict(sky=-8, shop=4, fact=-4, road=0, home=0, port=-6)
 FILM = dict(sky='district', shop='street', fact='district', road='district', home='district', port='district')
 
@@ -157,9 +157,10 @@ def build(staging, height, t, path=None, colour=False, res=(480, 270), samples=1
     rnd = random.Random(7)
     S.reset(); K.people_mats()
     for n, v in [('olive', .3), ('olive_d', .22), ('tyre', .08), ('concrete', .6), ('crane', .75), ('steel', .5), ('glass', .16), ('smoke_light', .88)]: K.grey(n, v)
-    if colour: S.world(space=(.55, .70, .86), fill=(.45, .55, .70), fill_strength=.9)
+    if colour and GREYDAY: S.world(space=(.62, .64, .67), fill=(.55, .57, .60), fill_strength=1.1)
+    elif colour: S.world(space=(.55, .70, .86), fill=(.45, .55, .70), fill_strength=.9)
     else: S.world(space=(.5, .5, .5), fill=(.5, .5, .5), fill_strength=.45)
-    sun = bpy.data.lights.new('sun', 'SUN'); sun.energy = 3.4 if colour else 2.2; sun.angle = math.radians(2)
+    sun = bpy.data.lights.new('sun', 'SUN'); sun.energy = (1.0 if GREYDAY else 3.4) if colour else 2.2; sun.angle = math.radians(2)
     so = bpy.data.objects.new('sun', sun); bpy.context.scene.collection.objects.link(so); so.rotation_euler = (math.radians(52), 0, math.radians(35))
     g = bpy.data.objects.new('ground', K.box('ground', dist * 40, dist * 40, .1, K.grey('ground', .22), z0=-.1)); bpy.context.scene.collection.objects.link(g)
     st = K.Stage(k)
@@ -188,9 +189,12 @@ if __name__ == '__main__':
     a = sys.argv
     if a[2] == 'film':                       # python3 rise.py <staging> film [frame]: 66 frames in colour
         ZOOM = FZOOM[a[1]]; TILT = FTILT[a[1]]
-        N = 66; d = f'/home/claude/pov/film/rise_{a[1]}/'; os.makedirs(d, exist_ok=True)
+        fall = a[-1] == 'fall'                 # the same staging backwards, in flat grey light: a sign of decline
+        if fall: a = a[:-1]; GREYDAY = True
+        N = 66; d = f'/home/claude/pov/film/{"fall" if fall else "rise"}_{a[1]}/'; os.makedirs(d, exist_ok=True)
         for f in ([int(a[3])] if len(a) > 3 else range(N)):
             u = f / (N - 1); t = max(0.0, min(1.0, (u - .08) / .82))
+            if fall: t = 1 - t
             build(a[1], FILM[a[1]], t, d + f'{f:03d}.png', colour=True, res=(640, 360), samples=14)
     else:
         build(a[1], a[2], float(a[3]), a[4] if len(a) > 4 and a[4] != '-' else None, colour=len(a) > 5)

@@ -10,6 +10,7 @@ What the game looks like, and why. This folder and `broadcast/` belong to the de
 | `studies/world-1/` | First studies of the world for the owner: from orbit to one country, and war, protest, poverty and prosperity in three frames each. Still pictures, not screens |
 | `studies/events-1/` | Poverty, protest and prosperity made readable without words: the record, references, six grey stagings each at four camera heights, a blind naming, and two films each. Not yet tested with people |
 | `studies/events-2/` | Prosperity again, as a change over time: six stagings in three moments at four camera heights, a blind naming, five films; and one film that joins the globe stills to the event films. Not yet tested with people |
+| `studies/world-2/` | A globe that turns and zooms and plays a match record: decision rings, event marks, picture plates, and what the government did before what happened. One page, a study, tested in a headless browser only |
 | `house-style/` | The choice it grew from: house style 5, "Seal", and the five directions the owner chose from |
 | `../broadcast/hall/` | Prototype of the hall: the menu, the globe, Watch mode |
 | `../broadcast/italy-model/` | Prototype of a country model, with two film tests |
