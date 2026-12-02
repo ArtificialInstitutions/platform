@@ -31,11 +31,11 @@ The articles of an `own` text were chosen by running the cut on Constitute's Eng
 
 Still missing for a text with no condition: every country not marked `original` and without an `own` text, 139 in all. For each, the official text in its own language is needed. The main session's workspace reaches only GitHub and the package registries; of the large countries only Germany's official text was found there.
 
-## Summaries (`digests/`, 12 so far)
+## Summaries (`digests/`; `index.json` marks each text that has one)
 
 The owner asked for the closest written document to a constitution for every country, summarised where the text cannot be used, without making it too difficult. A digest is about 450 words in the project's own words: one or two sentences for each of the ten families of the cut, and one on the aim, with article numbers. For the United Kingdom, which has no single text, it draws on the statutes usually named as constitutional.
 
-- Written by the main session, an AI, from the text in `texts/` and from general knowledge of the constitution. No second reader. A check that every article cited exists as a heading in the text passed for eleven of the twelve; the United Kingdom's cites statutes.
+- Written by the main session, an AI, from the text in `texts/` and from general knowledge of the constitution. No second reader. Every article cited was looked up in the text and its opening words read against the sentence that cites it. The United Kingdom's cites statutes; Myanmar's cites no numbers, because the text in `texts/` lost its section numbers.
 - A digest is as dated as the text it draws on. Russia's text ends in 2014 and lacks the amendments of 2020.
 - A summary is the project's own work and carries no condition on its use. It is also less than the text: what it leaves out, the AI never sees.
-- Done: China, Indonesia, Brazil, Bangladesh, Russia, Mexico, Japan, Egypt, Türkiye, the United Kingdom, France, Italy. Not done: 126 countries that are neither written in English nor translated by the project.
+- Which are done: the `digest` field in `index.json`. The order is by population. Sudan's is a transitional charter, Saudi Arabia's a Basic Law, and Afghanistan's has not been applied since 2021; each summary says so in its first lines.

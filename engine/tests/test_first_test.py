@@ -579,7 +579,7 @@ def test_the_library_of_real_constitutions_is_whole_and_says_where_it_is_from():
     assert "Human dignity is inviolable" in text and "Not an official translation" in text and len(text) < 20_000
     # summaries in the project's own words: said to be summaries, covering every family, with article numbers
     short = [t for t in index["texts"] if t.get("digest")]
-    assert len(short) == 12 and {"ITA", "CHN", "GBR", "BRA"} <= {t["country"] for t in short}
+    assert len(short) >= 32 and {"ITA", "CHN", "GBR", "BRA"} <= {t["country"] for t in short}
     for t in short:
         d = (folder / "digests" / f"{t['id']}.txt").read_text()
         assert hashlib.sha256(d.encode()).hexdigest() == t["digest"]["sha256"] and 300 < len(d.split()) < 600
