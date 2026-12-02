@@ -60,6 +60,12 @@ Goal: every part has a spec, and the tools and data are ready.
   - [ ] Step 0 of the spec, to measure: the engine inside a browser tab (speed, same record); the connection check from an https address on the owner's Mac in Chrome, Safari and Firefox. The first could not be run from the main session's workspace; a job in the repository's checks can run it.
   - [ ] For the launch session: the words of the connect step (the choices when no model is found, the two hurdles of the first way) are the site's words. A draft is in the spec and on the test page.
   - [ ] For the design session: the monitor and the connect step are plain. Both want the game's look when the match screens are joined to the page.
+- [ ] From the owner's desk, answered on 1 December and logged on 2 December (#136 to #140):
+  - [ ] For the design session (#136): protest is drawn as a sign of low life satisfaction, and the screen says it is a sign. `docs/research/validity.md`, "Signs on screen", has the rule.
+  - [ ] For the research session (#137): the pilot does not run yet. The owner starts it.
+  - [ ] For the launch session (#138): people without a local AI use the AI they already pay for; the library of constitutions is not built for now. `launch/campaign.md` and the third door need bringing in line. The three forms are in `docs/specs/website.md`.
+  - [ ] Main session (#140): the effect of democracy on income, and the five smaller numbers of `docs/research/sensitivity-2026-12.md`. (1)
+  - [ ] Main session (#139): the check against the constitution is not built; the reading of the owner's answer is in the Open list to confirm.
 - [ ] The research session's corrections of 1 December (`docs/research/sensitivity-2026-12.md`): the cost of a debt crisis, the sign of the corruption term in life satisfaction, the growth of the democracy effect, and five smaller ones. Each changes results, so each goes to the owner with the research session's proposal. (1, 3)
 - [ ] For the design session: country level only (#61); the result page as a line with marks, a film and the paper (#64); the convention report shows the gain and the paper (#67); the seal carries the record's fingerprint (#82); replace the borrowed pictures before anything is public (#85).
 - [ ] For the research session: the claims ladder is adopted (#60) and there is no human baseline (#81), so `docs/research/validity.md` needs both; a permanent page per match and seasonal releases (#69); every constitution text is published (#68); explain the two tracks to the owner and ask again.

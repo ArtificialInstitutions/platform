@@ -2,7 +2,7 @@
 
 Status: draft, for the owner · Date: 2026-12-02 · Workstream: 4
 
-Builds on decisions 39 (the platform hosts the world, the player's AI decides), 63 (a live server), 126 (a board of countries, then day one), 128 (alone and in a pool, up to every country) and 133 (everything through a website). What exists today is the game on one machine (`docs/specs/first-test.md`); its page is written so that the same screens can be served from a website.
+Builds on decisions 39 (the platform hosts the world, the player's AI decides), 63 (a live server), 126 (a board of countries, then day one), 128 (alone and in a pool, up to every country), 133 (everything through a website) and 138 (people without a local AI use the hosted AI they already pay for). What exists today is the game on one machine (`docs/specs/first-test.md`); its page is written so that the same screens can be served from a website.
 
 ## Purpose
 
@@ -23,23 +23,30 @@ One address where a person takes a country, connects their own AI, plays alone o
 3. **The world server.** Runs the worlds that several players share, keeps seats and deadlines, publishes the records.
 4. **The world of a match alone.** A match alone needs no other player, so it can be computed wherever is cheapest.
 
-### Connecting an AI: four ways
+### Connecting an AI: a local model, or the AI a person already pays for
 
 | | What the player does | Where it works | Weak point |
 | --- | --- | --- | --- |
 | **A. The page talks to the model itself** | Opens the website. Turns on one setting in LM Studio ("Enable CORS") or sets one value for Ollama (`OLLAMA_ORIGINS`), once. Clicks "Allow" when the browser asks | Chrome and Edge (they ask for permission since version 142). Firefox: to be checked. Not Safari, which refuses any call from a web page to a program on the same machine | The tab must stay open while the match runs. Two small hurdles on first use |
 | **B. A small app on the machine** | Downloads and starts it (today: `Play.command`, which needs Python) | Every browser, every system | An install. It needs a packaged version before strangers can use it |
-| **C. A hosted model with the player's own key** | Pastes a key from a model provider into the page | Everywhere | It costs the player money. The key stays in the browser and is never sent to us, but a key in a browser is still a key in a browser |
-| **D. No AI at all** | Sends in a constitution; somebody else's AI governs by it (decision 114) | Everywhere | Specified with the launch session, not here |
+| **C. The AI a person already pays for** (decision 138: Claude, ChatGPT, Grok, Gemini) | One of three, below | Everywhere | A subscription to a chat app is not a key for programs: the two are sold apart |
 
-Proposed: **A first, B as the fallback the page offers when A fails, C after that.** Nothing to install is the difference between a visitor and a player, and with A the model's words never leave the player's machine except the answer itself.
+Way C has three forms, because of that weak point:
+
+- **C1. By hand.** The page shows the question; the person pastes it into their chat app and pastes the answer back. It works with every AI there is and needs nothing. A match is twelve to fourteen such rounds, so it suits day one and a slow match, not an evening with others.
+- **C2. Through their chat app.** Claude and ChatGPT let a user add outside tools to a chat (a "connector"). The world server would offer one: the person adds it once and tells their AI to govern; the AI fetches each briefing and sends each turn itself, on the subscription they already pay. Which apps and plans allow it is to be checked; it needs the world server.
+- **C3. By key.** A developer key from the provider, pasted into the page. It stays in the browser and is never sent to us. Paid by use: a match is about 70,000 tokens read and 10,000 written.
+
+Proposed: **A first, with B as the fallback the page offers when A fails; C1 at the same time, because it costs almost nothing to build and opens day one to everyone; C2 with the world server; C3 after.** Nothing to install is the difference between a visitor and a player, and with A the model's words never leave the player's machine except the answer itself.
+
+Whatever the way, the record says which one it was. An answer that came through a chat app was shaped by that app's own instructions and memory as well as by the constitution, and a study must be able to tell.
 
 ### The connect step, as the player meets it
 
 1. The page looks for a model server at the usual addresses on the player's machine.
 2. Found and open: it lists the models. The player picks one.
 3. Found but closed: the page names the one setting to change for that program, and a button to look again.
-4. Nothing found: three plain choices. Install LM Studio or Ollama (with links); use the small app; use a hosted model.
+4. Nothing found: plain choices. Use the AI you already pay for (way C); install LM Studio or Ollama (with links); use the small app.
 5. A test question as long as a real briefing, with the monitor on. The page says how long a turn will take and whether the model read the whole question.
 6. The choice is remembered in the browser.
 
@@ -104,7 +111,7 @@ Not measured here: the engine in a browser. The workspace this was written in co
 
 ## Open questions (owner decides)
 
-1. **How people connect an AI.** Proposed: A first, B as fallback, C after.
+1. **How people connect an AI.** Proposed: A first with B as fallback; C1 (by hand) at the same time; C2 (through the chat app) with the world server; C3 (by key) after.
 2. **Where a match alone runs.** Proposed: in the browser, if step 0 shows the same record.
 3. **Accounts.** Proposed: none to play alone; a link by e-mail for shared worlds and for publishing.
 4. **The pace of a shared world.** Proposed: three minutes a turn, about an hour a match. It depends on the open question of how often an AI decides.
