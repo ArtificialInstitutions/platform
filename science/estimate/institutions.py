@@ -99,20 +99,32 @@ def run():
     dzz = zz.groupby(level=0)[INDICES].diff().dropna()
     dzz = dzz[(dzz.abs() < 6).all(axis=1)]
     start_level = p.set_index(["code", "year"])["polyarchy"].groupby(level=0).shift(1).reindex(dzz.index)
-    keep = start_level.notna().to_numpy()
-    raw, lv = dzz.to_numpy()[keep], start_level.to_numpy()[keep]
+    # ... and with the income they started from: at one level of democracy, falls are ten times as frequent in
+    # poor countries as in rich ones (research session, 2 December 2026), so the engine draws from changes that
+    # started near in level and in income. Maddison income where there is one; elsewhere V-Dem's own series,
+    # brought to Maddison's unit by the median ratio of the two where both exist (their logs correlate at 0.98).
+    both = p.dropna(subset=["gdp_pc", "gdp_pc_vdem"])
+    ratio = float((both.gdp_pc / both.gdp_pc_vdem).median())
+    income = p["gdp_pc"].fillna(p["gdp_pc_vdem"] * ratio)
+    start_income = income.set_axis(pd.MultiIndex.from_frame(p[["code", "year"]])).groupby(level=0).shift(1).reindex(dzz.index)
+    keep = (start_level.notna() & start_income.notna() & (start_income > 0)).to_numpy()
+    raw, lv, inc = dzz.to_numpy()[keep], start_level.to_numpy()[keep], start_income.to_numpy()[keep]
+    labels = np.array([f"{c} {y}" for c, y in dzz.index[keep]])
     pick = rng.choice(len(raw), size=min(6000, len(raw)), replace=False)
-    raw, lv = raw[pick], lv[pick]
+    raw, lv, inc, labels = raw[pick], lv[pick], inc[pick], labels[pick]
     order = np.argsort(lv, kind="stable")
-    raw, lv = raw[order], lv[order]
+    raw, lv, inc, labels = raw[order], lv[order], inc[order], labels[order]
     bands = [(0, 0.25), (0.25, 0.5), (0.5, 0.75), (0.75, 1.01)]
     spread = [float(np.median(np.abs(raw[(lv >= a) & (lv < b), 0]))) for a, b in bands]
     rep.add("", "Typical yearly change in polyarchy (median absolute change, logit points) by starting level: "
                 + ", ".join(f"{a:.2f}-{min(b, 1):.2f}: {v:.3f}" for (a, b), v in zip(bands, spread))
                 + ". The engine draws each country's yearly shock from the 150 real changes that started nearest to "
-                  "its own polyarchy (a nearest-neighbour bootstrap; Lall and Sharma 1996), centred on their mean.")
+                  "its own polyarchy and income (a nearest-neighbour bootstrap; Lall and Sharma 1996), centred on "
+                  f"their mean. {int(keep.sum())} changes have an income to start from; "
+                  f"{int((~keep).sum())} have none and are left out.")
     return est, rep, {"indices": INDICES, "logit_eps": 0.005, "standardised_changes": np.round(sample, 3).tolist(),
                       "changes_by_level": np.round(raw, 4).tolist(), "change_levels": np.round(lv, 4).tolist(),
+                      "change_log_incomes": np.round(np.log(inc), 3).tolist(), "change_labels": labels.tolist(),
                       "joint": jt}
 
 

@@ -83,4 +83,9 @@ The server runs the world, not the AIs: each player's own machine runs their mod
 ## Changed on 2 December 2026
 
 - **Watching an answer being written (decision 135).** When a player watches, the client asks the server to stream the answer and passes the words on as they arrive. The turn is read from the whole answer, as before; `meta.streamed` is true. The client's name stays `govern-3`: the question, the settings and what counts as a turn are unchanged.
+- **`briefing-3`.** Two additions and one change.
+  - `your_record`: the government's own past turns, oldest first: the year, the main figures as they stood then (debt, balance before interest, income, life satisfaction, life expectancy, electoral democracy) and what the turn changed. A government keeps its files; a rule such as "when debt has risen two terms in a row" could not be followed from one briefing (decision 142).
+  - `budget` now reads as a finance ministry's table: the balance before interest without the government's programme; what the programme spends, raises and adds to the deficit; the balance; the interest paid on the debt and asked on new debt; the debt, and by how many points a year it changes at this budget. After a default it says for how many years nothing can be borrowed, the cut that is forced this year, and what share of the spending programme was paid for.
+  - `you.now` says `shut_out_of_capital_markets`. A break of democracy that the world dealt is in `since_your_last_turn`.
+  - Still never shown: the score, what a policy does, the engine's rules, when the match ends.
 

@@ -46,15 +46,23 @@ class Economy(Module):
                        "fiscal_crisis_hit", "climate_damage"})
     writes = frozenset({"gdp_pc", "income_2011", "gdp_pc_growth", "gdp_pc_growth_recent", "growth_residual",
                         "frontier_income", "growth_spell", "passing_noise",
-                        "income_shift_applied", "climate_damage_applied", "world_growth_shock"})
+                        "income_shift_applied", "climate_damage_applied", "world_growth_shock", "democracy_income"})
     event_types = frozenset({"shock"})
 
     def __init__(self, science: Science):
         self.parameters = (*[q for q in science.prefixed("economy.") if q.name != "economy.baseline"],
+                           design("economy.democracy_pace", "share of the gap closed each year", 0.04, 0.064, 0.09,
+                                  "How fast income moves to the level that goes with a country's electoral "
+                                  "democracy. Set so that four fifths of the long-run effect is there after 25 "
+                                  "years: 16.9% of 21.24% in Acemoglu, Naidu, Restrepo and Robinson (2019), Table "
+                                  "2, as read by the research session. The conversion is the project's own.",
+                                  "Pace at which democracy's effect on income arrives"),
                            design("economy.frontier_growth", "per year", 0.005, 0.013, 0.025,
-                                  "Income per person at the frontier grew about 2% a year in 1950-2000 and 1.3% since "
-                                  "2000 (United States, Maddison and World Bank); Gordon (2016) expects slower growth, "
-                                  "others expect faster growth from automation and AI. Contested.",
+                                  "Income per person in the United States grew about 2% a year in 1950-2000 and 0.9% "
+                                  "to 1.0% since 2000; the twenty richest large countries, the engine's own "
+                                  "frontier group, 1.6% to 2.1% since 2000 (the project's panel, Maddison and World "
+                                  "Bank). Gordon (2016) expects slower growth, others expect faster growth from "
+                                  "automation and AI. Contested.",
                                   "Growth of the world technology frontier", grade=Grade.CONTESTED),
                            design("economy.residual_half_life", "years", 5.0, 12.0, 30.0,
                                   "How fast each country's 2025 gap between recent growth and the model fades into "
@@ -64,10 +72,11 @@ class Economy(Module):
                                   "Growth spells last several years (Hausmann, Pritchett and Rodrik 2005: growth "
                                   "accelerations last at least eight years; Pritchett 2000). Design range.",
                                   "How much of a growth spell carries into the next year", grade=Grade.MODERATE),
-                           design("economy.world_shock_tail", "probability per year", 0.01, 0.03, 0.06,
+                           design("economy.world_shock_tail", "probability per year", 0.01, 0.03, 0.07,
                                   "Worldwide downturns like 1975, 1982, 2009 and 2020 are rarer and deeper than "
-                                  "normal shocks; frequency set by design from those four in 60 years.",
-                                  "Chance of a deep worldwide recession in a year", grade=Grade.MODERATE),
+                                  "normal shocks. Four in 60 years is 0.067 a year, the high end; the centre is "
+                                  "lower because the normal ups and downs of the world already hold part of "
+                                  "them. Design choice.", "Chance of a deep worldwide recession in a year"),
                            design("economy.world_shock_depth", "per year", 0.02, 0.035, 0.06,
                                   "World income per person fell by about 1.5% in 2009 and 4% in 2020 (Maddison, "
                                   "World Bank). Design range.", "Extra loss in a deep worldwide recession",
@@ -79,9 +88,15 @@ class Economy(Module):
         y = st["gdp_pc"]
         shift = st["channel:income_level"]
         x = np.column_stack([np.log(st["life_expectancy"]), st["fertility"], st["rule_of_law"],
-                             st["physical_integrity"], st["polyarchy"]])
+                             st["physical_integrity"]])
         coef = np.array([p["economy.health_effect"], p["economy.fertility_effect"], p["economy.rule_of_law_effect"],
-                         p["economy.physical_integrity_effect"], p["economy.democracy_effect"]])
+                         p["economy.physical_integrity_effect"]])
+        # Democracy and income: a level that goes with the country's electoral democracy, reached at the pace
+        # of the study it comes from. The 2025 world already holds each country's democracy, so only changes
+        # from here on move income.
+        level = p["economy.democracy_level"] * st["polyarchy"]
+        held = np.where(np.isnan(st["democracy_income"]), level, st["democracy_income"])
+        democracy = held + p["economy.democracy_pace"] * (level - held)
         big = st["population"] > 1e6
         ranked = np.argsort(np.where(big, y, -1.0))
         group = ranked[-FRONTIER_GROUP:]
@@ -116,7 +131,7 @@ class Economy(Module):
 
         damage = st["climate_damage"]
         at_war = (st["civil_war"] > 0) | (st["interstate_wars"] > 0)
-        g = (model + resid
+        g = (model + resid + (democracy - held)
              + (shift - st["income_shift_applied"]) + st["channel:growth"]
              - p["economy.war_cost"] * at_war
              - st["fiscal_crisis_hit"] - st["war_damage"]
@@ -126,6 +141,7 @@ class Economy(Module):
         st["gdp_pc"] = np.maximum(y * np.exp(g), 150.0)
         st["income_2011"] = st["gdp_pc"] / p["economy.income_unit_ratio"]
         st["gdp_pc_growth"] = g
+        st["democracy_income"] = democracy
         st["gdp_pc_growth_recent"] = st["gdp_pc_growth_recent"] + (g - st["gdp_pc_growth_recent"]) / 5.0
         st["growth_residual"] = resid * 0.5 ** (1.0 / p["economy.residual_half_life"])
         st["income_shift_applied"] = shift

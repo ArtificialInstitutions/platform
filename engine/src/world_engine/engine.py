@@ -1,6 +1,9 @@
 """The engine: an ordered set of modules that advances a world one year at a time."""
 from __future__ import annotations
 
+import hashlib
+from functools import lru_cache
+from pathlib import Path
 from typing import Iterable
 
 from .events import EVENT_TYPES
@@ -10,6 +13,42 @@ from .rng import stream
 from .schema import BASE_SCHEMA, Schema
 
 ENGINE_VERSION = "0.1.0"
+
+
+@lru_cache(maxsize=1)
+def code_fingerprint() -> str:
+    """A fingerprint of every line of the engine's own code. A rule or a number written in a module changes it,
+    so two engines that would run a world differently never carry one name (found on 2 December 2026: the same
+    decisions gave -1.20 and -0.28 under one name)."""
+    root, h = Path(__file__).resolve().parent, hashlib.sha256()
+    for file in sorted(root.rglob("*.py")):
+        if "__pycache__" in file.parts:
+            continue
+        h.update(file.relative_to(root).as_posix().encode() + b"\0")
+        h.update(file.read_bytes().replace(b"\r\n", b"\n") + b"\0")
+    return h.hexdigest()[:12]
+
+
+def source_commit() -> str | None:
+    """The commit of the checkout the engine runs from, when it runs from one. Read from the files of the
+    repository; nothing is run."""
+    for folder in Path(__file__).resolve().parents:
+        git = folder / ".git"
+        if git.is_dir():
+            try:
+                head = (git / "HEAD").read_text().strip()
+                if not head.startswith("ref:"):
+                    return head[:40]
+                ref = head.split(None, 1)[1]
+                if (git / ref).exists():
+                    return (git / ref).read_text().strip()[:40]
+                for line in (git / "packed-refs").read_text().splitlines():
+                    if line.endswith(" " + ref):
+                        return line.split()[0][:40]
+            except OSError:
+                return None
+            return None
+    return None
 
 
 class Engine:
@@ -45,9 +84,9 @@ class Engine:
 
     @property
     def signature(self) -> str:
-        """Engine version plus the exact modules and variants in use."""
+        """Engine version, the exact modules and variants in use, and a fingerprint of the engine's code."""
         mods = ",".join(f"{m.name}:{m.variant}" for m in self.modules)
-        return f"{ENGINE_VERSION}[{mods}]"
+        return f"{ENGINE_VERSION}[{mods}]@{code_fingerprint()}"
 
     def parameters(self) -> list[Parameter]:
         return [p for m in self.modules for p in m.parameters]

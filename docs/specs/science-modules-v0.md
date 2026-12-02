@@ -49,3 +49,40 @@ Settled: low fertility centred at 1.45 (decision 30); frontier growth 0.5% to 2.
 
 1. Data still to supply by hand: UN WPP 2024 single-age population, fertility and mortality; the FaIR v1.6.0 calibration files. (data workstream)
 2. Ethnic Power Relations ends in 2021; groups whose position changed since (Syria after 2024) start out of date until a newer release. (data workstream)
+
+## Changed on 2 December 2026, after the first real match
+
+The research session read the first real match as data (`docs/research/first-match-2026-12.md`) and found four things that shaped its result and that no government chose. The owner's direction on the first: "you don't correct, it crashes, just like in reality" (decision 141). Library `science-0.3`.
+
+**Public finance.**
+
+- *Nothing answers the debt a government's own programme makes.* The usual response of governments to debt (after Bohn 1998) now answers only the debt a country would have had without the programme of the government in the match. A government that changes nothing stays exactly on its usual course; a government that spends without paying is on its own.
+- *The usual response stops where real governments have.* It reaches at most 3.5% of GDP before interest (2% to 5%, design choice below the mark of Eichengreen and Panizza (2016): three cases of 5% held for ten years). Before, it grew without limit: 49% of income in the first real match.
+- *Tightening costs income.* 0.5% of income for each point of GDP by which a budget is tightened without a policy that names how (0 to 1%, contested), for as long as the tightening lasts.
+- *Interest moves as debt rolls over.* New debt costs the world rate plus a premium that grows with debt; the rate on the whole debt moves towards that with the debt's half-life. Before, the premium applied to all debt at once.
+- *The chance of a crisis is what its text says and keeps rising.* At the margin a crisis is as likely as not within a decade (it was half that); above it the chance rises in step with debt, up to one in two a year. The margin is now graded a design choice: no study read gives it.
+- *A default* writes off 40% of the debt (25% to 55%, each default within 10 points of the world's value), resets interest on what is left, and shuts the country out of capital markets for five years (2 to 9). While it is shut out it cannot run a deficit before interest. What its budget lacks is cut: the cut falls on the government's own spending programme, which buys that much less, and costs income.
+- *A crisis is felt.* Life satisfaction is 0.8 ladder points lower (0.3 to 1.5, design choice on one case: Greece, almost 1.5 points) while a country is in a crisis or shut out.
+
+**Institutions.** A country's yearly draw of history now comes from the 150 real changes that started nearest to it in electoral democracy *and in income*. Drawn by level alone, a rich democracy could draw a poor country's coup: Italy drew Suriname's of 1980. When the draw alone moves the index by 0.1 or more in a year, the world says so: an event of kind `democracy_falls` or `democracy_opens`, marked `dealt`, with the country and year of history it came from. A fall gives the government an extra turn.
+
+**Wellbeing.** The life-satisfaction equation is estimated without the corruption term (log income 0.64, life expectancy 0.020 a year, civil liberties 0.51).
+
+**Economy.** Democracy's effect on income is a level, reached at the pace of the study it comes from: 21% in the long run for a democratisation, four fifths of it after 25 years, on both sides of zero (contested). Before, the study's yearly push faded at the engine's slower pace and reached 88%. Only changes of democracy from 2025 on move income, so a larger effect no longer lowers the world's level by itself.
+
+**Smaller corrections** (decision 140): the range of deep world recessions now holds the frequency its text gives; the text on frontier growth says which countries; health spending's effect on years of life and the elections block say what is the project's own number, and the elections block's centre is at the panel's medians.
+
+**Measured** (ten worlds of 72 years, no government; three kinds of government in three countries and three worlds each):
+
+| | Before | Now |
+| --- | --- | --- |
+| Debt crises per country and year | 0.17% | 0.45% |
+| Rich democracies falling below 0.5 in one year | 0.55 per 1,000 country-years | 0 in 40,873 (history: 0 in 1,332) |
+| Largest automatic surplus | 54% of income | the limit, or a country's own 2025 surplus |
+| The first real match's decisions, played again | -0.28, three defaults | -3.78, six defaults |
+| Health spending of 3% of GDP, paid for by taxes (Italy) | | +0.8 to +1.8 |
+| The same spending and more, never paid for (Italy) | | -2.0 to -2.8, four to seven defaults |
+| A government that changes nothing | level | level, exactly |
+
+**Not done, and open.** Whether 0.45% of country-years in a debt crisis fits history is for the research session to check. The cut forced on a programme is crude: it scales every spending line alike and returns at once when borrowing does. Ageing does not yet weigh on the budget. A world of 72 years takes about 3.3 seconds to compute, up from about 1.6: the draw of history now measures every country against 6,000 real changes each year.
+

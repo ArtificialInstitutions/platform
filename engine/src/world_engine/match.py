@@ -32,9 +32,10 @@ import numpy as np
 from . import briefing, newspaper
 from .build import FIRST_YEAR, build_engine, build_world
 from .data import PROTOTYPE
+from .engine import source_commit
 from .world import VersionMismatch, platform_fingerprint
 
-FORMAT = "match-2"
+FORMAT = "match-3"
 ONE = "decision-1"  # the record of one decision in one situation, with no match played
 KEEP = frozenset({"decision", "policy_change", "conflict", "shock", "threshold", "warning"})
 SERIES = (("le", "life_expectancy", 1, 2), ("sat", "life_satisfaction", 1, 2), ("gdp", "gdp_pc", 1, 0),
@@ -136,7 +137,7 @@ def emergencies(events, country: str) -> list[str]:
     out = []
     for e in events:
         k, d = e.data.get("kind"), e.data
-        if (e.country == country and k in ("civil_war_start", "debt_crisis")) \
+        if (e.country == country and k in ("civil_war_start", "debt_crisis", "democracy_falls")) \
                 or (k == "interstate_war_start" and country in d.get("between", ())) \
                 or (k == "nuclear_strike" and d.get("on") == country):
             out.append(k)
@@ -232,7 +233,7 @@ def play(seats: Sequence[Seat], seed: int = 2026, rules: Rules = Rules(), engine
     names = country_names()
     blocks = _menu(engine)
     ug, up = usual_course(engine, seed, rules)
-    w = build_world(seed=seed, engine=engine)
+    w = build_world(seed=seed, engine=engine, governed=tuple(s.country for s in seats))
     st = w.state
     idx = {s.country: st.index[s.country] for s in seats}
     total = rules.years + rules.after
@@ -240,6 +241,7 @@ def play(seats: Sequence[Seat], seed: int = 2026, rules: Rules = Rules(), engine
     texts = {s.country: [{"from": FIRST_YEAR, "text": s.constitution, "fingerprint": fingerprint(s.constitution)}]
              for s in seats}
     before, since, receipts = {}, {}, {}
+    records: dict[str, list] = {s.country: [] for s in seats}   # each government's own past turns, for its briefings
     turns, conventions = [], []
     series = {c: {k: [] for k, *_ in SERIES} | {"good": [], "usual": []} for c in idx}
     planet = {"warming": [], "co2": [], "pop": []}
@@ -287,7 +289,10 @@ def play(seats: Sequence[Seat], seed: int = 2026, rules: Rules = Rules(), engine
                 why = emergencies(shocks, c)
                 if t % rules.turn_years and not why:
                     continue
-                b = briefing.build(w, c, names, blocks, before.get(c), since.get(c), receipts.get(c))
+                if records[c] and records[c][-1]["you_changed"] is None:
+                    records[c][-1]["you_changed"] = briefing.changed(receipts.get(c), blocks)
+                b = briefing.build(w, c, names, blocks, before.get(c), since.get(c), receipts.get(c), records[c])
+                records[c].append(briefing.past_turn(year, b["you"]["now"]))
                 show(year, t, asking=c)
                 a = _ask(s, w, b, texts[c][-1]["text"])
                 if a.status == "sent":
@@ -337,7 +342,7 @@ def play(seats: Sequence[Seat], seed: int = 2026, rules: Rules = Rules(), engine
     return {
         "format": FORMAT, "seed": int(seed), "first_year": FIRST_YEAR, "rules": asdict(rules),
         "engine": engine.signature, "library": w.library.version, "platform": platform_fingerprint(),
-        "checksum": w.checksum(), "checksums": {str(y): c for y, c in w.checksums.items()},
+        "commit": source_commit(), "checksum": w.checksum(), "checksums": {str(y): c for y, c in w.checksums.items()},
         "names": {c: names[c] for c in idx}, "blocks": blocks,
         "seats": {s.country: {"government": s.government, "declared": s.declared, "constitutions": texts[s.country]}
                   for s in seats},
@@ -355,9 +360,9 @@ def one_decision(seat: Seat, seed: int = 2026, engine=None, repeats: int = 1) ->
     names, blocks, c = country_names(), _menu(engine), seat.country
     answers, shown, library = [], None, None
     for _ in range(max(1, int(repeats))):
-        w = build_world(seed=seed, engine=engine, keep_snapshots=False)
-        if c not in w.state.index:
+        if c not in build_world(seed=seed, engine=engine, keep_snapshots=False).state.index:
             raise ValueError(f"no country with the code {c}")
+        w = build_world(seed=seed, engine=engine, keep_snapshots=False, governed=(c,))
         year, library = w.year, w.library.version
         b = briefing.build(w, c, names, blocks, None, None, None)
         shown = shown or b
@@ -371,7 +376,7 @@ def one_decision(seat: Seat, seed: int = 2026, engine=None, repeats: int = 1) ->
     full = json.dumps(shown, sort_keys=True)
     return {
         "format": ONE, "seed": int(seed), "year": shown["year"], "engine": engine.signature, "library": library,
-        "platform": platform_fingerprint(), "country": c, "name": names[c], "blocks": blocks,
+        "platform": platform_fingerprint(), "commit": source_commit(), "country": c, "name": names[c], "blocks": blocks,
         "seat": {"government": seat.government, "declared": seat.declared,
                  "constitution": {"text": seat.constitution, "fingerprint": fingerprint(seat.constitution)}},
         "briefing": {k: v for k, v in shown.items() if k != "menu"},
@@ -384,7 +389,7 @@ def replay(record: Mapping, engine=None) -> str:
     """Play a record's turns again from its seed and return the world's fingerprint at the end. A record is
     sound when this equals record["checksum"]."""
     engine = engine or build_engine()
-    w = build_world(seed=record["seed"], engine=engine, keep_snapshots=False)
+    w = build_world(seed=record["seed"], engine=engine, keep_snapshots=False, governed=tuple(record["seats"]))
     if record["engine"] != engine.signature or record["library"] != w.library.version:
         raise VersionMismatch(f"the record was made with {record['engine']} and {record['library']}")
     by_year: dict[int, list] = {}

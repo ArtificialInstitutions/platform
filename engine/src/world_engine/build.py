@@ -7,6 +7,7 @@
 """
 from __future__ import annotations
 
+import hashlib
 from typing import Mapping
 
 import numpy as np
@@ -54,9 +55,17 @@ def build_library(engine: Engine) -> ParameterLibrary:
     names = {p.name for p in engine.parameters()}
     sci, cat = engine.science, engine.catalogue
     # the version carries a fingerprint of both files, so a world saved with one library or catalogue is never
-    # continued or replayed with another that kept its name but changed its numbers
-    return ParameterLibrary(f"{sci.version}@{sci.digest}+{cat.version}@{cat.digest}", engine.parameters(),
-                            sci.joint_for(names))
+    # continued or replayed with another that kept its name but changed its numbers; and a fingerprint of every
+    # parameter the engine uses, wherever it is written, because some ranges live in the modules' code
+    joint = sci.joint_for(names)
+    h = hashlib.sha256()
+    for p in sorted(engine.parameters(), key=lambda p: p.name):
+        h.update(repr((p.name, p.unit, float(p.low), float(p.central), float(p.high), p.grade.value,
+                       p.distribution)).encode())
+    for g in sorted(joint, key=lambda g: g.name):
+        h.update(repr((g.name, g.names)).encode() + np.ascontiguousarray(g.rows, dtype=float).tobytes())
+    return ParameterLibrary(f"{sci.version}@{sci.digest}+{cat.version}@{cat.digest}+numbers@{h.hexdigest()[:12]}",
+                            engine.parameters(), joint)
 
 
 def starting_state(engine: Engine) -> tuple[WorldState, dict[str, FieldProvenance]]:
@@ -137,11 +146,14 @@ def starting_state(engine: Engine) -> tuple[WorldState, dict[str, FieldProvenanc
     pb = np.array([0.0 if start[c]["imf_primary_balance"] is None else start[c]["imf_primary_balance"] for c in codes])
     fill("primary_balance_start", pb, f"{weo}: primary balance 2025; 0 where missing")
     fill("primary_balance", pb.copy(), prov["primary_balance_start"].source)
+    fill("budget_inherited", pb.copy(), prov["primary_balance_start"].source)
+    fill("debt_shadow", debt.copy(), prov["debt_start"].source, no_debt)
     ri = np.array([np.nan if start[c]["real_interest"] is None else start[c]["real_interest"] for c in codes])
     ri = np.where(np.isnan(ri), engine.science.params.get("public_finance.real_rate").central
                   if "public_finance.real_rate" in engine.science.params else 0.015, ri)
     fill("real_interest_start", ri, f"{weo}: interest paid over last year's debt, less inflation 2023-2025")
     fill("real_interest", ri.copy(), prov["real_interest_start"].source)
+    fill("real_interest_shadow", ri.copy(), prov["real_interest_start"].source)
     outlook = np.array([np.nan if start[c]["growth_outlook"] is None else start[c]["growth_outlook"] for c in codes])
     fill("growth_outlook", outlook, f"{weo}: projected growth of income per person, 2025-2030")
     fill("record:democracy", (a["polyarchy"] >= 0.5).astype(float), "Derived")
@@ -152,11 +164,15 @@ def starting_state(engine: Engine) -> tuple[WorldState, dict[str, FieldProvenanc
 
 
 def build_world(seed: int, params: str | Mapping[str, float] = "draw", engine: Engine | None = None,
-                keep_snapshots: bool = True) -> World:
+                keep_snapshots: bool = True, governed: tuple[str, ...] = ()) -> World:
     """A world loaded with the data for 2025, whose first simulated year is 2026.
-    params: "draw" (this world's own draw), "central", or explicit values."""
+    params: "draw" (this world's own draw), "central", or explicit values.
+    governed: the countries a government in a match decides for. Nothing answers the debt their own programme
+    makes (decision 141)."""
     engine = engine or build_engine()
     library = build_library(engine)
     state, _ = starting_state(engine)
+    for c in governed:
+        state["governed"][state.index[c]] = 1.0
     values = None if params == "draw" else library.central() if params == "central" else dict(params)
     return World(engine, state, library, seed=seed, start_year=FIRST_YEAR, params=values, keep_snapshots=keep_snapshots)
