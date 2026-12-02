@@ -9,6 +9,7 @@ What the game looks like, and why. This folder and `broadcast/` belong to the de
 | `system/` | The design system: tokens, components, the brand book, the typefaces. Reworked around the emblem (decision 92): pale stone and slate with silver, one gold thing per view, plates and seams, a round seal |
 | `studies/world-1/` | First studies of the world for the owner: from orbit to one country, and war, protest, poverty and prosperity in three frames each. Still pictures, not screens |
 | `studies/events-1/` | Poverty, protest and prosperity made readable without words: the record, references, six grey stagings each at four camera heights, a blind naming, and two films each. Not yet tested with people |
+| `studies/events-2/` | Prosperity again, as a change over time: six stagings in three moments at four camera heights, a blind naming, five films; and one film that joins the globe stills to the event films. Not yet tested with people |
 | `house-style/` | The choice it grew from: house style 5, "Seal", and the five directions the owner chose from |
 | `../broadcast/hall/` | Prototype of the hall: the menu, the globe, Watch mode |
 | `../broadcast/italy-model/` | Prototype of a country model, with two film tests |
