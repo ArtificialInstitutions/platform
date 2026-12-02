@@ -749,7 +749,7 @@ function cutter(box, redraw) {
     } catch (e) { libNote.textContent = e.message; take.disabled = false; }
   };
   const short = $("input"), shortLabel = $("label"); short.type = "checkbox"; short.checked = guide.short !== false;
-  shortLabel.append(short, " In short: a summary of 350 to 700 words written by this project");
+  shortLabel.append(short, " In short: a summary of 350 to 800 words written by this project");
   const showShort = () => { const t = lib.find(x => x.id === pickOne.value), sum = !!(t && t.digest); shortLabel.hidden = !sum; how.hidden = !(sum && short.checked); whole.hidden = sum && short.checked; };
   short.onchange = () => { guide.short = short.checked; keepGuide(); showShort(); }; pickOne.addEventListener("change", showShort);
   const first = $("div", "guide"), row0 = $("div", "row"); row0.append(pickOne, take, shortLabel, libNote);

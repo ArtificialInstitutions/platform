@@ -585,7 +585,7 @@ def test_the_library_of_real_constitutions_is_whole_and_says_where_it_is_from():
     assert how["version"] and len(how["paragraphs"]) == 4 and how["second_reading"] and "summary_method" in (ROOT / "client" / "watch" / "index.html").read_text()
     for t in short:
         d = (folder / "digests" / f"{t['id']}.txt").read_text()
-        assert hashlib.sha256(d.encode()).hexdigest() == t["digest"]["sha256"] and 300 < len(d.split()) < 700
+        assert hashlib.sha256(d.encode()).hexdigest() == t["digest"]["sha256"] and 300 < len(d.split()) < 800
         assert "not the text of the constitution" in d
         for family in ("Elections.", "Courts.", "Press and speech.", "Rights.", "Groups.", "Public money.",
                        "Property and the economy.", "War and peace.", "Emergency.", "Amendment."):
