@@ -2551,5 +2551,16 @@
   "original": "English is a language in which this country adopted its constitution, so the English text is the constitution itself and no translator's work. Marked from general knowledge by the main session on 2 December 2026; each to be checked against the country's own official publication.",
   "translation": "The English text is a translation. Whose, is not marked in this copy."
  },
- "digest": "A summary of the constitution's provisions on what a government in this game can act on, written by the main session (an AI) in its own words from the text in this folder and general knowledge of the constitution, with article numbers. Not the text, not checked by a second reader, and as dated as the text it draws on."
+ "digest": "A summary of the constitution's provisions on what a government in this game can act on, written by the main session (an AI) in its own words from the text in this folder and general knowledge of the constitution, with article numbers. Not the text, not checked by a second reader, and as dated as the text it draws on.",
+ "summary_method": {
+  "version": "summary-method-1",
+  "title": "How this summary was made, and what it is worth",
+  "paragraphs": [
+   "How. An AI read an English version of the constitution and rewrote it in short, in its own words. Every summary has the same eleven lines: the aim of the state, elections, courts, press and speech, rights, groups, public money, property and the economy, war and peace, emergency, amendment. Where it can, a line names the articles it draws on, so that anyone can open the constitution and compare.",
+   "Why. A real constitution runs to tens of thousands of words, most of them on procedures this game does not have, and your AI must read its constitution before every decision. The eleven lines are the things a government can act on in this game. The same lines for every country also make one constitution comparable with another.",
+   "Limits. A summary is not the constitution and has no legal standing. It leaves most of the text out, and what to keep is a judgement. It follows one version of the text, named in its first line, which can be older than the law today; where a constitution has been suspended or replaced since, the first lines say so. It was written by an AI and can be wrong.",
+   "Why it still serves. The game studies how an AI governs under a written text. For that the text must be short, plain, and exactly the same for everyone who uses it. The record of a match keeps the summary's words and their fingerprint, so every result can be traced to what the AI actually read. What a match shows is how an AI governed by this summary, not how it would govern by the constitution itself."
+  ],
+  "second_reading": "A second reading of every summary against its constitution, by the project's research session, has been asked for and is not finished."
+ }
 }
