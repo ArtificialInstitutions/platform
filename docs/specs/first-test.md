@@ -108,3 +108,28 @@ Also in the client on 2 December: an answer that could not be read is kept with 
 
 Tested: the app serves the guide and keeps how a text was written; the writer was walked through in a browser at desktop and phone width and a game started from its text. Not tested: with a real player.
 
+
+
+## Two more ways to a constitution (2 December 2026, decision 146)
+
+Code: `client/constitution-profiles.json`, `client/constitution-cut.json`, and the page.
+
+The owner asked for two ways beside the questions: a fast one, by political current in each field, "scientific based"; and a real country's constitution, its own or another's, cut down. He asked that the mix of currents across fields make a profile that produces the text, and that all of it be rigorous and open. No part of the platform writes a text: every article was written in advance, and the rules are in the files.
+
+**By political current (`profile-1`).**
+
+- Six fields: economy, social welfare, innovation, climate and energy, security and other countries, institutions and freedoms. Seven currents: the party families of the Manifesto Project (ecological, socialist and other left, social democratic, liberal, christian democratic, conservative, nationalist).
+- The player picks a current in each field and ranks the fields. Five fixed rules make the text: one article per field from the pick there; the aim from the current of the first-ranked field; the order of priorities from the ranking; the rule for doubt from the current picked most. Seven currents in six fields with a ranking give tens of millions of different texts.
+- Every current answers every field, at similar length (a test checks it). The order in which currents are shown is drawn by lot, and none is chosen beforehand.
+- **What is not yet science.** The articles are a draft written by the main session from the Manifesto Project's categories and the general record of these families. They are not yet derived from the dataset's figures: the workspace could not reach the dataset, and its terms of use could not be read from here. The page says so under the picks. The step from a party programme to an article of a constitution is the project's own in any case.
+
+**A real constitution (`cut-1`).**
+
+- The player pastes the text of any constitution, in English or Italian, and names it. The page splits it into articles, keeps those that contain a word from a published list (ten families, those of part 1 of the research session's sheet), and shows which were kept and which left out. If what is kept is still too long for the AI to read beside its briefing (18,000 characters), the articles that say most for their length are kept. Kept articles are word for word.
+- The cut runs in the player's browser, on the player's own text, by a rule anyone can read. It is a filter by words; it understands nothing, and it will keep an article for a word used in another sense.
+- **Why no constitutions are built in.** The collection that holds them all in English, Constitute, allows its content to be used only on its own site and forbids commercial use; its terms say nothing of copying the texts. Many of its English translations belong to publishers. So the game ships none, and the player brings the text. Official texts in their own language are free to use in most countries; building a library from those, country by country with the source and terms of each, is open.
+
+**Kept for the research:** which way was used and its version; for a profile the picks, the ranking and the order shown; for a cut the name given, what was kept and what was left out; and whether the player changed the text afterwards.
+
+Tested: the two files are complete and even-handed in form; both ways were walked through in a browser and a game started from a profile. Not tested: with a real constitution's full text, or with a real player.
+\n

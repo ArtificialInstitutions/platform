@@ -219,7 +219,8 @@ def test_the_watch_page_is_served_to_this_machine_only_and_loads_nothing_from_ou
                 urllib.request.urlopen(base + path)
     finally:
         server.shutdown()
-    assert set(re.findall(r"https?://[^\"')\s]+", play.PAGE.read_text())) == {"http://www.w3.org/2000/svg"}
+    # one address is named in words for the player to visit (a parliament's site); nothing is loaded from it
+    assert set(re.findall(r"https?://[^\"')\s,]+", play.PAGE.read_text())) == {"http://www.w3.org/2000/svg", "https://www.senato.it"}
 
 
 def failing(status, body):
@@ -344,6 +345,7 @@ def test_the_app_plays_a_game_from_the_page_s_requests(tmp_path):
         state = get("/api/state")
         assert len(state["countries"]) > 150 and state["constitution"] == "" and not state["running"]   # no starter stands in
         families = [f for step in state["guide"]["steps"] for f in step["families"]]
+        assert state["profiles"]["version"] == "profile-1" and state["cut"]["version"] == "cut-1"
         assert state["guide"]["version"] == "guide-1" and len(families) == 17 and len({f["id"] for f in families}) == 17
         assert all(len(f["examples"]) >= 2 and f["ask"].endswith("?") and f["article"] for f in families)
         italy = next(c for c in state["countries"] if c["code"] == "ITA")
@@ -522,3 +524,23 @@ def test_an_answer_that_could_not_be_read_is_kept_and_the_server_s_word_on_the_m
     assert [x["raw"] for x in r["meta"]["unread_answers"]] == ["I would raise health spending."]
     assert said == {"family": "stand-in", "parameter_size": "12B", "quantization_level": "Q4", "server": "ollama"}
     assert govern.describe("http://127.0.0.1:9/v1", "nothing-there") == {}       # a silent server changes nothing
+
+
+def test_the_two_other_ways_to_a_constitution_are_even_handed_and_open():
+    """A profile of political currents and a real constitution cut by one rule (decision 146)."""
+    profiles = json.loads((ROOT / "client" / "constitution-profiles.json").read_text())
+    currents = [c["id"] for c in profiles["currents"]]
+    assert profiles["version"] == "profile-1" and len(currents) == 7 and len(profiles["fields"]) == 6
+    assert "DRAFT" in profiles["basis"] and "Manifesto" in profiles["basis"] and len(profiles["rules"]) == 5
+    assert all(c["aim"].startswith("The government exists") and c["doubt"].startswith("Where this text is silent") for c in profiles["currents"])
+    for field in profiles["fields"]:      # no current is silent where another speaks, and none is given more room
+        assert list(field["articles"]) == currents
+        words = [len(a["text"].split()) for a in field["articles"].values()]
+        assert max(words) <= 2 * min(words) and all(a["goal"] for a in field["articles"].values())
+    cut = json.loads((ROOT / "client" / "constitution-cut.json").read_text())
+    assert cut["version"] == "cut-1" and cut["limit_characters"] <= 20_000 and len(cut["rule"]) == 5
+    sheet = {"elections", "courts", "press and speech", "rights", "groups", "public money", "property and the economy",
+             "war and peace", "emergency", "amendment"}        # part 1 of the research session's sheet
+    assert set(cut["families"]) == sheet and all(len(w) >= 2 for w in cut["families"].values())
+    page = play.PAGE.read_text()
+    assert "By political current" in page and "A real constitution" in page and "word for word" in page

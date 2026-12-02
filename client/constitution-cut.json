@@ -1,0 +1,127 @@
+{
+ "version": "cut-1",
+ "about": "How a real constitution is cut down to what an AI government in this game can act on. One fixed rule for every country. Kept parts are word for word; nothing is rewritten or summarised.",
+ "rule": [
+  "The text is split into articles at lines that begin with Article, Art., Section, Sec. or the sign for a paragraph, followed by a number. What stands before the first article is the preamble and counts as one article.",
+  "An article is kept if it contains at least one of the words below, in any family. Words are matched without regard to capitals, as the beginning of a word.",
+  "If what is kept is longer than the limit, the articles with the most matches for their length are kept, until the limit is reached.",
+  "Kept articles stay in their original order. Headings of chapters and titles are not kept.",
+  "The page shows which articles were kept and which were left out."
+ ],
+ "limit_characters": 18000,
+ "families": {
+  "elections": [
+   "election",
+   "elect",
+   "vote",
+   "voting",
+   "suffrage",
+   "referendum",
+   "elezion",
+   "elett",
+   "voto",
+   "suffragio"
+  ],
+  "courts": [
+   "court",
+   "judge",
+   "judicial",
+   "judiciary",
+   "tribunal",
+   "magistrat",
+   "giudic",
+   "giurisdizion",
+   "corte"
+  ],
+  "press and speech": [
+   "press",
+   "speech",
+   "expression",
+   "censorship",
+   "media",
+   "stampa",
+   "manifestare",
+   "censura"
+  ],
+  "rights": [
+   "right",
+   "freedom",
+   "liberty",
+   "inviolable",
+   "dignity",
+   "torture",
+   "diritt",
+   "libert",
+   "inviolabil",
+   "dignit"
+  ],
+  "groups": [
+   "minorit",
+   "ethnic",
+   "religio",
+   "language",
+   "discriminat",
+   "equal",
+   "minoranz",
+   "lingu",
+   "eguagli",
+   "uguagli"
+  ],
+  "public money": [
+   "budget",
+   "debt",
+   "tax",
+   "borrow",
+   "deficit",
+   "expenditure",
+   "revenue",
+   "bilancio",
+   "debito",
+   "tribut",
+   "impost",
+   "indebit",
+   "spes"
+  ],
+  "property and the economy": [
+   "property",
+   "expropriat",
+   "nationali",
+   "enterprise",
+   "ownership",
+   "propriet",
+   "espropri",
+   "impres",
+   "iniziativa economica"
+  ],
+  "war and peace": [
+   "war",
+   "armed forces",
+   "defence",
+   "defense",
+   "military",
+   "peace",
+   "treaty",
+   "guerra",
+   "forze armate",
+   "difesa",
+   "pace",
+   "trattat"
+  ],
+  "emergency": [
+   "emergency",
+   "state of siege",
+   "martial",
+   "necessity and urgency",
+   "emergenz",
+   "necessità e d'urgenza",
+   "necessita e d'urgenza",
+   "stato di guerra"
+  ],
+  "amendment": [
+   "amend",
+   "revision of the constitution",
+   "revisione",
+   "leggi costituzionali"
+  ]
+ }
+}

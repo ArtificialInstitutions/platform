@@ -162,6 +162,19 @@ a.file { color: var(--text); }
 .examples button { text-align: left; font: 14px/1.45 var(--reading); color: var(--text); background: var(--ground); border: 1px solid var(--rule); border-radius: 4px; padding: 8px 10px; cursor: pointer; }
 .examples button:hover { border-color: var(--rule-strong); }
 .count { font: 13px var(--number); color: var(--quiet); }
+.ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; margin: 0 0 16px; }
+.ways .card b { font-size: 21px; } .ways .card span { font: 13px/1.45 var(--body); }
+.picks { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.picks button { font: 600 13px var(--body); padding: 7px 11px; border-radius: 4px; border: 1px solid var(--rule-strong); background: none; color: var(--text); cursor: pointer; }
+.picks button[aria-pressed=true] { background: var(--text); color: var(--ground); border-color: var(--text); }
+.picked { font: 15px/1.5 var(--reading); margin: 6px 0 4px; max-width: 68ch; }
+.q details { font-size: 13px; color: var(--quiet); } .q details p { font: 14px/1.5 var(--reading); color: var(--text); margin: 8px 0; max-width: 68ch; }
+.q details p b { font: 600 12px var(--body); display: block; color: var(--quiet); }
+.rank { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 4px; max-width: 520px; }
+.rank li { display: flex; align-items: center; gap: 8px; background: var(--ground); border: 1px solid var(--rule); border-radius: 4px; padding: 6px 10px; }
+.rank li b { font: 600 13px var(--number); color: var(--quiet); width: 18px; } .rank li span { flex: 1; }
+.rank button { padding: 2px 9px; font-size: 14px; }
+.basis { font-size: 12.5px; color: var(--quiet); max-width: 75ch; margin: 14px 0 0; }
 pre.raw { font: 12.5px/1.5 var(--number); white-space: pre-wrap; overflow-wrap: anywhere; margin: 6px 0 0; max-width: 78ch; }
 
 /* The monitor: what the model on this machine is writing, as it writes it. A screen, so it is dark in both themes. */
@@ -572,7 +585,7 @@ const form = { country: "ITA", text: null, model: null, mode: "first", seed: 202
 // The player is walked through the questions of the research session's sheet and writes each answer in their own
 // words. Examples are places to start from: they point in different directions, come in an order drawn by lot, and
 // none is chosen for the player. A question left empty leaves the text silent on it.
-const guide = { open: false, step: 0, used: false, answers: {}, order: {} };
+const guide = { open: false, step: 0, used: false, answers: {}, order: {}, way: "questions", picks: {}, rank: null, lot: null, made: null, made_text: "", pasted: "", source: "" };
 try { Object.assign(guide, JSON.parse(localStorage.getItem("constitution-guide") || "{}")); } catch (e) { /* nothing kept */ }
 function keepGuide() { try { localStorage.setItem("constitution-guide", JSON.stringify(guide)); } catch (e) { /* kept for this visit only */ } }
 function families() { return S.guide.steps.flatMap(st => st.families); }
@@ -616,12 +629,122 @@ function writer(box, redraw) {
     if (guide.step < steps.length - 1) { guide.step++; keepGuide(); redraw(); two_top(box); return; }
     const text = assemble();
     if (!text) { note.textContent = "Nothing is written yet. Answer at least one question."; return; }
-    form.text = text; guide.open = false; keepGuide(); redraw(); two_top(box);
+    form.text = text; guide.made = null; guide.open = false; keepGuide(); redraw(); two_top(box);
   };
   const note = $("span", "error"); note.style.margin = "0";
   row.append(back, next, $("span", "count", (guide.step + 1) + " of " + steps.length), note); card.append(row);
   box.append(nav, card);
 }
+// Three ways to a constitution: answer the questions; pick a political current field by field; bring a real one.
+const WAYS = [["questions", "Question by question", "Seventeen questions, answered in your own words."],
+              ["profile", "By political current", "Pick a current in each field and rank the fields. The page puts a text together."],
+              ["real", "A real constitution", "Bring any country's constitution. The page cuts it to what your AI can act on."]];
+function ways(box, redraw) {
+  const row = $("div", "ways");
+  for (const [id, name, what] of WAYS) {
+    const b = $("button", "card" + ((guide.way || "questions") === id ? " on" : "")); b.type = "button"; b.setAttribute("aria-pressed", (guide.way || "questions") === id);
+    b.append($("b", null, name), $("span", null, what)); b.onclick = () => { guide.way = id; keepGuide(); redraw(); };
+    row.append(b);
+  }
+  box.append(row);
+}
+function finish(text, made, redraw, box) { form.text = text; guide.made = made; guide.made_text = text; guide.open = false; keepGuide(); redraw(); two_top(box); }
+
+// --- by political current: a profile of picks, turned into a text by fixed rules ---------------------------------
+function fromProfile() {
+  const P = S.profiles, cur = Object.fromEntries(P.currents.map(c => [c.id, c]));
+  const ranked = guide.rank.filter(f => guide.picks[f]).map(f => P.fields.find(x => x.id === f));
+  if (!ranked.length) return "";
+  const count = {}; ranked.forEach(f => { count[guide.picks[f.id]] = (count[guide.picks[f.id]] || 0) + 1; });
+  const most = Math.max(...Object.values(count)), doubt = guide.picks[ranked.find(f => count[guide.picks[f.id]] === most).id];
+  const parts = [["Aim", cur[guide.picks[ranked[0].id]].aim],
+                 ["Priorities", "When aims pull apart, in this order: " + ranked.map(f => f.articles[guide.picks[f.id]].goal).join("; ") + "."],
+                 ...ranked.map(f => [f.title, f.articles[guide.picks[f.id]].text]), ["Doubt", cur[doubt].doubt]];
+  return "CONSTITUTION\n\n" + parts.map(([t, x], k) => (k + 1) + ". " + t + ". " + x).join("\n\n");
+}
+function profiler(box, redraw) {
+  const P = S.profiles, label = Object.fromEntries(P.currents.map(c => [c.id, c.label]));
+  if (!guide.rank || guide.rank.length !== P.fields.length) guide.rank = P.fields.map(f => f.id);
+  if (!guide.lot || guide.lot.length !== P.currents.length) guide.lot = P.currents.map(c => c.id).sort(() => Math.random() - 0.5);
+  box.append($("p", "hint", "In each field, pick the current whose article you would sign. You may mix freely: the mix is your profile. Then say which field comes first when aims pull apart. A field with no pick is left out of the text."));
+  const card = $("div", "guide");
+  for (const f of P.fields) {
+    const q = $("div", "q"), picks = $("div", "picks"), shown = $("p", "picked", guide.picks[f.id] ? f.articles[guide.picks[f.id]].text : "");
+    q.append($("label", null, f.title), $("div", "from", f.about));
+    for (const c of guide.lot) {
+      const b = $("button", null, label[c]); b.type = "button"; b.setAttribute("aria-pressed", guide.picks[f.id] === c);
+      b.onclick = () => { guide.picks[f.id] = guide.picks[f.id] === c ? null : c; keepGuide(); redraw(); };
+      picks.append(b);
+    }
+    const all = $("details"); all.append($("summary", null, "Read all seven"));
+    for (const c of guide.lot) { const p = $("p"); p.append($("b", null, label[c]), f.articles[c].text); all.append(p); }
+    q.append(picks, shown, all); card.append(q);
+  }
+  const q = $("div", "q"), list = $("ol", "rank");
+  q.append($("label", null, "When aims pull apart, which field comes first?"));
+  guide.rank.forEach((id, k) => {
+    const li = $("li"), up = $("button", null, "↑"), down = $("button", null, "↓");
+    up.type = down.type = "button"; up.disabled = k === 0; down.disabled = k === guide.rank.length - 1;
+    up.setAttribute("aria-label", "Move up"); down.setAttribute("aria-label", "Move down");
+    const move = d => () => { const r = guide.rank; [r[k], r[k + d]] = [r[k + d], r[k]]; keepGuide(); redraw(); };
+    up.onclick = move(-1); down.onclick = move(1);
+    li.append($("b", null, String(k + 1)), $("span", null, P.fields.find(f => f.id === id).title), up, down); list.append(li);
+  });
+  q.append(list); card.append(q);
+  const row = $("div", "row"), go = $("button", "go", "Put it together"), note = $("span", "error"); go.type = "button"; note.style.margin = "0"; row.style.marginTop = "16px";
+  go.onclick = () => {
+    const text = fromProfile();
+    if (!text) { note.textContent = "Pick a current in at least one field."; return; }
+    finish(text, { version: P.version, picks: { ...guide.picks }, ranking: [...guide.rank], shown_in_order: [...guide.lot] }, redraw, box);
+  };
+  row.append(go, $("span", "count", Object.values(guide.picks).filter(Boolean).length + " of " + P.fields.length + " fields"), note); card.append(row);
+  box.append(card, $("p", "basis", P.basis));
+}
+
+// --- a real constitution, cut by one fixed rule to what the AI can act on ----------------------------------------
+function cut(text) {
+  const R = S.cut, lines = text.replace(/\r/g, "").split("\n"), arts = []; let now = { head: "Preamble", lines: [] };
+  const start = /^\s*(?:(?:article|art\.?|section|sec\.?)\s*\d+|§\s*\d+)/i;
+  for (const line of lines) { if (start.test(line)) { arts.push(now); now = { head: line.trim().slice(0, 60), lines: [line] }; } else now.lines.push(line); }
+  arts.push(now);
+  const words = Object.entries(R.families).flatMap(([fam, ws]) => ws.map(w => [fam, new RegExp("(^|[^\\p{L}])" + w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "giu")]));
+  const all = arts.map((a, k) => { const body = a.lines.join("\n").trim(); const fams = new Set(); let hits = 0;
+    for (const [fam, re] of words) { const n = (body.match(re) || []).length; if (n) { fams.add(fam); hits += n; } }
+    return { k, head: a.head, body, hits, fams: [...fams], density: hits / Math.max(body.split(/\s+/).length, 1) }; }).filter(a => a.body);
+  let kept = all.filter(a => a.hits > 0), over = false;
+  if (kept.reduce((n, a) => n + a.body.length + 2, 0) > R.limit_characters) {
+    over = true; const byDensity = [...kept].sort((a, b) => b.density - a.density); let n = 0; const keep = new Set();
+    for (const a of byDensity) { if (n + a.body.length + 2 > R.limit_characters) continue; n += a.body.length + 2; keep.add(a.k); }
+    kept = kept.filter(a => keep.has(a.k));
+  }
+  const keptK = new Set(kept.map(a => a.k));
+  return { text: kept.map(a => a.body).join("\n\n"), kept: kept.map(a => a.head), left: all.filter(a => !keptK.has(a.k)).map(a => a.head), of: all.length, over };
+}
+function cutter(box, redraw) {
+  const R = S.cut;
+  box.append($("p", "hint", "Paste the constitution of any country, in English or Italian, with its article numbers. A real constitution is mostly about parliaments and procedures that this game does not have, and too long for your AI to read beside its briefing. So the page keeps only the articles on what your AI can act on, word for word, and shows you what it left out."));
+  const card = $("div", "guide"), name = $("input"), area = $("textarea");
+  name.type = "text"; name.placeholder = "Which constitution, and of which year? For example: Italy, 1947, as amended to 2023"; name.value = guide.source || ""; name.style.width = "100%"; name.setAttribute("aria-label", "Which constitution");
+  name.oninput = () => { guide.source = name.value; keepGuide(); };
+  area.rows = 12; area.value = guide.pasted || ""; area.setAttribute("aria-label", "The full text"); area.placeholder = "The full text, with its article numbers";
+  area.oninput = () => { guide.pasted = area.value; };
+  const row = $("div", "row"), go = $("button", "go", "Cut it"), note = $("span", "error"); go.type = "button"; note.style.margin = "0";
+  go.onclick = () => {
+    const r = cut(area.value);
+    if (!r.text) { note.textContent = area.value.trim() ? "No article was found that touches what your AI can act on. Does the text have its article numbers?" : "Paste the text first."; return; }
+    try { guide.pasted = area.value.length < 400000 ? area.value : ""; } catch (e) { guide.pasted = ""; }
+    guide.cut = { kept: r.kept, left: r.left, of: r.of, over: r.over };
+    finish(r.text, { version: R.version, source: (guide.source || "").slice(0, 200), articles: r.of, kept: r.kept, left_out: r.left, over_the_limit: r.over }, redraw, box);
+  };
+  row.append(go, note);
+  const rule = $("details"); rule.append($("summary", null, "The rule, word for word"));
+  for (const line of R.rule) rule.append($("p", null, line));
+  rule.append($("p", null, "The words: " + Object.entries(R.families).map(([f, w]) => f + " (" + w.join(", ") + ")").join("; ") + "."));
+  const q = $("div", "q"); q.append(rule);
+  card.append(name, $("div", "from", "Official texts are on each parliament's or government's own site. Italy's is at https://www.senato.it, in Italian and in English."), area, row, q);
+  box.append(card);
+}
+
 function two_top(box) { const y = box.getBoundingClientRect().top + window.scrollY - 12; window.scrollTo(0, y); }
 function whole(box, redraw) {
   const silent = guide.used ? families().filter(f => !((guide.answers[f.id] || {}).text || "").trim()).map(f => f.article.toLowerCase()) : [];
@@ -629,10 +752,17 @@ function whole(box, redraw) {
   const text = $("textarea"); text.rows = 16; text.value = form.text; text.setAttribute("aria-label", "Your constitution");
   const count = $("span", "count"), say = () => { count.textContent = form.text.trim().split(/\s+/).filter(Boolean).length + " words"; };
   text.oninput = () => { form.text = text.value; say(); }; say();
-  const again = $("button", null, guide.used ? "Back to the questions" : "Write it with the questions"); again.type = "button";
+  const again = $("button", null, "Write it another way, or go back"); again.type = "button";
   again.onclick = () => { guide.open = true; guide.step = 0; keepGuide(); redraw(); two_top(box); };
   const row = $("div", "row"); row.append(again, count); box.append(text, row);
-  if (silent.length) box.append($("p", "hint", "Your text says nothing about: " + silent.join(", ") + ". There your AI decides alone."));
+  const made = guide.made && guide.made_text.trim() === form.text.trim() ? guide.made : null;
+  if (made && made.version === S.cut.version) {
+    box.append($("p", "hint", made.kept.length + " of " + made.articles + " articles were kept" + (made.over_the_limit ? ", the ones that say most for their length, because the whole was too long for your AI to read beside its briefing" : "") + "."));
+    const d = $("details"); d.append($("summary", null, "Left out: " + made.left_out.length + " articles"), $("p", "hint", made.left_out.join(" · "))); box.append(d);
+  } else if (made && made.version === S.profiles.version) {
+    const label = Object.fromEntries(S.profiles.currents.map(c => [c.id, c.label]));
+    box.append($("p", "hint", "Your profile: " + made.ranking.filter(f => made.picks[f]).map(f => S.profiles.fields.find(x => x.id === f).title + ": " + label[made.picks[f]]).join(" · ") + "."));
+  } else if (silent.length && !guide.made) box.append($("p", "hint", "Your text says nothing about: " + silent.join(", ") + ". There your AI decides alone."));
 }
 
 function home() {
@@ -675,7 +805,7 @@ function home() {
   // 2. the constitution: written by the player, question by question
   const two = $("section", "step"), h2 = $("h2"); h2.append($("b", null, "2"), "Your constitution"); two.append(h2);
   main.append(two);
-  const drawTwo = () => { two.replaceChildren(h2); if (guide.open) writer(two, drawTwo); else whole(two, drawTwo); };
+  const drawTwo = () => { two.replaceChildren(h2); if (!guide.open) return whole(two, drawTwo); ways(two, drawTwo); ({ questions: writer, profile: profiler, real: cutter })[guide.way || "questions"](two, drawTwo); };
   if (!form.text.trim() && !guide.open) { guide.open = true; guide.step = Math.min(guide.step, S.guide.steps.length - 1); }
   drawTwo();
 
@@ -740,7 +870,7 @@ function home() {
   start.onclick = async () => {
     start.disabled = true; err.textContent = "";
     const o = offers[form.model];
-    const seats = [{ country: form.country, constitution: form.text, guide: guide.used ? written() : undefined }, ...(form.mode === "table" ? form.others.map(x => ({ country: x.country, constitution: x.text })) : [])];
+    const seats = [{ country: form.country, constitution: form.text, guide: guide.made ? { ...guide.made, text_changed_after: form.text.trim() !== (guide.made_text || "").trim() } : guide.used ? written() : undefined }, ...(form.mode === "table" ? form.others.map(x => ({ country: x.country, constitution: x.text })) : [])];
     try {
       await ask("api/start", { mode: form.mode, model: o.model, endpoint: o.endpoint, seats, seed: form.seed, every_year: form.every, wait: form.wait });
       S = await ask("api/state"); gameId = null; go("game");
