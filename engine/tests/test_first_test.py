@@ -568,3 +568,12 @@ def test_the_library_of_real_constitutions_is_whole_and_says_where_it_is_from():
     assert len(on_board) == len(set(on_board)) == 194
     readme = (folder / "README.md").read_text()
     assert "Creative Commons Attribution-Non Commercial 3.0" in readme and "67ec302" in readme and "Elkins" in readme
+    # texts with no condition on their use: written in English, or translated by the project from the official text
+    assert sum(1 for t in index["texts"] if t["english"] == "original") == 55
+    own = [t for t in index["texts"] if t.get("own")]
+    assert [t["country"] for t in own] == ["DEU"]
+    mine = folder / "own" / f"{own[0]['own']['file']}.txt"
+    assert hashlib.sha256(mine.read_bytes()).hexdigest() == own[0]["own"]["sha256"]
+    text, original = mine.read_text(), (folder / "originals" / "German_Federal_Republic.de.md").read_text()
+    assert all(f"\nArt {a}\n" in text and f"### Art {a}\n" in original for a in own[0]["own"]["articles"])
+    assert "Human dignity is inviolable" in text and "Not an official translation" in text and len(text) < 20_000
