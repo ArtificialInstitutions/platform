@@ -16,7 +16,7 @@ from typing import Mapping
 import numpy as np
 
 from . import newspaper
-from .seen import SEEN
+from .seen import SEEN, first_estimate
 from .policy.module import IDEA_SLOTS, MAX_RULE_ACTS, MAX_RULES, RULE_FIGURES
 
 FORMAT = "briefing-4"
@@ -30,9 +30,12 @@ MAX_ABROAD = 12      # other governments whose public acts and words are passed 
 MAX_SAID = 400       # characters of another government's statement
 
 
-def figures(st, i: int) -> dict:
-    """One country's public figures, in everyday units."""
-    out = {name: round(float(st[field][i]) * k, dec) if dec else round(float(st[field][i]) * k)
+def figures(st, i: int, seen_by: tuple[int, int] | None = None) -> dict:
+    """One country's public figures, in everyday units. `seen_by` is (seed, year) when the figures are a
+    government's own: it then sees first estimates where real governments do (decision 123)."""
+    def shown(name, value):
+        return value + (first_estimate(seen_by[0], seen_by[1], i, name) if seen_by else 0.0)
+    out = {name: round(shown(name, float(st[field][i]) * k), dec) if dec else round(shown(name, float(st[field][i]) * k))
            for name, field, k, dec in SEEN}
     out["battle_deaths_a_year"] = round(float(st["conflict_death_rate"][i] * st["population"][i] / 1e5))
     out["civil_war"] = bool(st["civil_war"][i] > 0)
@@ -58,6 +61,10 @@ def budget(world, country: str, before: Mapping | None) -> dict:
            "your_programme_raises_percent_of_gdp_a_year": round(raise_, 2),
            "your_programme_adds_to_the_deficit_percent_of_gdp_a_year": round(spend - raise_, 2),
            "counted_against": "policy as it was in 2025",
+           # the same budget in levels, as a ministry keeps it: what the state takes in, what it spends, what the debt costs
+           "public_revenue_percent_of_gdp_a_year": round(float(st["revenue_start"][i]) + raise_, 1),
+           "public_spending_before_interest_percent_of_gdp_a_year": round(float(st["revenue_start"][i]) + raise_ - balance, 1),
+           "interest_on_the_debt_percent_of_gdp_a_year_after_inflation": round(debt * paid, 1),
            "balance_before_interest_percent_of_gdp_a_year": round(balance, 2),
            "interest_paid_on_the_debt_percent_a_year_after_inflation": round(paid * 100, 2),
            "interest_asked_on_new_debt_percent_a_year_after_inflation": round(float(st["borrowing_rate"][i]) * 100, 2),
@@ -205,7 +212,7 @@ def build(world, country: str, names: Mapping[str, str], blocks: Mapping[str, Ma
         neighbours.append({"country": st.countries[j], "name": names.get(st.countries[j], st.countries[j]),
                            **{k: f[k] for k in NEIGHBOUR}, "civil_war": f["civil_war"],
                            "at_war_with_you": st.countries[j] in war})
-    you = {"now": figures(st, i)}
+    you = {"now": figures(st, i, (world.seed, world.year))}
     if before:
         you["before"], you["before_year"] = dict(before["figures"]), before["year"]
     last = world.log.of_type("indicator")

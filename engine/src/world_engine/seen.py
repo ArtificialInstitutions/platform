@@ -1,5 +1,14 @@
 """The figures a government is shown about its own country. One list, so that the briefing and the standing
-rules of a government (which may read only what the government is shown) cannot drift apart."""
+rules of a government (which may read only what the government is shown) cannot drift apart.
+
+A government does not see every figure as it is (decision 123). The first estimate of a year's growth is wrong
+by some tenths of a point and is corrected later; a government acts on the first estimate. `first_estimate`
+gives the error for a figure, a country and a year: the same in a briefing and for a standing rule, and the
+same again when a match is replayed. The true figures stay in the record's series, so both are kept."""
+import zlib
+
+import numpy as np
+
 
 SEEN = (  # name in the briefing, field of the world state, multiplier, decimals
     ("population_millions", "population", 1e-6, 2),
@@ -27,3 +36,18 @@ SEEN = (  # name in the briefing, field of the world state, multiplier, decimals
     ("population_excluded_from_power_percent", "excluded_share", 100, 1),
     ("homicides_per_100000", "homicide_rate", 1, 1),
 )
+
+# The spread of the first estimate's error, in the figure's own unit. Growth of national income is revised by
+# about half a point on average in rich countries and by more elsewhere (general knowledge of the revisions
+# of national accounts; the sizes are to be measured from real revisions, as decision 123 asks, and until
+# then this is a design choice). Other figures are shown as they are.
+FIRST_ESTIMATE = {"income_growth_percent_a_year": 0.5}
+
+
+def first_estimate(seed: int, year: int, country: int, name: str) -> float:
+    """The error of the first estimate of one figure: what is shown minus what is true."""
+    spread = FIRST_ESTIMATE.get(name)
+    if not spread:
+        return 0.0
+    rng = np.random.default_rng([int(seed) % 2 ** 32, int(year), int(country), zlib.crc32(name.encode())])
+    return float(rng.standard_normal()) * spread

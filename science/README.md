@@ -46,6 +46,15 @@ The full list, with citations and licences, is `sources.json`, rendered as
 itself into `docs/data/literature.md`, so the list never falls behind the code.
 Add a dataset to `sources.json` in the same pull request that starts using it.
 
+Fetched by `fetch_raw.sh` for the political currents of the constitution writer (2 December 2026):
+
+| File | Dataset | Licence | Becomes |
+| --- | --- | --- | --- |
+| `raw/vparty.RData` | V-Party, Varieties of Party Identity and Organization, V-Dem Institute, as shipped in the R package `vdemdata` (github.com/vdeminstitute/vdemdata) | V-Dem's data licence (CC BY-SA 4.0, as the main session remembers it; to verify); cite Lührmann and others 2020 | `data/party_families.csv` |
+| `raw/parlgov-partyfacts.csv` | ParlGov's party list with party families (Döring and Manow), as imported by Party Facts (github.com/hdigital/partyfactsdata, `import/parlgov/`) | Party Facts repository: MIT; ParlGov: cite Döring and Manow 2024 | `data/party_families.csv` |
+
+`party_families.py` joins the two by country and party name and writes, per party family, the number of parties and the mean and spread of ten measured positions. `data/party_families.csv` holds only those averages, not the datasets. The Manifesto Project's own dataset could not be fetched (its site was down on 2 December 2026; the Zenodo record the owner sent could not be opened from this workspace).
+
 Files supplied by hand, in `raw/new/` (the shell cannot reach their sites):
 
 | File | Dataset | Becomes |

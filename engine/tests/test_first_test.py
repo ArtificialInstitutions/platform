@@ -345,7 +345,7 @@ def test_the_app_plays_a_game_from_the_page_s_requests(tmp_path):
         state = get("/api/state")
         assert len(state["countries"]) > 150 and state["constitution"] == "" and not state["running"]   # no starter stands in
         families = [f for step in state["guide"]["steps"] for f in step["families"]]
-        assert state["profiles"]["version"] == "profile-1" and state["cut"]["version"] == "cut-2"
+        assert state["profiles"]["version"] == "profile-2" and state["cut"]["version"] == "cut-2"
         library = state["constitutions"]["texts"]
         assert len(library) == 195 and "CC BY-NC 3.0" in state["constitutions"]["licence"]
         italy_s = next(t for t in library if t["country"] == "ITA")
@@ -538,8 +538,11 @@ def test_the_two_other_ways_to_a_constitution_are_even_handed_and_open():
     """A profile of political currents and a real constitution cut by one rule (decision 148)."""
     profiles = json.loads((ROOT / "client" / "constitution-profiles.json").read_text())
     currents = [c["id"] for c in profiles["currents"]]
-    assert profiles["version"] == "profile-1" and len(currents) == 7 and len(profiles["fields"]) == 6
-    assert "DRAFT" in profiles["basis"] and "Manifesto" in profiles["basis"] and len(profiles["rules"]) == 5
+    assert profiles["version"] == "profile-2" and len(currents) == 7 and len(profiles["fields"]) == 7
+    # the basis says what is measured (V-Party positions by ParlGov family) and what is still the project's draft
+    assert "V-Party" in profiles["basis"] and "remain the project's draft" in profiles["basis"] and len(profiles["rules"]) == 5
+    measured = (ROOT / "science" / "data" / "party_families.csv").read_text().splitlines()
+    assert len(measured) == 9 and measured[0].startswith("family,parlgov_code,parties,countries,economy_right")
     assert all(c["aim"].startswith("The government exists") and c["doubt"].startswith("Where this text is silent") for c in profiles["currents"])
     for field in profiles["fields"]:      # no current is silent where another speaks, and none is given more room
         assert list(field["articles"]) == currents

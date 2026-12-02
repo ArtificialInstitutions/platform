@@ -85,6 +85,7 @@ SCIENCE_FIELDS = [
                                           "year: below 1 while cuts are forced", default=1.0),
     Field("market_exclusion", C, "years", "Years left shut out of capital markets after a default (0 = none)"),
     Field("borrowing_rate", C, "per year", "Real interest asked on new public debt this year, with the risk premium"),
+    Field("revenue_start", C, "% of GDP", "General government revenue in 2025"),
     Field("market_reentry", C, "years", "Years left in which only a limited deficit can be borrowed, after the "
                                         "years shut out of capital markets (0 = none)"),
     Field("ageing_cost", C, "% of GDP", "Public spending on pensions, health and care added by ageing since 2025"),
