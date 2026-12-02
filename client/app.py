@@ -49,6 +49,7 @@ class Game:
         self.thread: threading.Thread | None = None
         self.current: Path | None = None
         self.go = threading.Event()
+        self.monitor = play.Monitor()
         threading.Thread(target=self._prepare, daemon=True).start()
 
     def _prepare(self) -> None:
@@ -138,6 +139,7 @@ class Game:
                     "plan": [(c, f, str(s.get("model") or model)) for c, f, s in zip(codes, files, seats)]}
             self.current = out
             self.go.clear()
+            self.monitor.clear()
             play.Live(out, mode, spec["seed"]).write("starting", names={c: self.names[c] for c in codes})
             self.thread = threading.Thread(target=self._run, args=(out, spec), daemon=True)
             self.thread.start()
@@ -162,6 +164,7 @@ class Game:
                 live.write("waking", names=names, model=m)
                 play.wake(spec["endpoint"], m, None, 900, govern.CONTEXT, self.engine)
             table = Waiting(live, spec["wait"], self.go, out)
+            table.monitor = self.monitor
             seats = [play.Player(c, f, m, spec["endpoint"], None, None, 900, govern.CONTEXT, table)
                      for c, f, m in spec["plan"]]
             a = argparse.Namespace(seed=spec["seed"], repeats=spec["repeats"], every_year=spec["every_year"],
@@ -230,6 +233,11 @@ def serve(game: Game, port: int) -> ThreadingHTTPServer:
             if path == "/api/live":
                 live = game.live(which)
                 return self.json(live) if live is not None else self.send_error(404)
+            if path == "/api/monitor":
+                at = {k: int(v) for k, v in (p.split("=", 1) for p in query.split("&") if "=" in p) if v.isdigit()}
+                return self.json(game.monitor.read(at.get("id", 0), at.get("t", 0), at.get("a", 0)))
+            if path == "/api/question":
+                return self.send(game.monitor.question.encode(), "text/plain")
             if path == "/api/file":
                 name = dict(p.split("=", 1) for p in query.split("&") if "=" in p).get("name", "")
                 folder = game.folder / which if which and SAFE.match(which) else None

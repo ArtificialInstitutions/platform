@@ -79,3 +79,8 @@ The server runs the world, not the AIs: each player's own machine runs their mod
 - **`briefing-2`:** a `budget` block with the sums of the government's own programme (decision 130).
 - **`govern-3`:** the answer may carry `reasoning`, a few sentences for the player; the client takes it out of the turn and keeps it with the turn's record. The client sends a temperature of 0.7 and a longest answer of 6,000 tokens and records both. Commas before a closing bracket no longer cost a second question; the words as they came are kept untouched and the repair is noted. Embedding models are left out of the model list.
 - **What the first real match showed** (one model of 12 billion parameters, the starter constitution; `claude/first-real-test.md` in the Claude project): every turn was read, one needed a second question because of commas; a turn took 20 to 40 seconds; the context was enough; the model re-sent the same programme in seven turns of fourteen and did not act on the constitution's rule about debt for twenty years. One match shows that this can happen, not how often.
+
+## Changed on 2 December 2026
+
+- **Watching an answer being written (decision 135).** When a player watches, the client asks the server to stream the answer and passes the words on as they arrive. The turn is read from the whole answer, as before; `meta.streamed` is true. The client's name stays `govern-3`: the question, the settings and what counts as a turn are unchanged.
+
