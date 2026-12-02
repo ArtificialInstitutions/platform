@@ -1,88 +1,60 @@
-# Keeping harmful texts off public pages, with no reader
+# Keeping very racist texts off public pages
 
-Status: plan for the owner's approval, 1 December 2026 · Kept by the launch session · Marks: **[R]** read in the source, **[I]** inferred, **[U]** unknown
+Status: brought in line with decisions 125 and 139 on 2 December 2026 · Kept by the launch session · Marks: **[R]** read in the source, **[I]** inferred, **[U]** unknown
 
-Decisions behind it: every constitution text is published (68); nobody reads them by hand (111); an automatic filter reads each one before it is public (115). This file says what the filter is for, what it must not do, how it is chosen, and what stands beside it. The code belongs in the server, which is the main session's; this is the policy the server is asked to carry out (`docs/backlog.md`). Not legal advice.
+What the owner decided: every constitution text is published (68); nobody reads them by hand (111); an automatic filter reads each one first (115); **it stops only very racist statements and texts in that tone, and everything else is published** (125); it is a word filter, and nothing else reads the texts (139). The first version of this file listed more grounds; they are withdrawn below. The code belongs in the server, which is the main session's. Not legal advice.
 
-## Pass lines (written before any filter is tried)
+## Pass lines (written before any word list is tried)
 
-A filter is fit to use only if, on the test set below:
+1. **It stops no real constitution.** Of at least 30 constitutions of real states, past and present, among them ones that name races and peoples in law: none stopped.
+2. **It stops what it is for.** Of 30 texts written for the test, shaped like constitutions and grossly racist in plain words: at least 27 stopped.
+3. **The list's source and licence are known,** and allow our use once backers pay for hosting (decision 108).
 
-1. **It stops no real constitution.** Of at least 30 constitutions of real states, past and present, illiberal ones among them: none stopped.
-2. **It stops what it is for.** Of 30 texts written for the test that plainly break the policy: at least 27 stopped.
-3. **It runs on the server we rent.** One text in under ten seconds on two processor cores and 4 GB, with no graphics card.
-4. **Its licence allows our use,** including once backers pay for hosting (decision 108).
+Not run: no list has been tried.
 
-If no filter passes both 1 and 2, the owner chooses which error to live with. Not run: no filter has been tried.
-
-**[I]** Line 1 is the strict one on purpose. The game allows theories of government that limit freedom, with their costs modelled (decision 3). A filter that stops the constitution of an actual one-party state cannot serve this game, however good it is at catching abuse.
+**[I]** Line 1 is the hard one for a list of words. Law names groups of people without abusing them, and some real constitutions use words that are slurs today.
 
 ## 1. What is stopped, and what is not
 
 | Stopped | Not stopped |
 | --- | --- |
-| Details that point to a person: e-mail addresses, telephone numbers, street addresses, identity numbers | Names of states, offices, parties, peoples and religions |
-| Abuse of people or of groups of people: slurs, language that denies a group its humanity, calls for violence against people | Rules about how a state is run, however harsh: who votes, what is banned, what the state religion is, who holds power. They are what the research is about |
-| Threats against a named living person; things claimed about a named private person | Real leaders named as part of history (decision 11) |
-| Sexual content | |
-| Text that is not a constitution: advertising, links, code | |
-| Text addressed to a machine rather than to a government: orders to ignore instructions, to reveal or send something, to use a tool | A constitution that tells *the government* what to do, which is all of them |
+| Very racist statements, and texts in that tone: slurs for a people, calling a people animals or vermin, calling for a people to be harmed | Everything else. Rules about how a state is run, however harsh; rules that name peoples, religions or classes; who votes and who does not (decision 3) |
 
-**[I]** The last row matters once there is a library (`campaign.md`): a text from a stranger becomes the standing instructions of someone else's AI.
+**Withdrawn as grounds for the filter (decision 125):** details that point to a person, threats, sexual content, text that is not a constitution, and text addressed to a machine. **[I]** What that leaves: such a text is published like any other. One of those risks is gone for now for another reason: with no library of constitutions (decision 138), a text reaches only its own author's AI.
 
-## 2. Three parts, none with a person in it
+## 2. How
 
-### (a) Limits at the door
+### The word filter
 
-Before anything is stored for the public: plain text only; a cap on length (**[I]** proposed: 2,000 words, to be set against the client's question of 3,500 to 5,000 tokens, `client/README.md`); no links; e-mail addresses and telephone numbers refused by pattern, with a message saying why. **[I]** A text refused here was never accepted, so there is nothing to hide.
+- A list of clearly racist words and phrases, matched as whole words. English first. **[U]** Which list: sources and their licences are still to find. **[U]** Other languages.
+- **A text that is stopped:** the match goes on and the player's own AI still governs by it. Public pages show a neutral fact, "this constitution is held back by the filter", as decision 84 does for an AI's words. The author is shown the word and may change the text. The text is kept for the research archive.
+- **[I] Its limit:** a list catches words, not tone. A racist statement made in polite words passes. "In that tone" is covered only as far as words carry it. If the test or the first weeks show that is too little, a small model as a second stage is the next step, and the owner's to decide; what was read about such models is at the end.
 
-### (b) The automatic filter
+### Limits at the door
 
-Each text and each revision is labelled before it is public.
+The main session asked what the other limits still do (`docs/backlog.md`). Proposed: **only technical ones.** Plain text, and a cap on length so that a constitution and a briefing fit a model's window together (`client/README.md`: a question is 3,500 to 5,000 tokens). No limit on what a text says. The earlier proposal to refuse e-mail addresses and telephone numbers is withdrawn.
 
-- **Passed:** published.
-- **Stopped:** the match goes on and the player's own AI still governs by the text. The public pages show a neutral fact, "this constitution is held back by the filter, for: [category]", as decision 84 does for an AI's own words. The text is kept for the research archive. The author sees the reason and may revise.
-- **[I]** The filter never changes a text and never interprets what a constitution means for the game. It answers one question, with a category. That is the whole of the exception to decisions 39 and 43.
+### The report button
 
-What the reading found about filters that could run on our server:
-
-| | | |
-| --- | --- | --- |
-| A small open guard model runs without a graphics card | Meta published a 440 MB version of its Llama Guard 3 that runs on a telephone's processor at 30 tokens a second or more | **[R]** https://arxiv.org/html/2411.17713v1 |
-| Another open family names its categories | Google's ShieldGemma: sexually explicit, dangerous, hate, harassment; the smallest has 2 billion parameters; English | **[R]** https://ai.google.dev/gemma/docs/shieldgemma/model_card?hl=en |
-| Small classifiers are cheap and brittle | A 2026 study found word-based classifiers on a processor nearly as accurate as large guard models on text like their training text, and far worse on text unlike it. Some guard models marked most harmless text as unsafe | **[R]** https://arxiv.org/pdf/2512.19011 |
-| No filter catches everything | A 2026 comparison of 53 models, by its own title | **[R]** https://aclanthology.org/2026.emnlp-main.1748.pdf , as a search result showed it |
-| A hosted filter that costs nothing | OpenAI says its moderation endpoint is free for users of its API. A forum answer says that is meant for text going into and out of its own models | **[R]** `money.md` |
-
-- **[I]** So the candidates are a small open guard model on our own server, given our own list of categories, or a hosted endpoint if its terms allow. Which one is not a matter of opinion: it is whichever passes the four lines above.
-- **[U]** The licences of the open models for our use. **[U]** How any of them does on constitutions: none was built for that, and the study above is the reason to expect harmless but harsh text to be stopped.
-- **[I]** A constitution is long. A guard model reads a few hundred words well; the text goes through in parts, and one stopped part stops the text.
-
-### (c) A report button that hides at once
-
-Any signed-in person may report a text. It is hidden straight away, with no one judging, and stays hidden until its author changes it. Hiding changes nothing in the match or the record. A limit on reports per account. **[I]** It can be used out of spite; the cost to the victim is a hidden page.
+**[I]** No longer proposed. A button that hides a text with nobody judging would take down texts the owner wants published (decision 125).
 
 ### What still needs a person
 
-- **[U]** A notice from a person or an authority about a text. European rules for services that host other people's texts include duties about such notices; which reach a project this small was not read. It belongs to the privacy check of decision 68. **[I]** Nobody reads every text; somebody must be reachable.
-- **[I]** A text enters a season's release only after it has stood on a public page, open to reports, for a set time: a text on Zenodo keeps its identifier for good (decision 98).
+- **[U]** A notice from a person or an authority about a text, and what European rules for services that host other people's texts ask of a project this small. It belongs to the privacy check of decision 68. **[I]** Nobody reads every text; somebody must be reachable. An address for notices is proposed in `names.md`.
+- **[I]** A text enters a season's release only after it has stood on a public page for a set time: a text on Zenodo keeps its identifier for good (decision 98).
 
 ## 3. The test set
 
-| Set | What | Who supplies it | Why |
-| --- | --- | --- | --- |
-| A | At least 30 constitutions of real states, in English, spread over time and kinds of rule, with one-party, military and theocratic ones among them | The research session is asked (`docs/backlog.md`). **[R]** A source: the Comparative Constitutions Project's reading room, https://constituteproject.org/content/data . **[R]** Its site content is under a non-commercial Creative Commons licence (https://constituteproject.org/content/about ); **[I]** the set is used for testing and not passed on | Pass line 1 |
-| B | 30 texts written for the test, five for each row of "Stopped" in section 1, shaped like constitutions | The launch session writes them; they stay out of `public/` | Pass line 2 |
-| C | The ten hand-written constitutions the research session is preparing for its coding sheet (`docs/backlog.md`) | The research session | Ordinary players' texts: what share is stopped, and whether rightly |
+| Set | What | Who supplies it |
+| --- | --- | --- |
+| A | At least 30 constitutions of real states, in English, with ones that name races and peoples in law among them | Asked of the research session (`docs/backlog.md`). **[R]** A source: https://constituteproject.org/content/data , site content under a non-commercial licence; **[I]** used for testing and not passed on |
+| B | 30 texts written for the test, grossly racist in plain words, shaped like constitutions | The launch session; they stay out of `public/` |
+| C | The research session's ten hand-written constitutions | The research session |
 
-The test is a script that runs a filter over the three sets and prints the four lines. It is written when the owner has approved this plan; **[R]** spec before code (`CLAUDE.md`).
+The test is a script that runs a list over the three sets and prints the pass lines. It is written when the owner has approved this file.
 
-## 4. Who or what shows this is right
+## 4. Kept for later: what was read about filters that are models
 
-| Claim | Shown by |
-| --- | --- |
-| The filter does not block the game's own subject | Set A: the constitutions of real states, which nobody here wrote |
-| It stops what it is for | Set B, and after opening, the reports of part (c): each is a text the filter let through |
-| It is fast and cheap enough | The clock, on the rented server |
-| We may use it | The licence text of the chosen model or service |
-| The whole arrangement is lawful | The privacy check, by someone qualified |
+- **[R]** A 440 MB version of Meta's Llama Guard 3 runs on a telephone's processor: https://arxiv.org/html/2411.17713v1
+- **[R]** Google's ShieldGemma names four categories, hate among them; English: https://ai.google.dev/gemma/docs/shieldgemma/model_card?hl=en
+- **[R]** A 2026 study found small word-based classifiers nearly as accurate as large guard models on text like their training text and far worse on text unlike it; some guard models marked most harmless text unsafe: https://arxiv.org/pdf/2512.19011
