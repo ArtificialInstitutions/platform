@@ -527,7 +527,7 @@ def test_an_answer_that_could_not_be_read_is_kept_and_the_server_s_word_on_the_m
 
 
 def test_the_two_other_ways_to_a_constitution_are_even_handed_and_open():
-    """A profile of political currents and a real constitution cut by one rule (decision 146)."""
+    """A profile of political currents and a real constitution cut by one rule (decision 148)."""
     profiles = json.loads((ROOT / "client" / "constitution-profiles.json").read_text())
     currents = [c["id"] for c in profiles["currents"]]
     assert profiles["version"] == "profile-1" and len(currents) == 7 and len(profiles["fields"]) == 6

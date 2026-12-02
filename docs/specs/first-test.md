@@ -110,7 +110,7 @@ Tested: the app serves the guide and keeps how a text was written; the writer wa
 
 
 
-## Two more ways to a constitution (2 December 2026, decision 146)
+## Two more ways to a constitution (2 December 2026, decision 148)
 
 Code: `client/constitution-profiles.json`, `client/constitution-cut.json`, and the page.
 
