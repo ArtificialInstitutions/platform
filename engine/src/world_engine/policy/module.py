@@ -26,6 +26,7 @@ from ..seen import SEEN, first_estimate
 from .interpreter import MAX_RULE_ACTS, MAX_RULES, interpret
 
 IDEA_SLOTS = 6
+CARBON_REFERENCE = 0.00015  # tonnes of CO2 per dollar of income (2021 PPP) in the economies of the carbon tax studies
 RULE_FIGURES = tuple((name, field, factor) for name, field, factor, _ in SEEN)  # what a standing rule may read
 EXCLUDED = {"POWERLESS", "DISCRIMINATED", "SELF-EXCLUSION"}  # Ethnic Power Relations statuses without access to power
 C, L = Level.COUNTRY, Level.LINK
@@ -233,15 +234,23 @@ class PolicyModule(Module):
             names = [name for name, *_ in RULE_FIGURES]
             for k in range(MAX_RULES):
                 rule = plan.rules[k] if k < len(plan.rules) else None
-                st[f"rule_figure:{k}"][i] = float(names.index(rule.figure)) if rule else -1.0
-                st[f"rule_above:{k}"][i] = float(rule.above) if rule else 0.0
-                st[f"rule_value:{k}"][i] = rule.value if rule else 0.0
-                st[f"rule_met:{k}"][i] = 0.0
-                st[f"rule_acted:{k}"][i] = -1.0
+                want = [float(names.index(rule.figure)) if rule else -1.0, float(rule.above) if rule else 0.0,
+                        rule.value if rule else 0.0]
                 for m in range(MAX_RULE_ACTS):
                     ch = rule.changes[m] if rule and m < len(rule.changes) else None
-                    st[f"rule_block:{k}:{m}"][i] = float(ids.index(ch.block)) if ch else -1.0
-                    st[f"rule_setting:{k}:{m}"][i] = ch.setting if ch else 0.0
+                    want += [float(ids.index(ch.block)) if ch else -1.0, ch.setting if ch else 0.0]
+                fields = [f"rule_figure:{k}", f"rule_above:{k}", f"rule_value:{k}"]
+                for m in range(MAX_RULE_ACTS):
+                    fields += [f"rule_block:{k}:{m}", f"rule_setting:{k}:{m}"]
+                # A rule sent again word for word is the same rule: it keeps what it has seen and done, so it
+                # does not act a second time on a condition that never ceased (the first full test, 2 December
+                # 2026: a rule sent every year cut a tax the government had raised since).
+                if all(float(st[f][i]) == v for f, v in zip(fields, want)):
+                    continue
+                for f, v in zip(fields, want):
+                    st[f][i] = v
+                st[f"rule_met:{k}"][i] = 0.0
+                st[f"rule_acted:{k}"][i] = -1.0
             ctx.emit("policy_change", country=country, magnitude=float(len(plan.rules)), causes=[decision_id],
                      data={"standing_rules": [{"when": x.figure, "is": "above" if x.above else "below", "value": x.value,
                                       "then": [{"block": c.block, "setting": c.setting} for c in x.changes]}
@@ -313,6 +322,9 @@ class PolicyModule(Module):
             "high_fertility": np.clip((st["fertility"] - 1.8) / 1.5, 0.0, 2.0),
             "resource_rich": np.clip(st["resource_share"] / 0.1, 0.0, 3.0),
             "weak_state": np.clip(2.0 * (1.0 - cap), 0.0, 2.0),
+            # how much CO2 a dollar of income carries, beside the economies where carbon taxes were studied
+            # (Europe: about 0.15 kg a dollar). A price on carbon collects, and costs, in proportion to it.
+            "carbon_heavy": np.clip(st["co2_pc"] / np.maximum(st["gdp_pc"], 100.0) / CARBON_REFERENCE, 0.2, 8.0),
         }
 
     def _ideas(self, ctx, cap, penalty, channels) -> None:

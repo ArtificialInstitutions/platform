@@ -12,7 +12,7 @@ from .params import Parameter, ParameterLibrary
 from .rng import stream
 from .schema import BASE_SCHEMA, Schema
 
-ENGINE_VERSION = "0.2.0"
+ENGINE_VERSION = "0.2.1"
 
 
 @lru_cache(maxsize=1)

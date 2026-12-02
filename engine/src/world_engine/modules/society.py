@@ -39,6 +39,9 @@ class Education(Module):
         st["schooling"] = np.clip(path + st["channel:schooling"], 0.0, 20.0)
 
 
+SAVINGS_FLOOR = -300.0  # % of GDP: the most a public fund can hold
+
+
 class PublicFinance(Module):
     """Public debt from the IMF's 2025 figures, moved by policy, interest and growth.
 
@@ -228,7 +231,10 @@ class PublicFinance(Module):
         shadow = np.clip(basis * (1.0 + basis_rate - g)
                          - np.where(shut, np.maximum(bare, 0.0), np.where(returning, np.maximum(bare, -limit), bare)),
                          0.0, 500.0)
-        debt = np.clip(debt * (1.0 + effective - g) - balance, 0.0, 500.0)
+        # Below zero the debt is savings: a public fund that earns the safe rate. Before 3 December 2026 the
+        # debt stopped at zero and every surplus after that was lost (the first full test: 6% of GDP a year for
+        # 25 years). The floor is three years of income, about what the largest funds of today hold.
+        debt = np.clip(debt * (1.0 + effective - g) - balance, SAVINGS_FLOOR, 500.0)
 
         # debt intolerance: poorer countries hit a crisis after a smaller rise
         tolerance = p["public_finance.crisis_margin"] * np.clip((st["gdp_pc"] / 40000.0) ** p["public_finance.tolerance_income"], 0.3, 2.5)

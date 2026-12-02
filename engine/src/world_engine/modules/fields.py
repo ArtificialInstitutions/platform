@@ -34,6 +34,8 @@ SCIENCE_FIELDS = [
     Field("fertility_path", C, "children per woman", "Fertility without policy"),
     Field("fertility_trend", C, "children per woman per year", "Recent pace of fertility change, fading"),
     Field("life_expectancy_path", C, "years", "Life expectancy without policy"),
+    Field("income_peak", C, "dollars (2021 PPP)", "Highest income per person since 2025; life expectancy falls with "
+                                                 "income below it", default=NAN),
     Field("age_population", A, "people", "Population by single year of age, 0 to 100 and over"),
     Field("migration_rate", C, "per year", "Net migration as a share of population, from 2025, fading", default=NAN),
     Field("share_under_15", C, "share", "Share of the population under 15"),
