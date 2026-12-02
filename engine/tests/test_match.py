@@ -87,7 +87,7 @@ def test_a_government_hears_what_others_publicly_did_and_said_as_quotations_only
     own = next(t["briefing"] for t in rec["turns"] if t["country"] == "TUR" and t["year"] == 2030)
     assert all(x["country"] != "TUR" for x in own["other_governments"])     # nobody is told their own words back
     first = next(t["briefing"] for t in rec["turns"] if t["country"] == "GRC" and t["year"] == FIRST_YEAR)
-    assert first["other_governments"] == [] and rec["format"] == "match-2"
+    assert first["other_governments"] == [] and rec["format"] == "match-3"
 
 
 def test_prosperity_and_poverty_are_events_read_off_the_figures(engine):
@@ -287,3 +287,27 @@ def test_a_debt_crisis_costs_what_the_cited_study_found(engine):
     cost = next(p for p in engine.parameters() if p.name == "public_finance.crisis_cost")
     assert (cost.low, cost.central, cost.high) == (0.013, 0.035, 0.06) and cost.grade.name == "CONTESTED"
     assert 0.09 < 3 * cost.central < 0.11          # three crisis years: about 10% of income
+
+
+def test_the_engine_s_name_changes_with_its_code_and_the_library_s_with_its_numbers(engine):
+    """Two engines that would run a world differently must not carry one name (research, 2 December 2026)."""
+    import dataclasses
+    import re
+
+    from world_engine import engine as eng
+    from world_engine.build import build_library
+
+    assert re.fullmatch(r"0\.1\.0\[.+\]@[0-9a-f]{12}", engine.signature)
+    library = build_library(engine).version
+    assert re.search(r"\+numbers@[0-9a-f]{12}$", library)
+    module = next(x for x in engine.modules if x.name == "public_finance")
+    kept = module.parameters
+    try:   # one range written in a module's code moves: the library's name moves with it
+        module.parameters = tuple(dataclasses.replace(p, high=p.high * 1.01) if p.name == "public_finance.crisis_cost" else p
+                                  for p in kept)
+        assert build_library(engine).version != library
+    finally:
+        module.parameters = kept
+    assert build_library(engine).version == library
+    commit = eng.source_commit()
+    assert commit is None or re.fullmatch(r"[0-9a-f]{40}", commit)

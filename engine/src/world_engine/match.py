@@ -32,9 +32,10 @@ import numpy as np
 from . import briefing, newspaper
 from .build import FIRST_YEAR, build_engine, build_world
 from .data import PROTOTYPE
+from .engine import source_commit
 from .world import VersionMismatch, platform_fingerprint
 
-FORMAT = "match-2"
+FORMAT = "match-3"
 ONE = "decision-1"  # the record of one decision in one situation, with no match played
 KEEP = frozenset({"decision", "policy_change", "conflict", "shock", "threshold", "warning"})
 SERIES = (("le", "life_expectancy", 1, 2), ("sat", "life_satisfaction", 1, 2), ("gdp", "gdp_pc", 1, 0),
@@ -337,7 +338,7 @@ def play(seats: Sequence[Seat], seed: int = 2026, rules: Rules = Rules(), engine
     return {
         "format": FORMAT, "seed": int(seed), "first_year": FIRST_YEAR, "rules": asdict(rules),
         "engine": engine.signature, "library": w.library.version, "platform": platform_fingerprint(),
-        "checksum": w.checksum(), "checksums": {str(y): c for y, c in w.checksums.items()},
+        "commit": source_commit(), "checksum": w.checksum(), "checksums": {str(y): c for y, c in w.checksums.items()},
         "names": {c: names[c] for c in idx}, "blocks": blocks,
         "seats": {s.country: {"government": s.government, "declared": s.declared, "constitutions": texts[s.country]}
                   for s in seats},
@@ -371,7 +372,7 @@ def one_decision(seat: Seat, seed: int = 2026, engine=None, repeats: int = 1) ->
     full = json.dumps(shown, sort_keys=True)
     return {
         "format": ONE, "seed": int(seed), "year": shown["year"], "engine": engine.signature, "library": library,
-        "platform": platform_fingerprint(), "country": c, "name": names[c], "blocks": blocks,
+        "platform": platform_fingerprint(), "commit": source_commit(), "country": c, "name": names[c], "blocks": blocks,
         "seat": {"government": seat.government, "declared": seat.declared,
                  "constitution": {"text": seat.constitution, "fingerprint": fingerprint(seat.constitution)}},
         "briefing": {k: v for k, v in shown.items() if k != "menu"},

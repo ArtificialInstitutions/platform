@@ -7,6 +7,7 @@
 """
 from __future__ import annotations
 
+import hashlib
 from typing import Mapping
 
 import numpy as np
@@ -54,9 +55,17 @@ def build_library(engine: Engine) -> ParameterLibrary:
     names = {p.name for p in engine.parameters()}
     sci, cat = engine.science, engine.catalogue
     # the version carries a fingerprint of both files, so a world saved with one library or catalogue is never
-    # continued or replayed with another that kept its name but changed its numbers
-    return ParameterLibrary(f"{sci.version}@{sci.digest}+{cat.version}@{cat.digest}", engine.parameters(),
-                            sci.joint_for(names))
+    # continued or replayed with another that kept its name but changed its numbers; and a fingerprint of every
+    # parameter the engine uses, wherever it is written, because some ranges live in the modules' code
+    joint = sci.joint_for(names)
+    h = hashlib.sha256()
+    for p in sorted(engine.parameters(), key=lambda p: p.name):
+        h.update(repr((p.name, p.unit, float(p.low), float(p.central), float(p.high), p.grade.value,
+                       p.distribution)).encode())
+    for g in sorted(joint, key=lambda g: g.name):
+        h.update(repr((g.name, g.names)).encode() + np.ascontiguousarray(g.rows, dtype=float).tobytes())
+    return ParameterLibrary(f"{sci.version}@{sci.digest}+{cat.version}@{cat.digest}+numbers@{h.hexdigest()[:12]}",
+                            engine.parameters(), joint)
 
 
 def starting_state(engine: Engine) -> tuple[WorldState, dict[str, FieldProvenance]]:
