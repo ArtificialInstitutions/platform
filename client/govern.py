@@ -179,6 +179,23 @@ def models(endpoint: str, key: str | None = None, timeout: float = 3) -> list[st
     return sorted(m["id"] for m in listed if "embed" not in m["id"].lower())   # embedding models cannot govern
 
 
+def describe(endpoint: str, model: str, key: str | None = None, timeout: float = 3) -> dict:
+    """What the model server itself says of a model: its family, size, quantisation and context, where the
+    server tells. Kept in the record beside what the player declared. Empty when the server says nothing."""
+    base = endpoint.rstrip("/").removesuffix("/v1")
+    keep = ("arch", "family", "families", "parameter_size", "quantization", "quantization_level", "format", "publisher",
+            "type", "compatibility_type", "max_context_length", "loaded_context_length")
+    try:
+        if is_ollama(endpoint):
+            said = _call(base + "/api/show", {"model": model}, key, timeout)
+            said = {**(said.get("details") or {}), "server": "ollama"}
+        else:
+            said = {**_call(f"{base}/api/v0/models/{model}", None, key, timeout), "server": "lm studio"}
+    except (urllib.error.URLError, OSError, ValueError, KeyError, TypeError):
+        return {}
+    return {k: v for k, v in said.items() if (k in keep or k == "server") and isinstance(v, (str, int, float, list))}
+
+
 def find() -> list[dict]:
     """The model servers that answer on this machine at their usual addresses, each with its models."""
     out = []
@@ -323,6 +340,8 @@ def decide(endpoint: str, model: str, constitution: str, briefing: dict, key: st
             return {"turn": turn, "status": "sent", "raw": raw, "note": meta.get("warning", ""), "meta": meta}
         except ValueError as ex:
             note = str(ex)
+            # an answer that could not be read is kept too: whether a model keeps to a form is itself a result
+            meta.setdefault("unread_answers", []).append({"raw": raw[:MAX_KEPT], "note": note})
             msgs = [*msgs, {"role": "assistant", "content": raw}, {"role": "user", "content": RETRY.format(error=note)}]
     meta["seconds"] = round(time.time() - start, 1)
     return {"turn": None, "status": "invalid", "raw": raw, "note": note, "meta": meta}

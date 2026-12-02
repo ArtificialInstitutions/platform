@@ -90,3 +90,21 @@ The owner asked to see how his own AI thinks and answers, not only what the game
 
 Tested (`engine/tests/test_first_test.py`): both streaming formats give the same answer as the plain way; a server that refuses to stream is asked again plainly; the monitor gives a page only what is new; the app serves it during a game. The window was watched in a browser against a slow stand-in model, at desktop and phone width. Not tested: with a real model. LM Studio and Ollama differ in where they put a model's thinking; the window reads the three places known (`reasoning_content`, `thinking`, and `<think>` marks inside the answer).
 
+## Writing the constitution, question by question (2 December 2026, decision 145)
+
+Code: `client/constitution-guide.json` (the questions), the writer in `client/watch/index.html`.
+
+The owner asked to be guided through writing the constitution in the test, as in the finished game, and that nothing let a player skip it.
+
+- **The questions** are the families of the research session's sheet (`docs/research/constitution-coding.md`): seven steps, seventeen questions, from what the government is for to what a later revision must keep. One question is not in the sheet: how boldly the government may act.
+- **The player writes each answer** in their own words. Under every question are two or three examples to start from. They point in different directions, their order is drawn by lot, and none is chosen for the player.
+- **A question left empty leaves the text silent.** The page says which, and that the AI decides alone there. Silent is an answer, as in the sheet.
+- **At the end** the answers are put together as numbered articles. The player reads the whole text and may change any word.
+- **No starter stands in.** A player with no text of their own lands in the writer. The starter text is still what the other seats at one table are given.
+- **Kept for the research:** beside the match, a file with the guide's version, each answer, the example it started from if any and whether that was changed; in the record, `declared.constitution_written_with`.
+- **Not this:** templates by school of thought (decision 95), which the research session specifies; and the look and the final words, which are the design and the launch sessions'.
+
+Also in the client on 2 December: an answer that could not be read is kept with the turn (`meta.unread_answers`), and the record holds what the model server itself says of the model (`declared.server_says`: family, size, quantisation, context), where the server tells.
+
+Tested: the app serves the guide and keeps how a text was written; the writer was walked through in a browser at desktop and phone width and a game started from its text. Not tested: with a real player.
+

@@ -165,7 +165,7 @@ class ModelSeat(Seat):
                  context: int | None = govern.CONTEXT):
         super().__init__(country, path.read_text(), f"{model} (declared)",
                          {"kind": "model", "model": model, "endpoint": endpoint, "client": govern.VERSION,
-                          "temperature": temperature})
+                          "temperature": temperature, "server_says": govern.describe(endpoint, model, key)})
         self.path, self.model, self.endpoint, self.key = path, model, endpoint, key
         self.temperature, self.timeout, self.pause, self.context = temperature, timeout, pause, context
 

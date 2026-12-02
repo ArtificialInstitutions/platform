@@ -145,6 +145,23 @@ button:disabled { opacity: .5; cursor: default; }
 .list .n { font-family: var(--number); }
 .scroll { overflow-x: auto; }
 a.file { color: var(--text); }
+.steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px; padding: 0; list-style: none; }
+.steps button { font: 600 13px var(--body); padding: 6px 10px; border-radius: 4px; border: 1px solid var(--rule); background: none; color: var(--quiet); cursor: pointer; }
+.steps button b { font: 600 12px var(--number); margin-right: 6px; }
+.steps button.on { background: var(--text); color: var(--ground); border-color: var(--text); }
+.steps button.has { color: var(--text); border-color: var(--rule-strong); }
+.steps button.on.has { color: var(--ground); }
+.guide { background: var(--raised); border: 1px solid var(--rule); border-radius: 6px; padding: 18px 18px 14px; }
+.guide h3 { font: 800 28px/1.05 var(--display); margin: 0 0 6px; }
+.guide .lead { color: var(--quiet); max-width: 68ch; margin: 0 0 6px; }
+.q { border-top: 1px solid var(--rule); padding: 14px 0 6px; margin-top: 12px; }
+.q label { display: block; font: 600 17px/1.35 var(--reading); margin-bottom: 8px; max-width: 60ch; }
+.q textarea { min-height: 76px; }
+.q .from { font-size: 13px; color: var(--quiet); margin: 8px 0 6px; }
+.examples { display: grid; gap: 6px; }
+.examples button { text-align: left; font: 14px/1.45 var(--reading); color: var(--text); background: var(--ground); border: 1px solid var(--rule); border-radius: 4px; padding: 8px 10px; cursor: pointer; }
+.examples button:hover { border-color: var(--rule-strong); }
+.count { font: 13px var(--number); color: var(--quiet); }
 pre.raw { font: 12.5px/1.5 var(--number); white-space: pre-wrap; overflow-wrap: anywhere; margin: 6px 0 0; max-width: 78ch; }
 
 /* The monitor: what the model on this machine is writing, as it writes it. A screen, so it is dark in both themes. */
@@ -204,7 +221,7 @@ const signed = (x, d = 2) => (Number(x.toFixed(d)) === 0 ? "" : x > 0 ? "+" : "â
 const WORD = { ahead: "above its usual course", behind: "below its usual course", level: "level with its usual course" };
 const OUTCOME = { won: "won", ahead: "ahead, not the winner", level: "level", lost: "lost" };
 const MODE = { first: "day one", solo: "a match alone", table: "a match at one table" };
-const WHY = { civil_war_start: "a civil war began", debt_crisis: "a default", interstate_war_start: "a war with another state began", nuclear_strike: "a nuclear strike" };
+const WHY = { civil_war_start: "a civil war began", debt_crisis: "a default", democracy_falls: "the political order broke", interstate_war_start: "a war with another state began", nuclear_strike: "a nuclear strike" };
 const main = document.getElementById("main");
 let S = null;            // what the app on this machine reports; null when the page only watches one match
 let view = "home", gameId = null, timer = null, last = "";
@@ -551,12 +568,79 @@ document.getElementById("mon-question").onclick = e => {
 // --- taking a country and starting a game ------------------------------------------------------------------
 const form = { country: "ITA", text: null, model: null, mode: "first", seed: 2026, every: false, wait: true, others: [], find: "" };
 
+// --- writing the constitution ---------------------------------------------------------------------------------
+// The player is walked through the questions of the research session's sheet and writes each answer in their own
+// words. Examples are places to start from: they point in different directions, come in an order drawn by lot, and
+// none is chosen for the player. A question left empty leaves the text silent on it.
+const guide = { open: false, step: 0, used: false, answers: {}, order: {} };
+try { Object.assign(guide, JSON.parse(localStorage.getItem("constitution-guide") || "{}")); } catch (e) { /* nothing kept */ }
+function keepGuide() { try { localStorage.setItem("constitution-guide", JSON.stringify(guide)); } catch (e) { /* kept for this visit only */ } }
+function families() { return S.guide.steps.flatMap(st => st.families); }
+function assemble() {
+  const parts = families().filter(f => (guide.answers[f.id] || {}).text && guide.answers[f.id].text.trim());
+  return parts.length ? "CONSTITUTION\n\n" + parts.map((f, k) => (k + 1) + ". " + f.article + ". " + guide.answers[f.id].text.trim()).join("\n\n") : "";
+}
+function written() {     // how the text was written, kept beside the match for the research
+  const answers = {};
+  for (const f of families()) { const a = guide.answers[f.id] || {}; answers[f.id] = { text: (a.text || "").trim(), started_from_example: a.example == null ? null : a.example, example_changed: a.example == null ? null : (a.text || "").trim() !== f.examples[a.example] }; }
+  return { version: S.guide.version, answers, text_changed_after: form.text.trim() !== assemble().trim() };
+}
+function writer(box, redraw) {
+  const steps = S.guide.steps, st = steps[guide.step], nav = $("ol", "steps");
+  box.append($("p", "hint", "Your AI's highest law. It reads this text before every decision and nothing else from you. Answer in your own words; plain rules with numbers are followed better than general wishes. Leave a question empty and the text says nothing about it: your AI then decides alone."));
+  steps.forEach((x, k) => {
+    const li = $("li"), b = $("button", (k === guide.step ? "on " : "") + (x.families.some(f => ((guide.answers[f.id] || {}).text || "").trim()) ? "has" : "")); b.type = "button";
+    b.append($("b", null, String(k + 1)), x.title); b.onclick = () => { guide.step = k; keepGuide(); redraw(); };
+    li.append(b); nav.append(li);
+  });
+  const card = $("div", "guide");
+  card.append($("h3", null, st.title), $("p", "lead", st.lead));
+  for (const f of st.families) {
+    const a = guide.answers[f.id] || (guide.answers[f.id] = { text: "", example: null });
+    if (!guide.order[f.id] || guide.order[f.id].length !== f.examples.length) { guide.order[f.id] = f.examples.map((_, k) => k).sort(() => Math.random() - 0.5); }
+    const q = $("div", "q"), label = $("label", null, f.ask), t = $("textarea");
+    t.id = "answer-" + f.id; label.htmlFor = t.id; t.value = a.text; t.rows = 3;
+    t.oninput = () => { a.text = t.value; guide.used = true; keepGuide(); };
+    const ex = $("div", "examples");
+    for (const k of guide.order[f.id]) {
+      const b = $("button", null, f.examples[k]); b.type = "button";
+      b.onclick = () => { a.text = t.value = f.examples[k]; a.example = k; guide.used = true; keepGuide(); t.focus(); };
+      ex.append(b);
+    }
+    q.append(label, t, $("div", "from", "Or start from one of these and change it:"), ex); card.append(q);
+  }
+  const row = $("div", "row"), back = $("button", null, "Back"), next = $("button", "go", guide.step < steps.length - 1 ? "Next" : "Put it together");
+  back.type = next.type = "button"; back.disabled = guide.step === 0; row.style.marginTop = "16px";
+  back.onclick = () => { guide.step--; keepGuide(); redraw(); two_top(box); };
+  next.onclick = () => {
+    if (guide.step < steps.length - 1) { guide.step++; keepGuide(); redraw(); two_top(box); return; }
+    const text = assemble();
+    if (!text) { note.textContent = "Nothing is written yet. Answer at least one question."; return; }
+    form.text = text; guide.open = false; keepGuide(); redraw(); two_top(box);
+  };
+  const note = $("span", "error"); note.style.margin = "0";
+  row.append(back, next, $("span", "count", (guide.step + 1) + " of " + steps.length), note); card.append(row);
+  box.append(nav, card);
+}
+function two_top(box) { const y = box.getBoundingClientRect().top + window.scrollY - 12; window.scrollTo(0, y); }
+function whole(box, redraw) {
+  const silent = guide.used ? families().filter(f => !((guide.answers[f.id] || {}).text || "").trim()).map(f => f.article.toLowerCase()) : [];
+  box.append($("p", "hint", "This is the whole text your AI will read. You can still change any word here."));
+  const text = $("textarea"); text.rows = 16; text.value = form.text; text.setAttribute("aria-label", "Your constitution");
+  const count = $("span", "count"), say = () => { count.textContent = form.text.trim().split(/\s+/).filter(Boolean).length + " words"; };
+  text.oninput = () => { form.text = text.value; say(); }; say();
+  const again = $("button", null, guide.used ? "Back to the questions" : "Write it with the questions"); again.type = "button";
+  again.onclick = () => { guide.open = true; guide.step = 0; keepGuide(); redraw(); two_top(box); };
+  const row = $("div", "row"); row.append(again, count); box.append(text, row);
+  if (silent.length) box.append($("p", "hint", "Your text says nothing about: " + silent.join(", ") + ". There your AI decides alone."));
+}
+
 function home() {
   main.replaceChildren(); charts.length = 0;
   document.getElementById("what").textContent = "";
   setState("", false);
   if (S.error) { main.append($("h1", null, "The world could not be built"), $("p", "error", S.error)); return; }
-  if (form.text == null) form.text = S.constitution;
+  if (form.text == null) form.text = S.constitution.trim() === S.starter.trim() ? "" : S.constitution;   // the starter is nobody's own text
   main.append($("h1", null, "Take a country"));
   main.append($("p", "lede", "Write the rules. Your AI governs by them for 48 years, alone. You watch, read how it reasons, and three times you may change the rules."));
   if (!S.ready) { main.append($("p", "hint", "The world of 2026 is being built. A few seconds.")); setTimeout(refresh, 1200); return; }
@@ -588,13 +672,12 @@ function home() {
   one.append($("p", "hint", "The 24 largest are shown. Every country of the world can be found by name."), find, board, sheet);
   drawBoard(); drawSheet(); main.append(one);
 
-  // 2. the constitution
+  // 2. the constitution: written by the player, question by question
   const two = $("section", "step"), h2 = $("h2"); h2.append($("b", null, "2"), "Your constitution"); two.append(h2);
-  two.append($("p", "hint", "Your AI's highest law. It reads this text before every decision and nothing else from you. Say what the government is for, what it may never do, and what it does when aims pull apart. Plain rules with numbers are followed better than general wishes."));
-  const text = $("textarea"); text.rows = 16; text.value = form.text; text.oninput = () => { form.text = text.value; };
-  text.setAttribute("aria-label", "Your constitution");
-  const back = $("button", null, "Put the starter text back"); back.type = "button"; back.onclick = () => { form.text = text.value = S.starter; };
-  const r2 = $("div", "row"); r2.append(back); two.append(text, r2); main.append(two);
+  main.append(two);
+  const drawTwo = () => { two.replaceChildren(h2); if (guide.open) writer(two, drawTwo); else whole(two, drawTwo); };
+  if (!form.text.trim() && !guide.open) { guide.open = true; guide.step = Math.min(guide.step, S.guide.steps.length - 1); }
+  drawTwo();
 
   // 3. the model
   const three = $("section", "step"), h3 = $("h2"); h3.append($("b", null, "3"), "The AI that governs"); three.append(h3);
@@ -657,7 +740,7 @@ function home() {
   start.onclick = async () => {
     start.disabled = true; err.textContent = "";
     const o = offers[form.model];
-    const seats = [{ country: form.country, constitution: form.text }, ...(form.mode === "table" ? form.others.map(x => ({ country: x.country, constitution: x.text })) : [])];
+    const seats = [{ country: form.country, constitution: form.text, guide: guide.used ? written() : undefined }, ...(form.mode === "table" ? form.others.map(x => ({ country: x.country, constitution: x.text })) : [])];
     try {
       await ask("api/start", { mode: form.mode, model: o.model, endpoint: o.endpoint, seats, seed: form.seed, every_year: form.every, wait: form.wait });
       S = await ask("api/state"); gameId = null; go("game");

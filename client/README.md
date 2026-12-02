@@ -18,7 +18,7 @@ On a Mac, double-click `Play.command` in the repository folder. Anywhere else, f
 python3 client/app.py
 ```
 
-A page opens. Everything happens there: take a country, write your constitution, pick the model that governs, start, watch your AI write each decision in a small window as it thinks and answers, change the constitution at the three conventions, and read every past match. Leave the window that started it (the Terminal) open while you play.
+A page opens. Everything happens there: take a country, write your constitution question by question, pick the model that governs, start, watch your AI write each decision in a small window as it thinks and answers, change the constitution at the three conventions, and read every past match. Leave the window that started it (the Terminal) open while you play.
 
 The page is served to your machine only. It is the game on one machine; a public website where people join each other's worlds needs the live server, which is not built.
 

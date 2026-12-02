@@ -31,6 +31,7 @@ from world_engine.build import build_engine, build_world  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 EMBLEM = ROOT / "design" / "emblem" / "svg"
+GUIDE = ROOT / "client" / "constitution-guide.json"     # the questions a player is walked through
 CONNECT = ROOT / "client" / "connect" / "index.html"   # the connection check: can a browser reach the model directly?
 BOARD = ("population_millions", "income_per_person_dollars", "life_expectancy_years", "life_satisfaction_0_to_10",
          "public_debt_percent_of_gdp", "electoral_democracy_0_to_1", "extreme_poverty_percent",
@@ -71,7 +72,9 @@ class Game:
         return bool(self.thread and self.thread.is_alive())
 
     def text(self) -> str:
-        return self.constitution.read_text() if self.constitution.exists() else play.STARTER.read_text()
+        """The player's own constitution as last used; empty until one is written (decision 145: no starter
+        text stands in for it)."""
+        return self.constitution.read_text() if self.constitution.exists() else ""
 
     def matches(self) -> list[dict]:
         out = []
@@ -92,6 +95,7 @@ class Game:
     def state(self) -> dict:
         return {"ready": self.engine is not None, "error": self.error, "countries": self.board or [],
                 "servers": govern.find(), "constitution": self.text(), "starter": play.STARTER.read_text(),
+                "guide": json.loads(GUIDE.read_text()),
                 "running": self.running(), "current": self.current.name if self.current else None,
                 "temperature": govern.TEMPERATURE, "matches": self.matches()}
 
@@ -125,19 +129,27 @@ class Game:
                 raise play.Stop("Two seats hold the same country.")
             texts = [str(s.get("constitution") or "").strip()[:MAX_TEXT] for s in seats]
             if not all(texts):
-                raise play.Stop("A constitution is empty. Write it, or start from the starter.")
+                raise play.Stop("Your constitution is empty. Write it first.")
             out = self.folder / f"{time.strftime('%Y-%m-%d-%H%M%S')}-{mode}-{'-'.join(codes)}"
             out.mkdir(parents=True)
             self.constitution.write_text(texts[0] + "\n")                 # the player's own text, kept for next time
             files = []
-            for code, text in zip(codes, texts):
+            written = []
+            for code, text, seat in zip(codes, texts, seats):
                 file = out / f"constitution-{code}.txt"
                 file.write_text(text + "\n")
                 files.append(file)
+                # how the text was written: the guide's version and what the player answered to each question
+                how = seat.get("guide") if isinstance(seat.get("guide"), dict) else None
+                if how and len(json.dumps(how)) <= 60_000:
+                    (out / f"constitution-{code}.guide.json").write_text(json.dumps(how, ensure_ascii=False, indent=1))
+                    written.append(str(how.get("version") or "guide")[:40])
+                else:
+                    written.append("free text")
             spec = {"mode": mode, "endpoint": endpoint, "seed": int(ask.get("seed") or 2026),
                     "every_year": bool(ask.get("every_year")), "wait": bool(ask.get("wait", True)),
                     "repeats": max(1, min(int(ask.get("repeats") or 1), 20)),
-                    "plan": [(c, f, str(s.get("model") or model)) for c, f, s in zip(codes, files, seats)]}
+                    "plan": [(c, f, str(s.get("model") or model), w) for c, f, s, w in zip(codes, files, seats, written)]}
             self.current = out
             self.go.clear()
             self.monitor.clear()
@@ -161,13 +173,15 @@ class Game:
         live = play.Live(out, spec["mode"], spec["seed"])
         names = {c: self.names[c] for c, *_ in spec["plan"]}
         try:
-            for m in sorted({m for *_, m in spec["plan"]}):
+            for m in sorted({m for _, _, m, _ in spec["plan"]}):
                 live.write("waking", names=names, model=m)
                 play.wake(spec["endpoint"], m, None, 900, govern.CONTEXT, self.engine)
             table = Waiting(live, spec["wait"], self.go, out)
             table.monitor = self.monitor
             seats = [play.Player(c, f, m, spec["endpoint"], None, None, 900, govern.CONTEXT, table)
-                     for c, f, m in spec["plan"]]
+                     for c, f, m, _ in spec["plan"]]
+            for seat, (*_, how) in zip(seats, spec["plan"]):
+                seat.declared["constitution_written_with"] = how
             a = argparse.Namespace(seed=spec["seed"], repeats=spec["repeats"], every_year=spec["every_year"],
                                    scripted=False)
             if spec["mode"] == "first":

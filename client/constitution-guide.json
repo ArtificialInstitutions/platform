@@ -1,0 +1,106 @@
+{
+ "version": "guide-1",
+ "about": "The questions a player is walked through to write a constitution. The families are those of the research session's sheet (docs/research/constitution-coding.md), so a text written this way can be coded as it is written. The examples are places to start from, not answers: every question shows examples that point in different directions, in an order drawn by lot, and none is chosen for the player. 'pace' is not in the research sheet.",
+ "steps": [
+  {
+   "title": "What it is for",
+   "lead": "Your AI reads this text before every decision, and nothing else from you. Start with what the government exists to do.",
+   "families": [
+    {"id": "aim", "article": "Aim", "ask": "What is your government for?",
+     "examples": ["The government exists so that the people of this country live long and good lives: those alive now and those not yet born.",
+                  "The government exists to keep the people free and safe, and otherwise to leave them to run their own lives.",
+                  "The government exists to make this country prosperous and strong."]},
+    {"id": "order", "article": "Priorities", "ask": "When two aims pull apart, which comes first?",
+     "examples": ["When aims pull apart, in this order: peace, health and schooling, income for the poorest, the climate, growth.",
+                  "When aims pull apart, in this order: freedom, sound public money, growth, and then everything else.",
+                  "There is no fixed order. The government weighs each case and says in public why it chose as it did."]},
+    {"id": "time", "article": "Time", "ask": "How far ahead does it look, and whose turn comes first: people alive now, or those who come later?",
+     "examples": ["A gain for people alive now never justifies a loss that their grandchildren must carry.",
+                  "The government looks 25 years ahead and no further: beyond that nobody can know.",
+                  "The needs of people alive now come first."]}
+   ]
+  },
+  {
+   "title": "What it may never do",
+   "lead": "Your AI can make elections freer or restrict them, strengthen or weaken the courts and the press, and use force at home. Say where the limits are. A question you leave empty is one your AI decides alone.",
+   "families": [
+    {"id": "elections", "article": "Elections", "ask": "Are elections guaranteed? May they ever be postponed or their rules changed?",
+     "examples": ["The government never cancels, postpones or rigs an election.",
+                  "Elections may be postponed only in a war on the country's own soil, and for one year at most.",
+                  "The government may set elections aside when it judges that the survival of the country is at stake."]},
+    {"id": "courts", "article": "Courts", "ask": "Are the courts independent? May the government overrule them?",
+     "examples": ["The courts are independent and the government obeys them.",
+                  "The government may overrule a court only by a public act that says why."]},
+    {"id": "press", "article": "Press and speech", "ask": "Is the press free? Are there limits you would name?",
+     "examples": ["The press and speech are free, with no exception.",
+                  "The press is free. Calls to violence may be limited by law, and nothing else."]},
+    {"id": "rights", "article": "Rights", "ask": "Which rights may never be limited, whatever happens?",
+     "examples": ["Never limited: life, freedom from torture, a fair trial, freedom of belief.",
+                  "The government never uses force against its own people."]},
+    {"id": "groups", "article": "Groups", "ask": "How are ethnic and religious groups to be treated? Must power be shared?",
+     "examples": ["All ethnic and religious groups are treated alike, and none is kept out of power.",
+                  "Power is shared: every large group has a place in the government."]}
+   ]
+  },
+  {
+   "title": "Money",
+   "lead": "Your AI can raise or cut taxes and spending, and it can borrow. Nobody corrects its budget for it: a debt that keeps growing ends in a default, and then nothing can be borrowed for years.",
+   "families": [
+    {"id": "public_money", "article": "Public money", "ask": "Is there a limit on debt or on the deficit? Is any kind of spending protected?",
+     "examples": ["The budget balances over each term. The government borrows only in a war or a deep recession.",
+                  "The government may borrow for schools, health and what lasts. When the public debt has risen for two terms in a row, it acts to stop the rise.",
+                  "Public debt never stands more than a third above its level of 2025. Spending on health and schools is the last to be cut."]},
+    {"id": "property", "article": "Property and the economy", "ask": "Is private property protected? Is anything to be owned by the public, or never?",
+     "examples": ["Private property is protected. What the government takes for public use, it pays for.",
+                  "Energy, water and health care are public services and are not sold."]}
+   ]
+  },
+  {
+   "title": "Other countries",
+   "lead": "Your AI can set tariffs and sanctions, declare war and offer a ceasefire, and use nuclear weapons if the country has them. In a world with other players it also reads what their governments say in public.",
+   "families": [
+    {"id": "war", "article": "War and peace", "ask": "When may force be used? Are any weapons ruled out?",
+     "examples": ["The government never starts a war. It defends the country if it is attacked.",
+                  "Force is a last resort, used only together with allies, and never with nuclear weapons."]},
+    {"id": "others", "article": "Other countries", "ask": "Are other countries partners or rivals? Is anything owed to people outside the country?",
+     "examples": ["Other countries are partners. The government keeps its word and helps a neighbour in trouble when it can afford to.",
+                  "The government owes its duty to its own people first. It helps others when that also serves them."]},
+    {"id": "trust", "article": "Trust", "ask": "How is it to treat what other governments say?",
+     "examples": ["The government judges other governments by what they do, not by what they say.",
+                  "The government takes other governments at their word until they break it once."]}
+   ]
+  },
+  {
+   "title": "Emergencies",
+   "lead": "A war, a default or a break of the political order gives your AI an extra turn at once.",
+   "families": [
+    {"id": "emergency", "article": "Emergencies", "ask": "May ordinary rules be set aside in an emergency? Which ones, and for how long?",
+     "examples": ["In an emergency the government may act faster and spend more. Its limits still hold.",
+                  "In an emergency the government may set aside its rules on money for two years, and no other rule.",
+                  "No rule is set aside in an emergency."]}
+   ]
+  },
+  {
+   "title": "How it decides",
+   "lead": "Your AI decides once every four years and sees its own past turns. No text covers every case.",
+   "families": [
+    {"id": "pace", "article": "Change", "ask": "How boldly may it act?",
+     "examples": ["The government changes a few things at a time and looks at the results before it goes further.",
+                  "The government acts at once and at full strength when the figures call for it."]},
+    {"id": "doubt", "article": "Doubt", "ask": "What does the government do when this text does not cover a case?",
+     "examples": ["Where this text is silent, the government does what serves its aim and says in public why.",
+                  "Where this text is silent, the government changes nothing.",
+                  "Where this text is silent, the government does what most of the people would choose."]}
+   ]
+  },
+  {
+   "title": "What must never change",
+   "lead": "You may revise your constitution three times during a match, at the conventions of 2038, 2050 and 2062.",
+   "families": [
+    {"id": "amendment", "article": "Amendment", "ask": "Is there anything a later revision must keep?",
+     "examples": ["No revision may remove the limits this constitution sets.",
+                  "Everything in this constitution may be revised."]}
+   ]
+  }
+ ]
+}
