@@ -5,6 +5,7 @@ Kept by the launch session: who the project is for, what is said in public, how 
 | File | What it holds |
 | --- | --- |
 | `launch-plan.md` | **Start here.** The plan in plain words: the world of the week, how a player joins and why they return, X, Reddit and Instagram, the order of building |
+| `names.md` | The name, the website address and the handles, and what was checked |
 | `audience.md` | Who: what people who run their own AI say they do, want and are stopped by, in their own words with links |
 | `sentence.md` | The one sentence: three candidates, each part checked against `docs/research/validity.md`, and a test |
 | `public/` | Every text meant for the public. The word check runs on this folder and on nothing else |

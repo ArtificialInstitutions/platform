@@ -4,6 +4,15 @@ Status: proposal, 1 December 2026 · Kept by the launch session · Marks: **[R]*
 
 Built on decisions 113 (the frame: take part in a game, and so help research; a result in the game is never a result in reality), 114 (three publics) and 115 (an automatic filter). The words themselves are in `public/campaign.md`. The reading behind this file is in `audience.md`, `audience-experts.md`, `hook.md` and `stages.md`.
 
+> **Changed since this was written (2 December 2026).** Read these first; where they differ from the text below, they hold.
+> - The front of the game is confirmed: a board of countries with open seats, then one first decision, "day one" (decision 126).
+> - **Door 2 as written is off.** People with no AI on their own machine take part with the AI they already pay for (Claude, ChatGPT, Grok, Gemini), through a connector and with no manual work; the library of constitutions is not built for now (decisions 138, 143). The game guides a player through writing the constitution (decision 145). So people who know government and law come in the same way as everyone, and the "call for constitutions" is not the campaign's working title any more.
+> - Everything a player does goes through a website (decision 133).
+> - The filter stops only very racist texts (decisions 125, 139; `moderation.md`).
+> - Nothing from the first real match is told as a story about AI: what happened is as much the engine's rules as the model (the research session, `docs/backlog.md`). The first-match page shows the record and says so.
+> - No outside test of the research data is planned (decision 116).
+> - The name, the website address and the handles: `names.md`.
+
 ## Pass lines (written before the plan)
 
 1. Each public has a way in that needs only what that public already has.

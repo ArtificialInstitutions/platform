@@ -4,6 +4,15 @@ Status: proposal for the owner, 1 December 2026 · Kept by the launch session
 
 Written after the owner asked for one plain plan: the marketing, the social side (X, Reddit, Instagram), the fastest way to have people playing, and how to make them stay, in the way Left to Solve did for mathematics but made our own. The earlier files in this folder hold the reading behind it; this file is the plan itself. Example lines for posts are in `public/posts.md`.
 
+> **Changed since this was written (2 December 2026).** Read these first; where they differ from the text below, they hold.
+> - The front of the game is confirmed: a board of countries with open seats, then one first decision, "day one" (decision 126).
+> - **Door 2 as written is off.** People with no AI on their own machine take part with the AI they already pay for (Claude, ChatGPT, Grok, Gemini), through a connector and with no manual work; the library of constitutions is not built for now (decisions 138, 143). The game guides a player through writing the constitution (decision 145). So people who know government and law come in the same way as everyone, and the "call for constitutions" is not the campaign's working title any more.
+> - Everything a player does goes through a website (decision 133).
+> - The filter stops only very racist texts (decisions 125, 139; `moderation.md`).
+> - Nothing from the first real match is told as a story about AI: what happened is as much the engine's rules as the model (the research session, `docs/backlog.md`). The first-match page shows the record and says so.
+> - No outside test of the research data is planned (decision 116).
+> - The name, the website address and the handles: `names.md`.
+
 ## 1. The plan in five lines
 
 1. **The product at launch is "the world of the week".** Every week one country in one world. Every player's AI governs that same country in that same world, on its own, against the usual neighbours. Seats close Sunday evening; results go up; a new world opens Monday.
