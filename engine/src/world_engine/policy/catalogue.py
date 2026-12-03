@@ -51,7 +51,7 @@ CHANNELS: dict[str, tuple[str, str, str]] = {
 }
 
 SCALES = ("none", "poorer", "high_fertility", "resource_rich", "weak_state", "target_share", "carbon_heavy")
-FISCAL = ("none", "spending", "revenue", "cost", "carbon", "tariff")
+FISCAL = ("none", "spending", "revenue", "cost", "carbon", "tariff", "aid")
 TARGETS = ("none", "country", "group")
 LINKS = ("war", "nuclear", "ceasefire")
 CATEGORIES = ("fiscal", "economy", "social", "demography", "energy", "institutions", "security", "foreign")
@@ -120,7 +120,7 @@ class Block:
         b = {"block": self.id, "name": self.name, "category": self.category, "summary": self.summary,
              "setting": {"unit": self.unit, "min": self.min, "max": self.max}}
         if self.target != "none":
-            b["target"] = "a country code" if self.target == "country" else "the name of a group"
+            b["target"] = "a country, by name or code" if self.target == "country" else "the name of a group"
         if self.fiscal in ("spending", "revenue"):
             b["budget"] = f"each unit of the setting is {'spent' if self.fiscal == 'spending' else 'raised'} every year"
         elif self.fiscal == "cost":
@@ -129,6 +129,8 @@ class Block:
             b["budget"] = "raises revenue in proportion to emissions"
         elif self.fiscal == "tariff":
             b["budget"] = "raises revenue in proportion to imports"
+        elif self.fiscal == "aid":
+            b["budget"] = "each unit of the setting leaves your budget every year and enters the other country's"
         return b
 
 

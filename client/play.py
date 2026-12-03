@@ -93,6 +93,8 @@ def _answer(a: dict, blocks: dict) -> dict:
             "policies": _policies(turn, blocks), "ideas": _ideas(turn), "rules": _rules(turn, blocks), "receipt": a.get("receipt"),
             "messages": [{"to": str(x.get("to", ""))[:80], "text": " ".join(str(x.get("text") or "").split())[:400]}
                          for x in (turn or {}).get("messages") or [] if isinstance(x, dict)],
+            "pacts": [{k: str(x.get(k, ""))[:80] for k in ("with", "kind", "do")}
+                      for x in (turn or {}).get("pacts") or [] if isinstance(x, dict)],
             "watch": [str(x)[:80] for x in (turn or {}).get("watch") or []] if isinstance((turn or {}).get("watch"), list) else None,
             "reasoning": meta.get("reasoning", ""), "thinking": meta.get("thinking", ""),
             "raw": str(a.get("raw") or "")[:govern.MAX_KEPT * 2],

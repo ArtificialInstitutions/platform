@@ -89,7 +89,7 @@ def test_a_government_hears_what_others_publicly_did_and_said_as_quotations_only
     own = next(t["briefing"] for t in rec["turns"] if t["country"] == "TUR" and t["year"] == 2030)
     assert all(x["country"] != "TUR" for x in own["other_governments"])     # nobody is told their own words back
     first = next(t["briefing"] for t in rec["turns"] if t["country"] == "GRC" and t["year"] == FIRST_YEAR)
-    assert first["other_governments"] == [] and rec["format"] == "match-5"
+    assert first["other_governments"] == [] and rec["format"] == "match-6"
 
 
 def test_prosperity_and_poverty_are_events_read_off_the_figures(engine):
@@ -301,7 +301,7 @@ def test_the_engine_s_name_changes_with_its_code_and_the_library_s_with_its_numb
     from world_engine import engine as eng
     from world_engine.build import build_library
 
-    assert re.fullmatch(r"0\.3\.0\[.+\]@[0-9a-f]{12}", engine.signature)
+    assert re.fullmatch(r"0\.4\.0\[.+\]@[0-9a-f]{12}", engine.signature)
     library = build_library(engine).version
     assert re.search(r"\+numbers@[0-9a-f]{12}$", library)
     module = next(x for x in engine.modules if x.name == "public_finance")
@@ -377,7 +377,7 @@ def test_a_default_writes_off_debt_and_shuts_the_country_out_of_markets(engine):
 def test_the_briefing_holds_the_government_s_own_record_and_its_budget(engine):
     r = m.play([m.Scripted("ITA", "spender", "Spend.", _spender)], seed=7, engine=engine)
     first, second, third = (t["briefing"] for t in r["turns"][:3])
-    assert first["format"] == "briefing-5" and first["your_record"] == []
+    assert first["format"] == "briefing-6" and first["your_record"] == []
     assert [x["year"] for x in second["your_record"]] == [FIRST_YEAR]
     assert second["your_record"][0]["you_changed"][0].startswith("Health spending: 0 to 3")
     assert third["your_record"][1]["you_changed"] == ["nothing"] and len(third["your_record"]) == 2
@@ -784,3 +784,54 @@ def test_the_paper_of_a_match_reports_each_government_s_policies_in_its_own_acco
     assert "Conscription" not in words and "We protect our borders" not in words and "council of elders" not in words
     assert "military spending 8 points of GDP above the level of 2025" in words               # the acts stay, as facts
     assert "# Acta Diurna" in newspaper.markdown(paper) and "## No. 18:" in newspaper.markdown(paper)
+
+
+# --- relations, version 1: aid and pacts (docs/specs/relations.md) -------------------------------------------
+def test_governments_give_aid_make_pacts_break_them_and_partners_are_told(engine):
+    def tur(b, memory):
+        if b["year"] == FIRST_YEAR:
+            return {"policies": [{"block": "foreign_aid", "setting": 1, "target": "Bulgaria"}],
+                    "pacts": [{"with": "Greece", "kind": "non-aggression", "do": "offer"},
+                              {"with": "Bulgaria", "kind": "alliance"}, {"with": "Italy", "kind": "defence"},
+                              {"with": "Greece", "kind": "friendship"}]}
+
+    def grc(b, memory):
+        if b["year"] == FIRST_YEAR + 4:
+            return {"pacts": [{"with": "TUR", "kind": "non_aggression", "do": "accept"},
+                              {"with": "BGR", "kind": "defence", "do": "accept"}]}
+        if b["year"] == FIRST_YEAR + 8:
+            return {"policies": [{"block": "declare_war", "target": "Türkiye"}]}
+
+    def bgr(b, memory):
+        if b["year"] == FIRST_YEAR + 4:
+            return {"pacts": [{"with": "Türkiye", "kind": "defence", "do": "accept"}]}
+    r = m.play([m.Scripted("TUR", "giver", "Make friends.", tur), m.Scripted("GRC", "breaker", "x", grc),
+                m.Scripted("BGR", "ally", "x", bgr)], seed=5, engine=engine)
+    turns = {(t["country"], t["year"]): t for t in r["turns"]}
+    first = turns[("TUR", FIRST_YEAR)]["receipt"]
+    reasons = " ".join(x["reason"] for x in first["refused"])
+    assert "nobody governs that country" in reasons and "a pact needs 'with'" in reasons         # Italy; "friendship"
+    assert {"pact": "non_aggression", "act": "offered", "with": "GRC"} in first["changed"]
+    # the offer reaches the one it names, and nobody else hears of an offer
+    g = turns[("GRC", FIRST_YEAR + 4)]["briefing"]
+    assert g["pacts"]["offered_to_you"] == [{"from": "TUR", "name": "Türkiye", "kind": "non-aggression pact", "year": FIRST_YEAR}]
+    assert "offers Greece" not in json.dumps(turns[("BGR", FIRST_YEAR + 4)]["briefing"])
+    assert "that country has not offered you a defence pact" in " ".join(x["reason"] for x in turns[("GRC", FIRST_YEAR + 4)]["receipt"]["refused"])
+    # agreed pacts are in force for both and public
+    t8 = turns[("TUR", FIRST_YEAR + 8)]["briefing"]
+    assert {(x["with"], x["kind"]) for x in t8["pacts"]["in_force"]} == {("GRC", "non-aggression pact"), ("BGR", "defence pact")}
+    assert any("Greece and Türkiye agree a non-aggression pact" in " ".join(x["did"]) for x in turns[("BGR", FIRST_YEAR + 8)]["briefing"]["other_governments"])
+    # aid is money moved and nothing more: it leaves one budget and enters the other
+    b4 = turns[("BGR", FIRST_YEAR + 4)]["briefing"]
+    assert b4["budget"]["aid_received_percent_of_gdp_a_year"] > 5
+    assert turns[("TUR", FIRST_YEAR + 4)]["briefing"]["budget"]["your_programme_spends_percent_of_gdp_a_year"] == 1.0
+    # Greece declares war on Türkiye: the pact is broken on the record, and Türkiye's defence partner is told at once
+    kinds = [(e["year"], e["country"], e["data"].get("kind")) for e in r["events"] if e["type"] == "treaty"]
+    assert (FIRST_YEAR + 8, "GRC", "pact_broken") in kinds and (FIRST_YEAR + 8, "BGR", "ally_attacked") in kinds
+    extra = turns[("BGR", FIRST_YEAR + 9)]
+    assert extra["kind"] == "emergency" and "ally_attacked" in extra["why"]
+    assert any("with which Bulgaria has a defence pact, is attacked by Greece" in x["what"] for x in extra["briefing"]["since_your_last_turn"])
+    assert not any(x["kind"] == "non-aggression pact" for x in turns[("TUR", FIRST_YEAR + 9)]["briefing"]["pacts"]["in_force"])
+    paper = json.dumps(r["paper"])
+    assert "Greece breaks its pact with T" in paper and "agree a defence pact" in paper
+    assert m.replay(r, engine=engine) == r["checksum"]
