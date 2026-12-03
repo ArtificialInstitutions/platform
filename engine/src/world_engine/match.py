@@ -35,7 +35,7 @@ from .data import PROTOTYPE
 from .engine import source_commit
 from .world import VersionMismatch, platform_fingerprint
 
-FORMAT = "match-6"
+FORMAT = "match-7"
 ONE = "decision-1"  # the record of one decision in one situation, with no match played
 KEEP = frozenset({"decision", "policy_change", "conflict", "shock", "threshold", "warning", "treaty"})
 SERIES = (("le", "life_expectancy", 1, 2), ("sat", "life_satisfaction", 1, 2), ("gdp", "gdp_pc", 1, 0),
