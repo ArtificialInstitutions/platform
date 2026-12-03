@@ -70,7 +70,9 @@ Each strip of three frames was copied in grey under a random four-letter name. T
 
 ## The films
 
-`films/`, fifteen, 5.5 seconds each, 8 frames a second, silent, in colour: one country green, one sand, the sea around them.
+`films/`, fifteen, just under 5 seconds each, 8 frames a second, silent, in colour.
+
+**Second pass, the same day.** The owner found the first films "very low in the details". The board is now a place: land as a patchwork of fields with a little relief in the light, a beach and shallow water round each country, the sea with a swell, woods in one country and palms in the other, villages, hills along the far edge, posts along the border, a square and a dome at each capital, buildings with windows and roofs, a marked road, warmer light and longer shadows. The stagings themselves are unchanged, so the blind naming above still stands for what happens, but nobody has named these richer pictures.
 
 They are the same stagings with more steps between the three moments. Cars, lorries and tanks move; most other things appear from one frame to the next. They were not shown blind as films.
 
@@ -84,7 +86,9 @@ In a demonstration match played with engine 0.4.0 (`match-6`, seed 1, scripted g
 - One side is always the one that acts (the left). On the globe the direction has to follow who did it.
 - The board is not the globe. These have to be redrawn on the land and at the camera height of `../world-1/`, or opened as plates as in `../world-2/`.
 - The nuclear strike is drawn plainly and without people. Whether it should be shown at all on a public page is not decided.
-- Blocks, pops between frames, people standing still: as in the earlier rounds.
+- Things still appear from one frame to the next, and people stand still.
+- The detail is drawn by rule, not from a real place: the two countries are nowhere.
+- Smoke is still lumps, and the burnt ground after a war is a flat black disc.
 
 ## Files and sources
 

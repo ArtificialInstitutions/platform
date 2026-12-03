@@ -46,9 +46,119 @@ def capital(st, x, who, guest=None, rnd=None, flat=False):
     K.gov(st, x, CY)
     flag(st, x - 17, CY - 2, who, 15)
     if guest: flag(st, x + 17, CY - 2, guest, 15)
-    for i in range(9):
-        bx, by = x + rnd.choice([-1, 1]) * rnd.uniform(18, 34), CY + rnd.uniform(-2, 22)
-        st.put(K.box('blk', rnd.uniform(6, 10), rnd.uniform(6, 9), rnd.uniform(4, 9), G('w%d' % rnd.randint(1, 2), .58)), bx, by, 0)
+    if K.COLOUR:
+        st.put(ball('dome' + who, 6.2, G('dome' + who, .5, .35)), x, CY + 9, 0, z=13, sz=.75)
+        st.put(cyl('drum', 6.6, 2.2, G('step', .8), 20), x, CY + 9, 0, z=12.4)
+        st.put(K.box('square', 34, 12, .06, G('square', .7)), x, CY - 6, 0)
+        for i in range(7): tree(st, x - 15 + i * 5, CY - 11.5, who, 1.0)
+    for i in range(14 if K.COLOUR else 9):
+        bx, by = x + rnd.choice([-1, 1]) * rnd.uniform(18, 34), CY + rnd.uniform(-2, 24)
+        w, d, h = rnd.uniform(6, 10), rnd.uniform(6, 9), rnd.uniform(4, 11)
+        if K.COLOUR: st.put(Pr.building(round(w), round(d), round(h), rnd.randint(0, 5)), bx, by, rnd.choice([0, 90]))
+        else: st.put(K.box('blk', w, d, h, G('w%d' % rnd.randint(1, 2), .58)), bx, by, 0)
+
+
+def land_mat(name, cols, cell, bump=.35):
+    """land seen from above: a patchwork of fields, mottled, with a little relief in the light"""
+    m = bpy.data.materials.get(name)
+    if m: return m
+    m = bpy.data.materials.new(name); m.use_nodes = True
+    nt = m.node_tree; b = nt.nodes['Principled BSDF']; b.inputs['Roughness'].default_value = .9
+    tc = nt.nodes.new('ShaderNodeTexCoord')
+    warp = nt.nodes.new('ShaderNodeTexNoise'); warp.inputs['Scale'].default_value = cell * .5; warp.inputs['Detail'].default_value = 2
+    mixv = nt.nodes.new('ShaderNodeMixRGB'); mixv.inputs['Fac'].default_value = .12
+    nt.links.new(tc.outputs['Object'], warp.inputs['Vector']); nt.links.new(tc.outputs['Object'], mixv.inputs['Color1']); nt.links.new(warp.outputs['Color'], mixv.inputs['Color2'])
+    vor = nt.nodes.new('ShaderNodeTexVoronoi'); vor.inputs['Scale'].default_value = cell
+    nt.links.new(mixv.outputs['Color'], vor.inputs['Vector'])
+    sep = nt.nodes.new('ShaderNodeSeparateColor'); nt.links.new(vor.outputs['Color'], sep.inputs['Color'])
+    ramp = nt.nodes.new('ShaderNodeValToRGB'); ramp.color_ramp.interpolation = 'CONSTANT'
+    el = ramp.color_ramp.elements
+    for i, c in enumerate(cols):
+        e = el[i] if i < 2 else el.new(i / len(cols))
+        e.position = i / len(cols); e.color = (*S.srgb(c), 1)
+    nt.links.new(sep.outputs['Red'], ramp.inputs['Fac'])
+    fine = nt.nodes.new('ShaderNodeTexNoise'); fine.inputs['Scale'].default_value = cell * 9; fine.inputs['Detail'].default_value = 6
+    big = nt.nodes.new('ShaderNodeTexNoise'); big.inputs['Scale'].default_value = cell * .35; big.inputs['Detail'].default_value = 3
+    nt.links.new(tc.outputs['Object'], fine.inputs['Vector']); nt.links.new(tc.outputs['Object'], big.inputs['Vector'])
+    m1 = nt.nodes.new('ShaderNodeMixRGB'); m1.blend_type = 'OVERLAY'; m1.inputs['Fac'].default_value = .55
+    nt.links.new(ramp.outputs['Color'], m1.inputs['Color1']); nt.links.new(fine.outputs['Fac'], m1.inputs['Color2'])
+    m2 = nt.nodes.new('ShaderNodeMixRGB'); m2.blend_type = 'MULTIPLY'; m2.inputs['Fac'].default_value = .5
+    nt.links.new(m1.outputs['Color'], m2.inputs['Color1']); nt.links.new(big.outputs['Color'], m2.inputs['Color2'])
+    nt.links.new(m2.outputs['Color'], b.inputs['Base Color'])
+    bp = nt.nodes.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = bump; bp.inputs['Distance'].default_value = 1.0
+    nt.links.new(fine.outputs['Fac'], bp.inputs['Height']); nt.links.new(bp.outputs['Normal'], b.inputs['Normal'])
+    return m
+
+
+def sea_mat():
+    m = bpy.data.materials.get('sea')
+    if m: return m
+    m = bpy.data.materials.new('sea'); m.use_nodes = True
+    nt = m.node_tree; b = nt.nodes['Principled BSDF']
+    b.inputs['Base Color'].default_value = (*S.srgb('#16405E'), 1); b.inputs['Roughness'].default_value = .22
+    tc = nt.nodes.new('ShaderNodeTexCoord'); n = nt.nodes.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = .06; n.inputs['Detail'].default_value = 5
+    nt.links.new(tc.outputs['Object'], n.inputs['Vector'])
+    bp = nt.nodes.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = .25; bp.inputs['Distance'].default_value = 2.0
+    nt.links.new(n.outputs['Fac'], bp.inputs['Height']); nt.links.new(bp.outputs['Normal'], b.inputs['Normal'])
+    return m
+
+
+LANDS = dict(A=(['#7E9A52', '#93A85E', '#6C8A48', '#A9B36A', '#587A40', '#B9B273', '#86A057'], .30),
+             B=(['#CDB583', '#D6C08F', '#C2A672', '#DCCB9E', '#B79A66', '#C9B078', '#D1B98A'], .20),
+             C=(['#A39A8E', '#B0A698', '#958B80', '#9C9F86', '#ABA090', '#8E8880', '#B5AB9B'], .24))
+
+
+def land(st, who, x, y, w, d):
+    if not K.COLOUR:
+        st.put(K.box('plate' + who, w, d, .8, G('land' + who, dict(A=.30, B=.42, C=.22)[who])), x, y, 0, z=-.8); return
+    cols, cell = LANDS[who]
+    st.put(K.box('plate' + who, w, d, 1.4, land_mat('land' + who, cols, cell)), x, y, 0, z=-1.4)
+    st.put(K.box('beach' + who, w + 2.4, d + 2.4, 1.0, G('beach', .8)), x, y, 0, z=-1.5)
+    st.put(K.box('shallow' + who, w + 9, d + 9, .5, G('shallow', .4, .2)), x, y, 0, z=-2.2)
+
+
+def tree(st, x, y, who, s=1.0):
+    if who == 'B':
+        st.put(cyl('ptrunk', .22, 3.6, G('trunk', .3)), x, y, 0, s)
+        st.put(ball('pcrown', 1.9, G('palm', .3)), x, y, 0, s, z=3.7 * s, sz=.45 * s)
+    else:
+        st.put(cyl('trunk', .3, 1.6, G('trunk', .3)), x, y, 0, s)
+        st.put(ball('crown', 1.7, G('leaf%d' % (int(abs(x * 3 + y * 7)) % 3), .3)), x, y, 0, s, z=2.6 * s, sz=1.25 * s)
+
+
+def house(st, x, y, rot, who):
+    st.put(K.box('hs', 3.4, 2.6, 2.2, G('w%d' % (int(abs(x + y)) % 3 + 1), .6)), x, y, rot)
+    st.put(Pr._mesh('hsroof' + who, lambda bm, slot: (slot(0), Pr._cyl(bm, 0, 0, .7, 2.5, 1.4, 'z', 4, .15)), [G('roof' + who, .35)]), x, y, rot + 45, 1.0, z=2.2)
+
+
+def dress(st, third=False):
+    """what makes the board a place: woods, palms, villages, hills at the back, posts along the border"""
+    rnd = random.Random(11)
+    def free(x, y, who):
+        cx = AX if who == 'A' else BX
+        if abs(x - cx) < 40 and -8 < y < 36: return False          # the capital
+        if -40 < y < 8: return abs(x) > 62                           # where things happen: only the outer edge
+        return abs(x) > 2.5
+    for who, x0, x1 in (('A', -66, -1.5), ('B', 1.5, 66)):
+        y0 = -37 if not (third and who == 'B') else -13
+        n = 0
+        while n < (230 if who == 'A' else 90):
+            if rnd.random() < .7:                                     # woods come in clumps
+                gx, gy = rnd.uniform(x0 + 2, x1 - 2), rnd.uniform(y0 + 1, 58); k = rnd.randint(3, 9) if who == 'A' else rnd.randint(1, 3)
+            else: gx, gy, k = rnd.uniform(x0 + 2, x1 - 2), rnd.uniform(y0 + 1, 58), 1
+            for _ in range(k):
+                x, y = gx + rnd.uniform(-4, 4), gy + rnd.uniform(-4, 4)
+                if x0 + 1 < x < x1 - 1 and y0 < y < 59 and free(x, y, who): tree(st, x, y, who, rnd.uniform(.8, 1.5))
+                n += 1
+        for vx, vy in ((x0 + 9, 44), ((x0 + x1) / 2 + 6, 50), (x1 - 10, 40)) + (() if third and who == 'B' else ((x0 + 6 if who == 'A' else x1 - 6, -33),)):
+            for _ in range(8): house(st, vx + rnd.uniform(-6, 6), vy + rnd.uniform(-4, 4), rnd.choice([0, 90, 20]), who)
+        for i in range(5):                                            # hills along the far edge
+            hx = x0 + 8 + i * 12.5 + rnd.uniform(-3, 3); r = rnd.uniform(7, 12)
+            st.put(ball('hill', 1.0, land_mat('land' + who, *LANDS[who])), hx, 57 + rnd.uniform(-2, 2), 0, r, z=-.4, sz=r * rnd.uniform(.28, .5))
+    for i in range(17):
+        y = -36 + i * 6
+        if third and y < -14: continue
+        st.put(K.box('bpost', .7, .7, 2.2, G('white', .97)), 0, y, 0); st.put(K.box('bpost2', .74, .74, .5, G('flagC', .5)), 0, y, 0, z=2.2)
 
 
 def tanks(st, pts, rot):
@@ -107,14 +217,18 @@ def beacon(st, x, y, lit):
 
 
 def base(st, a_guest=None, b_guest=None, road=True, b_flat=False, third=False):
-    st.put(K.box('plateA', 66, 76, .8, G('landA', .30)), -34, 0, 0, z=-.8)
-    st.put(K.box('plateB', 66, 76 if not third else 52, .8, G('landB', .42)), 34, 0 if not third else 12, 0, z=-.8)
-    if third:
-        st.put(K.box('plateC', 66, 22, .8, G('landC', .22)), 34, -27, 0, z=-.8)
+    land(st, 'A', -34, 11, 66, 98)
+    if not third: land(st, 'B', 34, 11, 66, 98)
+    else:
+        land(st, 'B', 34, 23, 66, 74); land(st, 'C', 34, -27, 66, 22)
         flag(st, 60, -30, 'C', 15)
+    if K.COLOUR: dress(st, third)
     if road:
         st.put(K.box('road', 88, 3.6, .05, G('road', .16)), 0, ROAD, 0)
         for cx in (AX, BX): st.put(K.box('road2', 3.6, CY - ROAD, .05, G('road', .16)), cx, (CY + ROAD) / 2, 0)
+        if K.COLOUR:
+            st.put(K.box('verge', 89, 5.0, .03, G('verge', .5)), 0, ROAD, 0)
+            for i in range(21): st.put(K.box('dash', 2.0, .22, .02, G('white', .97)), -42 + i * 4.2, ROAD, 0, z=.06)
     capital(st, AX, 'A', a_guest)
     capital(st, BX, 'B', b_guest, flat=b_flat)
 
@@ -298,7 +412,7 @@ SIGNS = dict(message=message, pact_offered=pact_offered, pact_agreed=pact_agreed
              war_ended=war_ended, nuclear=nuclear, watch=watch)
 
 
-PALETTE = dict(landA='#93A56C', landB='#CDB786', landC='#A39A90', sea='#1D4460', flagA='#F4F1EA', flagAd='#0F1A22', flagB='#0B5E63', flagBl='#F4F1EA',
+PALETTE = dict(beach='#E4D6AE', shallow='#2E7E96', verge='#B8AE8E', square='#E6DFCF', domeA='#5E9C8A', domeB='#C9A24C', trunk='#5A4634', palm='#4F7A3A', leaf0='#3F6B35', leaf1='#557F3C', leaf2='#2F5A32', roofA='#A65E44', roofB='#D9D2C2', landA='#93A56C', landB='#CDB786', landC='#A39A90', sea='#1D4460', flagA='#F4F1EA', flagAd='#0F1A22', flagB='#0B5E63', flagBl='#F4F1EA',
                flagC='#A1152B', flagCl='#F4F1EA', white='#F6F3EB', ink='#15191C', table='#EDE6D4', pole='#D8D2C2', cloud='#E6DFD2', scorchd='#1A1715',
                rubble='#4A433C', awn='#B5553A', road='#5A5853', fire='#F2A23A', olive='#4D5A3A', olive_d='#3C472E', tyre='#17191A', w1='#D9CFC0', w2='#CBBBA6', w3='#C7BBA6')
 
@@ -311,14 +425,22 @@ def build(staging, t, path=None, colour=False, res=(640, 360), samples=12):
     if colour: S.world(space=(.10, .16, .22), fill=(.45, .55, .70), fill_strength=.9)
     else: S.world(space=(.5, .5, .5), fill=(.5, .5, .5), fill_strength=.45)
     sun = bpy.data.lights.new('sun', 'SUN'); sun.energy = 3.2 if colour else 2.2; sun.angle = math.radians(2)
-    so = bpy.data.objects.new('sun', sun); bpy.context.scene.collection.objects.link(so); so.rotation_euler = (math.radians(50), 0, math.radians(30))
-    g = bpy.data.objects.new('ground', K.box('ground', 3000, 3000, .1, G('sea', .12), z0=-3)); bpy.context.scene.collection.objects.link(g)
+    so = bpy.data.objects.new('sun', sun); bpy.context.scene.collection.objects.link(so); so.rotation_euler = (math.radians(56 if colour else 50), 0, math.radians(38 if colour else 30))
+    if colour: sun.color = (1.0, .95, .86)
+    g = bpy.data.objects.new('ground', K.box('ground', 3000, 3000, .1, sea_mat() if colour else G('sea', .12), z0=-6)); bpy.context.scene.collection.objects.link(g)
     st = K.Stage(2.6)
     SIGNS[staging](st, t)
-    p = math.radians(36); az = math.radians(-8); dist = 520
-    target = Vector((0, 10, 8))
+    p = math.radians(38 if colour else 36); az = math.radians(-8); dist = 600 if colour else 520
+    target = Vector((0, 16 if colour else 10, 6))
     pos = target + Vector((math.sin(az) * math.cos(p), -math.cos(az) * math.cos(p), math.sin(p))) * dist
     S.camera_look(pos, target, lens=50, up=Vector((0, 0, 1)))
+    if colour:
+        for o in bpy.data.objects:                      # round things are shaded round
+            n = o.data.name if o.type == 'MESH' else ''
+            if n.startswith(('cap', 'stem', 'skirt', 'trail', 'hill', 'crown', 'pcrown', 'dome', 'bfire')) or 'smoke' in n:
+                for pl in o.data.polygons: pl.use_smooth = True
+        try: bpy.context.scene.view_settings.look = 'AgX - Medium High Contrast'
+        except Exception: pass
     S.render(path or OUT + f'{staging}_{int(t * 100):03d}.png', res[0], res[1], samples)
 
 
@@ -326,9 +448,9 @@ if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     a = sys.argv
     if a[2] == 'film':                       # python3 between.py <staging> film: 44 frames in colour
-        N = 44; d = f'/home/claude/pov/film/btw_{a[1]}/'; os.makedirs(d, exist_ok=True)
+        N = 38; d = f'/home/claude/pov/film/btw_{a[1]}/'; os.makedirs(d, exist_ok=True)
         for f in range(N):
             u = f / (N - 1); t = max(0.0, min(1.0, (u - .10) / .72))
-            build(a[1], t, d + f'{f:03d}.png', colour=True, samples=14)
+            build(a[1], t, d + f'{f:03d}.png', colour=True, res=(768, 432), samples=12)
     else:
         build(a[1], float(a[2]), a[3] if len(a) > 3 and a[3] != '-' else None, colour=len(a) > 4)
