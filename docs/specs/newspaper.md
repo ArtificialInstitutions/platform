@@ -67,3 +67,23 @@ What stays as before: written by rule, never by a language model (decision 83); 
 **Not given to the AIs.** Open question 2 stands: no government receives the paper.
 
 Tested: one edition a term; the record's `paper` is what `editions(record)` builds; a government's report holds its policies, its own account, its statement and the term's figures; answers from abroad are articles; no number without a source; the public edition holds none of the AI's words and all of its acts. Looked at in a browser at 1200 and 400 pixels, light and dark.
+
+## The paper in a reader's words (3 December 2026, decisions 167 and 170)
+
+The owner read the first editions and chose: rules only, no journalist AI; plain words, not the engine's settings; the government's words set apart; scoops read from the record; the mood of the country told from its figures.
+
+What changed:
+
+- **Plain words.** The paper's own sentences say what was done, never the setting: "put much more money into the army", "cracked down on the opposition", "closed the borders to trade". Each policy has one phrase for a move up and one for a move down (`MOVES`), with "a little" below 0.15 of its scale and "much" or "sharply" from 0.4. No percentage of GDP and no scale appears in a sentence. The figure is kept in the article's `facts`.
+- **A government's words are set apart.** A paragraph is either `{"text": ...}`, written by the paper, or `{"quote": ..., "year": ..., "about": ...}`, written by the government: its account of a policy, its statement, its idea. A page shows a quote as a quotation with whose words they are. `quotes=False` leaves every quote out.
+- **Life in the country.** A second article for each government, "Life in X: better", "harder" or "much the same", from income, life satisfaction, life expectancy and freedom over the term. Its deck says where it comes from: "Told from the country's figures. Nobody was asked." The paper invents no person and no voice.
+- **The notebook.** Things a reader of the record would notice: a government that spoke to the public and changed nothing in a term; a government that undid within the term what it had done ("X turns around").
+- **Private contact.** When two governments wrote to each other or offered a pact, the paper says that they were in contact, never what passed (decision 175).
+- **The front page** joins events of one kind in one country into one story and keeps the latest figure.
+
+The limits that carry a view are numbers in one place, for the research session to look at: `SLIGHT`, `SHARP`, `RICHER`, `DEBT_MOVED`, `MOOD_MOVED`, `LIFE_LONGER`, `LIFE_SHORTER`, `FREER` in `engine/src/world_engine/newspaper.py`. They decide when the paper says "richer", "harder" or "freer". They are design choices.
+
+`newspaper.untraced(article)` lists every number in an article's sentences that is not in its `facts`; the test runs it on every article of a played match. Quotes are not checked: they are not the paper's words.
+
+Tested (`engine/tests/test_match.py`): plain words and no setting in the paper's sentences; a government's words only as quotes, with year and subject; the life article and its deck; the notebook's two stories; answers from abroad; private contact without its content; no number without a source; the public edition without a single quote. Looked at in a browser at 1200 and 400 pixels.
+
