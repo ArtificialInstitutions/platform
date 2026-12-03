@@ -82,6 +82,24 @@ details { margin-top: 10px; font-size: 12px; color: var(--quiet); }
 details table { border-collapse: collapse; margin-top: 6px; font-family: var(--number); }
 details td, details th { padding: 2px 12px 2px 0; text-align: right; font-weight: 400; }
 
+.acta { margin: 38px 0 10px; border-top: 4px double var(--text); padding-top: 14px; }
+.acta .mast { text-align: center; border-bottom: 1px solid var(--text); padding-bottom: 10px; margin-bottom: 18px; }
+.acta .name { font: 700 clamp(34px, 7vw, 58px)/1 var(--reading); letter-spacing: .02em; }
+.acta .issue { display: flex; flex-wrap: wrap; gap: 6px 16px; justify-content: center; align-items: center; margin-top: 10px; font: 13px var(--number); color: var(--quiet); }
+.acta .issue button { font: 13px var(--number); background: none; border: 1px solid var(--rule-strong); color: var(--text); border-radius: 4px; padding: 3px 10px; cursor: pointer; }
+.acta .issue button:disabled { opacity: .35; cursor: default; }
+.acta article { break-inside: avoid; margin: 0 0 22px; }
+.acta .kicker { font: 700 11px var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--quiet); margin-bottom: 4px; }
+.acta h3 { font: 700 21px/1.2 var(--reading); margin: 0 0 4px; text-wrap: balance; }
+.acta .deck { font: italic 15px/1.4 var(--reading); color: var(--quiet); margin: 0 0 8px; }
+.acta p { font: 15px/1.55 var(--reading); margin: 0 0 9px; overflow-wrap: anywhere; }
+.acta .lead { border-bottom: 1px solid var(--rule-strong); padding-bottom: 8px; margin-bottom: 20px; }
+.acta .lead h3 { font-size: clamp(26px, 4.6vw, 40px); line-height: 1.1; }
+.acta .lead p { font-size: 17px; max-width: 68ch; }
+.acta .sheets { column-width: 330px; column-gap: 34px; column-rule: 1px solid var(--rule); }
+.acta table { border-collapse: collapse; font: 13px var(--number); width: 100%; margin-top: 4px; }
+.acta td, .acta th { padding: 3px 10px 3px 0; text-align: right; border-top: 1px solid var(--rule); font-weight: 400; }
+.acta th { color: var(--quiet); border-top: 0; } .acta td:first-child, .acta th:first-child { text-align: left; }
 .world { margin: 34px 0 10px; }
 .world h3 { font: 700 15px var(--number); margin: 18px 0 2px; }
 .world .wide { overflow-x: auto; }
@@ -492,17 +510,51 @@ function match(d) {
     li.append(head, answer(t, d.names)); feed.append(li);
   }
   left.append(d.turns.length ? feed : $("div", "none", "No decision yet."));
-  right.append($("h2", null, "Acta Diurna"));
+  const printed = (d.paper || []).length ? d.paper[d.paper.length - 1].to : 0;   // the paper below has the rest
+  right.append($("h2", null, printed ? "Since the last edition" : "News"));
   const news = $("ul", "feed news");
-  const shown = d.events.filter(e => e.type === "conflict" || e.type === "shock" || e.type === "threshold");
+  const shown = d.events.filter(e => (e.type === "conflict" || e.type === "shock" || e.type === "threshold") && e.year > printed);
   for (const e of shown.slice().reverse()) {
     const li = $("li");
     li.append($("span", "when", String(e.year)), $("span", "dot " + (e.type === "threshold" ? e.kind : e.type)), $("span", null, e.line));
     news.append(li);
   }
-  right.append(shown.length ? news : $("div", "none", "Nothing to report yet."));
+  right.append(shown.length ? news : $("div", "none", printed ? "Nothing new since the paper went to print." : "Nothing to report yet."));
   cols.append(left, right); main.append(cols);
+  const acta = paper(d); if (acta) main.append(acta);
   const w = world(d); if (w) main.append(w);
+}
+
+// --- Acta Diurna: one edition a term, written by rule from the record ---------------------------------------------
+let paperAt = null;   // the edition on screen; null follows the newest
+const SECTION = { front: "Front page", government: "From the government", abroad: "Answers from abroad", world: "The world" };
+function paper(d) {
+  const P = d.paper || []; if (!P.length) return null;
+  const k = paperAt === null ? P.length - 1 : Math.min(paperAt, P.length - 1), ed = P[k];
+  const box = $("section", "acta"), mast = $("div", "mast"), issue = $("div", "issue");
+  const turn = to => () => { paperAt = to >= P.length - 1 ? null : to; box.replaceWith(paper(d)); };
+  const back = $("button", null, "← Earlier"), on = $("button", null, "Later →"); back.type = on.type = "button";
+  back.disabled = k === 0; on.disabled = k === P.length - 1; back.onclick = turn(k - 1); on.onclick = turn(k + 1);
+  issue.append(back, $("span", null, "No. " + ed.number + " · " + ed.from + " to " + ed.to), on);
+  mast.append($("div", "name", "Acta Diurna"), issue); box.append(mast);
+  const story = (a, lead) => {
+    const el = $("article", lead ? "lead" : null);
+    el.append($("div", "kicker", SECTION[a.section] || a.section), $("h3", null, a.headline));
+    if (a.deck) el.append($("div", "deck", a.deck));
+    for (const line of a.body) el.append($("p", null, line));
+    return el;
+  };
+  box.append(story(ed.articles[0], true));
+  const sheets = $("div", "sheets"); for (const a of ed.articles.slice(1)) sheets.append(story(a, false));
+  for (const t of ed.table || []) {
+    const el = $("article"), tb = $("table"), h = $("tr");
+    el.append($("div", "kicker", "The term in figures"), $("h3", null, t.name));
+    for (const x of ["", String(ed.from - 1), String(ed.to)]) h.append($("th", null, x)); tb.append(h);
+    for (const r of t.rows) { const tr = $("tr"); tr.append($("td", null, r.what), $("td", null, r.from.toLocaleString("en-US")), $("td", null, r.to.toLocaleString("en-US"))); tb.append(tr); }
+    el.append(tb); sheets.append(el);
+  }
+  box.append(sheets);
+  return box;
 }
 
 function world(d) {

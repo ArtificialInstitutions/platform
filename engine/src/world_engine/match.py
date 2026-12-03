@@ -263,7 +263,7 @@ def play(seats: Sequence[Seat], seed: int = 2026, rules: Rules = Rules(), engine
                    "atlas": {"codes": atlas["codes"], "names": atlas["names"],
                              "start": {k: atlas[k][0] for k in atlas if k not in ("codes", "names")},
                              "now": {k: atlas[k][-1] for k in atlas if k not in ("codes", "names")}},
-                   "elsewhere": abroad,
+                   "elsewhere": abroad, "paper": paper,
                    "standing": stand and {"world": stand["world"], "seats": stand["seats"]}})
 
     def record(now: np.ndarray, usual: np.ndarray):
@@ -279,6 +279,7 @@ def play(seats: Sequence[Seat], seed: int = 2026, rules: Rules = Rules(), engine
     atlas = {"codes": list(st.countries), "names": {c: names.get(c, c) for c in st.countries},
              **{k: [] for k, *_ in ATLAS}, "war": []}   # war: 0 none, 1 a civil war, 2 a war with another country
     abroad = []
+    paper = []   # Acta Diurna: one edition for each term of four years, written by rule from what is recorded
     record(good(st), good(st))  # the data for the year before the match: every series starts there
     for t in range(total):
         year = w.year
@@ -338,13 +339,19 @@ def play(seats: Sequence[Seat], seed: int = 2026, rules: Rules = Rules(), engine
             receipts[c] = receipt(w.log, year, c)
             next(x for x in reversed(turns) if x["country"] == c)["receipt"] = receipts[c]
         abroad.extend({"year": e.year, "country": e.country, "kind": e.data.get("kind"),
+                       **({"answers": e.data["in_answer_to"], "because": e.data.get("because"),
+                           "setting": e.data.get("setting")} if e.data.get("in_answer_to") else {}),
                        "line": newspaper.log_line({"type": e.type, "country": e.country, "magnitude": e.magnitude,
                                                    "data": e.data}, names, blocks)}
                       for e in w.log.in_year(year)
                       if e.country is not None and e.country not in idx
                       and (e.data.get("kind") in ELSEWHERE or e.data.get("in_answer_to") in idx))
+        news.extend(_line(e, names, blocks) for e in w.log.in_year(year) if _kept(e, idx))
+        if (t + 1) % newspaper.TERM == 0:
+            paper.append(newspaper.acta(len(paper) + 1, year - newspaper.TERM + 1, year, FIRST_YEAR, list(idx), news,
+                                        [x for x in abroad if x["line"]], turns, series, atlas, planet,
+                                        atlas["names"], blocks))
         if watch:
-            news.extend(_line(e, names, blocks) for e in w.log.in_year(year) if _kept(e, idx))
             show(year, t + 1)
 
     final = _standing(g, ug, up, idx, rules)
@@ -371,7 +378,7 @@ def play(seats: Sequence[Seat], seed: int = 2026, rules: Rules = Rules(), engine
         "seats": {s.country: {"government": s.government, "declared": s.declared, "constitutions": texts[s.country]}
                   for s in seats},
         "turns": turns, "conventions": conventions, "events": events, "series": series, "world": planet,
-        "countries": atlas, "elsewhere": [x for x in abroad if x["line"]],
+        "countries": atlas, "elsewhere": [x for x in abroad if x["line"]], "paper": paper,
         "result": result,
     }
 

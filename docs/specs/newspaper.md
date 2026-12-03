@@ -45,3 +45,25 @@ A match runs for a century and produces hundreds of events. The newspaper is how
 2. Do AI governments receive the paper? It would be a shared source of information between players, and a path for one AI's words to reach another. Proposed: not in the first studies; later as a research condition. (owner)
 3. Should the engine's own event names change (`civil_war_end`, the democracy threshold) so that nobody downstream repeats the two mistakes above? Decided on 30 November 2026: yes (decision 76).
 4. The name. The prototype's masthead says "The Record". (owner)
+
+## Acta Diurna in the match (3 December 2026, decision 164)
+
+The owner, after his full test: "The newspaper now is a bunch of bullet point. It must be more elaborate, just like a newspaper, and include the policy ai have taken. More details about what happens." The page had shown one line per event under the paper's name. The editions described above were only in a demonstration.
+
+What is built: `newspaper.acta` writes one edition for each term of four years, from the record alone; `newspaper.editions(record)` gives all of them; a match keeps them in its record as `paper`, shows the newest on the watch page with the earlier ones one click away, and writes them to `paper.md` beside the sheet.
+
+An edition has:
+
+- **A lead story**: the event of the term with the highest news value, with where the country stood that year. Several events of one kind in one country are one story.
+- **A report on each government**: every policy it changed, largest first, in plain words ("military spending 8 points of GDP above the level of 2025"), each with the government's own account of what it means where it gave one; ideas it tried; standing rules that acted by themselves; whom it asked reports on; what it said; what its officials sent back; and how the country fared over the term (income, debt, life satisfaction, life expectancy, democracy).
+- **Answers from abroad**: what countries nobody governs did in answer, told together ("Iran's neighbours raise their military spending").
+- **The rest of the world**: defaults, wars, openings and breaks of democracy elsewhere, by name, and the state of the world.
+- **The term in figures**: a table for each governed country.
+
+What stays as before: written by rule, never by a language model (decision 83); one template for every country; no adjective of judgement; every number traceable (the test runs on every article of a played match); nothing the engine knows and a newspaper could not.
+
+**An AI's own words.** A government's account of a policy, its statements and its ideas are quoted in the paper on the player's own machine. `quotes=False` leaves every such word out and keeps the acts as facts: that is the edition for a public page, where hateful things are shown as neutral facts (decision 84). A message between governments is never printed: it is private.
+
+**Not given to the AIs.** Open question 2 stands: no government receives the paper.
+
+Tested: one edition a term; the record's `paper` is what `editions(record)` builds; a government's report holds its policies, its own account, its statement and the term's figures; answers from abroad are articles; no number without a source; the public edition holds none of the AI's words and all of its acts. Looked at in a browser at 1200 and 400 pixels, light and dark.

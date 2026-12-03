@@ -743,3 +743,44 @@ def test_a_message_reaches_the_government_it_names_as_a_quotation_and_nobody_els
     assert all(b["messages_to_you"] == [] and "share the sea" not in json.dumps(b) for b in bgr)   # a message is private
     later = [t["briefing"] for t in r["turns"] if t["country"] == "GRC" and t["year"] > grc["year"]]
     assert all(b["messages_to_you"] == [] for b in later)                                       # delivered once
+
+
+# --- Acta Diurna in the match (decision 164) ------------------------------------------------------------------
+def test_the_paper_of_a_match_reports_each_government_s_policies_in_its_own_account_and_the_answers_from_abroad(engine):
+    from world_engine import newspaper
+
+    def gov(b, memory):
+        if b["year"] == FIRST_YEAR:
+            return {"policies": [{"block": "military", "setting": 8, "measure": "Conscription is extended from 18 to 24 months."},
+                                 {"block": "repression", "setting": 1}],
+                    "ideas": [{"text": "A council of elders reviews every law.", "category": "institutions", "strength": 0.5}],
+                    "statement": "We protect our borders."}
+    r = m.play([m.Scripted("IRN", "stand-in", "Be strong.", gov)], seed=2026, engine=engine)
+    paper = r["paper"]
+    assert len(paper) == (r["rules"]["years"] + r["rules"]["after"]) // newspaper.TERM       # one edition a term
+    assert newspaper.editions(r) == paper                                                    # anyone can build it from the record
+    first = paper[0]
+    assert first["paper"] == "Acta Diurna" and (first["number"], first["from"], first["to"]) == (1, FIRST_YEAR, FIRST_YEAR + 3)
+    report = next(a for a in first["articles"] if a["section"] == "government")
+    text = " ".join(report["body"])
+    assert report["headline"].startswith("Iran changes course on ") and report["deck"] == "2 policies changed in 4 years"
+    assert '"Conscription is extended from 18 to 24 months." That is the government\'s own account of its decision in 2026 ' \
+           'to set military spending 8 points of GDP above the level of 2025' in text
+    assert 'In 2026 the government said: "We protect our borders."' in text and "The term in Iran: income per person" in text
+    assert "A council of elders" in text
+    abroad = [a["headline"] for ed in paper for a in ed["articles"] if a["section"] == "abroad"]
+    assert "Iran's neighbours raise their military spending" in abroad and any("anctions on Iran" in h for h in abroad)
+    assert all(ed["articles"][-1]["headline"] == "The rest of the world" for ed in paper)
+    assert first["table"][0]["rows"][0] == {"what": "Income per person, dollars", "from": int(round(r["series"]["IRN"]["gdp"][0])),
+                                            "to": int(round(r["series"]["IRN"]["gdp"][4]))}
+    for ed in paper:                                                                          # no number without a source
+        for a in ed["articles"]:
+            art = newspaper.Article(a["section"], a["headline"], a["body"], a["value"], a["events"], a["facts"], a["country"], a.get("deck", ""))
+            assert not art.untraced(), (a["headline"], art.untraced())
+    quiet = next(a for a in paper[3]["articles"] if a["section"] == "government")
+    assert quiet["headline"] == "Iran: no change of course"
+    public = newspaper.editions(r, quotes=False)                                              # for a public page (decision 84)
+    words = json.dumps(public)
+    assert "Conscription" not in words and "We protect our borders" not in words and "council of elders" not in words
+    assert "military spending 8 points of GDP above the level of 2025" in words               # the acts stay, as facts
+    assert "# Acta Diurna" in newspaper.markdown(paper) and "## No. 18:" in newspaper.markdown(paper)
