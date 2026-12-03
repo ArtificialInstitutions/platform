@@ -620,3 +620,65 @@ def test_a_match_can_be_played_with_no_constitution_and_each_match_gets_a_new_wo
     assert "seed: newWorld()" in page and "Play this world again" in page and "seed: 2026" not in page
     app = (ROOT / "client" / "app.py").read_text()
     assert 'secrets.randbelow(999_999)' in app and '"none": json.loads(NONE.read_text())' in app
+
+
+def test_the_design_session_s_screens_open_with_the_match_just_played(tmp_path):
+    """The globe and the newspaper are the design session's own pages; the game fills them with this match."""
+    import app
+    import screens
+
+    model, seen, url = ollama([TURN, NOTHING])
+    game = app.Game(tmp_path / "matches", tmp_path / "my-constitution.txt")
+    (tmp_path / "matches").mkdir()
+    server = app.serve(game, 8851)
+    base = f"http://127.0.0.1:{server.server_address[1]}"
+
+    def get(path, **headers):
+        return urllib.request.urlopen(urllib.request.Request(base + path, headers=headers))
+
+    try:
+        patience = time.monotonic() + 60
+        while not json.loads(get("/api/state").read())["ready"] and time.monotonic() < patience:
+            threading.Event().wait(0.1)
+        ask = {"mode": "solo", "model": "stand-in", "endpoint": url, "seed": 4, "wait": False,
+               "seats": [{"country": "Iran", "constitution": "Health first."}]}
+        request = urllib.request.Request(base + "/api/start", json.dumps(ask).encode(), {"Content-Type": "application/json"})
+        which = json.loads(urllib.request.urlopen(request).read())["id"]
+        patience = time.monotonic() + 600
+        while json.loads(get("/api/live").read())["state"] not in ("finished", "stopped") and time.monotonic() < patience:
+            threading.Event().wait(0.1)
+        for kind, name in (("globe", "MATCH"), ("paper", "DATA")):
+            page = get(f"/screen/{kind}/{which}/index.html").read()
+            assert b'src="data.js"' in page                                   # the study's own page, unchanged
+            text = get(f"/screen/{kind}/{which}/data.js").read().decode()
+            assert text.startswith(f"window.{name} = ")
+            made = json.loads(text.removeprefix(f"window.{name} = ").rstrip().removesuffix(";"))
+            assert made["names"] == {"IRN": "Iran"} and made["seed"] == 4 and made["format"] == "match-7"
+        assert "IRN" in made["world"]["codes"] and made["paper"][0]["articles"]
+        globe = json.loads(get(f"/screen/globe/{which}/data.js").read().decode().removeprefix("window.MATCH = ").rstrip().removesuffix(";"))
+        assert len(globe["shapes"]) > 150 and "IRN" in globe["shapes"] and "IRN" in globe["centre"]   # every country has its outline
+        # a film is served in parts, as a browser asks for it; a film of another study is found
+        part = get(f"/screen/globe/{which}/films/pov_lights.mp4", Range="bytes=0-99")
+        assert part.status == 206 and len(part.read()) == 100 and part.headers["Content-Range"].startswith("bytes 0-99/")
+        assert screens.file("paper", "films/btw_aid.mp4").name == "07-aid.mp4"
+        for bad in (f"/screen/globe/{which}/../../../client/app.py", f"/screen/globe/../index.html", f"/screen/other/{which}/index.html",
+                    f"/screen/globe/{which}/src/prepare.py", "/screen/globe/nothing-here/data.js"):
+            with pytest.raises(urllib.error.HTTPError):
+                get(bad)
+    finally:
+        server.shutdown()
+        model.shutdown()
+
+
+def test_the_page_s_script_is_sound():
+    """A page that does not parse shows nothing at all, and no other test opens it in a browser."""
+    import shutil
+    import subprocess
+
+    node = shutil.which("node")
+    if node is None:
+        pytest.skip("node is not installed")
+    for page in (ROOT / "client" / "watch" / "index.html", ROOT / "client" / "connect" / "index.html"):
+        for k, script in enumerate(re.findall(r"<script>(.*?)</script>", page.read_text(), re.S)):
+            done = subprocess.run([node, "--check", "-"], input=script, capture_output=True, text=True)
+            assert done.returncode == 0, f"{page.name}, script {k + 1}: {done.stderr[:400]}"
