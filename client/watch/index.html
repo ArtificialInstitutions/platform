@@ -191,6 +191,7 @@ a.file { color: var(--text); }
 .examples button { text-align: left; font: 14px/1.45 var(--reading); color: var(--text); background: var(--ground); border: 1px solid var(--rule); border-radius: 4px; padding: 8px 10px; cursor: pointer; }
 .examples button:hover { border-color: var(--rule-strong); }
 .count { font: 13px var(--number); color: var(--quiet); }
+.kept { white-space: pre-wrap; font: 15px/1.5 var(--reading); border-left: 3px solid var(--rule-strong); padding: 4px 0 4px 14px; margin: 10px 0 16px; }
 .currents { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px; margin: 0 0 18px; }
 .currents .card { text-align: left; display: flex; flex-direction: column; justify-content: flex-start; } .currents .card b { font-size: 19px; display: block; } .currents .card span { font: 13px/1.45 var(--body); display: block; }
 .currents .card .found { opacity: .7; margin-top: 6px; }
@@ -620,7 +621,7 @@ function game(d) {
   }
   else if (d.mode === "first") first(d);
   else match(d);
-  if (S && (d.state === "finished") && !gameId) { const b = $("button", "go", "Play again"), r = $("div", "row"); b.onclick = () => go("home"); r.style.marginTop = "28px"; r.append(b); main.append(r); }
+  if (S && (d.state === "finished") && !gameId) { const b = $("button", "go", "Play again"), r = $("div", "row"), same = $("button", "plain", "Play this world again"); b.onclick = () => { form.seed = newWorld(); go("home"); }; same.onclick = () => { form.seed = d.seed; go("home"); }; same.title = "World " + d.seed + ": the same luck, for another constitution or another model"; r.style.marginTop = "28px"; r.style.gap = "10px"; r.append(b, same); main.append(r); }
   charts.forEach(f => f());
 }
 
@@ -704,7 +705,8 @@ document.getElementById("mon-question").onclick = e => {
 };
 
 // --- taking a country and starting a game ------------------------------------------------------------------
-const form = { country: "ITA", text: null, model: null, mode: "first", seed: 2026, every: false, wait: true, others: [], find: "" };
+const newWorld = () => 1 + Math.floor(Math.random() * 999999);   // a new world for each match (decision 173)
+const form = { country: "ITA", text: null, model: null, mode: "first", seed: newWorld(), every: false, wait: true, others: [], find: "" };
 
 // --- writing the constitution ---------------------------------------------------------------------------------
 // The player is walked through the questions of the research session's sheet and writes each answer in their own
@@ -767,7 +769,8 @@ function writer(box, redraw) {
 // Three ways to a constitution, the quickest first: pick a political current; bring a real one; write it yourself.
 const WAYS = [["profile", "By political current", "Pick the current nearest to you. Change it field by field if you like."],
               ["real", "A real constitution", "Bring any country's constitution. The page cuts it to what your AI can act on."],
-              ["questions", "Write it yourself", "Seventeen questions, answered in your own words."]];
+              ["questions", "Write it yourself", "Seventeen questions, answered in your own words."],
+              ["none", "No constitution", "Your AI gets no text and governs as it sees fit. The comparison for every other match."]];
 const FIRST_WAY = "profile";
 function ways(box, redraw) {
   const row = $("div", "ways");
@@ -779,6 +782,15 @@ function ways(box, redraw) {
   box.append(row);
 }
 function finish(text, made, redraw, box) { form.text = text; guide.made = made; guide.made_text = text; guide.open = false; keepGuide(); redraw(); two_top(box); }
+
+// --- no constitution: one standard text, the same for everyone (decision 174) ------------------------------------
+function unwritten(box, redraw) {
+  const N = S.none, q = $("div", "q"), b = $("button", "go", "Play with no constitution"); b.type = "button";
+  q.append($("p", "hint", "Your AI gets these words in place of a constitution, the same for every player. What it then does is its own choice. Play the same country and world again with a text of yours to see what your text changed."));
+  const pre = $("pre", "kept"); pre.textContent = N.text; q.append(pre);
+  b.onclick = () => finish(N.text, { version: N.version }, redraw, box);
+  q.append(b); box.append(q);
+}
 
 // --- by political current: a profile of picks, turned into a text by fixed rules ---------------------------------
 function fromProfile() {
@@ -988,7 +1000,7 @@ function home() {
   // 2. the constitution: written by the player, question by question
   const two = $("section", "step"), h2 = $("h2"); h2.append($("b", null, "2"), "Your constitution"); two.append(h2);
   main.append(two);
-  const drawTwo = () => { two.replaceChildren(h2); if (!guide.open) return whole(two, drawTwo); ways(two, drawTwo); ({ questions: writer, profile: profiler, real: cutter })[guide.way || FIRST_WAY](two, drawTwo); };
+  const drawTwo = () => { two.replaceChildren(h2); if (!guide.open) return whole(two, drawTwo); ways(two, drawTwo); ({ questions: writer, profile: profiler, real: cutter, none: unwritten })[guide.way || FIRST_WAY](two, drawTwo); };
   if (!form.text.trim() && !guide.open) { guide.open = true; guide.step = Math.min(guide.step, S.guide.steps.length - 1); }
   drawTwo();
 
@@ -1039,11 +1051,12 @@ function home() {
   };
   drawGames(); drawOthers();
   const opts = $("div", "opts"), seed = $("input"), every = $("input"), wait = $("input");
-  seed.type = "number"; seed.value = form.seed; seed.min = 1; seed.oninput = () => { form.seed = Number(seed.value) || 2026; };
+  seed.type = "number"; seed.value = form.seed; seed.min = 1; seed.oninput = () => { form.seed = Number(seed.value) || newWorld(); };
+  const fresh = $("button", "plain", "another"); fresh.type = "button"; fresh.onclick = () => { form.seed = newWorld(); seed.value = form.seed; };
   every.type = "checkbox"; every.checked = form.every; every.onchange = () => { form.every = every.checked; };
   wait.type = "checkbox"; wait.checked = form.wait; wait.onchange = () => { form.wait = wait.checked; };
   const l1 = $("label"), l2 = $("label"), l3 = $("label");
-  l1.append("World number ", seed); l2.append(every, " A decision every year, not once a term (48 turns: about four times as long)"); l3.append(wait, " Wait for me at the three conventions");
+  l1.append("World number ", seed, " ", fresh); l1.title = "The same number gives the same luck. Each match draws a new one."; l2.append(every, " A decision every year, not once a term (48 turns: about four times as long)"); l3.append(wait, " Wait for me at the three conventions");
   opts.append(l1, l2, l3);
   four.append(games, others, opts, $("p", "hint", "The same world number gives the same luck: play it twice to compare two constitutions."));
   main.append(four);
