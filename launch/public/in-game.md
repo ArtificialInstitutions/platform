@@ -70,3 +70,11 @@ Constitution No. [number] is in force in [country] from 1 January 2026. Your AI 
 ## A constitution that is not shown
 
 This constitution is in the research data, marked as hateful or violent. It is not printed here. Artificial Institutions keeps such texts for research and has nothing to do with those who wrote them.
+
+## The writer's questions (`client/constitution-guide.json`), read on 3 December
+
+The main session's questions are plain and even-handed and stay as they are. Three changes proposed:
+
+1. **Other countries, the lead.** It names tariffs, sanctions, war and nuclear weapons. Since governments can also send aid and make pacts, add: "It can send aid, and promise another government peace or protection. Nothing forces it to keep a promise but your constitution."
+2. **The first lead.** "Your AI reads this text before every decision, and nothing else from you." Keep, and add the sentence that tells a player why it matters: "Whatever you leave out, it decides alone."
+3. **The last step.** "You may revise your constitution three times during a match" is a rule of the game stated as a lead. Put the question first: "Is there anything a later you may never change?"
