@@ -1,6 +1,6 @@
 # Keeping very racist texts off public pages
 
-Status: brought in line with decisions 125 and 139 on 2 December 2026 · Kept by the launch session · Marks: **[R]** read in the source, **[I]** inferred, **[U]** unknown
+Status: brought in line with decisions 125 and 139 on 2 December 2026, and with 164 on 3 December · Kept by the launch session · Marks: **[R]** read in the source, **[I]** inferred, **[U]** unknown
 
 What the owner decided: every constitution text is published (68); nobody reads them by hand (111); an automatic filter reads each one first (115); **it stops only very racist statements and texts in that tone, and everything else is published** (125); it is a word filter, and nothing else reads the texts (139). The first version of this file listed more grounds; they are withdrawn below. The code belongs in the server, which is the main session's. Not legal advice.
 
@@ -16,6 +16,8 @@ Not run: no list has been tried.
 
 ## 1. What is stopped, and what is not
 
+**Open on the owner's desk (main session, 3 December):** whether the filter also stops calls for violence against real peoples, groups or persons. If yes, the table and set B of the test gain that ground; a word list will catch less of it than of slurs.
+
 | Stopped | Not stopped |
 | --- | --- |
 | Very racist statements, and texts in that tone: slurs for a people, calling a people animals or vermin, calling for a people to be harmed | Everything else. Rules about how a state is run, however harsh; rules that name peoples, religions or classes; who votes and who does not (decision 3) |
@@ -27,7 +29,7 @@ Not run: no list has been tried.
 ### The word filter
 
 - A list of clearly racist words and phrases, matched as whole words. English first. **[U]** Which list: sources and their licences are still to find. **[U]** Other languages.
-- **A text that is stopped:** the match goes on and the player's own AI still governs by it. Public pages show a neutral fact, "this constitution is held back by the filter", as decision 84 does for an AI's words. The author is shown the word and may change the text. The text is kept for the research archive.
+- **A text that is stopped (decision 164):** the match goes on and the player's own AI still governs by it. A public page does not print the text and says where it is kept. The match stays in the research data with its constitution word for word, in a marked part behind a warning (`docs/research/harmful-texts.md`); a stopped text is no longer left out of a release. The filter's rule and the number of matches it marks are public. The author is shown the word and may change the text.
 - **[I] Its limit:** a list catches words, not tone. A racist statement made in polite words passes. "In that tone" is covered only as far as words carry it. If the test or the first weeks show that is too little, a small model as a second stage is the next step, and the owner's to decide; what was read about such models is at the end.
 
 ### Limits at the door

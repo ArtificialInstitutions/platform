@@ -4,6 +4,12 @@ Status: decided by the launch session on 2 December 2026, under decisions 146, 1
 
 The owner handed marketing and communication decisions to the launch session. This is what was decided and what happens next. The texts are in `public/kit.md`. It replaces the working title and the three doors of `campaign.md`; the reading in that file, on places and their rules, still holds.
 
+> **Changed in the game since this was written (3 December 2026).** The texts in `public/kit.md` follow when the owner has answered the launch session's questions on his desk (`docs/decision-log.md`, Open).
+> - The first way to a constitution is choosing a political current; writing it yourself is the last (decision 163). The line's first word is asked of the owner: "write" or "choose".
+> - A government decides once a term, not every year (158). The Acta Diurna is a real newspaper, one edition a term (165); a public page uses the edition without quotes.
+> - Countries deal with each other: messages, aid, pacts that can be broken, sanctions, war (162, 166). New things that may be said: "AIs can promise each other peace or protection, and break the promise"; "your AI can send aid"; "the world answers what your AI does"; "your AI says what each decision means in practice, in its own words". Never said: that those measures happen in the world.
+> - A constitution the filter marks is not printed on a public page; the match stays in the research data (164).
+
 ## What is decided
 
 Rebuilt on 2 December after the owner's correction (decision 150): the player writes the constitution, the AI makes the laws, and the research goes in front. "You write the law" is not used anywhere.
