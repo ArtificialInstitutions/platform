@@ -289,6 +289,37 @@ Estimated on the project's own panel (Maddison, V-Dem, 1960 to 2020). Reproduced
 
 *Finding.* Four in sixty years is 0.067 a year. That is above the engine's whole range and more than twice its centre. In the project's panel (146 countries with every year, 1961 to 2022) world income per person grew 2.18% a year on average; the worst years were 2020 (-3.8%), 2009 (-1.1%), 1982 (-0.7%), 1975 (0.0%), 1981 (0.0%). The depth the engine uses (2 to 6 points below a normal year) fits those four. The frequency does not fit its own sentence.
 
+## After engine 0.4 (3 December 2026)
+
+The same screening on today's engine (`0.4.0`, 182 factors). Four trajectories, a number fixed before the run; 728 steps. Files: `research/sensitivity/results-engine-0.4/` (with `comparison.json` against the run after decision 131, which had six trajectories). Four trajectories are few: the top ten of the two halves share eight names for the gain and seven for the level, so the top of the ranking holds and the order inside it does not.
+
+**What a government's decisions add (the gain).** The ten factors that move it most:
+
+1. how much a debt crisis lowers life satisfaction
+2. how much income a debt crisis costs
+3. how many years a country is shut out of borrowing
+4. how much debt is written off
+5. the size of world shocks
+6. the margin before a crisis
+7. growth at the frontier
+8. the real interest rate
+9. a basic income's effect
+10. the birth rate that low-fertility countries return to
+
+Six of the ten are the debt crisis and what follows it. After decision 131 it was two. The reason is plain in the engine's history: the automatic surplus that used to pay every government's debts was capped on 2 December, so a government that spends can now fall into a crisis, and whether it gains or loses depends on how the crisis is written.
+
+- 39 factors matter for the gain (67 before, with more trajectories), 99 cannot be told from luck, 44 have no effect in these worlds.
+- 61% of what moves the gain is graded contested, 23% moderate, 16% design choice, none strong.
+- Luck by itself (another seed) moves the gain by 0.08 good life-years on average; a change of no importance by 0.0005.
+
+**Where a country ends (the level).** Growth at the frontier, the life-satisfaction equation, world shocks, the gain in life expectancy at the frontier. Six of the top ten are the same as before; the ranking as a whole hardly moved (rank correlation 0.98).
+
+**What follows.**
+
+- The source check now goes first to the debt crisis: Furceri and Zdzienicka (2012), Reinhart and Rogoff (2009), Cruces and Trebesch (2013), and the life-satisfaction cost of a crisis, which has no outside study behind its size.
+- This fits `answers-2026-12-03.md`, section 21: the same rise in school spending ends up or down by a good life-year depending on the world. A crisis tipped or not tipped is the likely cause.
+- A match is now, to a large degree, a test of whether an AI avoids a debt crisis. That may be what the owner wants. It should be a choice, and the crisis rule should then be the best-evidenced part of the engine. Today it is graded contested.
+
 ## For the main session
 
 In order of effect on results. Each is also a line in `docs/backlog.md`.

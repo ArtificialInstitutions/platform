@@ -1,0 +1,182 @@
+{
+ "gain": {
+  "matter_before": 67,
+  "matter_after": 39,
+  "top_ten_before": [
+   "policy.basic_income.2",
+   "wellbeing.satisfaction",
+   "policy.health.0",
+   "public_finance.crisis_cost",
+   "economy.democracy_effect",
+   "public_finance.crisis_margin",
+   "policy.weak_state_penalty",
+   "policy.elections.0",
+   "policy.repression.5",
+   "public_finance.reaction"
+  ],
+  "top_ten_after": [
+   "wellbeing.crisis_effect",
+   "public_finance.crisis_cost",
+   "public_finance.exclusion_years",
+   "public_finance.write_off",
+   "economy.world_shock_sd",
+   "public_finance.crisis_margin",
+   "economy.frontier_growth",
+   "public_finance.real_rate",
+   "policy.basic_income.2",
+   "demography.low_fertility_target"
+  ],
+  "top_ten_in_both": 3,
+  "rank_correlation_of_size_all_factors": 0.847,
+  "summed_size_before": 0.941,
+  "summed_size_after": 3.191,
+  "changed_most": [
+   {
+    "factor": "public_finance.crisis_cost",
+    "before": 0.0461,
+    "after": 0.2362,
+    "rank_before": 4,
+    "rank_after": 2
+   },
+   {
+    "factor": "economy.world_shock_sd",
+    "before": 0.0034,
+    "after": 0.1145,
+    "rank_before": null,
+    "rank_after": 5
+   },
+   {
+    "factor": "economy.frontier_growth",
+    "before": 0.0128,
+    "after": 0.1082,
+    "rank_before": null,
+    "rank_after": 7
+   },
+   {
+    "factor": "public_finance.real_rate",
+    "before": 0.0012,
+    "after": 0.0831,
+    "rank_before": null,
+    "rank_after": 8
+   },
+   {
+    "factor": "public_finance.crisis_margin",
+    "before": 0.04,
+    "after": 0.1141,
+    "rank_before": 6,
+    "rank_after": 6
+   },
+   {
+    "factor": "demography.low_fertility_target",
+    "before": 0.0033,
+    "after": 0.0556,
+    "rank_before": null,
+    "rank_after": 10
+   },
+   {
+    "factor": "economy.spell_sd",
+    "before": 0.0067,
+    "after": 0.0543,
+    "rank_before": null,
+    "rank_after": null
+   },
+   {
+    "factor": "economy.world_shock_tail",
+    "before": 0.0074,
+    "after": 0.0478,
+    "rank_before": null,
+    "rank_after": 12
+   }
+  ]
+ },
+ "level": {
+  "matter_before": 32,
+  "matter_after": 33,
+  "top_ten_before": [
+   "economy.frontier_growth",
+   "wellbeing.satisfaction",
+   "demography.frontier_gain_share",
+   "economy.democracy_effect",
+   "economy.world_shock_tail",
+   "economy.growth",
+   "economy.residual_half_life",
+   "wellbeing.war_effect",
+   "conflict.onset",
+   "public_finance.crisis_margin"
+  ],
+  "top_ten_after": [
+   "economy.frontier_growth",
+   "wellbeing.satisfaction",
+   "economy.world_shock_tail",
+   "demography.frontier_gain_share",
+   "economy.world_shock_depth",
+   "economy.residual_half_life",
+   "wellbeing.crisis_effect",
+   "public_finance.ageing_cost",
+   "wellbeing.war_effect",
+   "public_finance.crisis_cost"
+  ],
+  "top_ten_in_both": 6,
+  "rank_correlation_of_size_all_factors": 0.975,
+  "summed_size_before": 3.693,
+  "summed_size_after": 6.107,
+  "changed_most": [
+   {
+    "factor": "economy.frontier_growth",
+    "before": 0.8243,
+    "after": 1.4173,
+    "rank_before": 1,
+    "rank_after": 1
+   },
+   {
+    "factor": "wellbeing.satisfaction",
+    "before": 0.6531,
+    "after": 1.0928,
+    "rank_before": 2,
+    "rank_after": 2
+   },
+   {
+    "factor": "demography.frontier_gain_share",
+    "before": 0.4507,
+    "after": 0.3035,
+    "rank_before": 3,
+    "rank_after": 4
+   },
+   {
+    "factor": "economy.world_shock_depth",
+    "before": 0.0614,
+    "after": 0.2001,
+    "rank_before": 12,
+    "rank_after": 5
+   },
+   {
+    "factor": "public_finance.real_rate",
+    "before": 0.0017,
+    "after": 0.1239,
+    "rank_before": null,
+    "rank_after": 15
+   },
+   {
+    "factor": "economy.world_shock_tail",
+    "before": 0.2586,
+    "after": 0.3763,
+    "rank_before": 5,
+    "rank_after": 3
+   },
+   {
+    "factor": "public_finance.crisis_cost",
+    "before": 0.0304,
+    "after": 0.1387,
+    "rank_before": 16,
+    "rank_after": 10
+   },
+   {
+    "factor": "economy.growth",
+    "before": 0.2052,
+    "after": 0.1245,
+    "rank_before": 6,
+    "rank_after": 14
+   }
+  ]
+ }
+}
