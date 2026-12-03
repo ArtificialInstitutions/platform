@@ -603,3 +603,18 @@ def test_the_library_of_real_constitutions_is_whole_and_says_where_it_is_from():
         for family in ("Elections.", "Courts.", "Press and speech.", "Rights.", "Groups.", "Public money.",
                        "Property and the economy.", "War and peace.", "Emergency.", "Amendment."):
             assert f"\n{family} " in d, (t["id"], family)
+
+
+def test_a_match_can_be_played_with_no_constitution_and_each_match_gets_a_new_world():
+    """Decisions 173 and 174."""
+    none = json.loads((ROOT / "client" / "no-constitution.json").read_text())
+    text = none["text"].lower()
+    assert none["version"] == "none-1" and text.startswith("no constitution")
+    # the standard text names no aim and no value: each of these words would be a constitution of one line
+    assert not any(w in text for w in ("good", "best", "well", "people", "wise", "prosper", "welfare", "happy", "just", "fair"))
+    page = (ROOT / "client" / "watch" / "index.html").read_text()
+    assert '["none", "No constitution"' in page and "none: unwritten" in page
+    assert page.index('["questions", "Write it yourself"') < page.index('["none", "No constitution"')
+    assert "seed: newWorld()" in page and "Play this world again" in page and "seed: 2026" not in page
+    app = (ROOT / "client" / "app.py").read_text()
+    assert 'secrets.randbelow(999_999)' in app and '"none": json.loads(NONE.read_text())' in app

@@ -17,6 +17,7 @@ if sys.version_info < (3, 11):
 
 import argparse
 import json
+import secrets
 import re
 import threading
 import time
@@ -33,6 +34,7 @@ ROOT = Path(__file__).resolve().parents[1]
 EMBLEM = ROOT / "design" / "emblem" / "svg"
 GUIDE = ROOT / "client" / "constitution-guide.json"     # the questions a player is walked through
 PROFILES = ROOT / "client" / "constitution-profiles.json"  # a constitution from a profile of political currents
+NONE = ROOT / "client" / "no-constitution.json"         # the one standard text of a match with no constitution
 CUT = ROOT / "client" / "constitution-cut.json"         # the rule that cuts a real constitution down
 LIBRARY = ROOT / "client" / "constitutions"             # real constitutions, with their source and licence
 CONNECT = ROOT / "client" / "connect" / "index.html"   # the connection check: can a browser reach the model directly?
@@ -98,7 +100,7 @@ class Game:
     def state(self) -> dict:
         return {"ready": self.engine is not None, "error": self.error, "countries": self.board or [],
                 "servers": govern.find(), "constitution": self.text(), "starter": play.STARTER.read_text(),
-                "guide": json.loads(GUIDE.read_text()), "profiles": json.loads(PROFILES.read_text()),
+                "guide": json.loads(GUIDE.read_text()), "profiles": json.loads(PROFILES.read_text()), "none": json.loads(NONE.read_text()),
                 "cut": json.loads(CUT.read_text()), "constitutions": json.loads((LIBRARY / "index.json").read_text()),
                 "running": self.running(), "current": self.current.name if self.current else None,
                 "temperature": govern.TEMPERATURE, "matches": self.matches()}
@@ -150,7 +152,7 @@ class Game:
                     written.append(str(how.get("version") or "guide")[:40])
                 else:
                     written.append("free text")
-            spec = {"mode": mode, "endpoint": endpoint, "seed": int(ask.get("seed") or 2026),
+            spec = {"mode": mode, "endpoint": endpoint, "seed": int(ask.get("seed") or 1 + secrets.randbelow(999_999)),   # a new world for each match (decision 173)
                     "every_year": bool(ask.get("every_year")), "wait": bool(ask.get("wait", True)),
                     "repeats": max(1, min(int(ask.get("repeats") or 1), 20)),
                     "plan": [(c, f, str(s.get("model") or model), w) for c, f, s, w in zip(codes, files, seats, written)]}

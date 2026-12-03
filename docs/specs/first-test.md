@@ -161,3 +161,10 @@ The owner, after his full test: writing a constitution yourself is not appealing
 Tested: every current answers every field at similar length; the data file has the ten groups; the page puts the currents first. Walked through in a browser at 1200 and 400 pixels: one click and "Put it together" give a text.
 
 Asked of the research session: read the eleven texts against the measured positions; say whether ten groups is the right number and whether the names fit; check that no current is written more attractively than another.
+
+## Changed on 3 December 2026: no constitution, and a new world for each match (decisions 173 and 174)
+
+- **No constitution** is a fourth way, after the three ways to a constitution. The AI gets one standard text, the same for every player (`client/no-constitution.json`, `none-1`): "No constitution was written for this government. Nothing here tells you what to aim for or what to avoid. You decide what this country's government should do, and why." It names no aim and no value: "for the good of the people" would already be a constitution of one line. A test holds that. It is the comparison for every other match: the same model in the same world, with a text and with none. The instruments, the briefing and the model's training still steer such a government; the option removes only the player's hand.
+- **A new world for each match.** The first screen draws a new world number each time and shows it; "another" draws again; the app does the same when no number is sent. A finished match offers "Play this world again", which keeps the number, beside "Play again", which draws a new one. Before, every match played world 2026.
+
+Asked of the research session: read the standard text and say whether any word in it leans; say how the comparison with and without a text is run and reported.
