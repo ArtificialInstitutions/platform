@@ -136,3 +136,8 @@ After the first full test (`docs/specs/turn-protocol.md`, "after the first full 
 ## The record, format `match-6` (3 December 2026)
 
 Relations between countries, version 1 (`docs/specs/relations.md`), and the paper. New since `match-5`: `paper`; `treaty` events (`pact_broken`, `ally_attacked`) among `events`; `policy_change` events with `pact`, `act`, `with`; the policy `foreign_aid`; a turn may carry `pacts`; a turn's `why` may be `ally_attacked`; a briefing is `briefing-6` with `pacts` and, in the budget, aid received. The table in the relations spec lists every way two countries can touch and its shape in the record.
+
+## The record, format `match-7` (3 December 2026)
+
+One change since `match-6`: the paper's paragraphs. A paragraph of an article's `body` was a string; it is now `{"text"}` in the paper's words or `{"quote", "year", "about"}` in a government's own, and an article may be of section `people` or `notebook` (`docs/specs/newspaper.md`). Nothing else in the record changed. A `match-6` record can be given the new paper with `newspaper.editions(record)`.
+
