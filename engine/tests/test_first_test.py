@@ -345,7 +345,7 @@ def test_the_app_plays_a_game_from_the_page_s_requests(tmp_path):
         state = get("/api/state")
         assert len(state["countries"]) > 150 and state["constitution"] == "" and not state["running"]   # no starter stands in
         families = [f for step in state["guide"]["steps"] for f in step["families"]]
-        assert state["profiles"]["version"] == "profile-2" and state["cut"]["version"] == "cut-2"
+        assert state["profiles"]["version"] == "profile-3" and state["cut"]["version"] == "cut-2"
         library = state["constitutions"]["texts"]
         assert len(library) == 195 and "CC BY-NC 3.0" in state["constitutions"]["licence"]
         italy_s = next(t for t in library if t["country"] == "ITA")
@@ -538,11 +538,18 @@ def test_the_two_other_ways_to_a_constitution_are_even_handed_and_open():
     """A profile of political currents and a real constitution cut by one rule (decision 148)."""
     profiles = json.loads((ROOT / "client" / "constitution-profiles.json").read_text())
     currents = [c["id"] for c in profiles["currents"]]
-    assert profiles["version"] == "profile-2" and len(currents) == 7 and len(profiles["fields"]) == 7
-    # the basis says what is measured (V-Party positions by ParlGov family) and what is still the project's draft
-    assert "V-Party" in profiles["basis"] and "remain the project's draft" in profiles["basis"] and len(profiles["rules"]) == 5
+    assert profiles["version"] == "profile-3" and len(currents) == 11 and len(profiles["fields"]) == 7
+    # currents a player recognises on every continent (the owner, 3 December: "in Asia christian democracy is not a thing")
+    assert "christian_democratic" not in currents and {"faith_community", "developmental", "religious_law", "populist", "free_market"} <= set(currents)
+    assert all(c["label"] and c["about"] and c["found"] for c in profiles["currents"])
+    # the basis says what is measured (groups of parties worldwide in V-Party) and what is still the project's draft
+    assert "V-Party" in profiles["basis"] and "remain the project's draft" in profiles["basis"] and len(profiles["rules"]) == 6
+    assert "955 parties in 165 countries" in profiles["basis"] and "the names are the project's reading" in profiles["basis"]
     measured = (ROOT / "science" / "data" / "party_families.csv").read_text().splitlines()
     assert len(measured) == 9 and measured[0].startswith("family,parlgov_code,parties,countries,economy_right")
+    world = (ROOT / "science" / "data" / "party_currents.csv").read_text().splitlines()
+    assert len(world) == 11 and world[0].startswith("current,parties,countries,likeness,share_of_eastern_europe_central_asia")
+    assert {line.split(",")[0] for line in world[1:]} == set(currents) - {"ecological"}        # the Green current is measured in the other file
     assert all(c["aim"].startswith("The government exists") and c["doubt"].startswith("Where this text is silent") for c in profiles["currents"])
     for field in profiles["fields"]:      # no current is silent where another speaks, and none is given more room
         assert list(field["articles"]) == currents
@@ -555,6 +562,9 @@ def test_the_two_other_ways_to_a_constitution_are_even_handed_and_open():
     assert set(cut["families"]) == sheet and all(len(w) >= 2 for w in cut["families"].values())
     page = play.PAGE.read_text()
     assert "By political current" in page and "A real constitution" in page and "word for word" in page
+    # the currents come first and writing it yourself last (decision 163)
+    assert page.index('["profile", "By political current"') < page.index('["real", "A real constitution"') < page.index('["questions", "Write it yourself"')
+    assert 'const FIRST_WAY = "profile"' in page
 
 
 def test_the_library_of_real_constitutions_is_whole_and_says_where_it_is_from():

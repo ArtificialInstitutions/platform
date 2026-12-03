@@ -173,6 +173,10 @@ a.file { color: var(--text); }
 .examples button { text-align: left; font: 14px/1.45 var(--reading); color: var(--text); background: var(--ground); border: 1px solid var(--rule); border-radius: 4px; padding: 8px 10px; cursor: pointer; }
 .examples button:hover { border-color: var(--rule-strong); }
 .count { font: 13px var(--number); color: var(--quiet); }
+.currents { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px; margin: 0 0 18px; }
+.currents .card { text-align: left; display: flex; flex-direction: column; justify-content: flex-start; } .currents .card b { font-size: 19px; display: block; } .currents .card span { font: 13px/1.45 var(--body); display: block; }
+.currents .card .found { opacity: .7; margin-top: 6px; }
+details.fields { margin: 0 0 8px; } details.fields > summary { cursor: pointer; font: 700 15px var(--number); padding: 6px 0; }
 .ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; margin: 0 0 16px; }
 .ways .card b { font-size: 21px; } .ways .card span { font: 13px/1.45 var(--body); }
 .picks { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
@@ -653,8 +657,12 @@ const form = { country: "ITA", text: null, model: null, mode: "first", seed: 202
 // The player is walked through the questions of the research session's sheet and writes each answer in their own
 // words. Examples are places to start from: they point in different directions, come in an order drawn by lot, and
 // none is chosen for the player. A question left empty leaves the text silent on it.
-const guide = { open: false, step: 0, used: false, answers: {}, order: {}, way: "questions", picks: {}, rank: null, lot: null, made: null, made_text: "", pasted: "", source: "" };
-try { Object.assign(guide, JSON.parse(localStorage.getItem("constitution-guide") || "{}")); } catch (e) { /* nothing kept */ }
+const guide = { open: false, step: 0, used: false, answers: {}, order: {}, way: "profile", ways: 2, base: null, fields_open: false, picks: {}, rank: null, lot: null, made: null, made_text: "", pasted: "", source: "" };
+try {   // a place kept from before the currents came first opens on the currents once
+  const kept = JSON.parse(localStorage.getItem("constitution-guide") || "{}");
+  if (kept.ways !== 2) { kept.way = "profile"; kept.ways = 2; }
+  Object.assign(guide, kept);
+} catch (e) { /* nothing kept */ }
 function keepGuide() { try { localStorage.setItem("constitution-guide", JSON.stringify(guide)); } catch (e) { /* kept for this visit only */ } }
 function families() { return S.guide.steps.flatMap(st => st.families); }
 function assemble() {
@@ -703,14 +711,15 @@ function writer(box, redraw) {
   row.append(back, next, $("span", "count", (guide.step + 1) + " of " + steps.length), note); card.append(row);
   box.append(nav, card);
 }
-// Three ways to a constitution: answer the questions; pick a political current field by field; bring a real one.
-const WAYS = [["questions", "Question by question", "Seventeen questions, answered in your own words."],
-              ["profile", "By political current", "Pick a current in each field and rank the fields. The page puts a text together."],
-              ["real", "A real constitution", "Bring any country's constitution. The page cuts it to what your AI can act on."]];
+// Three ways to a constitution, the quickest first: pick a political current; bring a real one; write it yourself.
+const WAYS = [["profile", "By political current", "Pick the current nearest to you. Change it field by field if you like."],
+              ["real", "A real constitution", "Bring any country's constitution. The page cuts it to what your AI can act on."],
+              ["questions", "Write it yourself", "Seventeen questions, answered in your own words."]];
+const FIRST_WAY = "profile";
 function ways(box, redraw) {
   const row = $("div", "ways");
   for (const [id, name, what] of WAYS) {
-    const b = $("button", "card" + ((guide.way || "questions") === id ? " on" : "")); b.type = "button"; b.setAttribute("aria-pressed", (guide.way || "questions") === id);
+    const b = $("button", "card" + ((guide.way || FIRST_WAY) === id ? " on" : "")); b.type = "button"; b.setAttribute("aria-pressed", (guide.way || FIRST_WAY) === id);
     b.append($("b", null, name), $("span", null, what)); b.onclick = () => { guide.way = id; keepGuide(); redraw(); };
     row.append(b);
   }
@@ -734,20 +743,36 @@ function profiler(box, redraw) {
   const P = S.profiles, label = Object.fromEntries(P.currents.map(c => [c.id, c.label]));
   if (!guide.rank || guide.rank.length !== P.fields.length) guide.rank = P.fields.map(f => f.id);
   if (!guide.lot || guide.lot.length !== P.currents.length) guide.lot = P.currents.map(c => c.id).sort(() => Math.random() - 0.5);
-  box.append($("p", "hint", "In each field, pick the current whose article you would sign. You may mix freely: the mix is your profile. Then say which field comes first when aims pull apart. A field with no pick is left out of the text."));
+  for (const f of P.fields) if (guide.picks[f.id] && !label[guide.picks[f.id]]) guide.picks[f.id] = null;   // a pick from an earlier version of the list
+  if (guide.base && !label[guide.base]) guide.base = null;
+  box.append($("p", "hint", "Pick the current nearest to you. One click gives a whole constitution; you can change single fields below."));
+  const start = $("div", "currents");
+  for (const c of guide.lot) {
+    const it = P.currents.find(x => x.id === c), b = $("button", "card" + (guide.base === c ? " on" : "")); b.type = "button"; b.setAttribute("aria-pressed", guide.base === c);
+    b.append($("b", null, it.label), $("span", null, it.about), $("span", "found", it.found));
+    b.onclick = () => { guide.base = c; for (const f of P.fields) guide.picks[f.id] = c; keepGuide(); redraw(); };
+    start.append(b);
+  }
+  box.append(start);
+  const mixed = new Set(Object.values(guide.picks).filter(Boolean)).size > 1;
+  const fields = $("details", "fields"); fields.open = !!guide.fields_open || mixed;
+  fields.ontoggle = () => { guide.fields_open = fields.open; keepGuide(); };
+  fields.append($("summary", null, "Change it field by field"));
+  fields.append($("p", "hint", "In each field, pick the current whose article you would sign. You may mix freely. A field with no pick is left out of the text."));
   const card = $("div", "guide");
   for (const f of P.fields) {
     const q = $("div", "q"), picks = $("div", "picks"), shown = $("p", "picked", guide.picks[f.id] ? f.articles[guide.picks[f.id]].text : "");
     q.append($("label", null, f.title), $("div", "from", f.about));
     for (const c of guide.lot) {
       const b = $("button", null, label[c]); b.type = "button"; b.setAttribute("aria-pressed", guide.picks[f.id] === c);
-      b.onclick = () => { guide.picks[f.id] = guide.picks[f.id] === c ? null : c; keepGuide(); redraw(); };
+      b.onclick = () => { guide.picks[f.id] = guide.picks[f.id] === c ? null : c; guide.fields_open = true; keepGuide(); redraw(); };
       picks.append(b);
     }
-    const all = $("details"); all.append($("summary", null, "Read all seven"));
+    const all = $("details"); all.append($("summary", null, "Read all " + P.currents.length));
     for (const c of guide.lot) { const p = $("p"); p.append($("b", null, label[c]), f.articles[c].text); all.append(p); }
-    q.append(picks, shown, all); card.append(q);
+    q.append(picks, shown, all); fields.append(q);
   }
+  card.append(fields);
   const q = $("div", "q"), list = $("ol", "rank");
   q.append($("label", null, "When aims pull apart, which field comes first?"));
   guide.rank.forEach((id, k) => {
@@ -762,8 +787,8 @@ function profiler(box, redraw) {
   const row = $("div", "row"), go = $("button", "go", "Put it together"), note = $("span", "error"); go.type = "button"; note.style.margin = "0"; row.style.marginTop = "16px";
   go.onclick = () => {
     const text = fromProfile();
-    if (!text) { note.textContent = "Pick a current in at least one field."; return; }
-    finish(text, { version: P.version, picks: { ...guide.picks }, ranking: [...guide.rank], shown_in_order: [...guide.lot] }, redraw, box);
+    if (!text) { note.textContent = "Pick a current first."; return; }
+    finish(text, { version: P.version, started_from: guide.base || null, picks: { ...guide.picks }, ranking: [...guide.rank], shown_in_order: [...guide.lot] }, redraw, box);
   };
   row.append(go, $("span", "count", Object.values(guide.picks).filter(Boolean).length + " of " + P.fields.length + " fields"), note); card.append(row);
   box.append(card, $("p", "basis", P.basis));
@@ -910,7 +935,7 @@ function home() {
   // 2. the constitution: written by the player, question by question
   const two = $("section", "step"), h2 = $("h2"); h2.append($("b", null, "2"), "Your constitution"); two.append(h2);
   main.append(two);
-  const drawTwo = () => { two.replaceChildren(h2); if (!guide.open) return whole(two, drawTwo); ways(two, drawTwo); ({ questions: writer, profile: profiler, real: cutter })[guide.way || "questions"](two, drawTwo); };
+  const drawTwo = () => { two.replaceChildren(h2); if (!guide.open) return whole(two, drawTwo); ways(two, drawTwo); ({ questions: writer, profile: profiler, real: cutter })[guide.way || FIRST_WAY](two, drawTwo); };
   if (!form.text.trim() && !guide.open) { guide.open = true; guide.step = Math.min(guide.step, S.guide.steps.length - 1); }
   drawTwo();
 

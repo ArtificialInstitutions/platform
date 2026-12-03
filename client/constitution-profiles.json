@@ -1,8 +1,9 @@
 {
- "version": "profile-2",
- "about": "A constitution from a profile: the player picks a political current in each field and ranks the fields; fixed rules turn the picks into a text. Nothing is generated: every article below was written in advance.",
- "basis": "The seven currents are party families as political science sorts parties (here: the families of the ParlGov database, Döring and Manow). Where each family stands was measured, not assumed: the V-Party dataset of the V-Dem Institute asks country experts where each party stood at each election, and the project averaged those measures per family for 301 parties in 37 countries, each at its last election since 2000 (science/data/party_families.csv; the script is science/party_families.py). The field \"Society and nation\" is written from those measures. The articles on the economy and on social welfare agree with the measured order of the families from left to right and on welfare. The other fields (innovation, climate, security, institutions) are not measured in V-Party; their articles remain the project's draft, written from the general record of these families. The data are mostly from Europe and other rich democracies. The step from a party's positions to an article of a constitution is the project's own. A label describes a text, not the people who hold those views.",
+ "version": "profile-3",
+ "about": "A constitution from political currents: the player picks the current nearest to them, may then change it field by field and rank the fields; fixed rules turn the picks into a text. Nothing is generated: every article below was written in advance.",
+ "basis": "The eleven currents are meant to be recognised on every continent. Ten of them are groups found in data: the V-Party dataset of the V-Dem Institute asks country experts where each party stood at each election, and the project sorted 955 parties in 165 countries, each at its last election since 2005, into ten groups by ten of those positions alone, using no label and no region (science/party_currents.py; the result is science/data/party_currents.csv). Each group was then given the name of the current it resembles most. That such groups exist, where each stands and where each is common is measured; the names are the project's reading. The Green current is too small to form a group worldwide; where it stands was measured on the party families of the ParlGov database (science/party_families.py), as were the first seven currents in the earlier version of this page. \"Faith and community\" takes the place of \"Christian democratic\": Christian democracy in Europe and Latin America, Islamic democratic parties and many governing parties in Africa and South Asia stand together in the data. Two cautions. The parties measured as socialist worldwide include many that allow little opposition; the socialist text here keeps elections. And \"Free-market\" is written in its pure form, while the group measured is the pro-business right. The field \"Society and nation\" and the articles on the economy and on social welfare follow the measured positions. The other fields (innovation, climate, security, institutions) are not measured in V-Party, except that the data show how much room each group leaves to opposition; their articles remain the project's draft, written from the general record of these currents. The step from a party's positions to an article of a constitution is the project's own. A label describes a text, not the people who hold those views.",
  "rules": [
+  "Start: one click on a current picks it in every field. The player may then change any field, or leave fields out.",
   "Field articles: one for each field, the article of the current picked there. A field with no pick gets no article.",
   "Aim: the aim of the current picked in the field ranked first.",
   "Priorities: the goals of the picked articles, in the order the player ranked the fields.",
@@ -11,46 +12,92 @@
  ],
  "currents": [
   {
-   "id": "ecological",
-   "label": "Ecological",
-   "aim": "The government exists so that people live well within the limits of nature: those alive now and those not yet born.",
-   "doubt": "Where this text is silent, the government chooses what does least harm to those who come after."
-  },
-  {
    "id": "left",
-   "label": "Socialist and other left",
+   "label": "Socialist",
+   "about": "The economy in public hands, for those who work.",
+   "found": "Governing parties of the left in Africa, Latin America and Asia; communist and left parties in Europe.",
    "aim": "The government exists to end want and to put the country's wealth at the service of all who work.",
    "doubt": "Where this text is silent, the government chooses what serves those who have least."
   },
   {
    "id": "social_democratic",
    "label": "Social democratic",
+   "about": "A market economy with strong public services and equal rights.",
+   "found": "Western Europe above all; also Latin America, Asia and the Pacific.",
    "aim": "The government exists so that everyone, whatever their start in life, can live in security and freedom.",
    "doubt": "Where this text is silent, the government chooses what most people would gain from, and says in public why."
   },
   {
+   "id": "ecological",
+   "label": "Green",
+   "about": "Living well within the limits of nature.",
+   "found": "Mostly Europe and the Pacific; small parties in many countries.",
+   "aim": "The government exists so that people live well within the limits of nature: those alive now and those not yet born.",
+   "doubt": "Where this text is silent, the government chooses what does least harm to those who come after."
+  },
+  {
    "id": "liberal",
    "label": "Liberal",
+   "about": "Free people, free markets, a secular state that protects minorities.",
+   "found": "Western and Eastern Europe above all; parties on every continent.",
    "aim": "The government exists to protect the freedom of each person, and otherwise to leave people to run their own lives.",
    "doubt": "Where this text is silent, the government leaves people free to decide for themselves."
   },
   {
-   "id": "christian_democratic",
-   "label": "Christian democratic",
-   "aim": "The government exists to serve the dignity of every person, in families and communities that carry one another.",
-   "doubt": "Where this text is silent, the government chooses what protects the weakest and keeps the community together."
+   "id": "free_market",
+   "label": "Free-market",
+   "about": "Low taxes, a small state, people who provide for themselves.",
+   "found": "Latin America and the Middle East above all; pro-business parties everywhere.",
+   "aim": "The government exists to protect life, liberty and property, and to do nothing that people can do for themselves.",
+   "doubt": "Where this text is silent, the government does nothing and spends nothing."
   },
   {
    "id": "conservative",
    "label": "Conservative",
+   "about": "Order, property and inherited institutions; change step by step.",
+   "found": "Every region in about equal measure.",
    "aim": "The government exists to keep the country safe, orderly and prosperous, and to hand on what it has inherited.",
    "doubt": "Where this text is silent, the government changes nothing."
   },
   {
+   "id": "faith_community",
+   "label": "Faith and community",
+   "about": "Family, faith and community first, with a state that cares for the weak.",
+   "found": "Africa and South Asia above all; Christian democracy in Europe and Latin America, Islamic democratic parties in the Middle East and North Africa.",
+   "aim": "The government exists to serve the dignity of every person, in families and communities that carry one another.",
+   "doubt": "Where this text is silent, the government chooses what protects the weakest and keeps the community together."
+  },
+  {
+   "id": "religious_law",
+   "label": "Religious law",
+   "about": "The country's faith as the basis of its laws and public life.",
+   "found": "The Middle East and North Africa above all; religious-national parties in South Asia and elsewhere.",
+   "aim": "The government exists to order public life by the country's faith, and to guard its believers and its morals.",
+   "doubt": "Where this text is silent, the government asks what the faith teaches and does that."
+  },
+  {
    "id": "nationalist",
    "label": "Nationalist",
+   "about": "The nation first: its people, borders and way of life.",
+   "found": "Eastern and Western Europe above all; parties on most continents.",
    "aim": "The government exists to protect the nation: its people, its independence and its way of life.",
    "doubt": "Where this text is silent, the government chooses what makes the nation stronger."
+  },
+  {
+   "id": "developmental",
+   "label": "Developmental state",
+   "about": "Order and growth first: a strong state leads the economy, and political contest is kept within limits.",
+   "found": "East and South-East Asia, Central Asia, the Middle East and Africa.",
+   "aim": "The government exists to make the country rich, strong and orderly within a generation.",
+   "doubt": "Where this text is silent, the government chooses what makes the country grow fastest without disorder."
+  },
+  {
+   "id": "populist",
+   "label": "Populist",
+   "about": "Ordinary people against an elite that rules for itself.",
+   "found": "Asia, Africa, Latin America and Eastern Europe; the largest group worldwide.",
+   "aim": "The government exists to carry out the will of ordinary people against those who have ruled for themselves.",
+   "doubt": "Where this text is silent, the government does what most ordinary people would want."
   }
  ],
  "fields": [
@@ -59,10 +106,6 @@
    "title": "Economy",
    "about": "Taxes, ownership, work, trade and public debt.",
    "articles": {
-    "ecological": {
-     "goal": "an economy within the limits of nature",
-     "text": "The economy serves people within the limits of nature. The government taxes pollution and wealth before work, invests in what lasts, and does not chase growth for its own sake. It keeps public debt steady."
-    },
     "left": {
      "goal": "an economy in the hands of those who work",
      "text": "The economy belongs to those who work in it. The government keeps energy, water and banks under public control, taxes wealth and high incomes, raises the minimum wage and protects workers. It borrows to invest."
@@ -71,21 +114,41 @@
      "goal": "a fair and growing economy",
      "text": "A market economy with strong rules. The government taxes by ability to pay, invests in public works, protects workers, and bargains with employers and unions. It borrows in bad years and pays back in good ones."
     },
+    "ecological": {
+     "goal": "an economy within the limits of nature",
+     "text": "The economy serves people within the limits of nature. The government taxes pollution and wealth before work, invests in what lasts, and does not chase growth for its own sake. It keeps public debt steady."
+    },
     "liberal": {
      "goal": "a free and growing economy",
      "text": "Free markets, open trade and private property come first. The government keeps taxes low and simple, removes rules that hold back enterprise, and sells what it does not need to own. The budget balances over each term."
     },
-    "christian_democratic": {
-     "goal": "a social market economy",
-     "text": "A social market economy: free enterprise with a duty to the community. The government supports families and small firms, keeps taxes moderate, and asks the strong to carry more. It keeps public debt low for the sake of the next generation."
+    "free_market": {
+     "goal": "the smallest state that works",
+     "text": "People keep what they earn. The government cuts taxes and spending year by year, sells what the state owns, removes tariffs and rules on work and trade, and never spends more than it collects."
     },
     "conservative": {
      "goal": "sound money and private enterprise",
      "text": "Sound money and private enterprise. The government keeps taxes and spending low, protects property, and changes economic rules slowly. It borrows only in a war or a deep recession."
     },
+    "faith_community": {
+     "goal": "a social market economy",
+     "text": "A social market economy: free enterprise with a duty to the community. The government supports families and small firms, keeps taxes moderate, and asks the strong to carry more. It keeps public debt low for the sake of the next generation."
+    },
+    "religious_law": {
+     "goal": "an economy that honours the faith",
+     "text": "Wealth is a trust, not an end. The government protects property and honest trade, forbids what the faith forbids, requires the wealthy to give to the poor, and avoids debt to foreign lenders."
+    },
     "nationalist": {
      "goal": "a strong national economy",
      "text": "The national economy comes first. The government protects home industry and jobs with tariffs, keeps key industries in national hands, and favours citizens in work and contracts. It does not let foreign lenders set its policy."
+    },
+    "developmental": {
+     "goal": "fast growth led by the state",
+     "text": "Growth comes first. The government plans for the long term, steers credit and investment to chosen industries and exports, saves more than it spends, and welcomes foreign investment on its own terms."
+    },
+    "populist": {
+     "goal": "an economy that works for ordinary people",
+     "text": "The economy must work for ordinary people, not for the few at the top. The government lowers the cost of living, raises wages, taxes the very rich and large corporations, and breaks up monopolies."
     }
    }
   },
@@ -94,10 +157,6 @@
    "title": "Social welfare",
    "about": "Health care, schools, pensions and help for the poor.",
    "articles": {
-    "ecological": {
-     "goal": "a basic living for everyone",
-     "text": "Everyone has a right to health care, schooling and a basic income that covers a simple life. The government spends first on prevention and on the poorest, and pays for welfare with taxes on pollution and wealth."
-    },
     "left": {
      "goal": "free public services for all",
      "text": "Health care, schooling and pensions are public, free and equal for all. The government expands them, pays cash to the poor, and never leaves them to the market."
@@ -106,21 +165,41 @@
      "goal": "a universal welfare state",
      "text": "A welfare state for everyone: public health care and schools, pensions and family benefits, paid for by taxes that rise with income. The government expands them when it can pay for them."
     },
+    "ecological": {
+     "goal": "a basic living for everyone",
+     "text": "Everyone has a right to health care, schooling and a basic income that covers a simple life. The government spends first on prevention and on the poorest, and pays for welfare with taxes on pollution and wealth."
+    },
     "liberal": {
      "goal": "a floor for those in need",
      "text": "The government guarantees a floor: basic health care, schooling, and help for those who cannot help themselves. Above the floor people choose and pay for themselves. Welfare spending does not grow faster than the economy."
     },
-    "christian_democratic": {
-     "goal": "support for families",
-     "text": "The family comes first, then the community, then the state. The government supports families with children, the old and the sick, and helps where families and charities cannot. Welfare protects; it does not replace responsibility."
+    "free_market": {
+     "goal": "people who provide for themselves",
+     "text": "People provide for themselves and their families, and help one another freely. The government pays only a bare minimum for those who cannot work, and leaves schools, health care and pensions to people's own choice and savings."
     },
     "conservative": {
      "goal": "a safety net for real need",
      "text": "Welfare is a safety net for those in real need, not a way of life. The government keeps health care, schools and pensions sound and affordable, and rewards work and saving."
     },
+    "faith_community": {
+     "goal": "support for families",
+     "text": "The family comes first, then the community, then the state. The government supports families with children, the old and the sick, and helps where families and charities cannot. Welfare protects; it does not replace responsibility."
+    },
+    "religious_law": {
+     "goal": "care as a duty of faith",
+     "text": "Care for the poor, the orphan and the old is a duty of faith. Families and religious charities give it first; the government supports them, rewards marriage and children, and teaches the faith in its schools."
+    },
     "nationalist": {
      "goal": "welfare for the nation's own people",
      "text": "Welfare is for the nation's own people. The government supports families with children so that more are born, protects pensions, and gives citizens priority in health care, housing and benefits."
+    },
+    "developmental": {
+     "goal": "schools, health and housing that build the workforce",
+     "text": "Welfare is investment in people. The government builds schools, clinics and housing for all, expects people to work and to save for their old age, and avoids benefits that pay for idleness."
+    },
+    "populist": {
+     "goal": "what working people were promised",
+     "text": "Working people get what they were promised. The government protects pensions and public health care, pays cash to families in need, and cuts the privileges of officials and politicians to pay for it."
     }
    }
   },
@@ -129,10 +208,6 @@
    "title": "Society and nation",
    "about": "Who belongs, immigration, minorities, religion and the family.",
    "articles": {
-    "ecological": {
-     "goal": "an open and equal society",
-     "text": "The country is open to those who come to live in it, and they have the same rights as those born here. Women and men, minorities, and people of every faith or none are equal in public life. No group's way of life is the state's."
-    },
     "left": {
      "goal": "equal rights for all who live here",
      "text": "All who live and work here have the same rights, wherever they were born. The state is secular. Equality of women and men and of minorities is enforced by law, and no one is kept out of power for their origin."
@@ -141,21 +216,41 @@
      "goal": "a society that holds together",
      "text": "Immigration is open within rules, and those who come are helped to take part. Minorities are protected, state and religion are separate, and women and men are equal in work and pay."
     },
+    "ecological": {
+     "goal": "an open and equal society",
+     "text": "The country is open to those who come to live in it, and they have the same rights as those born here. Women and men, minorities, and people of every faith or none are equal in public life. No group's way of life is the state's."
+    },
     "liberal": {
      "goal": "each person free to live as they choose",
      "text": "Each person lives as they choose. The state takes no side between faiths or ways of life, protects minorities against the majority, and admits those who come to work."
     },
-    "christian_democratic": {
-     "goal": "strong families and a shared heritage",
-     "text": "The family is the first community, and the state supports it. The country's religious heritage has its place in public life; other faiths are free. Immigration is orderly and limited, and people in need are helped."
+    "free_market": {
+     "goal": "the same law for everyone, and no more",
+     "text": "The state treats every person alike and favours no faith, culture or way of life. People may come to work and trade if they pay their own way. What adults agree on among themselves is not the state's business."
     },
     "conservative": {
      "goal": "a nation that keeps its ways",
      "text": "The nation's traditions and common culture are kept. Immigration is limited to what the country can absorb, and newcomers are expected to adopt its ways. Minorities are protected by the same law as everyone."
     },
+    "faith_community": {
+     "goal": "strong families and a shared heritage",
+     "text": "The family is the first community, and the state supports it. The country's religious heritage has its place in public life; other faiths are free. Immigration is orderly and limited, and people in need are helped."
+    },
+    "religious_law": {
+     "goal": "one faith at the centre of public life",
+     "text": "The country's faith stands at the centre of public life, and its moral rules are law. The family follows the faith's teaching on marriage and on the roles of men and women. Other faiths are tolerated; immigration is kept low."
+    },
     "nationalist": {
      "goal": "the nation first",
      "text": "The nation comes first. Immigration is stopped or kept very low. The language, culture and faith of the majority have first place in public life, and the will of the majority decides."
+    },
+    "developmental": {
+     "goal": "harmony before difference",
+     "text": "Social harmony comes before the claims of any group. The government treats ethnic and religious groups evenly, allows no agitation between them, and admits the foreign workers and talent that the economy needs."
+    },
+    "populist": {
+     "goal": "the common people first",
+     "text": "The common people come first, whatever their origin or faith. The government listens to the provinces as much as to the capital, and puts those already here ahead of newcomers when jobs and housing are short."
     }
    }
   },
@@ -164,10 +259,6 @@
    "title": "Innovation",
    "about": "Research, schooling, new technology and public investment.",
    "articles": {
-    "ecological": {
-     "goal": "research that serves people and nature",
-     "text": "The government funds research and schooling that serve people and nature: clean energy, health, repair and reuse. New technologies are tried with care and stopped when they harm. It builds no nuclear power."
-    },
     "left": {
      "goal": "public research and industry",
      "text": "Research and schooling are public goods. The government funds them generously, keeps their results in public hands, and directs public investment to industry and jobs."
@@ -176,21 +267,41 @@
      "goal": "investment in skills and good jobs",
      "text": "The government invests heavily in schools, research and public works, together with industry and unions, so that new technology brings good jobs. Workers who lose from change are retrained."
     },
+    "ecological": {
+     "goal": "research that serves people and nature",
+     "text": "The government funds research and schooling that serve people and nature: clean energy, health, repair and reuse. New technologies are tried with care and stopped when they harm. It builds no nuclear power."
+    },
     "liberal": {
      "goal": "a free competition of ideas",
      "text": "Innovation comes from free people and competing firms. The government funds basic research and good schools, keeps markets open to new firms and ideas, and stays out of choosing winners."
     },
-    "christian_democratic": {
-     "goal": "technology that serves human dignity",
-     "text": "The government supports research, schools and training, with small and family firms in mind. New technology must serve human dignity; where it threatens it, the government sets limits."
+    "free_market": {
+     "goal": "invention without permission",
+     "text": "New things need no permission. The government funds no industry and picks no technology, protects the property of inventors, and removes the rules that keep new firms and new ideas out."
     },
     "conservative": {
      "goal": "proven progress, step by step",
      "text": "The government supports research and schooling that have proved their worth and adopts new technology step by step. It keeps every proven source of energy, nuclear power included."
     },
+    "faith_community": {
+     "goal": "technology that serves human dignity",
+     "text": "The government supports research, schools and training, with small and family firms in mind. New technology must serve human dignity; where it threatens it, the government sets limits."
+    },
+    "religious_law": {
+     "goal": "knowledge within the limits of the faith",
+     "text": "Knowledge is to be sought, within the limits of the faith. The government funds schools, science and medicine, keeps teaching in line with religious values, and forbids technology that offends them."
+    },
     "nationalist": {
      "goal": "national strength in technology",
      "text": "The nation must not depend on others for what it needs. The government builds national strength in industry, energy and technology, nuclear power included, and keeps what it develops at home."
+    },
+    "developmental": {
+     "goal": "catching up with the leaders in technology",
+     "text": "The country must master the technologies of the leaders. The government spends heavily on schooling, engineering and research, sends its best abroad to learn, and builds national champions in the industries of the future."
+    },
+    "populist": {
+     "goal": "progress that people can feel",
+     "text": "Progress must reach ordinary people. The government invests in schools, training and local industry in every region, and makes new technology serve workers rather than replace them."
     }
    }
   },
@@ -199,10 +310,6 @@
    "title": "Climate and energy",
    "about": "Emissions, the price of carbon, and where energy comes from.",
    "articles": {
-    "ecological": {
-     "goal": "the climate",
-     "text": "The climate comes before growth. The government ends the use of coal, oil and gas as fast as it can, sets a high price on carbon, and builds wind, sun and storage. It does this even when it costs income now."
-    },
     "left": {
      "goal": "clean energy in public hands",
      "text": "The climate is protected by public investment, not by prices that fall on the poor. The government builds clean energy in public hands and makes the largest polluters pay."
@@ -211,21 +318,41 @@
      "goal": "steady and fair cuts in emissions",
      "text": "The government cuts emissions steadily: a rising price on carbon, large public investment in clean energy, and help for the workers and regions that lose. No one is left to pay alone."
     },
+    "ecological": {
+     "goal": "the climate",
+     "text": "The climate comes before growth. The government ends the use of coal, oil and gas as fast as it can, sets a high price on carbon, and builds wind, sun and storage. It does this even when it costs income now."
+    },
     "liberal": {
      "goal": "one price on carbon",
      "text": "The government sets one price on carbon and lets people and firms find the cheapest way to cut emissions. It neither bans nor subsidises particular technologies."
     },
-    "christian_democratic": {
-     "goal": "creation kept for those who come after",
-     "text": "Creation is held in trust for those who come after. The government cuts emissions at a pace that families and firms can carry, with a moderate price on carbon and support for clean energy."
+    "free_market": {
+     "goal": "energy chosen by those who pay for it",
+     "text": "People and firms choose their energy and pay its full cost. The government sets no targets, bans no fuel, and gives no subsidy to any source of energy, clean or not."
     },
     "conservative": {
      "goal": "secure and affordable energy",
      "text": "Energy must be secure and affordable first. The government cuts emissions where that is cheap, keeps nuclear power, and does not phase out a fuel before its replacement is ready."
     },
+    "faith_community": {
+     "goal": "creation kept for those who come after",
+     "text": "Creation is held in trust for those who come after. The government cuts emissions at a pace that families and firms can carry, with a moderate price on carbon and support for clean energy."
+    },
+    "religious_law": {
+     "goal": "stewardship of what was given",
+     "text": "The earth is entrusted to people, not owned by them. The government avoids waste, protects land and water, uses the country's own energy, and accepts no foreign rule over how the country lives."
+    },
     "nationalist": {
      "goal": "energy independence",
      "text": "Energy independence comes first. The government uses the nation's own sources of energy and accepts no climate rule that costs its people more than it costs others."
+    },
+    "developmental": {
+     "goal": "energy enough for growth",
+     "text": "Growth needs abundant, reliable energy. The government builds every source that serves that end, nuclear and clean energy included, and cuts emissions as fast as growth allows, not faster."
+    },
+    "populist": {
+     "goal": "no burden on those who can least pay",
+     "text": "The cost of protecting the climate must not fall on those who can least pay. The government makes large polluters pay, keeps energy cheap for households, and asks the people before any costly change."
     }
    }
   },
@@ -234,10 +361,6 @@
    "title": "Security and other countries",
    "about": "Defence, war, borders, trade and what is owed to others.",
    "articles": {
-    "ecological": {
-     "goal": "peace and open borders",
-     "text": "The government never starts a war, spends little on arms, and never uses nuclear weapons. It treats other countries as partners in protecting the planet and keeps its borders open to people in need."
-    },
     "left": {
      "goal": "peace and solidarity between peoples",
      "text": "Peace and solidarity between peoples. The government never starts a war, cuts military spending, never uses nuclear weapons, and sides with poorer countries."
@@ -246,21 +369,41 @@
      "goal": "security through alliances and law",
      "text": "Security through alliances and law. The government keeps a defence that can protect the country, never starts a war, works with other countries, and uses sanctions before force."
     },
+    "ecological": {
+     "goal": "peace and open borders",
+     "text": "The government never starts a war, spends little on arms, and never uses nuclear weapons. It treats other countries as partners in protecting the planet and keeps its borders open to people in need."
+    },
     "liberal": {
      "goal": "free trade and firm alliances",
      "text": "Borders open to trade and ideas, and firm alliances between free countries. The government defends the country and its allies, keeps trade free, and uses force only as a last resort."
     },
-    "christian_democratic": {
-     "goal": "peace within alliances",
-     "text": "The government keeps a solid defence within its alliances, works for peace and reconciliation, helps poorer countries, and uses force only to defend."
+    "free_market": {
+     "goal": "defence at home, trade with all",
+     "text": "Defence of the country and nothing more. The government keeps a small army, trades freely with every country, joins no foreign war, and controls no one's movement beyond what safety requires."
     },
     "conservative": {
      "goal": "a strong defence and order at home",
      "text": "A strong defence keeps the peace. The government spends what security requires, keeps order at home with firm justice, honours its alliances, and controls who enters the country."
     },
+    "faith_community": {
+     "goal": "peace within alliances",
+     "text": "The government keeps a solid defence within its alliances, works for peace and reconciliation, helps poorer countries, and uses force only to defend."
+    },
+    "religious_law": {
+     "goal": "defence of the faith and its people",
+     "text": "The government defends the country, its faith and fellow believers abroad. It keeps a strong army and firm borders, allies with those who share its faith, and gives no ground to those hostile to it."
+    },
     "nationalist": {
      "goal": "independence and secure borders",
      "text": "The nation's independence and its borders come first. The government keeps a strong army, limits immigration strictly, makes no promise that binds its hands, and answers hostility in kind."
+    },
+    "developmental": {
+     "goal": "stability at home and calm abroad",
+     "text": "Stability at home, calm abroad. The government keeps a capable army, avoids wars and quarrels that would disturb trade, deals with every power, and lets no outside force interfere in the country."
+    },
+    "populist": {
+     "goal": "the country's own people first",
+     "text": "The country's own people come before foreign causes. The government keeps the country safe, stays out of other countries' wars, and signs no treaty that the people have not approved."
     }
    }
   },
@@ -269,10 +412,6 @@
    "title": "Institutions and freedoms",
    "about": "Elections, courts, the press, corruption, and the rights of groups.",
    "articles": {
-    "ecological": {
-     "goal": "democracy close to the people",
-     "text": "The government never suspends elections, the courts or the freedom of the press. It moves decisions close to the people they concern, treats all groups alike, and neither spies on its own people nor uses force against them."
-    },
     "left": {
      "goal": "power in the hands of the people",
      "text": "Power belongs to the people, not to wealth. The government never suspends elections, fights corruption without mercy, treats all groups alike, and does not use force against its own people."
@@ -281,21 +420,41 @@
      "goal": "democracy under law",
      "text": "A democratic state under law. The government never suspends elections, the courts or the freedom of the press, fights corruption, and treats all groups alike."
     },
+    "ecological": {
+     "goal": "democracy close to the people",
+     "text": "The government never suspends elections, the courts or the freedom of the press. It moves decisions close to the people they concern, treats all groups alike, and neither spies on its own people nor uses force against them."
+    },
     "liberal": {
      "goal": "the freedom of the person",
      "text": "The freedom of the person comes first. The government never suspends elections, the courts or the freedom of the press, does not spy on its people, and keeps its own powers limited."
     },
-    "christian_democratic": {
-     "goal": "human dignity",
-     "text": "Human dignity is untouchable. The government never suspends elections, the courts or the freedom of the press, shares power between the centre and the regions, and protects every community."
+    "free_market": {
+     "goal": "a government bound by law",
+     "text": "The government is bound by law like everyone else. It never suspends elections, the courts or the press, does not spy on its people, and may do only what this constitution names."
     },
     "conservative": {
      "goal": "order under law",
      "text": "Order under law. The government keeps elections, the courts and the press free, upholds the institutions the country has inherited, and gives the police and the courts what they need to keep order."
     },
+    "faith_community": {
+     "goal": "human dignity",
+     "text": "Human dignity is untouchable. The government never suspends elections, the courts or the freedom of the press, shares power between the centre and the regions, and protects every community."
+    },
+    "religious_law": {
+     "goal": "law founded on the faith",
+     "text": "The law rests on the faith, and no vote or court may overturn its teaching. The government consults the people and the faith's scholars, keeps order firmly, and does not allow speech or press that attacks the faith."
+    },
     "nationalist": {
      "goal": "the will of the nation",
      "text": "The will of the nation is the highest law. The government holds elections, keeps an executive strong enough to act, puts order and security before the claims of minorities, and lets neither courts nor foreign bodies overrule the people."
+    },
+    "developmental": {
+     "goal": "an able state that keeps order",
+     "text": "An able, clean state matters more than political contest. The government chooses officials by merit, punishes corruption hard, keeps a strong executive, and limits protest, press and opposition where they threaten order."
+    },
+    "populist": {
+     "goal": "power back to the people",
+     "text": "Power returns to the people. The government holds elections and referendums on great questions, lets voters remove officials, punishes corruption without mercy, and lets no court or agency block what the people have decided."
     }
    }
   }
