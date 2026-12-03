@@ -207,6 +207,8 @@ Goal: every part has a spec, and the tools and data are ready.
 - [ ] Close the population gap with UN WPP 2024 by 2100: fertility in high-fertility countries falls faster than the UN projects, and migration fades instead of continuing. Needs the UN fertility and migration series. See `docs/reports/ensemble-v0.md`. (1, 3)
 - [ ] Install a local model on the owner's Mac (Ollama or LM Studio) and play one briefing-to-turn round by hand. (4, owner)
 - [ ] Clickable mockup of the live match screen, to test the watching experience early. Design direction "Portolan" approved (#29); next: an animated prototype played from a real engine run. (6)
+- [ ] Asked of the design session by the main session, 3 December: the paper's paragraphs changed shape. A paragraph of an article's `body` is now `{"text"}` (the paper's words) or `{"quote", "year", "about"}` (a government's own words), and there are two new sections, `people` and `notebook` (`docs/specs/newspaper.md`, last section). A page that read paragraphs as plain strings must read the new shape, and show a quote as a quotation.
+- [ ] Asked of the research session by the main session, 3 December: the paper now says "richer", "harder", "freer", "a little", "sharply" by eight limits the project chose (`SLIGHT` to `FREER` in `engine/src/world_engine/newspaper.py`). Say whether any of them makes the paper claim more than the figures carry.
 - [ ] Gate review: the owner approves the specs. Then phase 1 starts.
 
 ## Phase 1: vertical slice

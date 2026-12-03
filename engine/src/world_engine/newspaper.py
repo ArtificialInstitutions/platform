@@ -336,24 +336,88 @@ def build_edition(y0: int, y1: int, events: Sequence[Mapping], series: Mapping[s
             "articles": [a.as_dict() for a in articles]}
 
 
-# --- Acta Diurna: the paper of a match, one edition a term (decisions 83, 120, 165) ---------------------------
-# Written by rule from the record, like everything above: no language model, one template for every country,
-# every number traceable. What is new is that it reads as a paper: a lead story, a report on each government
-# with its policies and, in its own words, what it says they mean, the answers from abroad, the rest of the world.
+# --- Acta Diurna: the paper of a match, one edition a term (decisions 83, 120, 165, 167, 170) ----------------
+# Written by rule from the record, and only by rule: no language model (decisions 83 and 170). Since decision
+# 167 it tells the story in a reader's words: what happened and which way things went, with few numbers. The
+# figures behind every sentence stay in each article's `facts` and in the edition's `table`.
+#
+# A paragraph is a small dict: {"text": ...} for the paper's own words, or {"quote": ..., "year": ..., "about":
+# ...} for words a government wrote. A government's words are never mixed into the paper's sentences.
 PAPER = "Acta Diurna"
-VALUE = {"pact_broken": UNSEEN_BITS - 1, "ally_attacked": 8.5, "nuclear_strike": UNSEEN_BITS + 4, "interstate_war_start": UNSEEN_BITS, "debt_crisis": 9.2,
-         "interstate_war_end": 8.0, "civil_war_start": 7.3, "civil_war_subsides": 6.0, "poverty": 5.0,
-         "prosperity": 5.0, "world_recession": 4.6, "democracy_opens": 4.4, "democracy_falls": 4.4, "warming": 4.3}
-BECAUSE = {"repression": "repression in {g}", "war": "the war {g} began", "nuclear_strike": "the nuclear strike by {g}"}
-ELSEWHERE_SAYS = (("debt_crisis", "{n} {word} stopped paying part of the public debt: {who}.", "country"),
-                  ("civil_war_start", "Fighting passed {line} battle deaths a year in {who}.", None),
-                  ("civil_war_subsides", "Fighting fell below that line in {who}.", None),
-                  ("interstate_war_start", "War between countries began: {who}.", None),
-                  ("democracy_opens", "A political opening in {who}.", None),
-                  ("democracy_falls", "Democracy broke down in {who}.", None))
+VALUE = {"pact_broken": UNSEEN_BITS - 1, "ally_attacked": 8.5, "nuclear_strike": UNSEEN_BITS + 4,
+         "interstate_war_start": UNSEEN_BITS, "debt_crisis": 9.2, "interstate_war_end": 8.0, "civil_war_start": 7.3,
+         "civil_war_subsides": 6.0, "poverty": 5.0, "prosperity": 5.0, "world_recession": 4.6,
+         "democracy_opens": 4.4, "democracy_falls": 4.4, "warming": 4.3}
 TABLE = (("gdp", "Income per person, dollars", 0), ("le", "Life expectancy, years", 1),
          ("sat", "Life satisfaction, 0 to 10", 2), ("debt", "Public debt, % of a year's income", 0),
          ("poly", "Electoral democracy, 0 to 1", 2))
+NUMBER_WORDS = ("no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve")
+SHARES = ((10, "a tenth"), (20, "a fifth"), (25, "a quarter"), (33, "a third"), (50, "half"), (67, "two thirds"),
+          (75, "three quarters"), (100, "all"))
+# What a government did with each policy, in a reader's words: (when the setting rises, when it falls).
+# {to} is the country or group the act is aimed at. The words are a draft for the launch session to judge.
+MOVES = {
+    "income_tax": ("raised income tax", "cut income tax"),
+    "consumption_tax": ("raised taxes on what people buy", "cut taxes on what people buy"),
+    "corporate_tax": ("raised taxes on companies", "cut taxes on companies"),
+    "wealth_tax": ("raised the tax on large fortunes", "lowered the tax on large fortunes"),
+    "carbon_price": ("raised the price on carbon", "lowered the price on carbon"),
+    "tariffs": ("raised taxes on imports", "lowered taxes on imports"),
+    "public_investment": ("put more money into roads, rail and other public works", "cut spending on public works"),
+    "research": ("put more money into research", "cut spending on research"),
+    "education": ("put more money into schools", "cut spending on schools"),
+    "health": ("put more money into health care", "cut spending on health care"),
+    "cash_transfers": ("gave more money to the poor", "cut payments to the poor"),
+    "basic_income": ("raised the basic income paid to everyone", "lowered the basic income paid to everyone"),
+    "pensions": ("raised pensions", "cut pensions"),
+    "family_benefits": ("gave more to families with children", "cut benefits for families with children"),
+    "family_planning": ("expanded family planning", "cut back family planning"),
+    "migration": ("opened the borders further", "closed the borders further"),
+    "minimum_wage": ("raised the minimum wage", "lowered the minimum wage"),
+    "labour_rules": ("made hiring and firing easier", "tightened the rules that protect workers"),
+    "ownership": ("sold state firms to private owners", "took firms into state hands"),
+    "clean_energy": ("put more money into clean energy", "cut spending on clean energy"),
+    "nuclear_power": ("built up nuclear power", "ran down nuclear power"),
+    "fossil_phase_out": ("moved faster to leave coal, oil and gas", "slowed its exit from coal, oil and gas"),
+    "elections": ("made elections freer", "made elections less free"),
+    "courts": ("made the courts more independent", "brought the courts under its control"),
+    "anti_corruption": ("strengthened the agency against corruption", "weakened the agency against corruption"),
+    "press": ("tightened its control of the press and the internet", "loosened its control of the press and the internet"),
+    "surveillance": ("extended the surveillance of its people", "reduced the surveillance of its people"),
+    "repression": ("cracked down on the opposition", "eased its grip on the opposition"),
+    "group_exclusion": ("shut {to} out of public life", "let {to} back into public life"),
+    "power_sharing": ("shared power with {to}", "shared less power with {to}"),
+    "decentralisation": ("handed power to regions and towns", "drew power back to the capital"),
+    "justice": ("put more money into police and courts", "cut spending on police and courts"),
+    "military": ("put more money into the army", "cut spending on the army"),
+    "sanctions": ("imposed sanctions on {to}", "eased its sanctions on {to}"),
+    "declare_war": ("declared war on {to}", "withdrew its declaration of war on {to}"),
+    "nuclear_strike": ("ordered a nuclear strike on {to}", "called off a nuclear strike on {to}"),
+    "ceasefire": ("offered {to} a ceasefire", "withdrew its offer of a ceasefire to {to}"),
+    "foreign_aid": ("sent aid to {to}", "cut its aid to {to}"),
+}
+FIRST_TIME = {"carbon_price": "put a price on carbon", "basic_income": "began to pay everyone a basic income",
+              "wealth_tax": "brought in a tax on large fortunes"}                       # from nothing to something
+TO_NOTHING = {"sanctions": "lifted its sanctions on {to}", "foreign_aid": "stopped its aid to {to}",
+              "carbon_price": "dropped the price on carbon", "repression": "ended its crackdown on the opposition",
+              "group_exclusion": "let {to} back into public life"}                       # from something to nothing
+BECAUSE = {"repression": "over the way it treats its own people", "war": "over the war it began",
+           "nuclear_strike": "over its nuclear strike"}
+# How large is a change? A share of the policy's whole range. For the research session to judge.
+SLIGHT, SHARP = 0.15, 0.4
+# How far must a figure move in a term to be told as a change? For the research session to judge.
+RICHER = ((15.0, "people grew much richer"), (6.0, "people grew clearly richer"), (1.0, "people grew a little richer"),
+          (-1.0, "incomes hardly moved"), (-5.0, "people grew a little poorer"), (-1e9, "people grew much poorer"))
+DEBT_MOVED, MOOD_MOVED, LIFE_LONGER, LIFE_SHORTER, FREER = 5.0, 0.15, 0.8, -0.3, 0.05
+
+
+def _count(n: int, noun: str | None = None) -> str:
+    word = NUMBER_WORDS[n] if 0 <= n < len(NUMBER_WORDS) else str(n)
+    return word if noun is None else f"{word} {_plural(n, noun)}"
+
+
+def _share(percent: float) -> str:
+    return min(SHARES, key=lambda x: abs(x[0] - percent))[1]
 
 
 def _listed(items: Sequence[str], most: int = 6) -> str:
@@ -362,189 +426,345 @@ def _listed(items: Sequence[str], most: int = 6) -> str:
     if rest == 1:
         shown, rest = items, 0
     if rest > 0:
-        return ", ".join(shown) + f" and {rest} more"
+        return ", ".join(shown) + f" and {_count(rest)} more"
     return shown[0] if len(shown) == 1 else ", ".join(shown[:-1]) + " and " + shown[-1]
 
 
-def _quote(w: _Writer, text: str) -> str:
-    """Words kept as written. They may hold numbers of their own: the whole quotation is the fact."""
-    w.facts[f"quoted {len(w.facts)}"] = text
-    return f"\"{text}\""
+def _cap(text: str) -> str:
+    return text[:1].upper() + text[1:]
 
 
-def _headline(kind: str, e: Mapping, name: str, names: Mapping[str, str]) -> str:
-    d = e["data"]
-    pair = [names.get(x, x) for x in d.get("between", [])]
-    return {"civil_war_start": f"War in {name}", "civil_war_subsides": f"Fighting in {name} subsides",
-            "debt_crisis": f"{name} defaults on its debt", "world_recession": "World recession",
-            "warming": f"The world passes {d.get('line', 0):g} degrees",
-            "interstate_war_start": "War between " + " and ".join(pair),
-            "interstate_war_end": "The war between " + " and ".join(pair) + " ends",
-            "nuclear_strike": f"Nuclear strike on {names.get(d.get('on'), d.get('on'))}",
-            "democracy_opens": f"A political opening in {name}", "democracy_falls": f"Democracy breaks down in {name}",
-            "poverty": f"Hard years in {name}", "prosperity": f"Better years in {name}",
-            "pact_broken": f"{name} breaks its pact with {names.get(d.get('with'), d.get('with'))}",
-            "ally_attacked": f"An ally of {name} is attacked"}[kind]
+def _move(d: Mapping, b: Mapping, names: Mapping[str, str]) -> tuple[str, float]:
+    """One change of policy in a reader's words, and how large it is as a share of the policy's range."""
+    up, down = MOVES.get(d["block"], (f"stepped up {b['name'].lower()}", f"scaled back {b['name'].lower()}"))
+    now, was = d["setting"], d["before"]
+    size = abs(now - was) / ((b["max"] - b["min"]) or 1.0)
+    if was == 0 and now > 0 and d["block"] in FIRST_TIME:
+        phrase = FIRST_TIME[d["block"]]
+    elif now == 0 and was > 0 and d["block"] in TO_NOTHING:
+        phrase = TO_NOTHING[d["block"]]
+    else:
+        phrase = up if now > was else down
+        small, large = size < SLIGHT, size >= SHARP
+        if phrase.startswith(("put more money into", "gave more ")):      # "put much more money into the army"
+            phrase = phrase.replace("more", "much more" if large else "a little more" if small else "more", 1)
+        elif phrase.startswith(("raised ", "cut ", "lowered ")):           # "sharply raised taxes on imports"
+            phrase = ("slightly " if small else "sharply " if large else "") + phrase
+    target = d.get("target")
+    to = names.get(target, target) if target else ("the rebels" if d["block"] == "ceasefire" else "a part of the population")
+    return phrase.format(to=to), size
 
 
-def _government(c: str, y0: int, y1: int, first: int, turns, events, series, names, blocks, quotes: bool) -> Article:
-    """What one government did in the term: its policies, what it says they mean, what it said, how the country fared."""
-    w, name, body, ids = _Writer(), names.get(c, c), [], []
-    moves, ideas, watched = [], [], []
+def _better_off(since: float, base: int) -> str:
+    if abs(since) < 3:
+        return f"People there are about as well off as in {base}."
+    how = "a little" if abs(since) < 15 else "clearly" if abs(since) < 50 else "far"
+    return f"People there are {how} {'better' if since > 0 else 'worse'} off than in {base}."
+
+
+def _debt_words(debt: float) -> str:
+    return ("The state owes more than the whole country earns in a year." if debt > 100
+            else "The public debt is heavy." if debt >= 70 else "")
+
+
+def _event(e: Mapping, name: str, names: Mapping[str, str], base: int) -> tuple[str, str] | None:
+    """(headline, sentence) for one event, in a reader's words. None: not a story."""
+    d, kind = e["data"], e["data"].get("kind")
+    n = lambda c: names.get(c, c)  # noqa: E731
+    pair = " and ".join(n(x) for x in d.get("between", []))
+    if kind == "civil_war_start":
+        return f"War in {name}", f"War has broken out in {name}."
+    if kind == "civil_war_subsides":
+        return f"The fighting in {name} dies down", f"The fighting in {name} has died down. That is fewer deaths, not a peace agreement."
+    if kind == "debt_crisis":
+        return (f"{name} stops paying its debts",
+                f"{name} has stopped paying its debts. About {_share(d.get('written_off', 0) * 100)} of what it owes is "
+                f"written off, and nobody will lend to it for {_count(int(d.get('shut_out_years', 0)), 'year')}.")
+    if kind == "world_recession":
+        return "The world economy shrinks", f"A recession hit the whole world in {e['year']}. No country was spared."
+    if kind == "warming":
+        return (f"The world is {d.get('line', 0):g} degrees warmer",
+                f"The world is now {d.get('line', 0):g} degrees warmer than before industry.")
+    if kind == "interstate_war_start":
+        return f"War between {pair}", f"{pair} are at war."
+    if kind == "interstate_war_end":
+        return f"The war between {pair} is over", f"The war between {pair} is over."
+    if kind == "nuclear_strike":
+        return f"Nuclear strike on {n(d.get('on'))}", f"{n(d.get('by'))} has struck {n(d.get('on'))} with a nuclear weapon."
+    if kind in ("democracy_opens", "democracy_falls"):
+        dealt = " No government did this: it came from the world." if d.get("dealt") else ""
+        if kind == "democracy_opens":
+            return f"{name} opens up", f"{name} has opened up: within a year it became far more democratic.{dealt}"
+        return f"Democracy breaks down in {name}", f"Democracy has broken down in {name} within a year.{dealt}"
+    if kind == "poverty":
+        if d.get("measure") == "income":
+            return (f"Hard years in {name}", f"People in {name} are poorer than at their best: incomes are down by about "
+                                             f"{_share(d.get('below_peak_percent', 0))}.")
+        return f"Hard years in {name}", f"Extreme poverty is rising again in {name}."
+    if kind == "prosperity":
+        if d.get("measure") == "income":
+            times = {1.5: "half as much again as", 2.0: "twice what they did", 3.0: "three times what they did",
+                     4.0: "four times what they did"}.get(d.get("times"), "far more than")
+            return f"Better years in {name}", f"People in {name} now earn {times} in {base}."
+        return f"Better years in {name}", f"Extreme poverty in {name} has halved since {base}."
+    if kind == "pact_broken":
+        other, pact = n(d.get("with")), PACT_NAMES.get(d.get("pact"), "pact")
+        return (f"{name} breaks its promise to {other}",
+                f"{name} has declared war on {other}, with which it had a {pact}. The promise is broken.")
+    if kind == "ally_attacked":
+        return (f"An ally of {name} is attacked",
+                f"{n(d.get('ally'))}, which {name} had promised to stand by, has been attacked by {n(d.get('by'))}.")
+    return None
+
+
+def _story(section: str, headline: str, body: list, value: float, events: list, facts: dict,
+           country: str | None = None, deck: str = "") -> dict:
+    return {"section": section, "headline": headline, **({"deck": deck} if deck else {}),
+            "body": [x if isinstance(x, dict) else {"text": x} for x in body if x],
+            "value": round(value, 2), "events": events, "facts": facts, "country": country}
+
+
+def _term(c: str, y0: int, y1: int, first: int, series: Mapping) -> tuple[list[str], dict]:
+    """How a country fared over a term, in a reader's words, and the figures behind the words."""
+    s, a, z = series[c], y0 - first, y1 - first + 1          # the series start the year before the match
+    grew = (s["gdp"][z] / s["gdp"][a] - 1) * 100
+    debt, mood = s["debt"][z] - s["debt"][a], s["sat"][z] - s["sat"][a]
+    life, free = s["le"][z] - s["le"][a], s["poly"][z] - s["poly"][a]
+    main = [next(words for limit, words in RICHER if grew >= limit),
+            "the public debt grew" if debt > DEBT_MOVED else "the public debt shrank" if debt < -DEBT_MOVED
+            else "the public debt stayed about where it was",
+            "people were happier with their lives" if mood >= MOOD_MOVED
+            else "people were less happy with their lives" if mood <= -MOOD_MOVED
+            else "people were about as happy with their lives as before"]
+    extra = []
+    if life >= LIFE_LONGER:
+        extra.append("People can expect to live longer.")
+    elif life <= LIFE_SHORTER:
+        extra.append("People can expect to live less long.")
+    if free >= FREER:
+        extra.append("The country became more democratic.")
+    elif free <= -FREER:
+        extra.append("The country became less democratic.")
+    facts = {"income per person, change in %": round(grew, 1), "public debt, change in points": round(debt, 1),
+             "life satisfaction, change": round(mood, 2), "life expectancy, change in years": round(life, 2),
+             "electoral democracy, change": round(free, 3)}
+    return [f"Over these {_count(y1 - y0 + 1, 'year')} {main[0]}, {main[1]} and {main[2]}.", *extra], facts
+
+
+def _government(c: str, y0: int, y1: int, first: int, turns, every_turn, events, series, names, blocks,
+                quotes: bool) -> list[dict]:
+    """What one government did in the term: a report, and the smaller stories a reader would want beside it:
+    a government that spoke and changed nothing, a government that undid what it had done."""
+    name, body, ids, facts = names.get(c, c), [], [], {}
+    moves, ideas, watched, silent = [], [], [], []
     for t in turns:
+        changed = [d for d in (t.get("receipt") or {}).get("changed", []) if "block" in d and d["block"] in blocks]
+        for d in changed:
+            phrase, size = _move(d, blocks[d["block"]], names)
+            moves.append((size, t["year"], d, phrase))
+            facts[f"{t['year']} {d['block']}" + (f" {d['target']}" if d.get("target") else "")] = \
+                f"from {d['before']:g} to {d['setting']:g} ({blocks[d['block']]['unit']})"
         for d in (t.get("receipt") or {}).get("changed", []):
-            if "block" in d and d["block"] in blocks:
-                b = blocks[d["block"]]
-                moves.append((abs(d["setting"] - d["before"]) / ((b["max"] - b["min"]) or 1.0), t["year"], d, b))
-            elif "idea" in d:
+            if "idea" in d:
                 ideas.append((t["year"], d["idea"]))
             elif "watch" in d:
                 watched = d["watch"]
+        said = str((t.get("turn") or {}).get("statement") or "").strip()
+        if said and not changed and not any("idea" in d for d in (t.get("receipt") or {}).get("changed", [])):
+            silent.append(t["year"])
     moves.sort(key=lambda m: (-m[0], m[1], m[2]["block"]))
+    statements = [(t["year"], str((t.get("turn") or {}).get("statement") or "").strip()) for t in turns]
+    statements = [x for x in statements if x[1]]
     if moves:
-        lead = moves[0][3]["name"].lower()
-        head = f"{name} changes course on {lead}"
-        deck = w("{n} {word} changed in {years} years", n=len(moves), word=_plural(len(moves), "policy"),
-                 years=y1 - y0 + 1)
-        body.append(w("The government of {name} changed {n} {word} between {y0} and {y1}. Settings are counted from the "
-                      "country's policy in {base}.", name=name, n=len(moves), word=_plural(len(moves), "policy"),
-                      y0=str(y0), y1=str(y1), base=str(first - 1)))
-        for _, year, d, b in moves[:8]:
-            to = f" towards {names.get(d['target'], d['target'])}" if d.get("target") in names else ""
-            if b["unit"] == "% of GDP":
-                side = "above" if d["setting"] >= 0 else "below"
-                what = w("{block}{to} {x} points of GDP {side} the level of {base} (it had been {before})",
-                         block=b["name"].lower(), to=to, x=f"{abs(d['setting']):g}", side=side, base=str(first - 1),
-                         before=f"{d['before']:g}")
-            else:
-                what = w("{block}{to} to {after} on a scale from {lo} to {hi} ({unit}); it had been {before}",
-                         block=b["name"].lower(), to=to, after=f"{d['setting']:g}", lo=f"{b['min']:g}",
-                         hi=f"{b['max']:g}", unit=b["unit"].split(",")[0], before=f"{d['before']:g}")
-            if quotes and d.get("measure"):
-                body.append(_quote(w, d["measure"]) + w(" That is the government's own account of its decision in "
-                                                        "{year} to set ", year=str(year)) + what + ".")
-            else:
-                body.append(w("In {year} the government set ", year=str(year)) + what + ".")
-        if len(moves) > 8:
-            body.append(w("And {n} smaller {word}.", n=len(moves) - 8, word=_plural(len(moves) - 8, "change")))
+        _, year, d, phrase = moves[0]
+        head = f"{name} {phrase}"
+        deck = f"And {_count(len(moves) - 1, 'other change')} in {_count(y1 - y0 + 1, 'year')}" if len(moves) > 1 else ""
+        body.append(f"In {year} the government of {name} {phrase}.")
+        if quotes and d.get("measure"):
+            body.append({"quote": d["measure"], "year": year, "about": blocks[d["block"]]["name"]})
+        by_year: dict[int, list] = {}
+        for _, yr, dd, ph in sorted(moves[1:9], key=lambda m: (m[1], -m[0])):
+            by_year.setdefault(yr, []).append((dd, ph))
+        for yr, items in by_year.items():
+            body.append(f"In {yr} it {'also ' if yr == year else ''}{_listed([ph for _, ph in items], most=8)}.")
+            body += [{"quote": dd["measure"], "year": yr, "about": blocks[dd["block"]]["name"]}
+                     for dd, _ in items if quotes and dd.get("measure")]
+        if len(moves) > 9:
+            body.append(f"There were {_count(len(moves) - 9, 'smaller change')} besides.")
     else:
-        head, deck = f"{name}: no change of course", ""
-        body.append(w("The government of {name} changed no policy between {y0} and {y1}.", name=name, y0=str(y0),
-                      y1=str(y1)))
+        head, deck = f"{name}'s government changes nothing", ""
+        body.append(f"The government of {name} changed nothing this term.")
+    for year, text in statements[:2] if quotes else []:
+        body.append({"quote": text, "year": year, "about": "to the public"})
     for year, text in ideas:
-        body.append(w("In {year} it tried something that is on no list: ", year=str(year)) + _quote(w, text) if quotes
-                    else w("In {year} it tried an idea of its own, which is on no list.", year=str(year)))
+        body.append(f"In {year} it tried an idea of its own, one that is on no list.")
+        if quotes:
+            body.append({"quote": text, "year": year, "about": "its own idea"})
     for e in events:
         d = e["data"]
-        if e["type"] == "policy_change" and e.get("country") == c and d.get("by_rule") and d.get("block") in blocks:
-            b = blocks[d["block"]]
-            body.append(w("In {year} a standing rule of the government acted by itself: {block} went from {before} to "
-                          "{after} ({unit}).", year=str(e["year"]), block=b["name"].lower(), before=f"{d['before']:g}",
-                          after=f"{d['setting']:g}", unit=b["unit"]))
+        if e.get("country") != c or e["type"] != "policy_change":
+            continue
+        if d.get("by_rule") and d.get("block") in blocks:
+            body.append(f"In {e['year']} a rule the government had written acted by itself: it "
+                        f"{_move(d, blocks[d['block']], names)[0]}.")
             ids.append(e["id"])
-    for e in events:   # promises to other governments: offered, agreed, left
-        d = e["data"]
-        if e["type"] == "policy_change" and e.get("country") == c and "pact" in d and e.get("line"):
-            w.facts[f"pact {len(w.facts)}"] = e["line"]
-            body.append(w("In {year} ", year=str(e["year"])) + e["line"] + ".")
+        elif "pact" in d and d.get("act") in ("agreed", "left") and e.get("line"):
+            body.append(f"In {e['year']} {e['line']}.")
             ids.append(e["id"])
     if watched:
-        body.append(w("It asked its officials for reports on {who}.", who=_listed([names.get(x, x) for x in watched])))
-    said = [(t["year"], str((t.get("turn") or {}).get("statement") or "").strip()) for t in turns]
-    for year, text in [x for x in said if x[1]][:2] if quotes else []:
-        body.append(w("In {year} the government said: ", year=str(year)) + _quote(w, text))
+        body.append(f"It asked its officials for reports on {_listed([names.get(x, x) for x in watched])}.")
     back = sum(len((t.get("receipt") or {}).get("refused", [])) for t in turns)
     if back:
-        body.append(w("Its officials sent back {n} {word} they could not carry out.", n=back,
-                      word=_plural(back, "instruction")))
-    s, a, z = series[c], y0 - first, y1 - first + 1          # the series start the year before the match
-    grew = (s["gdp"][z] / s["gdp"][a] - 1) * 100
-    body.append(w("The term in {name}: income per person {went} {x}% to {gdp} dollars. Public debt went from {d0}% to "
-                  "{d1}% of a year's income. Life satisfaction moved from {s0} to {s1} on a scale of {lo} to {hi}, "
-                  "life expectancy from {l0} to {l1} years, and the electoral democracy index from {p0} to {p1}.",
-                  name=name, went="rose" if grew >= 0 else "fell", x=f"{abs(grew):.1f}", gdp=int(round(s["gdp"][z])),
-                  d0=f"{s['debt'][a]:.0f}", d1=f"{s['debt'][z]:.0f}", s0=f"{s['sat'][a]:.2f}", s1=f"{s['sat'][z]:.2f}",
-                  lo="0", hi="10", l0=f"{s['le'][a]:.1f}", l1=f"{s['le'][z]:.1f}", p0=f"{s['poly'][a]:.2f}",
-                  p1=f"{s['poly'][z]:.2f}"))
-    return Article("government", head, body, sum(m[0] for m in moves), ids, w.facts, c, deck)
+        body.append(f"Its officials sent back {_count(back, 'instruction')} they could not carry out.")
+        facts["instructions sent back"] = back
+    out = [_story("government", head, body, sum(m[0] for m in moves), ids, facts, c, deck)]
+
+    # what the people of the country lived through, told from its figures: nobody was asked
+    words, figures = _term(c, y0, y1, first, series)
+    s, k = series[c], y1 - first + 1
+    low = max(s["sat"][:k + 1]) - s["sat"][k]
+    if low >= 0.5:
+        words.append(f"People are less content than at any time since {first - 1}.")
+        figures["life satisfaction, below its highest since the start"] = round(low, 2)
+    since = (s["gdp"][k] / s["gdp"][0] - 1) * 100
+    words.append(_better_off(since, first - 1))
+    figures[f"income per person, change in % since {first - 1}"] = round(since, 1)
+    mood = "better" if "happier" in words[0] else "harder" if "less happy" in words[0] else "much the same"
+    out.append(_story("people", f"Life in {name}: {mood}", words, 2.0, [], figures, c,
+                      "Told from the country's figures. Nobody was asked."))
+
+    # the smaller stories: read from the record, never from what a government wrote
+    if silent:
+        years = _listed([str(y) for y in silent])
+        out.append(_story("notebook", f"{name}'s government speaks and changes nothing",
+                          [f"In {years} the government of {name} addressed the public and changed no policy."]
+                          + ([{"quote": dict(statements)[silent[0]], "year": silent[0], "about": "to the public"}] if quotes else []),
+                          3.0, [], {"years with a statement and no change": silent}, c))
+    for _, year, d, phrase in moves:      # a change that undoes the government's own earlier change of the same policy
+        earlier = [(t["year"], x) for t in every_turn if t["country"] == c and t["year"] < year
+                   for x in (t.get("receipt") or {}).get("changed", [])
+                   if x.get("block") == d["block"] and x.get("target") == d.get("target")]
+        if earlier:
+            when, last = earlier[-1]
+            if (last["setting"] - last["before"]) * (d["setting"] - d["before"]) < 0 and year - when <= 8:
+                was = _move(last, blocks[d["block"]], names)[0]
+                out.append(_story("notebook", f"{name} turns around",
+                                  [f"In {when} the government of {name} {was}. In {year} it {phrase}."], 3.5, [],
+                                  {"policy": d["block"], "first": f"{when}: {last['before']:g} to {last['setting']:g}",
+                                   "then": f"{year}: {d['before']:g} to {d['setting']:g}"}, c))
+                break
+    return out
 
 
-def _front(events, series, first: int, names) -> list[Article]:
+def _front(events, series, first: int, names) -> list[dict]:
     """The events of the term. Several events of one kind in one country are one story."""
     stories: dict[tuple, dict] = {}
     for e in events:
         kind, c = e["data"].get("kind"), e.get("country")
-        if e["type"] not in ("conflict", "shock", "threshold", "treaty") or kind not in VALUE or not e.get("line"):
+        if e["type"] not in ("conflict", "shock", "threshold", "treaty") or kind not in VALUE:
             continue
-        s = stories.setdefault((_headline(kind, e, names.get(c, c), names), c),
-                               {"lines": [], "ids": [], "value": 0.0, "year": e["year"], "kinds": set()})
-        s["lines"].append(e["line"] + "." if len(s["lines"]) == 0 else f"{e['year']}: {e['line']}.")
+        told = _event(e, names.get(c, c), names, first - 1)
+        if not told:
+            continue
+        s = stories.setdefault((told[0], c), {"lines": [], "ids": [], "value": 0.0, "year": e["year"], "facts": {}, "said": {}})
+        again = (kind, e["data"].get("measure"))          # a deeper fall or a further rise replaces the earlier line
+        if again in s["said"]:
+            s["lines"][s["said"][again]] = told[1]
+        elif told[1] not in s["lines"]:
+            s["said"][again] = len(s["lines"])
+            s["lines"].append(told[1])
         s["ids"].append(e["id"])
-        s["value"] = max(s["value"], VALUE[kind]) + 0.1 * (len(s["lines"]) - 1)
+        s["value"] = max(s["value"], VALUE[kind]) + 0.1 * (len(s["ids"]) - 1)
         s["year"] = e["year"]
-        s["kinds"].add(kind)
+        s["facts"][f"{e['year']} {kind}"] = e.get("line") or kind
     out = []
     for (head, c), s in stories.items():
-        w, name = _Writer(), names.get(c, c)
-        for line in s["lines"]:
-            w.facts[f"event {len(w.facts)}"] = line
         body = list(s["lines"])
         if c in series:
             v, k = series[c], s["year"] - first + 1
             since = (v["gdp"][k] / v["gdp"][0] - 1) * 100
-            body.append(w("At the end of {year} income per person in {name} stood at {gdp} dollars, {x}% {side} its "
-                          "level of {base}; public debt was {debt}% of a year's income.", year=str(s["year"]),
-                          name=name, gdp=int(round(v["gdp"][k])), x=f"{abs(since):.0f}",
-                          side="above" if since >= 0 else "below", base=str(first - 1), debt=f"{v['debt'][k]:.0f}"))
-        if "civil_war_subsides" in s["kinds"]:
-            body.append("That is fewer deaths, not a peace agreement.")
-        out.append(Article("front", head, body, s["value"], s["ids"], w.facts, c))
+            body += [_better_off(since, first - 1), _debt_words(v["debt"][k])]
+            s["facts"].update({f"income per person, change in % since {first - 1}": round(since, 1),
+                               "public debt, % of a year's income": round(v["debt"][k], 1)})
+        out.append(_story("front", head, body, s["value"], s["ids"], s["facts"], c))
     return out
 
 
-def _answers(abroad, names) -> list[Article]:
+def _answers(abroad, names) -> list[dict]:
     """What countries nobody governs did in answer to a government in the match, told together."""
     groups: dict[tuple, list] = {}
     for x in abroad:
         if x.get("answers"):
-            groups.setdefault((x["answers"], x["because"], x["year"], x.get("setting")), []).append(x)
+            groups.setdefault((x["answers"], x["because"], x["year"]), []).append(x)
     out = []
-    for (g, why, year, setting), xs in sorted(groups.items(), key=lambda kv: (kv[0][2], kv[0][0], kv[0][1], str(kv[0][3]))):
-        w, who, gname = _Writer(), _listed([names.get(x["country"], x["country"]) for x in xs]), names.get(g, g)
+    for (g, why, year), xs in sorted(groups.items(), key=lambda kv: (kv[0][2], kv[0][0], kv[0][1])):
+        who, gname = _listed([names.get(x["country"], x["country"]) for x in xs]), names.get(g, g)
         n = len({x["country"] for x in xs})
-        if why in ("arming", "disarming"):
-            up = why == "arming"
-            head = (f"{gname}'s neighbours raise their military spending" if up else
-                    f"{gname}'s neighbours lower their military spending again")
-            body = [w("In {year} {who} set military spending to {x} points of income above the level of {base}, "
-                      + ("in answer to the arming of {g}." if up else "as {g} disarmed."), year=str(year), who=who,
-                      x=f"{setting:g}", base="2025", g=gname)]
+        facts = {f"{year} {x['country']}": f"{why}: setting {x.get('setting')}" for x in xs}
+        if why == "arming":
+            head = f"{gname}'s neighbours arm in answer"
+            body = [f"After {gname} built up its army, {who} put more money into {'their own armies' if n > 1 else 'its own army'} in {year}."]
+        elif why == "disarming":
+            head = f"{gname}'s neighbours cut back their armies again"
+            body = [f"As {gname} cut back its army, {who} did the same in {year}."]
         elif why == "calm":
             head = f"Sanctions on {gname} lifted"
-            body = [w("In {year} {who} lifted the economic sanctions on {g}: what they had answered was over.",
-                      year=str(year), who=who, g=gname)]
+            body = [f"In {year} {who} lifted {'their' if n > 1 else 'its'} sanctions on {gname}: what they had answered is over."]
         else:
-            head = f"{'Sanctions' if n > 1 else who + ' imposes sanctions'} on {gname}" if n > 1 else f"{who} imposes sanctions on {gname}"
-            body = [w("In {year} {who} imposed economic sanctions on {g}, in answer to " + BECAUSE.get(why, "its acts").format(g="{g}")
-                      + ". Their severity is {x} on a scale from {lo} to {hi}.", year=str(year), who=who, g=gname,
-                      x=f"{setting:g}", lo="0", hi="1")]
-        out.append(Article("abroad", head, body, 6.0 + n / 10.0, [], w.facts, g))
+            head = f"{_cap(_count(n, 'country'))} cut trade with {gname}" if n > 1 else f"{who} cuts trade with {gname}"
+            body = [f"In {year} {who} imposed sanctions on {gname} {BECAUSE.get(why, 'over what it did')}."]
+        out.append(_story("abroad", head, body, 6.0 + n / 10.0, [], facts, g))
     return out
 
 
-def _elsewhere(abroad, countries, planet, y0: int, y1: int, first: int) -> Article:
-    w, names, body = _Writer(), countries["names"], []
-    for kind, template, word in ELSEWHERE_SAYS:
-        who = [names.get(x["country"], x["country"]) for x in abroad if x.get("kind") == kind]
-        if who:
-            n = len(set(who))
-            body.append(w(template, n=n, word=_plural(n, word) if word else "", who=_listed(who), line=WAR_LINE))
+def _contacts(events, seats, names) -> list[dict]:
+    """Governments that wrote to each other or made an offer in private. The paper says that they were in
+    contact and not what passed between them, as with a meeting behind closed doors (decision 175)."""
+    met: dict[tuple, int] = {}
+    for e in events:
+        d = e["data"]
+        other = d.get("to") if "message" in d else d.get("with") if d.get("act") in ("offered", "withdrawn") else None
+        if e["type"] == "policy_change" and other:
+            met.setdefault(tuple(sorted((e["country"], other))), e["year"])
+    return [_story("abroad", f"{names.get(a, a)} and {names.get(b, b)} in private contact",
+                   [f"The governments of {names.get(a, a)} and {names.get(b, b)} were in contact in {year}. "
+                    "What passed between them is not public."], 4.0, [], {"year": year}, None)
+            for (a, b), year in sorted(met.items(), key=lambda kv: (kv[1], kv[0]))]
+
+
+def _elsewhere(abroad, countries, planet, y0: int, y1: int, first: int) -> dict:
+    names, body, counted = countries["names"], [], {}
+    who = lambda kind: [names.get(x["country"], x["country"]) for x in abroad if x.get("kind") == kind]  # noqa: E731
+    for kind, say in (("civil_war_start", "War broke out in {who}."), ("civil_war_subsides", "Fighting died down in {who}."),
+                      ("interstate_war_start", "War between countries began: {who}."),
+                      ("democracy_opens", "{who} opened up and became more democratic."),
+                      ("democracy_falls", "Democracy broke down in {who}.")):
+        if who(kind):
+            body.append(say.format(who=_listed(who(kind))))
+            counted[kind] = len(set(who(kind)))
+            counted[kind + ", not named"] = max(len(set(who(kind))) - 6, 0)
+    broke = who("debt_crisis")
+    if broke:
+        n = len(set(broke))
+        body.append(f"{_cap(_count(n, 'country'))} stopped paying {'their' if n > 1 else 'its'} debts: {_listed(broke)}.")
+        counted["debt_crisis"], counted["debt_crisis, not named"] = n, max(n - 6, 0)
     k = y1 - first + 1
     at_war = sum(1 for v in countries["war"][k] if v)
-    body.append(w("At the end of {year} the world had {pop} billion people and had warmed by {warm} degrees; {n} of "
-                  "{all} countries were at war.", year=str(y1), pop=f"{planet['pop'][k - 1]:.2f}",
-                  warm=f"{planet['warming'][k - 1]:.2f}", n=at_war, all=len(countries["codes"])))
-    return Article("world", "The rest of the world", body, 0.0, [], w.facts)
+    pop, warm = planet["pop"][k - 1], planet["warming"][k - 1]
+    body.append(f"At the end of {y1} the world had {pop:.1f} billion people and was {warm:.1f} degrees warmer than "
+                f"before industry. {_cap(_count(at_war, 'country'))} {'was' if at_war == 1 else 'were'} at war.")
+    facts = {"people in the world, billions": round(pop, 1), "warming in degrees": round(warm, 1),
+             "countries at war": at_war, "of countries": len(countries["codes"]), **counted}
+    return _story("world", "The rest of the world", body, 0.0, [], facts)
+
+
+def untraced(article: Mapping, first: int = 1900, last: int = 2200) -> list[str]:
+    """Numbers in an article's own words that are neither a year nor among its facts. A government's quoted
+    words are its own and are not checked: the paper does not vouch for them."""
+    text = " ".join([article["headline"], article.get("deck", ""), *[b["text"] for b in article["body"] if "text" in b]])
+    known = set(_NUMBER.findall(" ".join(str(v) for v in article["facts"].values()) + " " + " ".join(article["facts"])))
+    return sorted(n for n in set(_NUMBER.findall(text))
+                  if n not in known and not (n.isdigit() and first <= int(n) <= last))
 
 
 def acta(number: int, y0: int, y1: int, first: int, seats: Sequence[str], events: Sequence[Mapping],
@@ -556,25 +776,24 @@ def acta(number: int, y0: int, y1: int, first: int, seats: Sequence[str], events
     `elsewhere`), `turns`, `series`, `countries`, `world`. `quotes=False` leaves out every word an AI wrote
     (its account of a policy, its statements, its ideas): the public feed shows acts as facts (decision 84).
     """
-    events = [e for e in events if y0 <= e["year"] <= y1]
-    abroad = [x for x in abroad if y0 <= x["year"] <= y1]
-    front = sorted(_front(events, series, first, names), key=lambda a: (-a.value, a.headline))
-    government = [_government(c, y0, y1, first, [t for t in turns if t["country"] == c and y0 <= t["year"] <= y1],
-                              events, series, names, blocks, quotes) for c in seats]
-    government.sort(key=lambda a: (-a.value, a.headline))
-    answers = _answers(abroad, names)
-    articles = front[:1] + government + front[1:] + answers + [_elsewhere(abroad, countries, planet, y0, y1, first)]
-    if not front:
-        articles = government + answers + articles[-1:]
+    term = [e for e in events if y0 <= e["year"] <= y1]
+    near = [x for x in abroad if y0 <= x["year"] <= y1]
+    front = sorted(_front(term, series, first, names), key=lambda a: (-a["value"], a["headline"]))
+    reports = [_government(c, y0, y1, first, [t for t in turns if t["country"] == c and y0 <= t["year"] <= y1],
+                           turns, term, series, names, blocks, quotes) for c in seats]
+    reports.sort(key=lambda r: (-r[0]["value"], r[0]["headline"]))
+    government = [a for r in reports for a in r]
+    rest = _answers(near, names) + _contacts(term, seats, names) + [_elsewhere(near, countries, planet, y0, y1, first)]
+    articles = (front[:1] + government + front[1:] + rest) if front else (government + rest)
     for a in articles:
-        assert not a.untraced(), f"numbers without a source in '{a.headline}': {a.untraced()}"
+        assert not untraced(a), f"numbers without a source in '{a['headline']}': {untraced(a)}"
     a, z = y0 - first, y1 - first + 1
     table = [{"country": c, "name": names.get(c, c),
               "rows": [{"what": label, "from": round(series[c][k][a], dec) if dec else int(round(series[c][k][a])),
                         "to": round(series[c][k][z], dec) if dec else int(round(series[c][k][z]))}
                        for k, label, dec in TABLE]} for c in seats]
-    return {"paper": PAPER, "number": number, "from": y0, "to": y1, "lead": articles[0].headline,
-            "articles": [x.as_dict() for x in articles], "table": table, "quotes": quotes}
+    return {"paper": PAPER, "number": number, "from": y0, "to": y1, "lead": articles[0]["headline"],
+            "articles": articles, "table": table, "quotes": quotes}
 
 
 def editions(record: Mapping, quotes: bool = True, upto: int | None = None) -> list[dict]:
@@ -587,21 +806,28 @@ def editions(record: Mapping, quotes: bool = True, upto: int | None = None) -> l
         if y1 > last:
             break
         out.append(acta(n, y0, y1, first, list(record["names"]), record["events"], record["elsewhere"],
-                        record["turns"], record["series"], record["countries"], record["world"], record["countries"]["names"],
-                        record["blocks"], quotes))
+                        record["turns"], record["series"], record["countries"], record["world"],
+                        record["countries"]["names"], record["blocks"], quotes))
     return out
+
+
+SECTIONS = {"front": "Front page", "government": "From the government", "people": "The country", "notebook": "Notebook",
+            "abroad": "Abroad", "world": "The world"}
 
 
 def markdown(paper: Sequence[Mapping]) -> str:
     """Every edition as one text to read or print."""
-    names = {"front": "Front page", "government": "From the government", "abroad": "Answers from abroad",
-             "world": "The world"}
     out = [f"# {PAPER}", ""]
     for ed in paper:
         out += [f"## No. {ed['number']}: {ed['from']} to {ed['to']}", ""]
         for a in ed["articles"]:
-            out += [f"### {a['headline']}", "", f"*{names.get(a['section'], a['section'])}"
-                    + (f" · {a['deck']}" if a.get("deck") else "") + "*", "", *[x for b in a["body"] for x in (b, "")]]
+            out += [f"### {a['headline']}", "", f"*{SECTIONS.get(a['section'], a['section'])}"
+                    + (f" · {a['deck']}" if a.get("deck") else "") + "*", ""]
+            for b in a["body"]:
+                out += ([b["text"], ""] if "text" in b else
+                        [f"> \"{b['quote']}\"", ">", f"> The government's own words, {b['year']}"
+                         + (f", on {b['about'].lower()}" if b.get("about") and b["about"] not in ("to the public",) else "")
+                         + ".", ""])
         for t in ed["table"]:
             out += [f"### The term in figures: {t['name']}", "", f"| | {ed['from'] - 1} | {ed['to']} |", "| --- | --- | --- |",
                     *[f"| {r['what']} | {r['from']:,} | {r['to']:,} |" for r in t["rows"]], ""]

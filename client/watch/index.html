@@ -93,6 +93,10 @@ details td, details th { padding: 2px 12px 2px 0; text-align: right; font-weight
 .acta h3 { font: 700 21px/1.2 var(--reading); margin: 0 0 4px; text-wrap: balance; }
 .acta .deck { font: italic 15px/1.4 var(--reading); color: var(--quiet); margin: 0 0 8px; }
 .acta p { font: 15px/1.55 var(--reading); margin: 0 0 9px; overflow-wrap: anywhere; }
+.acta blockquote { margin: 2px 0 12px; padding: 2px 0 2px 12px; border-left: 3px solid var(--gold, var(--rule-strong)); }
+.acta blockquote q { font: italic 15px/1.5 var(--reading); display: block; overflow-wrap: anywhere; }
+.acta blockquote cite { font: 11px var(--number); color: var(--quiet); font-style: normal; display: block; margin-top: 3px; }
+.acta .lead blockquote q { font-size: 17px; }
 .acta .lead { border-bottom: 1px solid var(--rule-strong); padding-bottom: 8px; margin-bottom: 20px; }
 .acta .lead h3 { font-size: clamp(26px, 4.6vw, 40px); line-height: 1.1; }
 .acta .lead p { font-size: 17px; max-width: 68ch; }
@@ -529,7 +533,7 @@ function match(d) {
 
 // --- Acta Diurna: one edition a term, written by rule from the record ---------------------------------------------
 let paperAt = null;   // the edition on screen; null follows the newest
-const SECTION = { front: "Front page", government: "From the government", abroad: "Answers from abroad", world: "The world" };
+const SECTION = { front: "Front page", government: "From the government", people: "The country", notebook: "Notebook", abroad: "Abroad", world: "The world" };
 function paper(d) {
   const P = d.paper || []; if (!P.length) return null;
   const k = paperAt === null ? P.length - 1 : Math.min(paperAt, P.length - 1), ed = P[k];
@@ -543,7 +547,12 @@ function paper(d) {
     const el = $("article", lead ? "lead" : null);
     el.append($("div", "kicker", SECTION[a.section] || a.section), $("h3", null, a.headline));
     if (a.deck) el.append($("div", "deck", a.deck));
-    for (const line of a.body) el.append($("p", null, line));
+    for (const b of a.body) {
+      if (b.quote === undefined) { el.append($("p", null, b.text === undefined ? String(b) : b.text)); continue; }
+      const q = $("blockquote"), about = b.about && b.about !== "to the public" ? ", on " + b.about.toLowerCase() : "";
+      q.append($("q", null, b.quote), $("cite", null, "The government's own words, " + b.year + about));   // its words, never the paper's
+      el.append(q);
+    }
     return el;
   };
   box.append(story(ed.articles[0], true));
