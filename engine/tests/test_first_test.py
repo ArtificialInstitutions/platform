@@ -4,6 +4,7 @@ import json
 import re
 import sys
 import threading
+import time
 import urllib.error
 import urllib.request
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -376,7 +377,8 @@ def test_the_app_plays_a_game_from_the_page_s_requests(tmp_path):
         started = post("/api/start", {"mode": "solo", "model": "stand-in", "endpoint": url, "seed": 7, "wait": True,
                                       "seats": [{"country": "Italy", "constitution": "Health first.", "guide": how}]})
         revised = 0
-        for _ in range(1200):
+        patience = time.monotonic() + 600                    # a slow machine plays the same match, only later
+        while time.monotonic() < patience:
             live = get("/api/live")
             if live["state"] == "convention" and live.get("waiting") and live["convention"] > revised:
                 assert live["texts"]["ITA"].strip() == ("Health first." if revised == 0 else "Debt first.")
