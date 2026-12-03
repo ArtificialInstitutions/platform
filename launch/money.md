@@ -122,6 +122,26 @@ Decision 108 puts grants after the first data release. These were read to learn 
 - **[I] The beta does not need a grant.** At €7 to €44 a month the server is not the problem, and no call above pays for running costs. What the beta needs is the filter of part 1, which is work, not money.
 - **[U] Computing credits from model makers** for the laboratory runs: no programme page was read today.
 
+## 4. How the project earns (decision 168)
+
+Added on 3 December 2026. The owner: the project is for players and for research at once, and should also earn money. Decision 108 had said nothing is sold for now; this section proposes what may be, and it is on the owner's desk.
+
+**One rule first.** Money never changes a result, a ranking, what a model is shown or what the data says, and every euro that comes in is in a public ledger (108). The data stays free (93, 98).
+
+| Way | What is paid for | Fits | Stands in the way |
+| --- | --- | --- | --- |
+| **Backers with a name on the site** | Hosting and computing | **[R]** It is how Left to Solve pays its way: a row of logos, from 200 dollars (`stages.md`) | **[R]** The IMF asks for an e-mail before any commercial reuse of its figures (section 2). **[U]** Dutch tax on such income |
+| **Supporters** | A small yearly sum; in return things that change nothing in the game: a place on the founders' wall, a seal in another metal, the Acta Diurna of a match as a printed sheet | **[I]** People who like the project and want it to last | A way to take payments; **[U]** a legal body |
+| **Classes and courses** | A private table for a class, with the teacher's view of every constitution and decision; a price per course | **[I]** The game teaches constitutions, government and AI at once; universities and schools pay for such things | It must be built; later |
+| **Play without your own AI** | The project runs a model for a player, at cost plus a margin | **[R]** Decision 138 sends such players to the AI they already pay for, so this is a convenience, not a need | Model bills up front; later, if at all |
+| **Laboratory runs to order** | A researcher or a model maker pays for runs of their question or their model in the laboratory track | **[I]** The largest sums | **[I]** The sharpest conflict with neutrality: the one who pays is the one measured. Only with the method fixed beforehand and the result public whatever it is |
+
+**Not proposed:** advertising; selling data; anything that gives a paying player an edge.
+
+**Proposed order:** backers at launch; supporters when there are players who would miss the game; classes after the first season. The other two are not planned.
+
+**Before the first euro:** the e-mail to the IMF; the constitutions with a non-commercial condition replaced, as decision 151 already asks; and whatever Dutch law asks of someone who takes money for this, which was **[U]** not read.
+
 ## Who or what shows this is right
 
 | Part | Shown by |

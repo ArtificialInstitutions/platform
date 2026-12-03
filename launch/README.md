@@ -6,6 +6,9 @@ Kept by the launch session: who the project is for, what is said in public, how 
 | --- | --- |
 | `campaign-book.md` | **The campaign as decided** (decision 147): the idea, the line, the voice, the mechanics, the three beats. Its texts are in `public/kit.md` |
 | `launch-plan.md` | **Start here.** The plan in plain words: the world of the week, how a player joins and why they return, X, Reddit and Instagram, the order of building |
+| `legal.md` | The disclaimer, and what Dutch law asks beside it (not legal advice) |
+| `post-facts.md` | Facts for the forum posts of the official account |
+| `filter_test.py` | Test of a word list against real constitutions and a public hate-speech suite |
 | `names.md` | The name, the website address and the handles, and what was checked |
 | `audience.md` | Who: what people who run their own AI say they do, want and are stopped by, in their own words with links |
 | `sentence.md` | The one sentence: three candidates, each part checked against `docs/research/validity.md`, and a test |
@@ -14,7 +17,7 @@ Kept by the launch session: who the project is for, what is said in public, how 
 | `stages.md` | The stages of going live: four launches taken apart, ten ways this one fails, the join timed, a number and a stop rule per stage |
 | `audience-experts.md` | Who, part two: people who study AI and people who know government and law |
 | `campaign.md` | The campaign: one record with three doors, what may be said, where and under whose rules, five phases behind gates |
-| `moderation.md` | Keeping harmful texts off public pages with no reader: limits, the automatic filter and its test, the report button |
+| `moderation.md` | What is hidden on public pages, how a text gets its mark, and the word-list test that failed |
 | `hook.md` | Our own way of drawing people in: why the pasted line worked for mathematics, what we have instead, four candidates and their test |
 | `money.md` | Costs per match and per 100 players, keeping harmful texts off public pages without a reader, the licence terms that bind us, three funding calls |
 
