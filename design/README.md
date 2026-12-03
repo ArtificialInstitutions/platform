@@ -12,6 +12,7 @@ What the game looks like, and why. This folder and `broadcast/` belong to the de
 | `studies/events-2/` | Prosperity again, as a change over time: six stagings in three moments at four camera heights, a blind naming, five films; and one film that joins the globe stills to the event films. Not yet tested with people |
 | `studies/world-2/` | A globe that turns and zooms and plays a match record: decision rings, event marks, picture plates, and what the government did before what happened. One page, a study, tested in a headless browser only |
 | `studies/pages-1/` | Four pages filled from a real record: Acta Diurna as a newspaper, the grid of eleven currents, the world view, and the card that stands in for a marked constitution |
+| `studies/kit-1/` | Pictures for posts, for the launch session: the paper's front page from a record and three teaser pages, square and upright |
 | `house-style/` | The choice it grew from: house style 5, "Seal", and the five directions the owner chose from |
 | `../broadcast/hall/` | Prototype of the hall: the menu, the globe, Watch mode |
 | `../broadcast/italy-model/` | Prototype of a country model, with two film tests |
