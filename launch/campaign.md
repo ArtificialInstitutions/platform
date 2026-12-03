@@ -11,6 +11,7 @@ Built on decisions 113 (the frame: take part in a game, and so help research; a 
 > - The filter stops only very racist texts (decisions 125, 139; `moderation.md`).
 > - Nothing from the first real match is told as a story about AI: what happened is as much the engine's rules as the model (the research session, `docs/backlog.md`). The first-match page shows the record and says so.
 > - No outside test of the research data is planned (decision 116).
+> - **3 December:** each match has its own world (decision 173): "the world of the week" in `launch-plan.md` is off; the question of the week in `public/kit.md` takes its place. The line is "You choose the constitution..." (177). On forums the project speaks through its official account, not the owner's own (181): wherever this file says "the owner's own posts", read "the official account's posts, written by a person". The project should also earn money (168): `money.md`. Nothing is filtered in the game (172): `moderation.md`.
 > - The name, the website address and the handles: `names.md`.
 
 ## Pass lines (written before the plan)

@@ -39,7 +39,7 @@ On the domain, when it exists: `play.` for the game and the connector's address 
 | Other uses of the name | A paper of August 2026 by a researcher at Oxford is titled "Artificial Institutions: How Institutional Design Shapes LLM Simulations" (https://arxiv.org/abs/2608.04020). It is a title, not an organisation. A search found no company, product, game or site under the name | Read; searched |
 | Trade marks | **Not searched.** | A register search, by someone qualified, before money is spent on the name. Not legal advice |
 
-**One question only the owner can answer: did he register artificialinstitutions.com on 12 October?** If yes, it points to the `.org` and nothing else changes. If not, somebody else holds it, and the `.org` is worth buying soon.
+**Still open after the desk (decision 177 says the owner does the domain and accounts at the weekend): did he register artificialinstitutions.com on 12 October?** If yes, it points to the `.org` and nothing else changes. If not, somebody else holds it, and the `.org` is worth buying soon.
 
 ## If a name is taken
 
@@ -55,4 +55,11 @@ On the domain, when it exists: `play.` for the game and the connector's address 
 3. Open the accounts in the table, with the display name "Artificial Institutions" and the Janus emblem (`design/emblem/`). Reserve the others.
 4. Tell the launch session which names he got. The page's words, the cards and the posts are written with them.
 
-The posts in r/LocalLLaMA go out from the owner's own account, not the project's: that forum asks for a member who takes part, and its rules count how much of what an account posts is its own work (`campaign.md`).
+## The official account on forums (decision 181)
+
+The owner decided that on Reddit and similar forums the project speaks through an official account of the game, not under his own name. He opens the accounts at the weekend (decision 177). What r/LocalLLaMA's rules, as read on 1 December (`campaign.md`), then ask of `u/ArtificialInst`:
+
+- **A person writes its posts.** Posts written mostly by a language model are not allowed there. The launch session supplies facts (`post-facts.md`); the words that go out must be a person's.
+- **It says the work is its own.** That is the point of an official account, and it satisfies the rule.
+- **It needs standing first:** a little karma in that forum before a first post, and about nine tenths of what it posts should not be about itself. An account that only announces its own game is what the rule is against. So in the weeks before launch the account answers other people's questions about running local models, in its own name, and says what it is when asked.
+- **If that is more than the owner wants to write:** the game's own forum (`r/ArtificialInst`), Show HN and X carry the launch, and r/LocalLLaMA waits for a player to post about the game unasked. That is the launch session's proposal if the standing is not there on launch day.
