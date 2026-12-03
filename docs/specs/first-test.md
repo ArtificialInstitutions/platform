@@ -168,3 +168,14 @@ Asked of the research session: read the eleven texts against the measured positi
 - **A new world for each match.** The first screen draws a new world number each time and shows it; "another" draws again; the app does the same when no number is sent. A finished match offers "Play this world again", which keeps the number, beside "Play again", which draws a new one. Before, every match played world 2026.
 
 Asked of the research session: read the standard text and say whether any word in it leans; say how the comparison with and without a text is run and reported.
+
+## The replay of a finished match (3 December 2026, decision 171)
+
+Code: the replay in `client/watch/index.html`.
+
+The owner found a live match slow to watch and chose that a player can come back to a finished match as a short replay with the paper. A finished match, the one just played or any from the list of matches, has a button "Replay this match". The replay shows the match again from its first year: the line of the country against its usual course grows a year at a time, the gain so far is counted, the decisions and the news appear in their year, and at the end of each term the paper of that term comes out and stays long enough to be read. The player can pause, go a term back or forward, and leave. A whole match takes about two and a half minutes untouched.
+
+Nothing is played or asked again: every picture is cut from what the finished match already holds. The gain so far is the mean of the yearly difference to the usual course, as the engine counts it; at the last year the page shows the result as the match gave it. The view of the world is left out of a replay, because the page holds the world only as it started and as it ended.
+
+Tested: driven in a browser at 1200 and 400 pixels against a finished stand-in match: start, the first edition after four years, a term back and forward, the end with the result, and leaving. The gain after twelve years on the page equals the engine's own figure for the first part of the match.
+

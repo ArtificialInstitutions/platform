@@ -133,6 +133,9 @@ details td, details th { padding: 2px 12px 2px 0; text-align: right; font-weight
 .dot.conflict { background: var(--war); } .dot.shock { background: var(--unrest); }
 .dot.prosperity { background: var(--prosperity); } .dot.poverty { background: var(--poverty); }
 .none { color: var(--quiet); padding: 12px 0; border-top: 1px solid var(--rule); }
+.replay { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: var(--ground); border-bottom: 1px solid var(--rule-strong); padding: 10px 0; margin: 0 0 18px; }
+.replay button.go { font-size: 14px; padding: 8px 18px; min-width: 9ch; }
+.replay .where { font: 13px var(--number); color: var(--quiet); margin: 0 auto 0 6px; }
 .result { background: var(--band); border-radius: 6px; padding: 16px 18px; margin: 4px 0 24px; }
 .result p { margin: 4px 0; max-width: 70ch; }
 .shown { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px 14px; margin: 14px 0 0; }
@@ -390,7 +393,7 @@ function draw(d, c, box, W) {
   const S = d.series[c], n = S.good.length, total = d.of;          // point k is the year first_year - 1 + k
   // room for the two labels at the end of the lines: none while the lines are short, all of it at the end
   const H = 230, L = 34, T = 10, B = 24, R = 12 + 100 * Math.max(0, Math.min(1, ((n - 1) / total - 0.6) / 0.4));
-  const all = S.good.concat(S.usual), lo0 = Math.min(...all), hi0 = Math.max(...all), pad = Math.max(0.15, (hi0 - lo0) * 0.15);
+  const all = S.whole || S.good.concat(S.usual), lo0 = Math.min(...all), hi0 = Math.max(...all),      // a replay keeps the scale of the whole match pad = Math.max(0.15, (hi0 - lo0) * 0.15);
   const lo = lo0 - pad, hi = hi0 + pad;
   const x = k => L + (W - L - R) * k / total, y = v => T + (H - T - B) * (1 - (v - lo) / (hi - lo));
   const s = svg("svg", { viewBox: "0 0 " + W + " " + H, width: W, height: H, role: "img", "aria-label": "Good life-years of " + d.names[c] + " and of its usual course, by year" });
@@ -489,9 +492,10 @@ function convention(d) {
 
 function match(d) {
   const codes = Object.keys(d.names), who = d.asking && d.names[d.asking];
-  setState(d.state === "finished" ? "Finished" : d.state === "convention" ? d.year + " · convention " + d.convention + " of 3"
-    : who ? d.year + " · " + who + "’s government is deciding" : String(d.year), d.state !== "finished");
+  setState(d.state === "replay" ? "Replay · " + (d.first_year - 1 + d.done) : d.state === "finished" ? "Finished" : d.state === "convention" ? d.year + " · convention " + d.convention + " of 3"
+    : who ? d.year + " · " + who + "’s government is deciding" : String(d.year), d.state === "replay" ? rep.playing : d.state !== "finished");
   main.append(timeline(d));
+  if (rep.on) main.append(replayBar(d));
   if (d.state === "convention" && d.waiting && d.texts && S && !gameId) main.append(convention(d));
   if (d.result) {
     const w = d.result.world, r = $("div", "result");
@@ -504,9 +508,12 @@ function match(d) {
     if (S) for (const [name, label] of [["sheet.md", "The match in words"], ["match.json", "The full record"]]) {
       const a = $("a", "file", label); a.href = "api/file?id=" + encodeURIComponent(gameId || S.current) + "&name=" + name; a.target = "_blank"; files.append(a, "  ");
     }
-    r.append(files); main.append(r);
+    r.append(files);
+    if (!rep.on && d.of) { const b = $("button", null, "Replay this match"), row = $("div", "row"); b.type = "button"; b.onclick = () => replay(d); row.append(b, $("span", "hint", "The match again from its first year, a term at a time, with the paper of each term.")); r.append(row); }
+    main.append(r);
   }
   const seats = $("div", "seats"); for (const c of codes) seats.append(seat(d, c)); main.append(seats);
+  const acta = paper(d); if (acta && rep.on) main.append(acta);          // in a replay the paper is the story: it comes first
   const cols = $("div", "cols"), left = $("section"), right = $("section");
   left.append($("h2", null, "Decisions"));
   const feed = $("ul", "feed");
@@ -527,8 +534,54 @@ function match(d) {
   }
   right.append(shown.length ? news : $("div", "none", printed ? "Nothing new since the paper went to print." : "Nothing to report yet."));
   cols.append(left, right); main.append(cols);
-  const acta = paper(d); if (acta) main.append(acta);
+  if (acta && !rep.on) main.append(acta);
   const w = world(d); if (w) main.append(w);
+}
+
+// --- replay: a finished match again, a year at a time, with the paper of each term (decision 171) -----------------
+// Everything shown is cut from what the finished match already holds; nothing is played or asked again.
+const rep = { on: false, k: 0, playing: false, timer: null, d: null };
+const YEAR_MS = 450, EDITION_MS = 6000;      // a year passes quickly; a new edition stays to be read
+function cutTo(d, k) {
+  if (k >= d.of) return d;                                       // the last year: the match as it ended, result and all
+  const Y = d.first_year - 1 + k, series = {}, seats = {};
+  for (const c in d.series) {
+    series[c] = {}; for (const key in d.series[c]) series[c][key] = Array.isArray(d.series[c][key]) ? d.series[c][key].slice(0, k + 1) : d.series[c][key];
+    series[c].whole = d.series[c].good.concat(d.series[c].usual);
+    let sum = 0; for (let j = 1; j <= k; j++) sum += d.series[c].good[j] - d.series[c].usual[j];
+    const gain = k ? sum / k : 0;
+    seats[c] = { gain, verdict: gain > d.rules.level ? "ahead" : gain < -d.rules.level ? "behind" : "level" };
+  }
+  const upTo = a => (a || []).filter(e => e.year <= Y);
+  return { ...d, state: "replay", result: null, files: null, atlas: null, asking: null, waiting: false, done: k, year: Y, series,
+    standing: k ? { seats } : null, turns: upTo(d.turns), events: upTo(d.events), answers: upTo(d.answers), elsewhere: upTo(d.elsewhere),
+    paper: (d.paper || []).filter(ed => ed.to <= Y) };
+}
+function replayShow() { const top = window.scrollY; game(rep.d); window.scrollTo(0, top); }
+function replayStep() {
+  clearTimeout(rep.timer);
+  if (!rep.on || !rep.playing) return;
+  if (rep.k >= rep.d.of) { rep.playing = false; return replayShow(); }
+  rep.k += 1; paperAt = null; replayShow();
+  const edition = (rep.d.paper || []).some(ed => ed.to === rep.d.first_year - 1 + rep.k);
+  rep.timer = setTimeout(replayStep, edition ? EDITION_MS : YEAR_MS);
+}
+function replay(d) { rep.on = true; rep.d = d; rep.k = 0; rep.playing = true; paperAt = null; replayShow(); window.scrollTo(0, 0); rep.timer = setTimeout(replayStep, YEAR_MS); }
+function replayEnd() { rep.on = false; rep.playing = false; clearTimeout(rep.timer); paperAt = null; }
+function replayBar(d) {
+  const D = rep.d, term = D.rules.term || 4, bar = $("div", "replay"), mk = (label, f, off) => { const b = $("button", null, label); b.type = "button"; b.disabled = !!off; b.onclick = f; return b; };
+  const to = k => () => { rep.playing = false; clearTimeout(rep.timer); rep.k = Math.max(0, Math.min(D.of, k)); paperAt = null; replayShow(); };
+  const play = mk(rep.playing ? "Pause" : rep.k >= D.of ? "From the start" : "Play", () => {
+    if (rep.playing) { rep.playing = false; clearTimeout(rep.timer); return replayShow(); }
+    if (rep.k >= D.of) rep.k = 0;
+    rep.playing = true; replayStep();
+  });
+  play.className = "go";
+  const where = $("span", "where", rep.k ? "Year " + (D.first_year - 1 + rep.k) + " · " + rep.k + " of " + D.of : "Before the first decision");
+  bar.append(play, mk("← Term", to((Math.ceil(rep.k / term) - 1) * term), rep.k === 0), mk("Term →", to((Math.floor(rep.k / term) + 1) * term), rep.k >= D.of), where,
+    mk("Leave the replay", () => { replayEnd(); replayShow(); }));
+  bar.setAttribute("role", "group"); bar.setAttribute("aria-label", "Replay");
+  return bar;
 }
 
 // --- Acta Diurna: one edition a term, written by rule from the record ---------------------------------------------
@@ -629,8 +682,8 @@ function game(d) {
     setState("Stopped", false);
   }
   else if (d.mode === "first") first(d);
-  else match(d);
-  if (S && (d.state === "finished") && !gameId) { const b = $("button", "go", "Play again"), r = $("div", "row"), same = $("button", "plain", "Play this world again"); b.onclick = () => { form.seed = newWorld(); go("home"); }; same.onclick = () => { form.seed = d.seed; go("home"); }; same.title = "World " + d.seed + ": the same luck, for another constitution or another model"; r.style.marginTop = "28px"; r.style.gap = "10px"; r.append(b, same); main.append(r); }
+  else match(rep.on ? cutTo(d, rep.k) : d);
+  if (S && (d.state === "finished") && !gameId && !rep.on) { const b = $("button", "go", "Play again"), r = $("div", "row"), same = $("button", "plain", "Play this world again"); b.onclick = () => { form.seed = newWorld(); go("home"); }; same.onclick = () => { form.seed = d.seed; go("home"); }; same.title = "World " + d.seed + ": the same luck, for another constitution or another model"; r.style.marginTop = "28px"; r.style.gap = "10px"; r.append(b, same); main.append(r); }
   charts.forEach(f => f());
 }
 
@@ -1103,7 +1156,7 @@ function matches() {
 }
 
 function go(to) {
-  view = to; last = ""; clearTimeout(timer);
+  view = to; last = ""; clearTimeout(timer); replayEnd();
   if (to !== "game") gameId = null;
   for (const id of ["home", "game", "matches"]) document.getElementById("nav-" + id).className = id === to ? "on" : "";
   document.getElementById("nav-game").hidden = !(S && (S.current || to === "game"));
