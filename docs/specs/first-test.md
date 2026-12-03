@@ -146,3 +146,18 @@ The owner asked for a database of all real constitutions in the game: "They are 
 
 Tested: every text is the file its fingerprint says; the app serves a text whole and nothing outside the folder; in a browser Italy's, Japan's and Denmark's were taken and cut. Not tested: whether an AI governs differently by a real constitution, which is the point of it.
 
+
+## Changed on 3 December 2026: the currents first, and currents of the whole world (`profile-3`, decision 163)
+
+The owner, after his full test: writing a constitution yourself is not appealing; it stays, but last. The first way must be the choice of an ideology, with more of them, and they must be recognised everywhere: "in Asia christian democracy is not a thing".
+
+- **Order of the three ways:** by political current (the page opens on it), a real constitution, write it yourself. A player who comes back with an older place kept in the browser is shown the currents once.
+- **One click.** The player picks the current nearest to them and has a whole constitution. Changing single fields and the ranking is still there, folded under "Change it field by field". The record keeps the current started from (`started_from`) beside the picks.
+- **Eleven currents:** Socialist, Social democratic, Green, Liberal, Free-market, Conservative, Faith and community, Religious law, Nationalist, Developmental state, Populist. Each is shown with one line on what it holds and one on where in the world it is common. "Faith and community" takes the place of "Christian democratic", with the same articles.
+- **Where they come from.** `science/party_currents.py` sorts 955 parties in 165 countries (V-Party, each party at its last election since 2005 with 5% of votes or seats) into ten groups by ten measured positions alone, and names each group after the current it resembles most. Measured: that the groups exist, where each stands, and where each is common (`science/data/party_currents.csv`). The project's reading: the names, and every article. The Green current forms no group worldwide and is measured on the ParlGov families as before. Free-market is written in its pure form; the group measured is the pro-business right. The parties measured as socialist worldwide include many that allow little opposition; the socialist text keeps elections.
+- **No parties are named in the game.** The data file lists example parties for a researcher. A party's place in a group is one algorithm's reading of ten expert scores, and the page would be read as the project's verdict on that party.
+- **Two of the new currents limit freedoms in their own articles** (Religious law; Developmental state), as the Nationalist one already did. That is what those currents hold and what the data measure for them; leaving them out would be the project choosing which politics may be played.
+
+Tested: every current answers every field at similar length; the data file has the ten groups; the page puts the currents first. Walked through in a browser at 1200 and 400 pixels: one click and "Put it together" give a text.
+
+Asked of the research session: read the eleven texts against the measured positions; say whether ten groups is the right number and whether the names fit; check that no current is written more attractively than another.
