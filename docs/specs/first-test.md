@@ -179,3 +179,17 @@ Nothing is played or asked again: every picture is cut from what the finished ma
 
 Tested: driven in a browser at 1200 and 400 pixels against a finished stand-in match: start, the first edition after four years, a term back and forward, the end with the result, and leaving. The gain after twelve years on the page equals the engine's own figure for the first part of the match.
 
+## The design session's screens, with the player's own match (3 December 2026)
+
+Code: `client/screens.py`; `/screen/...` in `client/app.py`.
+
+The owner asked to put together what the four sessions had made. The design session keeps two pages as studies: the globe (`design/studies/world-2/`) and the paper set as a newspaper (`design/studies/pages-1/`). Each reads one `data.js`, written from a match record by the study's own `src/prepare.py`. The game does not copy the pages. For a finished match it runs the study's own step on that match's record, keeps the result in the match's folder (`screen-globe/`, `screen-paper/`), and serves the study's page with that data in place of its sample. A finished match shows two doors beside the replay; each opens in a new tab.
+
+- One home for the look: what the design session changes reaches the game with the next pull.
+- The globe's step needs map files and a package a player's machine need not have. The outlines do not depend on the match, so they are taken from the study's sample.
+- A film is served in parts, as browsers ask for films. A film the paper names that lives in another study is found there.
+- Only files of the study's own folder are served, by type; nothing above it, and not its source.
+- A running match has no record yet, so the doors appear when a match has ended.
+
+Tested (`engine/tests/test_first_test.py`): after a match played through the app, both pages are served unchanged with data that names this match's country, world and format; the globe has an outline for every country; a film is served in parts; five requests for anything outside are refused. Looked at in a browser with a stand-in match of Iran: the globe turned to Iran with its neighbours' answers marked, and the newspaper with the lead, the quotation and the columns.
+

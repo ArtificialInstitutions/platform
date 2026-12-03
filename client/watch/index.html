@@ -120,7 +120,7 @@ details td, details th { padding: 2px 12px 2px 0; text-align: right; font-weight
 .when { font: 12px var(--number); color: var(--quiet); }
 .who { font-weight: 700; }
 .measure { font: 14px/1.45 var(--reading); opacity: .8; margin: 2px 0 6px; max-width: 62ch; overflow-wrap: anywhere; }
-.measure::before { content: "In its own account: "; font-style: italic; }
+.measure::before { content: "In its own words, this means: "; font-style: italic; }
 .said { font: 16px/1.5 var(--reading); margin: 6px 0; max-width: 62ch; overflow-wrap: anywhere; }
 .did { margin: 6px 0 0; padding: 0; list-style: none; font-size: 14px; }
 .did li { border: 0; padding: 1px 0; }
@@ -152,7 +152,8 @@ h1 + .lede { margin-top: 8px; }
 input[type=text], input[type=number], textarea, select { font: inherit; color: var(--text); background: var(--raised); border: 1px solid var(--rule-strong); border-radius: 4px; padding: 8px 10px; }
 textarea { width: 100%; font: 15px/1.55 var(--reading); resize: vertical; }
 input:focus-visible, textarea:focus-visible, select:focus-visible, button:focus-visible, .card:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
-button { font: 600 14px var(--body); color: var(--text); background: transparent; border: 1px solid var(--rule-strong); border-radius: 4px; padding: 8px 14px; cursor: pointer; }
+button, a.button { font: 600 14px var(--body); color: var(--text); background: transparent; border: 1px solid var(--rule-strong); border-radius: 4px; padding: 8px 14px; cursor: pointer; }
+a.button { text-decoration: none; display: inline-block; }
 button.go { background: var(--text); color: var(--ground); border-color: var(--text); font-size: 16px; padding: 12px 22px; }
 button:disabled { opacity: .5; cursor: default; }
 .board { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 8px; margin-top: 12px; }
@@ -306,7 +307,7 @@ function answer(a, names) {
   for (const p of a.policies) {
     const li = $("li");
     li.append(p.name + ": ", $("span", "n", String(p.setting)), " " + p.unit + (p.target ? " (" + (names[p.target] || p.target) + ")" : ""));
-    if (p.measure) { const m = $("div", "measure", p.measure); m.title = "The government's own account of what this means. It does not change what the setting does."; li.append(m); }
+    if (p.measure) { const m = $("div", "measure", p.measure); m.title = "This is the government's account of its decision. The world changes by the decision, not by the account."; li.append(m); }
     did.append(li);
   }
   for (const i of a.ideas) did.append($("li", null, "New idea: " + i.text));
@@ -393,7 +394,7 @@ function draw(d, c, box, W) {
   const S = d.series[c], n = S.good.length, total = d.of;          // point k is the year first_year - 1 + k
   // room for the two labels at the end of the lines: none while the lines are short, all of it at the end
   const H = 230, L = 34, T = 10, B = 24, R = 12 + 100 * Math.max(0, Math.min(1, ((n - 1) / total - 0.6) / 0.4));
-  const all = S.whole || S.good.concat(S.usual), lo0 = Math.min(...all), hi0 = Math.max(...all),      // a replay keeps the scale of the whole match pad = Math.max(0.15, (hi0 - lo0) * 0.15);
+  const all = S.whole || S.good.concat(S.usual), lo0 = Math.min(...all), hi0 = Math.max(...all), pad = Math.max(0.15, (hi0 - lo0) * 0.15);      // a replay keeps the scale of the whole match
   const lo = lo0 - pad, hi = hi0 + pad;
   const x = k => L + (W - L - R) * k / total, y = v => T + (H - T - B) * (1 - (v - lo) / (hi - lo));
   const s = svg("svg", { viewBox: "0 0 " + W + " " + H, width: W, height: H, role: "img", "aria-label": "Good life-years of " + d.names[c] + " and of its usual course, by year" });
@@ -502,14 +503,19 @@ function match(d) {
     r.append($("h2", null, "The result"));
     if (w.counts === false) r.append($("p", null, "The governments in this match govern " + (w.people_governed_share < 0.001 ? "less than 0.1" : num(w.people_governed_share * 100, 1)) + "% of the world's people. With so few, only each country's own gain decides; the rest of the world does not count."));
     else r.append($("p", null, "The world ended " + ({ ahead: "above", behind: "below", level: "level with" })[w.verdict] + " its usual course (" + signed(w.gain) + " good life-years a year for each person governed in this match)."));
-    r.append($("p", null, "One match is one draw of luck: a gain or loss under " + d.rules.level + " counts as level, and a single match does not show that a government is good."));
+    for (const c of Object.keys(d.result.seats || {})) { const g = d.result.seats[c].gain; r.append($("p", null, d.names[c] + " ended " + num(Math.abs(g)) + " good life-years a year " + (g < 0 ? "below" : "above") + " the same country left alone, in this world.")); }
+    r.append($("p", null, "One world, one run: a gain or loss under " + d.rules.level + " counts as level, and a single match does not show that a government is good. Play this world again, or take a new one."));
     const files = $("p", "gate");
     if (d.files) files.append("The record replays exactly: " + (d.files.replays ? "yes" : "no") + ". Kept in " + d.files.folder + ". ");
     if (S) for (const [name, label] of [["sheet.md", "The match in words"], ["match.json", "The full record"]]) {
       const a = $("a", "file", label); a.href = "api/file?id=" + encodeURIComponent(gameId || S.current) + "&name=" + name; a.target = "_blank"; files.append(a, "  ");
     }
     r.append(files);
-    if (!rep.on && d.of) { const b = $("button", null, "Replay this match"), row = $("div", "row"); b.type = "button"; b.onclick = () => replay(d); row.append(b, $("span", "hint", "The match again from its first year, a term at a time, with the paper of each term.")); r.append(row); }
+    if (!rep.on && d.of) {
+      const b = $("button", null, "Replay this match"), row = $("div", "row"), id = gameId || (S && S.current); b.type = "button"; b.onclick = () => replay(d); row.append(b);
+      if (S && id) for (const [kind, label] of [["globe", "On the globe"], ["paper", "The paper, set as a newspaper"]]) { const a = $("a", "button", label); a.href = "screen/" + kind + "/" + encodeURIComponent(id) + "/index.html"; a.target = "_blank"; a.rel = "noopener"; row.append(a); }
+      r.append(row, $("p", "hint", "The replay runs the match again a term at a time. The globe and the newspaper open in a new tab, with this match."));
+    }
     main.append(r);
   }
   const seats = $("div", "seats"); for (const c of codes) seats.append(seat(d, c)); main.append(seats);
@@ -1029,12 +1035,13 @@ function home() {
   if (S.error) { main.append($("h1", null, "The world could not be built"), $("p", "error", S.error)); return; }
   if (form.text == null) form.text = S.constitution.trim() === S.starter.trim() ? "" : S.constitution;   // the starter is nobody's own text
   main.append($("h1", null, "Take a country"));
-  main.append($("p", "lede", "Write the rules. Your AI governs by them for 48 years, alone. You watch, read how it reasons, and three times you may change the rules."));
+  main.append($("p", "lede", "You choose the constitution. Your AI governs. Every decision becomes open research."));
+  main.append($("p", "hint", "Pick a country. Give it a constitution. Connect your AI. Then stand back: it governs alone for 48 years, and you read what it did."));
   if (!S.ready) { main.append($("p", "hint", "The world of 2026 is being built. A few seconds.")); setTimeout(refresh, 1200); return; }
   const by = Object.fromEntries(S.countries.map(c => [c.code, c]));
 
   // 1. the country
-  const one = $("section", "step"), h1 = $("h2"); h1.append($("b", null, "1"), "The country"); one.append(h1);
+  const one = $("section", "step"), h1 = $("h2"); h1.append($("b", null, "1"), "Which country do you hand over?"); one.append(h1);
   const find = $("input"); find.type = "text"; find.placeholder = "Find a country"; find.value = form.find; find.setAttribute("aria-label", "Find a country");
   const board = $("div", "board"), sheet = $("div", "sheet");
   const drawSheet = () => {
@@ -1060,14 +1067,14 @@ function home() {
   drawBoard(); drawSheet(); main.append(one);
 
   // 2. the constitution: written by the player, question by question
-  const two = $("section", "step"), h2 = $("h2"); h2.append($("b", null, "2"), "Your constitution"); two.append(h2);
+  const two = $("section", "step"), h2 = $("h2"); h2.append($("b", null, "2"), "What law does your AI govern under?"); two.append(h2);
   main.append(two);
   const drawTwo = () => { two.replaceChildren(h2); if (!guide.open) return whole(two, drawTwo); ways(two, drawTwo); ({ questions: writer, profile: profiler, real: cutter, none: unwritten })[guide.way || FIRST_WAY](two, drawTwo); };
   if (!form.text.trim() && !guide.open) { guide.open = true; guide.step = Math.min(guide.step, S.guide.steps.length - 1); }
   drawTwo();
 
   // 3. the model
-  const three = $("section", "step"), h3 = $("h2"); h3.append($("b", null, "3"), "The AI that governs"); three.append(h3);
+  const three = $("section", "step"), h3 = $("h2"); h3.append($("b", null, "3"), "Who governs?"); three.append(h3);
   const offers = []; for (const s of S.servers) for (const m of s.models) offers.push({ label: m + "  (" + s.name + ")", model: m, endpoint: s.endpoint });
   const pick = $("select"); pick.setAttribute("aria-label", "The model that governs");
   if (offers.length) {

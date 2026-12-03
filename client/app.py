@@ -26,6 +26,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import play  # noqa: E402  (checks numpy and scipy, and sets the paths)
+import screens
 import govern  # noqa: E402
 from world_engine import briefing, match  # noqa: E402
 from world_engine.build import build_engine, build_world  # noqa: E402
@@ -41,7 +42,7 @@ CONNECT = ROOT / "client" / "connect" / "index.html"   # the connection check: c
 BOARD = ("population_millions", "income_per_person_dollars", "life_expectancy_years", "life_satisfaction_0_to_10",
          "public_debt_percent_of_gdp", "electoral_democracy_0_to_1", "extreme_poverty_percent",
          "share_65_and_over_percent", "co2_tonnes_per_person", "civil_war")
-SAFE = re.compile(r"^[A-Za-z0-9._-]+$")
+SAFE = re.compile(r"^[A-Za-z0-9_-][A-Za-z0-9._-]*$")
 MAX_TEXT = 20_000  # characters of a constitution
 
 
@@ -230,6 +231,48 @@ def serve(game: Game, port: int) -> ThreadingHTTPServer:
             self.end_headers()
             self.wfile.write(body)
 
+        def file(self, path: Path, kind: str) -> None:
+            """A file of a screen, whole or the part a player of films asks for."""
+            size, start, end = path.stat().st_size, 0, None
+            asked = re.match(r"bytes=(\d*)-(\d*)$", self.headers.get("Range", ""))
+            if asked and (asked.group(1) or asked.group(2)):
+                if asked.group(1):
+                    start, end = int(asked.group(1)), int(asked.group(2)) if asked.group(2) else size - 1
+                else:
+                    start, end = max(0, size - int(asked.group(2))), size - 1
+                end = min(end, size - 1)
+                if start > end:
+                    self.send_response(416)
+                    self.send_header("Content-Range", f"bytes */{size}")
+                    return self.end_headers()
+            self.send_response(206 if end is not None else 200)
+            last = size - 1 if end is None else end
+            self.send_header("Content-Type", kind)
+            self.send_header("Accept-Ranges", "bytes")
+            self.send_header("Content-Length", str(last - start + 1))
+            if end is not None:
+                self.send_header("Content-Range", f"bytes {start}-{last}/{size}")
+            self.end_headers()
+            with path.open("rb") as f:
+                f.seek(start)
+                try:
+                    self.wfile.write(f.read(last - start + 1))
+                except (BrokenPipeError, ConnectionResetError):     # the film was closed before its end
+                    pass
+
+        def screen(self, path: str) -> None:
+            """/screen/<globe|paper>/<match>/<file>: a screen of the design session with this match's own data."""
+            parts = path.split("/", 4)
+            kind, which, name = (parts[2:] + ["", "", ""])[:3]
+            folder = game.folder / which if SAFE.match(which) else None
+            if kind not in screens.SCREENS or folder is None or not folder.is_dir():
+                return self.send_error(404)
+            name = name or "index.html"
+            found = screens.data(kind, folder) if name == "data.js" else screens.file(kind, name)
+            if found is None:
+                return self.send_error(404)
+            self.file(found, screens.KINDS[found.suffix])
+
         def json(self, data, status: int = 200) -> None:
             self.send(json.dumps(data, ensure_ascii=False).encode(), "application/json", status)
 
@@ -251,6 +294,8 @@ def serve(game: Game, port: int) -> ThreadingHTTPServer:
             if path in ("/emblem-light.svg", "/emblem-dark.svg"):
                 file = EMBLEM / ("head-small-slate.svg" if "light" in path else "head-small-silver.svg")
                 return self.send(file.read_bytes(), "image/svg+xml") if file.exists() else self.send_error(404)
+            if path.startswith("/screen/"):
+                return self.screen(path)
             if path == "/api/state":
                 return self.json(game.state())
             if path == "/api/live":
