@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Acta Diurna: pictures for posts</title>
+<style>
+@font-face{font-family:Saira;font-weight:600;src:url(fonts/saira-condensed-latin-600-normal.woff)}
+@font-face{font-family:Saira;font-weight:800;src:url(fonts/saira-condensed-latin-800-normal.woff)}
+@font-face{font-family:Serif;font-weight:400;src:url(fonts/ibm-plex-serif-latin-400-normal.woff)}
+@font-face{font-family:Serif;font-weight:400;font-style:italic;src:url(fonts/ibm-plex-serif-latin-400-italic.woff)}
+@font-face{font-family:Sans;font-weight:400;src:url(fonts/ibm-plex-sans-latin-400-normal.woff)}
+@font-face{font-family:Sans;font-weight:600;src:url(fonts/ibm-plex-sans-latin-600-normal.woff)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden}
+body{background:#ECE8DD;color:#0F1A22;font:400 30px/1.4 Sans,sans-serif;padding:64px 64px 52px;display:grid;grid-template-rows:auto auto auto 1fr auto}
+.mast{font:800 172px/.82 Saira,sans-serif;text-transform:uppercase;text-align:center;letter-spacing:.005em;white-space:nowrap}
+.meta{display:flex;justify-content:space-between;font-size:27px;color:#4B5A64;margin:18px 0 12px}
+.nine{display:grid;grid-template-columns:repeat(9,1fr);gap:8px;height:8px}
+.nine i{background:#0F1A22}
+.main{padding-top:38px;overflow:hidden;min-height:0}
+h1{font:800 132px/.94 Saira,sans-serif;letter-spacing:.003em}
+h1.long{font-size:104px}
+.story{font:400 40px/1.42 Serif,Georgia,serif;margin-top:28px}
+.story p+p{margin-top:.5em}
+.second{margin-top:34px;padding-top:26px;border-top:2px solid #C9C3B4}
+.second h2{font:600 60px/1 Saira,sans-serif}
+.second p{font:400 34px/1.42 Serif,Georgia,serif;margin-top:12px}
+.blank{height:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:0}
+.blank i{border-left:2px solid #C9C3B4}
+.blank i:first-child{border-left:0}
+.tease{display:grid;justify-items:center;gap:26px;text-align:center;padding-top:8px}
+.tease img{width:150px;height:auto}
+.tease p{font:400 38px/1.38 Serif,Georgia,serif;max-width:21em}
+.foot{display:flex;justify-content:space-between;align-items:end;gap:24px;border-top:2px solid #0F1A22;padding-top:18px;font-size:26px;color:#4B5A64}
+.foot b{font:600 30px/1 Saira,sans-serif;letter-spacing:.03em;color:#0F1A22;display:flex;align-items:center;gap:14px}
+.foot img{width:46px;height:auto}
+</style>
+</head>
+<body>
+<div class="mast">Acta Diurna</div>
+<div class="meta"><span id="left"></span><span id="right"></span></div>
+<div class="nine"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div class="main" id="main"></div>
+<div class="foot" id="foot"></div>
+<script src="data.js"></script>
+<script src="plain.js"></script>
+<script>
+var q = {}; location.search.slice(1).split('&').forEach(function(p){var kv = p.split('='); q[kv[0]] = decodeURIComponent(kv[1] || '')});
+function esc(s){return String(s).replace(/[&<>]/g, function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
+var TEASE = [['1 January 2031', 'This page has not been written yet. Somebody’s constitution will decide what an AI prints here.'],
+             ['1 January 2050', 'A person wrote the constitution. An AI made the laws. The experiment kept everything.'],
+             ['31 December 2073', 'The Constitution Experiment. Constitutions accepted soon.']];
+var tall = window.innerHeight > window.innerWidth;
+if (q.tease){
+  var t = TEASE[+q.tease - 1];
+  document.getElementById('left').textContent = t[0];
+  document.getElementById('main').innerHTML = '<div class="blank"><i></i><i></i><i></i></div>';
+  document.getElementById('foot').outerHTML = '<div class="tease"><img src="head-slate.svg" alt=""><p>' + esc(t[1]) + '</p></div>';
+} else {
+  var e = DATA.paper[+(q.edition || 0)], lead = e.articles[0];
+  document.getElementById('left').textContent = 'Number ' + e.number;
+  document.getElementById('right').textContent = e.from + ' to ' + e.to;
+  var body = lead.body.map(plain).filter(Boolean);
+  var second = e.articles.slice(1).filter(function(a){return a.section === 'government' && !/no change of course/.test(a.headline)})[0];
+  var html = '<h1' + (lead.headline.length > 22 ? ' class="long"' : '') + '>' + esc(lead.headline) + '</h1><div class="story">' + body.map(function(b){return '<p>' + esc(b) + '</p>'}).join('') + '</div>';
+  if (tall && second) html += '<div class="second"><h2>' + esc(second.headline) + '</h2><p>' + esc(second.body.map(plain).filter(function(b){return b && !/government said|on no list/.test(b)}).slice(0, 3).join(' ')) + '</p></div>';
+  document.getElementById('main').innerHTML = html;
+  document.getElementById('foot').innerHTML = '<b><img src="head-slate.svg" alt="">The Constitution Experiment</b><span>In the game. One world, one run.</span>';
+}
+</script>
+</body>
+</html>
