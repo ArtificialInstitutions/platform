@@ -21,6 +21,21 @@ Before, a mark opened a small plate over the globe: a cut. Now it is one move. T
 
 It is a blend of two pictures, not one world: the film is not drawn on the land the globe shows.
 
+## Changed on 3 December, afternoon: the whole world, and the acts between countries on the globe's own land
+
+Decisions 175, 176 and 182. The page now reads a `match-7` record: the demonstration match of `engine/scripts/demo_relations.py 3`, five scripted governments, in which each of the fifteen ways two countries can touch happens at least once.
+
+- **The whole world first (182).** The page opens on the whole globe, turned to the country in view. Nothing in it assumes a region.
+- **An act between two countries is laid on the globe itself.** Tapping its mark turns the globe until the two countries lie side by side, the one that acted on the left; an arc joins them, dotted for a private act; and the figures of the act (a car with a letter, a table and flags, lorries, tanks, a cloud) play on the land between them. Nothing is cut away and no film takes the globe's place. The figures are the films of `../relations-1/` rendered with nothing under them (`between.py <name> over`) and packed into one picture of 8 by 5 frames each (`src/sheets.py`, `ovr/`), so they play on any phone.
+- **A private act (175)**, a letter or a pact offered, shows its mark and its figures only when the country in view is one of the two. For anyone else there is nothing on the globe; the paper says the two were in contact.
+- **Answers by countries nobody governs** (sanctions, arming) are marks on those countries and open the same way.
+- **The table of pictures is the approved one (175)**, with the four new prosperity films.
+- A mark for an act between countries is two joined dots: crimson for war, a broken pact, an ally attacked and a nuclear strike; ember for sanctions and arming; silver for the rest.
+
+What this is not yet: the events inside one country (poverty, prosperity, protest) still open as a film that takes the globe's place. And the figures are much larger than the land: board pieces on a map, not a scene at scale.
+
+Borders that move (176): the outlines the page draws come from `data.js`, one list of rings per country, so a record that carries changed borders can be drawn as it is. Nothing moves yet; the spec is the main session's.
+
 ## What it does
 
 - **The globe** is the Earth of `../world-1/` in dark space with no glow (decision 101). It turns by dragging, zooms by pinching, the wheel or the buttons. Around the Mediterranean it switches to the finer map of the first study.
@@ -39,10 +54,11 @@ It is a blend of two pictures, not one world: the film is not drawn on the land 
 | 30% below its peak | A factory goes cold (new) |
 | Extreme poverty rises again | Shutters come down on a shop street (new) |
 | A default | Shutters come down on a shop street |
-| Income 1.5 times its 2025 level | A port fills |
-| 2 times | A skyline goes up |
-| 3 times | A factory starts up |
-| 4 times, or extreme poverty halved | New homes spread |
+| Income 1.5 times its 2025 level | A factory at full power (decision 175) |
+| 2 times | Data centres go up and light up |
+| 3 times | A rocket is launched |
+| 4 times, or extreme poverty halved | A city at dusk: lamps come on avenue by avenue, signs light up, fireworks |
+| One of the fifteen acts between two countries | Its figures laid on the globe between the two (below) |
 | A war starts; fighting subsides | The war stills of `../world-1/` |
 | Life satisfaction 0.5 or more below its highest since 2025 (first year, and again only after it has come back to within 0.25) | A march. Not in the record: worked out on the page, and the plate says so (decision 136) |
 
@@ -78,7 +94,9 @@ The page says what the record lets it say, following `docs/research/validity.md`
 | `index.html` | The page: styles, the globe's shader and all the logic |
 | `data.js` | The cut-down record and the outlines of the eight countries |
 | `tex/` | The globe and Mediterranean maps of `../world-1/`, as JPEG |
-| `films/` | Nine films and two stills, from `../events-1/`, `../events-2/` and `../world-1/` |
+| `ovr/` | Fifteen sprite sheets, one per act between two countries |
+| `src/sheets.py` | Packs an overlay film into a sprite sheet |
+| `films/` | Films and two stills, from `../events-1/`, `../events-2/` and `../world-1/` |
 | `src/prepare.py` | Writes `data.js` from a record |
 
 Nothing new was brought in from outside. The maps and outlines have the sources and the two licence points listed in `../world-1/README.md`. The fonts are loaded from Google Fonts: Saira Condensed and IBM Plex Sans, SIL Open Font Licence, as in `design/system/`.

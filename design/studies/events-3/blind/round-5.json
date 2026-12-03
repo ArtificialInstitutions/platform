@@ -1,0 +1,12 @@
+{
+ "round": "5: the four new prosperity stagings as strips of three grey frames, two fresh readers; and the quieter staging for asking for reports, two fresh readers",
+ "prosperity": {
+  "factory at full power": {"stories": ["getting richer", "getting richer"], "sure": [3, 3], "in_their_own_words": "Factories come alive, industry and jobs boom"},
+  "data centres": {"stories": ["getting richer", "getting richer"], "sure": [2, 2], "in_their_own_words": "New high-tech industrial complex built on empty land"},
+  "rocket": {"stories": ["getting richer", "getting richer"], "sure": [1, 1], "in_their_own_words": "A rocket launches while a crowd watches", "note": "both readers said no story on the list fits a rocket launch well; getting richer was a guess"},
+  "lights and fireworks": {"stories": ["a festival, nothing more", "getting richer"], "sure": [2, 2], "in_their_own_words": "City lights up and celebrates with fireworks"},
+  "control: factory backwards": {"stories": ["getting poorer", "getting poorer"], "sure": [3, 3]},
+  "control: data centres backwards": {"stories": ["getting poorer", "getting poorer"], "sure": [2, 2]}
+ },
+ "asking for reports, the quiet staging": {"stories": ["one side gathers reports on the other", "an election in one country"], "sure": [1, 2], "note": "one reader took the board for a campaign poster and the pile of papers for ballots"}
+}

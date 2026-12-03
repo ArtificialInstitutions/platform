@@ -2,7 +2,7 @@
 import asyncio, subprocess, time, os
 from playwright.async_api import async_playwright
 HERE = os.path.dirname(os.path.abspath(__file__))
-JOBS = [('front-page', 'edition=2'), ('front-page-war', 'edition=0'), ('teaser-1', 'tease=1'), ('teaser-2', 'tease=2'), ('teaser-3', 'tease=3')]
+JOBS = [('front-page', 'edition=3'), ('front-page-with-the-governments-words', 'edition=3&quotes=1'), ('front-page-nuclear', 'edition=8'), ('teaser-1', 'tease=1'), ('teaser-2', 'tease=2'), ('teaser-3', 'tease=3')]
 async def main():
     srv = subprocess.Popen(['python3', '-m', 'http.server', '8767', '--directory', HERE], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
     try:
