@@ -227,6 +227,7 @@ Goal: every part has a spec, and the tools and data are ready.
   - The small pilot (#178): `research/pilot/README.md`. One command on the owner's Mac.
   - For the main session, aid (#166): "no effect on growth" is at the low edge of the evidence. Proposed: +0.1 points of growth for each 1% of income received, range -0.1 to +0.35, fading above 15% of income, grade contested; or keep zero and put the range in the library. Section 19.
   - For the main session, luck (`research/level/level_48.py`): a change of no importance now moves a 48-year score by 0.002 at most in 95 cases of 100, so `Rules.level` = 0.15 is far above luck. But 1% of income more for schools ends between -1.6 and +2.8 good life-years depending on the world, and changes sign between worlds in 15 of 16 countries. Please look at why a rise in school spending ends more than one good life-year down in some worlds. Section 21.
+  - For the main session, the screening on engine 0.4 (`research/sensitivity/results-engine-0.4/`; `docs/research/sensitivity-2026-12.md`, "After engine 0.4"): six of the ten factors that most move a government's gain are now the debt crisis and what follows it; before the surplus was capped it was two. A match is largely a test of whether an AI avoids a debt crisis, and those parameters are graded contested.
   - Still owed by the research session: eight and twelve groups for the currents (needs `science/raw/vparty.RData`); the count of sanction rates (needs the data files); the coding of `measure` on real records; sheet v0.2.
 
 ## Phase 1: vertical slice

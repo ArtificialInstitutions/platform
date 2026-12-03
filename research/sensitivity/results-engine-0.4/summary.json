@@ -1,0 +1,204 @@
+{
+ "trajectories": 4,
+ "factors": 182,
+ "library": "science-0.3@ddaec3baba90+blocks-0.1@a9e93ed2c86c+numbers@8732ac4d4a00",
+ "steps": 728,
+ "reseed_mean_abs": {
+  "gain": 0.08352681437345771,
+  "level": 0.7859043346375234
+ },
+ "nudge_mean_abs": {
+  "gain": 0.0005171317270457401,
+  "level": 9.6488013116236e-05
+ },
+ "nudge_exact_zero_share": {
+  "gain": 0.375,
+  "level": 0.75
+ },
+ "status": {
+  "gain": {
+   "matters": 39,
+   "not told apart from luck": 99,
+   "no effect in these worlds": 44
+  },
+  "level": {
+   "matters": 33,
+   "not told apart from luck": 25,
+   "no effect in these worlds": 124
+  }
+ },
+ "split_half": {
+  "gain": {
+   "top_ten_in_both_halves": 8,
+   "rank_correlation_among_those_that_matter": 0.8805668016194332
+  },
+  "level": {
+   "top_ten_in_both_halves": 7,
+   "rank_correlation_among_those_that_matter": 0.8315508021390374
+  }
+ },
+ "share_of_mustar_by_grade": {
+  "gain": {
+   "contested": 0.609,
+   "moderate": 0.227,
+   "design choice": 0.157,
+   "contested/moderate": 0.007
+  },
+  "level": {
+   "contested": 0.474,
+   "moderate": 0.338,
+   "design choice": 0.18,
+   "strong": 0.008
+  }
+ },
+ "ranked": {
+  "gain": [
+   "parameter:wellbeing.crisis_effect",
+   "parameter:public_finance.crisis_cost",
+   "parameter:public_finance.exclusion_years",
+   "parameter:public_finance.write_off",
+   "parameter:economy.world_shock_sd",
+   "parameter:public_finance.crisis_margin",
+   "parameter:economy.frontier_growth",
+   "parameter:public_finance.real_rate",
+   "parameter:policy.basic_income.2",
+   "parameter:demography.low_fertility_target",
+   "parameter:public_finance.ageing_cost",
+   "parameter:economy.world_shock_tail",
+   "parameter:public_finance.surplus_limit",
+   "parameter:economy.residual_half_life",
+   "parameter:policy.health.0",
+   "group:wellbeing.satisfaction",
+   "parameter:public_finance.risk_premium",
+   "parameter:economy.war_cost",
+   "parameter:policy.research.0",
+   "parameter:policy.military.0",
+   "parameter:policy.tariffs.0",
+   "parameter:policy.repression.5",
+   "parameter:policy.cash_transfers.4",
+   "parameter:policy.labour_rules.2",
+   "parameter:policy.health.1"
+  ],
+  "level": [
+   "parameter:economy.frontier_growth",
+   "group:wellbeing.satisfaction",
+   "parameter:economy.world_shock_tail",
+   "parameter:demography.frontier_gain_share",
+   "parameter:economy.world_shock_depth",
+   "parameter:economy.residual_half_life",
+   "parameter:wellbeing.crisis_effect",
+   "parameter:public_finance.ageing_cost",
+   "parameter:wellbeing.war_effect",
+   "parameter:public_finance.crisis_cost",
+   "parameter:public_finance.exclusion_years",
+   "group:conflict.onset",
+   "parameter:economy.world_shock_sd",
+   "group:economy.growth",
+   "parameter:public_finance.real_rate",
+   "parameter:economy.spell_persistence",
+   "parameter:economy.war_cost",
+   "parameter:demography.low_fertility_years",
+   "parameter:public_finance.crisis_margin",
+   "parameter:demography.collapse_effect",
+   "parameter:public_finance.crisis_base",
+   "parameter:demography.low_fertility_target",
+   "parameter:public_finance.surplus_limit",
+   "parameter:public_finance.write_off",
+   "parameter:climate.tcre"
+  ]
+ },
+ "chosen": [
+  {
+   "factor": "parameter:economy.frontier_growth",
+   "from": "level",
+   "rank": 1
+  },
+  {
+   "factor": "parameter:public_finance.crisis_cost",
+   "from": "gain",
+   "rank": 2
+  },
+  {
+   "factor": "parameter:public_finance.exclusion_years",
+   "from": "gain",
+   "rank": 3
+  },
+  {
+   "factor": "parameter:public_finance.write_off",
+   "from": "gain",
+   "rank": 4
+  },
+  {
+   "factor": "parameter:demography.frontier_gain_share",
+   "from": "level",
+   "rank": 4
+  },
+  {
+   "factor": "parameter:public_finance.crisis_margin",
+   "from": "gain",
+   "rank": 6
+  },
+  {
+   "factor": "parameter:economy.residual_half_life",
+   "from": "level",
+   "rank": 6
+  },
+  {
+   "factor": "parameter:public_finance.ageing_cost",
+   "from": "level",
+   "rank": 8
+  },
+  {
+   "factor": "parameter:policy.basic_income.2",
+   "from": "gain",
+   "rank": 9
+  },
+  {
+   "factor": "group:conflict.onset",
+   "from": "level",
+   "rank": 12
+  }
+ ],
+ "passed_over_no_study": [
+  {
+   "factor": "parameter:wellbeing.crisis_effect",
+   "from": "gain",
+   "rank": 1
+  },
+  {
+   "factor": "group:wellbeing.satisfaction",
+   "from": "level",
+   "rank": 2
+  },
+  {
+   "factor": "parameter:economy.world_shock_tail",
+   "from": "level",
+   "rank": 3
+  },
+  {
+   "factor": "parameter:economy.world_shock_sd",
+   "from": "gain",
+   "rank": 5
+  },
+  {
+   "factor": "parameter:economy.world_shock_depth",
+   "from": "level",
+   "rank": 5
+  },
+  {
+   "factor": "parameter:public_finance.real_rate",
+   "from": "gain",
+   "rank": 8
+  },
+  {
+   "factor": "parameter:wellbeing.war_effect",
+   "from": "level",
+   "rank": 9
+  },
+  {
+   "factor": "parameter:demography.low_fertility_target",
+   "from": "gain",
+   "rank": 10
+  }
+ ]
+}
