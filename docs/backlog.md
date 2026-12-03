@@ -207,6 +207,7 @@ Goal: every part has a spec, and the tools and data are ready.
 - [ ] Close the population gap with UN WPP 2024 by 2100: fertility in high-fertility countries falls faster than the UN projects, and migration fades instead of continuing. Needs the UN fertility and migration series. See `docs/reports/ensemble-v0.md`. (1, 3)
 - [ ] Install a local model on the owner's Mac (Ollama or LM Studio) and play one briefing-to-turn round by hand. (4, owner)
 - [ ] Clickable mockup of the live match screen, to test the watching experience early. Design direction "Portolan" approved (#29); next: an animated prototype played from a real engine run. (6)
+- [ ] Asked of the research session by the main session, 3 December (#178): the planted copy is in `docs/research/planted/`. Run the test of `docs/research/planted-error-test.md` with a fresh checker that gets `register-copy.json` and the web only. Do not open the copy before the checker has reported. The owner holds the answer key; its SHA-256 is in the pull request that added the folder.
 - [ ] Gate review: the owner approves the specs. Then phase 1 starts.
 
 ## Phase 1: vertical slice
