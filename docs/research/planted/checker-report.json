@@ -1,0 +1,259 @@
+{
+ "Acemoglu, Naidu, Restrepo and Robinson (2019)": {
+  "verdict": "as described",
+  "what_is_wrong": "",
+  "correct_value": "",
+  "seen_at": "https://econpapers.repec.org/RePEc:ucp:jpolec:doi:10.1086/700936",
+  "confidence": "high",
+  "read": "RePEc record with abstract: JPE 127(1), 47-100, 2019; abstract says democratisation raises GDP per person by about 20 percent in the long run. Note matches."
+ },
+ "Autor, Katz and Hanson (2013)": {
+  "verdict": "error found",
+  "what_is_wrong": "Wrong author. The second author is David Dorn, not Katz. Title, journal, volume and issue are right.",
+  "correct_value": "Autor, Dorn and Hanson (2013), American Economic Review 103(6), 2121-68",
+  "seen_at": "https://econpapers.repec.org/RePEc:aea:aecrev:v:103:y:2013:i:6:p:2121-68",
+  "confidence": "high"
+ },
+ "Brancati (2006)": {
+  "verdict": "as described",
+  "what_is_wrong": "",
+  "correct_value": "",
+  "seen_at": "https://econpapers.repec.org/RePEc:cup:intorg:v:60:y:2006:i:03:p:651-685_06",
+  "confidence": "high",
+  "read": "RePEc record: International Organization 60(3), 651-685, 2006."
+ },
+ "Cengiz et al. (2019)": {
+  "verdict": "as described",
+  "what_is_wrong": "",
+  "correct_value": "",
+  "seen_at": "https://econpapers.repec.org/RePEc:oup:qjecon:v:134:y:2019:i:3:p:1405-1454.",
+  "confidence": "high",
+  "read": "RePEc record with abstract: QJE 134(3), 1405-1454; abstract says the number of low-wage jobs stayed about the same over the five years after the rise. Note matches."
+ },
+ "Collier (1999)": {
+  "verdict": "as described",
+  "what_is_wrong": "",
+  "correct_value": "",
+  "seen_at": "https://econpapers.repec.org/RePEc:oup:oxecpp:v:51:y:1999:i:1:p:168-83",
+  "confidence": "high",
+  "read": "RePEc record: Oxford Economic Papers 51(1), 168-83, 1999 (RePEc misspells the author 'Colier'; that is RePEc's typo)."
+ },
+ "Collier and Hoeffler (2004)": {
+  "verdict": "as described",
+  "what_is_wrong": "",
+  "correct_value": "",
+  "seen_at": "https://econpapers.repec.org/RePEc:oup:oxecpp:v:56:y:2004:i:4:p:563-595",
+  "confidence": "high",
+  "read": "RePEc record with abstract: OEP 56(4), 563-595, DOI 10.1093/oep/gpf064; abstract says economic variables explain much more than grievance variables. Note matches."
+ },
+ "De Witte (1999)": {
+  "verdict": "as described",
+  "what_is_wrong": "",
+  "correct_value": "",
+  "seen_at": "https://repository.tilburguniversity.edu/server/api/core/bitstreams/2da14c5e-daf9-4328-b87d-94f3d28bc10e/content",
+  "confidence": "medium",
+  "read": "Seen only as an entry in another paper's reference list (Tilburg repository): EJWOP 8(2), 155-177, DOI 10.1080/135943299398302. I did not reach the publisher's own page."
+ },
+ "Dube (2019)": {
+  "verdict": "as described",
+  "what_is_wrong": "",
+  "correct_value": "",
+  "seen_at": "https://www.gov.uk/government/publications/impacts-of-minimum-wages-review-of-the-international-evidence",
+  "confidence": "high",
+  "read": "gov.uk publication page: independent report by Arindrajit Dube, published 4 November 2019; HM Treasury is listed among the publishing bodies."
+ },
+ "Fajgelbaum and Khandelwal (2016)": {
+  "verdict": "as described",
+  "what_is_wrong": "",
+  "correct_value": "",
+  "seen_at": "https://econpapers.repec.org/RePEc:oup:qjecon:v:131:y:2016:i:3:p:1113-1180.",
+  "confidence": "high",
+  "read": "RePEc record: QJE 131(3), 1113-1180, 2016."
+ },
+ "Fearon and Laitin (2001)": {
+  "verdict": "error found",
+  "what_is_wrong": "Wrong year and volume. The paper is from 2003, volume 97, not 2001, volume 95. Pages 75-90 and the DOI in the entry are right (the DOI itself carries '03').",
+  "correct_value": "Fearon and Laitin (2003), American Political Science Review 97(1), 75-90",
+  "seen_at": "https://econpapers.repec.org/RePEc:cup:apsrev:v:97:y:2003:i:01:p:75-90_00",
+  "confidence": "high"
+ },
+ "Finkelstein et al. (2012)": {
+  "verdict": "as described",
+  "what_is_wrong": "",
+  "correct_value": "",
+  "seen_at": "https://econpapers.repec.org/RePEc:oup:qjecon:v:127:y:2012:i:3:p:1057-1106",
+  "confidence": "high",
+  "read": "RePEc record: QJE 127(3), 1057-1106, 2012."
+ },
+ "Furceri and Zdzienicka (2012)": {
+  "verdict": "as described",
+  "what_is_wrong": "",
+  "correct_value": "",
+  "seen_at": "https://econpapers.repec.org/RePEc:eee:jimfin:v:31:y:2012:i:4:p:726-742",
+  "confidence": "high",
+  "read": "RePEc record: JIMF 31(4), 726-742, 2012. The URL in the entry points to the IMF working paper version (WP 11/280), which search results list under the same title; I did not open that PDF."
+ },
+ "Furceri et al. (2020)": {
+  "verdict": "as described",
+  "what_is_wrong": "",
+  "correct_value": "",
+  "seen_at": "https://econpapers.repec.org/RePEc:eee:jpolmo:v:42:y:2020:i:4:p:850-859",
+  "confidence": "high",
+  "read": "RePEc record: Journal of Policy Modeling 42(4), 850-859, 2020; authors Furceri, Hannan, Ostry, Rose."
+ },
+ "Gemmell, Kneller and Sanz (2011)": {
+  "verdict": "as described",
+  "what_is_wrong": "",
+  "correct_value": "",
+  "seen_at": "https://econpapers.repec.org/RePEc:ecj:econjl:v:121:y:2011:i:550:p:f33-f58",
+  "confidence": "high",
+  "read": "RePEc record: Economic Journal 121(550), F33-F58, 2011."
+ },
+ "Haushofer and Shapiro (2016)": {
+  "verdict": "as described",
+  "what_is_wrong": "",
+  "correct_value": "",
+  "seen_at": "https://econpapers.repec.org/RePEc:oup:qjecon:v:131:y:2016:i:4:p:1973-2042.",
+  "confidence": "high",
+  "read": "RePEc record: QJE 131(4), 1973-2042, 2016."
+ },
+ "Hegre et al. (2001)": {
+  "verdict": "as described",
+  "what_is_wrong": "",
+  "correct_value": "",
+  "seen_at": "https://econpapers.repec.org/RePEc:cup:apsrev:v:95:y:2001:i:01:p:33-48_00",
+  "confidence": "high",
+  "read": "RePEc record: APSR 95(1), 33-48, 2001; Cambridge identifier S0003055401000119 matches the DOI in the entry. RePEc lists only Hegre as author; search results (Cambridge, PRIO) show the same title."
+ },
+ "Herndon, Ash and Pollin (2014)": {
+  "verdict": "as described",
+  "what_is_wrong": "",
+  "correct_value": "",
+  "seen_at": "https://econpapers.repec.org/RePEc:oup:cambje:v:38:y:2014:i:2:p:257-279.",
+  "confidence": "high",
+  "read": "RePEc record with abstract: CJE 38(2), 257-279, DOI 10.1093/cje/bet075; abstract gives 2.2% average growth above 90% debt, against the -0.1% first published. Note matches."
+ },
+ "Jakobsen et al. (2020)": {
+  "verdict": "as described",
+  "what_is_wrong": "",
+  "correct_value": "",
+  "seen_at": "https://econpapers.repec.org/RePEc:oup:qjecon:v:135:y:2020:i:1:p:329-388.",
+  "confidence": "high",
+  "read": "RePEc record: QJE 135(1), 329-388, 2020. NBER w24371 appears in search results under the same title; not opened."
+ },
+ "Jones and Williams (1998)": {
+  "verdict": "as described",
+  "what_is_wrong": "",
+  "correct_value": "",
+  "seen_at": "https://econpapers.repec.org/RePEc:oup:qjecon:v:113:y:1998:i:4:p:1119-1135.",
+  "confidence": "high",
+  "read": "RePEc record: QJE 113(4), 1119-1135, 1998."
+ },
+ "Megginson and Netter (2001)": {
+  "verdict": "as described",
+  "what_is_wrong": "",
+  "correct_value": "",
+  "seen_at": "https://econpapers.repec.org/RePEc:aea:jeclit:v:39:y:2001:i:2:p:321-389",
+  "confidence": "high",
+  "read": "RePEc record: JEL 39(2), 321-389, 2001."
+ },
+ "Miller (2010)": {
+  "verdict": "as described",
+  "what_is_wrong": "",
+  "correct_value": "",
+  "seen_at": "https://econpapers.repec.org/RePEc:ecj:econjl:v:120:y:2010:i:545:p:709-736",
+  "confidence": "high",
+  "read": "RePEc record: Economic Journal 120(545), 709-736, 2010."
+ },
+ "Mungiu-Pippidi (2015)": {
+  "verdict": "as described",
+  "what_is_wrong": "",
+  "correct_value": "",
+  "seen_at": "https://libcat.library.tamu.edu/Record/in00003608371",
+  "confidence": "high",
+  "read": "Library catalogue record (Texas A&M): Cambridge University Press, 2015."
+ },
+ "Neuenkirch and Neumeier (2015)": {
+  "verdict": "as described",
+  "what_is_wrong": "",
+  "correct_value": "",
+  "seen_at": "https://econpapers.repec.org/RePEc:eee:poleco:v:40:y:2015:i:pa:p:110-125",
+  "confidence": "high",
+  "read": "RePEc record with abstract: EJPE 40(A), 110-125; abstract: UN sanctions cut yearly per-person growth by more than 2 points for 10 years; US sanctions by 0.75-1 point for 7 years. Note matches."
+ },
+ "Oeppen and Vaupel (2002)": {
+  "verdict": "error found",
+  "what_is_wrong": "The note says the opposite of the paper. The paper finds that record life expectancy has risen in a straight line for about 160 years (about 3 months a year), has not stopped, and shows no sign of nearing a limit. About 85 years is the level Japanese women had reached, not a ceiling. Journal, volume, issue and pages are right.",
+  "correct_value": "Cited for: record life expectancy has risen steadily by about a quarter of a year per year since 1840, with no sign of a limit.",
+  "seen_at": "https://u.demog.berkeley.edu/~jrw/Biblio/Eprints/%20M-O/oeppen.vaupel.2002.pdf",
+  "confidence": "high",
+  "read": "Full text PDF (copy hosted at Berkeley demography), Science 296(5570), 10 May 2002, 1029-1031. PubMed page 12004104 and the DOI link did not load."
+ },
+ "Ohlendorf et al. (2021)": {
+  "verdict": "as described",
+  "what_is_wrong": "Not counted as an error: the article went online in 2020 and repositories date it 2020; issue 78(1) is the January 2021 issue, so '2021' is the usual citation year. I did not see the publisher page that prints 2021.",
+  "correct_value": "",
+  "seen_at": "https://publications.pik-potsdam.de/pubman/item/item_30872",
+  "confidence": "medium",
+  "read": "PIK repository record: Environmental and Resource Economics 78(1), 1-42, DOI 10.1007/s10640-020-00521-1, year shown 2020."
+ },
+ "Olken (2007)": {
+  "verdict": "error found",
+  "what_is_wrong": "Wrong journal and volume. The paper is in the Journal of Political Economy 115(2), not the Quarterly Journal of Economics 122(2). Pages 200-249 and the DOI in the entry are right (10.1086 is the Chicago/JPE prefix).",
+  "correct_value": "Journal of Political Economy 115(2), 200-249",
+  "seen_at": "https://econpapers.repec.org/RePEc:ucp:jpolec:v:115:y:2007:p:200-249",
+  "confidence": "high"
+ },
+ "Peksen and Drury (2012)": {
+  "verdict": "error found",
+  "what_is_wrong": "No such paper found. The Journal of Peace Research 49(4) contents list has no article by Peksen or Drury, and pages 529-544 fall across two other articles (Wolford 517-530; Rustad and Binningsbo 531-546). An exact-title search returned no match. Peksen's real papers on nearby subjects are different works (e.g. Hultman and Peksen 2017, Journal of Conflict Resolution 61(6), 1315-1339, on sanctions and conflict intensity; Peksen and Drury 2010 on sanctions and democracy).",
+  "correct_value": "Likely an invented study; no correct value. Remove, or replace with a real source after checking it.",
+  "seen_at": "https://ideas.repec.org/s/sae/joupea5.html",
+  "confidence": "high",
+  "read": "RePEc contents list of JPR vol. 49 issue 4 (July 2012); Memphis repository records of Peksen's papers."
+ },
+ "Psacharopoulos and Patrinos (2018)": {
+  "verdict": "as described",
+  "what_is_wrong": "",
+  "correct_value": "",
+  "seen_at": "https://econpapers.repec.org/RePEc:taf:edecon:v:26:y:2018:i:5:p:445-458",
+  "confidence": "high",
+  "read": "RePEc record: Education Economics 26(5), 445-458, 2018."
+ },
+ "Qvist and Brook (2015)": {
+  "verdict": "as described",
+  "what_is_wrong": "",
+  "correct_value": "",
+  "seen_at": "https://econpapers.repec.org/RePEc:plo:pone00:0124074",
+  "confidence": "high",
+  "read": "RePEc record: PLOS ONE 10(5), 2015, article 0124074."
+ },
+ "Reinhart and Rogoff (2010)": {
+  "verdict": "as described",
+  "what_is_wrong": "",
+  "correct_value": "",
+  "seen_at": "https://econpapers.repec.org/RePEc:aea:aecrev:v:100:y:2010:i:2:p:573-78",
+  "confidence": "high",
+  "read": "RePEc record: AER 100(2), 573-78, DOI 10.1257/aer.100.2.573."
+ },
+ "_summary": [
+  "Olken (2007)",
+  "Fearon and Laitin (2001)",
+  "Autor, Katz and Hanson (2013)",
+  "Oeppen and Vaupel (2002)",
+  "Peksen and Drury (2012)"
+ ],
+ "_method": "Each entry was checked on a page that shows the paper itself, mostly its RePEc (EconPapers) record, reached through web search. For entries with a note, I read the abstract on that record (or the full text for Oeppen and Vaupel). No figure here is from memory. Searches run: one title-and-citation search per entry; for Peksen and Drury also an exact-title search, an author-and-topic search and the journal issue's contents list. I did not search for retractions or failed replications of each study; the task was to check the register, not the science.",
+ "_what_would_prove_this_wrong": [
+  "A publisher page for Journal of Peace Research showing a Peksen and Drury article at 49(4), 529-544 would overturn that verdict.",
+  "RePEc records can carry typos (it misspells Collier and lists one author for Hegre et al.); a publisher page that differs from RePEc on volume, pages or authors would change a verdict.",
+  "For the 25 'as described' entries without a note, I checked the citation only, not any use the simulation makes of them."
+ ],
+ "_what_i_could_not_verify": [
+  "All doi.org links in the file and the Crossref and OpenAlex look-ups were blocked here (doi.org/10.1086/517935, /10.1017/S0003055403000534, /10.1126/science.1069675, /10.1086/700936, /10.1093/oep/gpf064, /10.1017/S0003055401000119; api.crossref.org). DOIs were confirmed only where the RePEc record printed them (Olken, Collier and Hoeffler, Herndon et al., Reinhart and Rogoff) or by matching identifier (Acemoglu et al., Hegre et al., Fearon and Laitin). The DOIs of Oeppen and Vaupel and the entries' other URLs (IMF PDF, NBER w24371) were not opened.",
+  "De Witte (1999): seen only in another paper's reference list.",
+  "Ohlendorf et al.: the printed year (2020 online, 2021 issue) was not seen on the publisher page.",
+  "PubMed record 12004104 (Oeppen and Vaupel) and the Sage page 10.1177/0022343311434239 did not load.",
+  "That the Peksen and Drury paper exists nowhere at all: absence is shown for the cited journal issue and in searches, not proven for every outlet."
+ ]
+}
