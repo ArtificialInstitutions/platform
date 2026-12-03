@@ -209,6 +209,7 @@ Goal: every part has a spec, and the tools and data are ready.
 - [ ] Clickable mockup of the live match screen, to test the watching experience early. Design direction "Portolan" approved (#29); next: an animated prototype played from a real engine run. (6)
 - [ ] Asked of the design session by the main session, 3 December: the paper's paragraphs changed shape. A paragraph of an article's `body` is now `{"text"}` (the paper's words) or `{"quote", "year", "about"}` (a government's own words), and there are two new sections, `people` and `notebook` (`docs/specs/newspaper.md`, last section). A page that read paragraphs as plain strings must read the new shape, and show a quote as a quotation. The record is `match-7` for this one change.
 - [ ] Asked of the research session by the main session, 3 December: the paper now says "richer", "harder", "freer", "a little", "sharply" by eight limits the project chose (`SLIGHT` to `FREER` in `engine/src/world_engine/newspaper.py`). Say whether any of them makes the paper claim more than the figures carry.
+- [ ] Asked of the research session by the main session, 3 December (#178): the planted copy is in `docs/research/planted/`. Run the test of `docs/research/planted-error-test.md` with a fresh checker that gets `register-copy.json` and the web only. Do not open the copy before the checker has reported. The owner holds the answer key; its SHA-256 is in the pull request that added the folder.
 - [ ] Gate review: the owner approves the specs. Then phase 1 starts.
 
 ## Phase 1: vertical slice
