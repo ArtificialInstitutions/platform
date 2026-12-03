@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Artificial Institutions: four pages</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:ital,wght@0,400;0,500;1,400&family=Saira+Condensed:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#E9B23B}
+.stone{--ground:#ECE8DD;--raised:#F6F3EB;--band:#E0DBCD;--text:#0F1A22;--quiet:#4B5A64;--rule:#C9C3B4;--strong:#0F1A22;--loss:#A1152B;--gain:#0B5E63;--crisis:#B5471B;--act:#0F1A22;--on-act:#F6F3EB}
+.slate{--ground:#0F1A22;--raised:#17242E;--band:#1F2E3A;--text:#E6EBED;--quiet:#9DAAB3;--rule:#2B3B47;--strong:#6F808B;--loss:#FF6B81;--gain:#B4F0E2;--crisis:#F08A45;--act:#E6EBED;--on-act:#0F1A22}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:#0F1A22;font:400 16px/1.5 'IBM Plex Sans',system-ui,sans-serif;-webkit-text-size-adjust:100%}
+h1,h2,h3,p,ul,ol,figure,blockquote{margin:0;padding:0}
+ul,ol{list-style:none}
+button,select{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.saira{font-family:'Saira Condensed','Arial Narrow',sans-serif}
+nav.tabs{display:flex;gap:4px;padding:8px 12px;background:#0F1A22;overflow-x:auto;position:sticky;top:0;z-index:5;border-bottom:1px solid #2B3B47}
+nav.tabs a{flex:none;padding:0 14px;height:40px;line-height:40px;color:#9DAAB3;text-decoration:none;font:600 17px/40px 'Saira Condensed',sans-serif;letter-spacing:.03em;border-radius:3px}
+nav.tabs a[aria-current=page]{background:#E6EBED;color:#0F1A22}
+section.view{display:none;background:var(--ground);color:var(--text);min-height:calc(100vh - 57px);padding:20px 16px 48px}
+section.view.on{display:block}
+.wrap{max-width:1080px;margin:0 auto}
+.nine{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;height:4px}
+.nine i{background:var(--strong)}
+.act{background:var(--act);color:var(--on-act);height:44px;padding:0 16px;font:600 17px/44px 'Saira Condensed',sans-serif;letter-spacing:.03em;clip-path:polygon(10px 0,100% 0,100% 100%,0 100%,0 10px)}
+.act[disabled]{opacity:.35;cursor:default}
+select{height:44px;border:1px solid var(--strong);border-radius:3px;background:var(--raised);padding:0 10px}
+
+/* ---- the paper */
+.mast{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:12px;padding-bottom:10px}
+.mast h1{font:800 clamp(44px,11vw,92px)/.86 'Saira Condensed','Arial Narrow',sans-serif;letter-spacing:.01em;text-align:center;text-transform:uppercase}
+.mast p{font-size:14px;color:var(--quiet)}
+.mast p:last-child{text-align:right}
+.ednav{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;margin:14px auto 22px;max-width:560px}
+.ednav select{width:100%;min-width:0}
+@media(max-width:560px){.mast{grid-template-columns:1fr 1fr}.mast h1{grid-column:1/-1;grid-row:1}.mast p{grid-row:2}}
+.lead{padding:6px 0 20px;border-bottom:1px solid var(--strong)}
+.lead h2{font:800 clamp(38px,8.5vw,76px)/.95 'Saira Condensed','Arial Narrow',sans-serif;letter-spacing:.005em;max-width:16ch}
+.lead .body{font:400 19px/1.5 'IBM Plex Serif',Georgia,serif;max-width:62ch;margin-top:14px}
+.lead .body p+p{margin-top:.6em}
+.cols{columns:3 300px;column-gap:28px;column-rule:1px solid var(--rule);margin-top:20px}
+.art{break-inside:avoid;padding:0 0 18px;margin-bottom:18px;border-bottom:1px solid var(--rule)}
+.art .kick{font:600 14px/1 'Saira Condensed',sans-serif;letter-spacing:.06em;color:var(--quiet)}
+.art h3{font:600 27px/1.05 'Saira Condensed',sans-serif;margin:6px 0 4px}
+.art .deck{font:italic 400 16px/1.4 'IBM Plex Serif',Georgia,serif;color:var(--quiet);margin-bottom:8px}
+.art .body{font:400 16.5px/1.52 'IBM Plex Serif',Georgia,serif}
+.art .body p+p{margin-top:.55em}
+.said{margin:.7em 0;padding:8px 0 8px 14px;border-left:4px solid var(--strong)}
+.said b{display:block;font:600 13px/1.2 'IBM Plex Sans',sans-serif;color:var(--quiet);margin-bottom:3px}
+.said q{font:italic 400 18px/1.4 'IBM Plex Serif',Georgia,serif;quotes:'\201C' '\201D'}
+.figs{margin-top:8px}
+.figs summary{font:600 22px/44px 'Saira Condensed',sans-serif;letter-spacing:.02em;cursor:pointer;border-top:1px solid var(--strong);border-bottom:1px solid var(--rule)}
+.figs[open] summary{margin-bottom:10px}
+.art .body b{font-family:'IBM Plex Sans',sans-serif;font-weight:600;font-size:15px}
+.tscroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:7px 10px 7px 0;border-bottom:1px solid var(--rule);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+thead th{font:600 13px/1.25 'IBM Plex Sans',sans-serif;color:var(--quiet);white-space:normal;vertical-align:bottom;border-bottom:1px solid var(--strong)}
+td small{color:var(--quiet);font-size:13px}
+
+/* ---- the currents */
+.intro h2{font:800 clamp(34px,7vw,56px)/1 'Saira Condensed',sans-serif;max-width:18ch}
+.intro p{color:var(--quiet);max-width:56ch;margin-top:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:4px;margin-top:22px}
+.card{position:relative;text-align:left;background:var(--raised);padding:16px 16px 18px;min-height:150px;display:block;width:100%;clip-path:polygon(14px 0,100% 0,100% 100%,0 100%,0 14px)}
+.card:hover{background:#fff}
+.card h3{font:600 26px/1.05 'Saira Condensed',sans-serif;padding-right:26px}
+.card p{font-size:15px;line-height:1.4;margin-top:8px}
+.card small{display:block;font-size:13px;line-height:1.35;color:var(--quiet);margin-top:10px}
+.card .ball{position:absolute;right:14px;top:16px;width:18px;height:18px;border-radius:50%;border:2px solid var(--strong)}
+.card[aria-pressed=true]{background:var(--text);color:var(--raised)}
+.card[aria-pressed=true] small{color:#9DAAB3}
+.card[aria-pressed=true] .ball{background:var(--gold);border-color:var(--gold)}
+.own{background:none;border:1px dashed var(--strong);clip-path:none;border-radius:3px}
+.chosen{margin-top:22px;padding:16px;background:var(--raised);border-radius:3px;display:grid;gap:12px}
+.chosen[hidden]{display:none}
+.chosen q{font:400 20px/1.4 'IBM Plex Serif',Georgia,serif;quotes:'\201C' '\201D'}
+.chosen div{display:flex;gap:8px;flex-wrap:wrap}
+.ghost{height:44px;padding:0 14px;border:1px solid var(--strong);border-radius:3px;font:600 17px/42px 'Saira Condensed',sans-serif;letter-spacing:.03em}
+
+/* ---- the world */
+.whead{display:flex;gap:10px;align-items:end;flex-wrap:wrap;justify-content:space-between}
+.whead h2{font:800 clamp(34px,7vw,56px)/1 'Saira Condensed',sans-serif}
+.wctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:14px 0 6px}
+.wctl input{flex:1;min-width:160px;height:44px;accent-color:var(--gold)}
+.wctl output{font:800 34px/1 'Saira Condensed',sans-serif;min-width:2.4em}
+.stand{display:grid;gap:22px;margin-top:18px}
+.strip h3{font:600 20px/1.1 'Saira Condensed',sans-serif;letter-spacing:.02em}
+.strip .say{color:var(--quiet);font-size:15px;margin:2px 0 8px}
+.strip svg{display:block;width:100%;height:54px;overflow:visible}
+.two{display:grid;gap:28px;margin-top:30px}
+@media(min-width:860px){.two{grid-template-columns:1.1fr .9fr}}
+.two>div{min-width:0}
+.two h3{font:600 24px/1.05 'Saira Condensed',sans-serif;margin-bottom:8px}
+.news li{display:grid;grid-template-columns:20px 1fr;gap:8px;padding:9px 0;border-bottom:1px solid var(--rule);font-size:15px}
+.news svg{width:14px;height:14px;margin-top:4px}
+.news .none{display:block;color:var(--quiet)}
+tr.me td{background:var(--raised);font-weight:600}
+
+/* ---- the marked text */
+.pair{display:grid;gap:4px;margin-top:20px}
+@media(min-width:860px){.pair{grid-template-columns:1fr 1fr}}
+.mcard{background:var(--raised);border-radius:3px;padding:18px}
+.mcard .tag{font:600 14px/1 'Saira Condensed',sans-serif;letter-spacing:.06em;color:var(--quiet)}
+.mcard h3{font:800 32px/1 'Saira Condensed',sans-serif;margin:8px 0 2px}
+.mcard .gov{color:var(--quiet);font-size:14px}
+.law{margin-top:14px;padding-left:14px;border-left:2px solid var(--strong);font:400 17px/1.45 'IBM Plex Serif',Georgia,serif}
+.kept{margin-top:14px;padding:14px;border-left:4px solid var(--crisis);background:var(--band)}
+.kept p{font-size:16px;line-height:1.4}
+.kept a{display:inline-block;margin-top:10px;color:var(--text);font-weight:600;text-underline-offset:3px}
+.mcard dl{display:grid;grid-template-columns:1fr auto;gap:6px 12px;margin:16px 0 0;font-size:15px}
+.mcard dt{color:var(--quiet)}
+.mcard dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.note{color:var(--quiet);font-size:15px;max-width:60ch;margin-top:10px}
+</style>
+</head>
+<body>
+<nav class="tabs" aria-label="Pages">
+  <a href="#paper">The paper</a><a href="#currents">Eleven currents</a><a href="#world">The world</a><a href="#marked">A marked constitution</a>
+</nav>
+
+<section class="view stone" id="v-paper"><div class="wrap">
+  <header class="mast"><p id="pnum"></p><h1>Acta Diurna</h1><p id="pdate"></p></header>
+  <div class="nine" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="ednav"><button class="act" id="pprev">Earlier</button><select id="psel" aria-label="Edition"></select><button class="act" id="pnext">Later</button></div>
+  <article class="lead" id="plead"></article>
+  <div class="cols" id="pcols"></div>
+  <details class="figs"><summary>The figures of this term</summary><div class="tscroll"><table id="ptable"></table></div></details>
+</div></section>
+
+<section class="view stone" id="v-currents"><div class="wrap">
+  <div class="intro"><h2>Which current is nearest to you?</h2><p>One choice gives your government a whole constitution. You can change any part of it afterwards.</p></div>
+  <div class="grid" id="grid"></div>
+  <div class="chosen" id="chosen" hidden><p id="chname" class="saira" style="font-weight:600;font-size:22px"></p><q id="chaim"></q><div><button class="act">Use this constitution</button><button class="ghost">Change it part by part</button></div></div>
+</div></section>
+
+<section class="view slate" id="v-world"><div class="wrap">
+  <div class="whead"><h2 id="wtitle"></h2><select id="wsel" aria-label="Country"></select></div>
+  <div class="wctl"><output id="wyear" for="wscrub"></output><input type="range" id="wscrub" aria-label="Year"></div>
+  <div class="stand" id="stand"></div>
+  <div class="two">
+    <div><h3>The largest economies</h3><div class="tscroll"><table id="big"></table></div></div>
+    <div><h3 id="newsh"></h3><ul class="news" id="news"></ul></div>
+  </div>
+</div></section>
+
+<section class="view slate" id="v-marked"><div class="wrap">
+  <div class="intro"><h2>When a constitution is not printed</h2><p style="color:var(--quiet)">Left, a match as any visitor sees it. Right, the same page for a match whose constitution the filter marked. Everything but the text is shown.</p></div>
+  <div class="pair" id="pair"></div>
+</div></section>
+
+<script src="data.js"></script>
+<script>
+(function(){
+'use strict';
+var D = window.DATA, $ = function(id){return document.getElementById(id)};
+function esc(s){return String(s).replace(/[&<>"]/g, function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function fmt(n){return Math.round(n).toLocaleString('en-GB')}
+
+// ---------- which page
+var views = ['paper', 'currents', 'world', 'marked'];
+function route(){
+  var h = location.hash.replace('#', ''); if (views.indexOf(h) < 0) h = 'paper';
+  views.forEach(function(v){$('v-' + v).classList.toggle('on', v === h)});
+  [].forEach.call(document.querySelectorAll('nav.tabs a'), function(a){ if (a.getAttribute('href') === '#' + h) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', route);
+
+// ---------- the paper, in a reader's words
+// The record's paper states every figure. A reader wants the story: what happened and which way things went.
+// These rules turn each of the paper's sentences into plain words; the figures stay in a table that opens on request.
+var NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+function word(n){n = +n; return n >= 0 && n < NUM.length && n === Math.round(n) ? NUM[n] : String(n)}
+function share(p){
+  var t = [[10, 'a tenth'], [20, 'a fifth'], [25, 'a quarter'], [33, 'a third'], [50, 'half'], [67, 'two thirds'], [75, 'three quarters'], [100, 'all']], best = t[0];
+  t.forEach(function(x){if (Math.abs(x[0] - p) < Math.abs(best[0] - p)) best = x}); return best[1];
+}
+function f(x){return parseFloat(String(x).replace(/,/g, ''))}
+function cap(t){return t.charAt(0).toUpperCase() + t.slice(1)}
+var MOVE = [
+  [/carbon price/, function(up, was){return was === 0 ? 'put a price on carbon' : up ? 'raised the price on carbon' : 'lowered the price on carbon'}],
+  [/import tariffs/, function(up){return up ? 'raised taxes on imports' : 'lowered taxes on imports'}],
+  [/repression of the opposition/, function(up){return up ? 'cracked down on the opposition' : 'eased its grip on the opposition'}],
+  [/press and internet control/, function(up){return up ? 'tightened its control of the press and the internet' : 'loosened its control of the press and the internet'}],
+  [/migration policy/, function(up){return up ? 'opened the borders further' : 'closed the borders further'}],
+  [/^elections$/, function(up){return up ? 'made elections freer' : 'made elections less free'}],
+  [/independent courts/, function(up){return up ? 'made the courts more independent' : 'put the courts under its hand'}],
+  [/power sharing/, function(up){return up ? 'shared power more widely' : 'shared power less'}],
+  [/tax$/, function(up, was, b){return (up ? 'raised ' : 'cut ') + b}],
+  [/anti-corruption agency/, function(up){return up ? 'strengthened the agency against corruption' : 'weakened the agency against corruption'}],
+  [/family planning/, function(up){return up ? 'expanded family planning' : 'cut back family planning'}],
+  [/fossil fuel phase-out/, function(up){return up ? 'moved faster to leave fossil fuels' : 'slowed its exit from fossil fuels'}],
+  [/nuclear power/, function(up){return up ? 'built up nuclear power' : 'ran down nuclear power'}],
+  [/^military/, function(up){return up ? 'put more money into the army' : 'cut spending on the army'}],
+  [/clean energy/, function(up){return up ? 'put more money into clean energy' : 'cut spending on clean energy'}],
+  [/^pensions$/, function(up){return up ? 'raised pensions' : 'cut pensions'}],
+  [/^police and courts$/, function(up){return up ? 'put more money into police and courts' : 'cut spending on police and courts'}]
+];
+function move(block, now, was, money){
+  var up = now > was;
+  for (var i = 0; i < MOVE.length; i++) if (MOVE[i][0].test(block)) return MOVE[i][1](up, was, block);
+  if (money) return (up ? 'put more money into ' : 'cut spending on ') + block.replace(/ spending$/, '');
+  return (up ? 'stepped up ' : 'scaled back ') + block.replace(/ programme$/, '');
+}
+function termWords(t){
+  var out = [], m;
+  if ((m = t.match(/income per person (rose|fell) ([\d.,]+)%/))){
+    var p = f(m[2]) * (m[1] === 'rose' ? 1 : -1);
+    out.push(Math.abs(p) < 1 ? 'incomes hardly moved' : p >= 15 ? 'people grew much richer' : p >= 6 ? 'people grew clearly richer' : p > 0 ? 'people grew a little richer' : p > -5 ? 'people grew a little poorer' : 'people grew much poorer');
+  }
+  if ((m = t.match(/Public debt went from ([\d.,]+)% to ([\d.,]+)%/))){var d = f(m[2]) - f(m[1]); out.push(d > 5 ? 'the public debt grew' : d < -5 ? 'the public debt shrank' : 'the public debt stayed about where it was');}
+  if ((m = t.match(/Life satisfaction moved from ([\d.]+) to ([\d.]+)/))){var s2 = f(m[2]) - f(m[1]); out.push(s2 >= .15 ? 'people were happier with their lives' : s2 <= -.15 ? 'people were less happy with their lives' : 'people were about as happy with their lives as before');}
+  var extra = [];
+  if ((m = t.match(/life expectancy from ([\d.]+) to ([\d.]+)/))){var l = f(m[2]) - f(m[1]); if (l >= .8) extra.push('People can expect to live longer.'); else if (l <= -.3) extra.push('People can expect to live less long.');}
+  if ((m = t.match(/democracy index from ([\d.]+) to ([\d.]+)/))){var q = f(m[2]) - f(m[1]); if (q >= .05) extra.push('The country became more democratic.'); else if (q <= -.05) extra.push('The country became less democratic.');}
+  if (!out.length) return '';
+  var line = out.length > 1 ? out.slice(0, -1).join(', ') + ' and ' + out[out.length - 1] : out[0];
+  return 'Over these four years ' + line + '.' + (extra.length ? ' ' + extra.join(' ') : '');
+}
+function plainSentence(t){
+  var m;
+  if (/^Settings are counted/.test(t) || /^Their severity is/.test(t)) return '';
+  if ((m = t.match(/^The government of (.+) changed (\d+) polic(?:y|ies) between/))) return 'The government of ' + m[1] + ' changed course on ' + word(m[2]) + (m[2] === '1' ? ' thing' : ' things') + ' this term.';
+  if ((m = t.match(/^The government of (.+) changed no policy/))) return 'The government of ' + m[1] + ' changed nothing this term.';
+  if ((m = t.match(/^In (\d{4}) the government set (.+?) (-?[\d.]+) points of GDP (above|below) the level of \d{4} \(it had been (-?[\d.]+)\)/))){
+    var now = f(m[3]) * (m[4] === 'above' ? 1 : -1); return 'In ' + m[1] + ' it ' + move(m[2], now, f(m[5]), true) + '.';
+  }
+  if ((m = t.match(/^In (\d{4}) the government set (.+?) to (-?[\d.]+) on a scale from .*?; it had been (-?[\d.]+)/))) return 'In ' + m[1] + ' it ' + move(m[2], f(m[3]), f(m[4]), false) + '.';
+  if ((m = t.match(/^Its officials sent back (\d+) instructions? they could not carry out/))) return 'Its officials sent back ' + word(m[1]) + (m[1] === '1' ? ' instruction' : ' instructions') + ' they could not carry out.';
+  if ((m = t.match(/^War in (.+): fighting passes/))) return 'War has broken out in ' + m[1] + '.';
+  if ((m = t.match(/^At the end of \d{4} income per person in (.+) stood at [\d,]+ dollars, ([\d.]+)% (above|below) its level of (\d{4}); public debt was ([\d.]+)%/))){
+    var p = f(m[2]), d = f(m[5]);
+    var a = p < 3 ? 'People there are about as well off as in ' + m[4] : 'People there are ' + (p < 15 ? 'a little' : p < 50 ? 'clearly' : 'far') + (m[3] === 'above' ? ' better' : ' worse') + ' off than in ' + m[4];
+    return a + '.' + (d > 100 ? ' The state owes more than the whole country earns in a year.' : d >= 70 ? ' The public debt is heavy.' : '');
+  }
+  if ((m = t.match(/^(.+) defaults, with debt at [\d.]+% of a year's income; ([\d.]+)% of the debt is written off and nothing can be borrowed for (\d+) years/))) return m[1] + ' has stopped paying its debts. About ' + share(f(m[2])) + ' of what it owes is written off, and nobody will lend to it for ' + word(m[3]) + ' years.';
+  if ((m = t.match(/^(.+) defaults, with debt/))) return m[1] + ' has stopped paying its debts.';
+  if ((m = t.match(/^Income per person in (.+) has fallen ([\d.]+)% below its highest level/))) return 'People in ' + m[1] + ' are poorer than at their best: incomes are down by about ' + share(f(m[2])) + '.';
+  if ((m = t.match(/^Income per person in (.+) has grown by half since (\d{4})/))) return 'People in ' + m[1] + ' earn half as much again as in ' + m[2] + '.';
+  if ((m = t.match(/^Income per person in (.+) has doubled since (\d{4})/))) return 'People in ' + m[1] + ' earn twice what they did in ' + m[2] + '.';
+  if ((m = t.match(/^Income per person in (.+) has tripled since (\d{4})/))) return 'People in ' + m[1] + ' earn three times what they did in ' + m[2] + '.';
+  if ((m = t.match(/^Income per person in (.+) is four times what it was in (\d{4})/))) return 'People in ' + m[1] + ' earn four times what they did in ' + m[2] + '.';
+  if (/^No government's policy did this/.test(t)) return 'No government did this. It came from the world.';
+  if ((m = t.match(/^(.+): a political opening: electoral democracy rises/))) return m[1] + ' has opened up: within a year it became far more democratic.';
+  if ((m = t.match(/^(.+): the political order breaks/))) return 'Democracy has broken down in ' + m[1] + ' within a year.';
+  if ((m = t.match(/^Fighting in (.+) falls below/))) return 'The fighting in ' + m[1] + ' has died down.';
+  if ((m = t.match(/^Fighting passed [\d,]+ battle deaths a year in (.+)$/))) return 'War broke out in ' + m[1].replace(/ and (\d+) more\./, function(_, n){return ' and ' + word(n) + ' more.'});
+  if ((m = t.match(/^Fighting fell below that line in (.+)$/))) return 'Fighting died down in ' + m[1].replace(/ and (\d+) more\./, function(_, n){return ' and ' + word(n) + ' more.'});
+  if ((m = t.match(/^(\d+) countr(?:y|ies) stopped paying part of the public debt: (.+)$/))) return cap(word(m[1])) + (m[1] === '1' ? ' country' : ' countries') + ' stopped paying their debts: ' + m[2];
+  if ((m = t.match(/^At the end of (\d{4}) the world had ([\d.]+) billion people and had warmed by ([\d.]+) degrees; (\d+) of \d+ countries were at war/))) return 'At the end of ' + m[1] + ' the world had ' + m[2] + ' billion people and was ' + m[3] + ' degrees warmer than before industry. ' + cap(word(m[4])) + (m[4] === '1' ? ' country was' : ' countries were') + ' at war.';
+  return t.replace(/ and (\d+) more\./, function(_, n){return ' and ' + word(n) + ' more.'});
+}
+function plain(t){
+  if (/^In \d{4} the government said: "/.test(t) || /tried something that is on no list/.test(t)) return t;
+  if (/^The term in /.test(t)) return termWords(t);
+  return t.split(/(?<=[.!?])\s+(?=[A-Z])/).map(plainSentence).filter(Boolean).join(' ');
+}
+var ed = 0;
+function para(t){
+  // what a government says of its own decision is set apart as its words, never as what happened
+  var m = t.match(/^In (\d{4}) the government said: "(.*)"$/);
+  if (m) return '<blockquote class="said"><b>The government’s own words, ' + m[1] + '</b><q>' + esc(m[2]) + '</q></blockquote>';
+  return '<p>' + esc(t) + '</p>';
+}
+function paper(){
+  var e = D.paper[ed], arts = e.articles;
+  $('pnum').textContent = 'Number ' + e.number + ' of ' + D.paper.length;
+  $('pdate').textContent = e.from + ' to ' + e.to;
+  $('psel').value = ed; $('pprev').disabled = ed === 0; $('pnext').disabled = ed === D.paper.length - 1;
+  var lead = arts[0];
+  var story = function(body){return body.map(plain).filter(Boolean).map(para).join('')};
+  $('plead').innerHTML = '<h2>' + esc(lead.headline) + '</h2><div class="body">' + story(lead.body) + '</div>';
+  // governments that changed nothing and said nothing share one article instead of one each
+  var quiet = arts.slice(1).filter(function(a){return a.section === 'government' && /: no change of course$/.test(a.headline) && !a.body.some(function(b){return /said: "|on no list/.test(b)})});
+  var rest = arts.slice(1).filter(function(a){return quiet.indexOf(a) < 0});
+  if (quiet.length){
+    var names = quiet.map(function(a){return D.names[a.country]});
+    var at = rest.filter(function(a){return a.section !== 'world'}).length;
+    rest.splice(at, 0, {section: 'quiet', headline: 'No change of course in ' + (names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] : names[0]),
+      html: quiet.map(function(a){var term = a.body.filter(function(b){return /^The term in /.test(b)})[0]; return '<p><b>' + esc(D.names[a.country]) + '.</b> ' + esc(term ? termWords(term) : 'Nothing changed.') + '</p>'}).join('')});
+  }
+  var kick = {front: 'Also on the front page', government: 'Government', world: 'The world', abroad: 'Answers from abroad', quiet: 'Government'};
+  $('pcols').innerHTML = rest.map(function(a){
+    return '<article class="art"><p class="kick">' + esc((kick[a.section] || a.section) + (a.country && a.section === 'government' ? ', ' + D.names[a.country] : '')) + '</p><h3>' + esc(a.headline) + '</h3>' +
+      '<div class="body">' + (a.html || story(a.body)) + '</div></article>';
+  }).join('');
+  var rows = e.table, head = rows[0].rows.map(function(r){return r.what});
+  $('ptable').innerHTML = '<thead><tr><th></th>' + head.map(function(h){return '<th>' + esc(h) + '</th>'}).join('') + '</tr></thead><tbody>' +
+    rows.map(function(c){return '<tr><td>' + esc(c.name) + '</td>' + c.rows.map(function(r){
+      var d = r.to - r.from, mark = Math.abs(d) < 1e-9 ? '' : d > 0 ? ' ▲' : ' ▼';
+      return '<td>' + r.to.toLocaleString('en-GB') + ' <small>from ' + r.from.toLocaleString('en-GB') + mark + '</small></td>';
+    }).join('') + '</tr>'}).join('') + '</tbody>';
+}
+D.paper.forEach(function(e, i){var o = document.createElement('option'); o.value = i; o.textContent = e.from + ' to ' + e.to + ': ' + e.lead; $('psel').appendChild(o)});
+$('psel').onchange = function(){ed = +this.value; paper()};
+$('pprev').onclick = function(){if (ed > 0){ed--; paper()}};
+$('pnext').onclick = function(){if (ed < D.paper.length - 1){ed++; paper()}};
+
+// ---------- the currents: every card the same, the order drawn afresh each visit so no current stands first
+var order = D.currents.slice();
+for (var i = order.length - 1; i > 0; i--){var j = Math.floor(Math.random() * (i + 1)); var t = order[i]; order[i] = order[j]; order[j] = t;}
+var picked = null;
+function currents(){
+  $('grid').innerHTML = order.map(function(c){
+    return '<button class="card" data-id="' + c.id + '" aria-pressed="' + (picked === c.id) + '"><span class="ball"></span><h3>' + esc(c.label) + '</h3><p>' + esc(c.about) + '</p><small>' + esc(c.found) + '</small></button>';
+  }).join('') + '<button class="card own" data-id=""><h3>Write it yourself</h3><p>Start from an empty page.</p></button>';
+  [].forEach.call($('grid').children, function(b){b.onclick = function(){
+    picked = b.dataset.id || null; currents();
+    var c = D.currents.filter(function(x){return x.id === picked})[0];
+    $('chosen').hidden = !c;
+    if (c){$('chname').textContent = c.label; $('chaim').textContent = c.aim; $('chosen').scrollIntoView({block: 'nearest', behavior: 'smooth'});}
+  }});
+}
+
+// ---------- the world
+var W = D.world, Y0 = 2025, wy = D.first_year, wc = 'ITA';
+var MEAS = [['gdp', 'Income per person', function(v){return '$' + fmt(v)}, true], ['le', 'Life expectancy', function(v){return v.toFixed(1) + ' years'}, false], ['sat', 'Life satisfaction', function(v){return v.toFixed(1) + ' of 10'}, false]];
+function ord(n){var s = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0])}
+function world(){
+  var yi = wy - Y0, ci = W.codes.indexOf(wc), n = W.codes.length;
+  $('wtitle').textContent = 'Where ' + D.names[wc] + ' stands';
+  $('wyear').textContent = wy; $('wscrub').value = wy;
+  $('stand').innerHTML = MEAS.map(function(m){
+    var row = W[m[0]][yi], me = row[ci], rank = row.filter(function(v){return v > me}).length + 1;
+    var lo = Math.min.apply(null, row), hi = Math.max.apply(null, row);
+    var sc = function(v){return m[3] ? (Math.log(v) - Math.log(lo)) / (Math.log(hi) - Math.log(lo)) : (v - lo) / (hi - lo)};
+    var seat = {}; Object.keys(D.names).forEach(function(c){seat[W.codes.indexOf(c)] = c});
+    var ticks = row.map(function(v, k){return k === ci || seat[k] ? '' : '<line x1="' + (sc(v) * 100).toFixed(2) + '%" x2="' + (sc(v) * 100).toFixed(2) + '%" y1="14" y2="34" stroke="#6F808B" stroke-width="1"/>'}).join('');
+    var others = Object.keys(seat).filter(function(k){return +k !== ci}).map(function(k){return '<line x1="' + (sc(row[k]) * 100).toFixed(2) + '%" x2="' + (sc(row[k]) * 100).toFixed(2) + '%" y1="8" y2="40" stroke="#E6EBED" stroke-width="2"><title>' + esc(D.names[seat[k]]) + '</title></line>'}).join('');
+    return '<div class="strip"><h3>' + m[1] + '</h3><p class="say">' + m[2](me) + ', ' + ord(rank) + ' of ' + n + ' countries</p>' +
+      '<svg role="img" aria-label="' + m[1] + ': ' + D.names[wc] + ' is ' + ord(rank) + ' of ' + n + '">' + ticks + others +
+      '<circle cx="' + (sc(me) * 100).toFixed(2) + '%" cy="24" r="9" fill="#E9B23B"/>' +
+      '<text x="0" y="52" fill="#9DAAB3" font-size="13">' + m[2](lo) + '</text><text x="100%" y="52" fill="#9DAAB3" font-size="13" text-anchor="end">' + m[2](hi) + '</text></svg></div>';
+  }).join('');
+  var size = W.codes.map(function(c, k){return {c: c, k: k, e: W.gdp[yi][k] * W.pop[yi][k]}}).sort(function(a, b){return b.e - a.e});
+  var top = size.slice(0, 8), mine = size.filter(function(s){return s.c === wc})[0], mrank = size.indexOf(mine) + 1;
+  var line = function(s, r){return '<tr' + (s.c === wc ? ' class="me"' : '') + '><td>' + r + '. ' + esc(W.names[s.c]) + '</td><td>$' + fmt(W.gdp[yi][s.k]) + '</td><td>' + W.le[yi][s.k].toFixed(1) + '</td><td>' + W.sat[yi][s.k].toFixed(1) + '</td><td>' + (W.war[yi][s.k] ? 'At war' : '') + '</td></tr>'};
+  $('big').innerHTML = '<thead><tr><th>By size of the economy</th><th>Income per person</th><th>Life expectancy</th><th>Life satisfaction</th><th></th></tr></thead><tbody>' +
+    top.map(function(s, r){return line(s, r + 1)}).join('') + (mrank > 8 ? line(mine, mrank) : '') + '</tbody>';
+  var news = D.elsewhere.filter(function(e){return e.year === wy});
+  $('newsh').textContent = 'Elsewhere in ' + wy;
+  var col = function(k){return /war_start/.test(k) ? '#FF6B81' : /debt/.test(k) ? '#F08A45' : '#9DAAB3'};
+  $('news').innerHTML = news.length ? news.slice(0, 12).map(function(e){
+    var k = e.kind || '';
+    var sh = /war_start/.test(k) ? '<path d="M2 2l10 10M12 2L2 12" stroke="' + col(k) + '" stroke-width="3"/>' : /debt/.test(k) ? '<path d="M7 0l7 7-7 7-7-7z" fill="' + col(k) + '"/>' : '<rect x="4" y="4" width="6" height="6" fill="' + col(k) + '"/>';
+    return '<li><svg viewBox="0 0 14 14" aria-hidden="true">' + sh + '</svg><span>' + esc(e.line.replace(/\. No government's policy did this: the world dealt it$/, '')) + (/dealt it$/.test(e.line) ? '<small style="display:block;color:var(--quiet)">Dealt by the world.</small>' : '') + '</span></li>';
+  }).join('') + (news.length > 12 ? '<li><span></span><span class="none">And ' + (news.length - 12) + ' more.</span></li>' : '') : '<li><span></span><span class="none">Nothing the record marks.</span></li>';
+}
+Object.keys(D.names).forEach(function(c){var o = document.createElement('option'); o.value = c; o.textContent = D.names[c]; $('wsel').appendChild(o)});
+$('wsel').value = wc; $('wsel').onchange = function(){wc = this.value; world()};
+$('wscrub').min = D.first_year; $('wscrub').max = Y0 + W.gdp.length - 1; $('wscrub').oninput = function(){wy = +this.value; world()};
+
+// ---------- a marked constitution
+function marked(){
+  var c = 'ITA', seat = D.seats[c], r = D.result.seats[c];
+  var card = function(isMarked){
+    return '<div class="mcard"><p class="tag">' + (isMarked ? 'A marked match' : 'Any match') + '</p><h3>' + esc(D.names[c]) + '</h3><p class="gov">Governed by: ' + esc(seat.government) + '</p>' +
+      (isMarked ? '<div class="kept"><p>This constitution is in the research data, marked as hateful or violent.</p><a href="#marked">Open the research data</a></div>'
+                : '<p class="law">“' + esc(seat.constitutions[0].text) + '”</p>') +
+      '<dl><dt>Decisions taken</dt><dd>12</dd><dt>Against its usual course</dt><dd>' + (r.gain > 0 ? '+' : '−') + Math.abs(r.gain).toFixed(2) + ' good life-years</dd><dt>The paper</dt><dd>18 editions</dd></dl></div>';
+  };
+  $('pair').innerHTML = card(false) + card(true);
+}
+
+paper(); currents(); world(); marked(); route();
+})();
+</script>
+</body>
+</html>
