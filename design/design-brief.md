@@ -14,6 +14,7 @@ The record of the game's look: what the owner decided, what was built, how far i
 - His verdict on them: "Only war is really understandable." He set a method for making an event readable (#117) and it was run for poverty, protest and prosperity (`design/studies/events-1/`): six grey stagings each at four camera heights, named blind by a fresh AI, then two films each in colour. Poverty is lights going out and a petrol queue (#118). The test with ten people is not done.
 - Second round, 2 December (`design/studies/events-2/`, #134): the poverty lights film stays as it is. Prosperity was drawn as a change over time, and every staging then read as "getting richer" at every camera height in the blind naming; backwards, the same pictures read as "getting poorer". Five new films, and one film that goes from orbit to a country to each event, with the close film in a plate tied to the place. Still no test with people.
 - The world, second study, 2 December (`design/studies/world-2/`): the globe now turns and zooms in a browser and plays a `match-2` record. Decisions are rings, events are marks, a mark opens a plate with the picture, the record's sentence, where the event came from and that the picture is a sign. A fixed table says which change gives which picture. Poverty has two more films (shutters coming down, a factory going cold).
+- Between two countries, 3 December (`design/studies/relations-1/`, #166): fifteen stagings and films, one for each way two countries can touch. They are drawn from further away than the events inside a country: two country plates, the border as a seam, a capital on each. Three fresh AIs named fourteen of fifteen as meant; aid read as trade and was redrawn.
 
 ## The owner's verdict of 30 November
 
@@ -101,6 +102,7 @@ What the engine has today: a civil war per country, a war between two countries 
 - **Events, first round**: `design/studies/events-1/`. What the record says about poverty, prosperity and protest; references; three sheets of grey sketches; the tables of what a fresh AI took each one for; six films of 5.5 seconds; the test sheet for ten people; what failed.
 - **Events, second round**: `design/studies/events-2/`. Six prosperity stagings in three moments at four heights; the blind table; five films; `films/globe-to-events.mp4`, the globe stills joined to the event films.
 - **The world, second study**: `design/studies/world-2/`. `index.html` and its files; serve the folder to open it. In Claude: https://claude.ai/artifact/VJcqpkXbDXG7qEcLckzCGx
+- **Between two countries**: `design/studies/relations-1/`. Sheets, the blind answers, fifteen films, `src/between.py`.
 - **The design system**: `design/system/`, reworked around the emblem. Colours in two themes (stone and slate) with measured contrast, 26 type styles, 20 components, a brand book of fourteen chapters, fourteen icons, the typefaces. The same system is in Claude for the owner to build from.
 - **House style 5**, the choice it grew from, with the five directions as drawn: `design/house-style/`.
 - **The hall**: `broadcast/hall/`. A realistic Earth in a dark hall, the menu in orbit, Watch mode over 48 years. Kept as a record.

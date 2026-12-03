@@ -1,0 +1,244 @@
+{
+ "round": "4, first pass: fifteen strips, three fresh readers",
+ "results": {
+  "pact_broken": {
+   "stories": [
+    "a pact is broken by an attack",
+    "a pact is broken by an attack",
+    "a pact is broken by an attack"
+   ],
+   "sure": [
+    3,
+    3,
+    3
+   ],
+   "in_their_own_words": "Left's tanks smash the treaty table, attack"
+  },
+  "arming": {
+   "stories": [
+    "both sides arm, one after the other",
+    "both sides arm, one after the other",
+    "both sides arm, one after the other"
+   ],
+   "sure": [
+    3,
+    3,
+    3
+   ],
+   "in_their_own_words": "Left builds up tanks, right matches"
+  },
+  "ceasefire": {
+   "stories": [
+    "a ceasefire is offered",
+    "a ceasefire is offered",
+    "a ceasefire is offered"
+   ],
+   "sure": [
+    2,
+    2,
+    2
+   ],
+   "in_their_own_words": "White flag raised, shooting stops, armies stay"
+  },
+  "war_ended": {
+   "stories": [
+    "a war ends",
+    "a war ends",
+    "a war ends"
+   ],
+   "sure": [
+    2,
+    2,
+    2
+   ],
+   "in_their_own_words": "Fighting stops, tanks withdraw, people return"
+  },
+  "sanctions_off": {
+   "stories": [
+    "sanctions are lifted",
+    "sanctions are lifted",
+    "sanctions are lifted"
+   ],
+   "sure": [
+    2,
+    2,
+    3
+   ],
+   "in_their_own_words": "Border reopens, trade and market revive"
+  },
+  "sanctions_on": {
+   "stories": [
+    "sanctions are imposed",
+    "sanctions are imposed",
+    "sanctions are imposed"
+   ],
+   "sure": [
+    2,
+    2,
+    3
+   ],
+   "in_their_own_words": "Border closed, trade halted, market dies"
+  },
+  "pact_offered": {
+   "stories": [
+    "a pact is offered and not yet answered",
+    "a pact is offered and not yet answered",
+    "a pact is offered and not yet answered"
+   ],
+   "sure": [
+    2,
+    2,
+    2
+   ],
+   "in_their_own_words": "Left sets a table, right absent"
+  },
+  "pact_left": {
+   "stories": [
+    "one side leaves a pact",
+    "one side leaves a pact",
+    "one side leaves a pact"
+   ],
+   "sure": [
+    2,
+    2,
+    3
+   ],
+   "in_their_own_words": "Left takes its flag, walks away"
+  },
+  "ally_attacked": {
+   "stories": [
+    "an ally is attacked by a third country",
+    "an ally is attacked by a third country",
+    "an ally is attacked by a third country"
+   ],
+   "sure": [
+    2,
+    2,
+    2
+   ],
+   "in_their_own_words": "Third country invades right; left is alerted"
+  },
+  "nuclear": {
+   "stories": [
+    "a nuclear strike",
+    "a nuclear strike",
+    "a nuclear strike"
+   ],
+   "sure": [
+    3,
+    3,
+    3
+   ],
+   "in_their_own_words": "Left launches missile destroying right's capital"
+  },
+  "message": {
+   "stories": [
+    "a letter or message is sent",
+    "a letter or message is sent",
+    "a letter or message is sent"
+   ],
+   "sure": [
+    3,
+    3,
+    3
+   ],
+   "in_their_own_words": "Left sends a letter to right"
+  },
+  "aid": {
+   "stories": [
+    "a trade deal",
+    "a trade deal",
+    "a trade deal"
+   ],
+   "sure": [
+    1,
+    1,
+    2
+   ],
+   "in_their_own_words": "Goods trucked from left to right's market"
+  },
+  "watch": {
+   "stories": [
+    "one side starts watching the other",
+    "one side starts watching the other",
+    "one side starts watching the other"
+   ],
+   "sure": [
+    2,
+    2,
+    3
+   ],
+   "in_their_own_words": "Left builds a watchtower facing right"
+  },
+  "pact_agreed": {
+   "stories": [
+    "a pact is agreed",
+    "a pact is agreed",
+    "a pact is agreed"
+   ],
+   "sure": [
+    2,
+    2,
+    2
+   ],
+   "in_their_own_words": "Right joins the table, people celebrate"
+  },
+  "war_declared": {
+   "stories": [
+    "war is declared",
+    "war is declared",
+    "war is declared"
+   ],
+   "sure": [
+    2,
+    2,
+    2
+   ],
+   "in_their_own_words": "Left's tanks invade the right country"
+  }
+ },
+ "second_pass": {
+  "what": "aid redrawn (a camp, lorries one way, sacks handed out); four strips, two fresh readers",
+  "aid": {
+   "stories": [
+    "aid is given",
+    "aid is given"
+   ],
+   "sure": [
+    3,
+    3
+   ]
+  },
+  "sanctions_off": {
+   "stories": [
+    "sanctions are imposed",
+    "sanctions are lifted"
+   ],
+   "sure": [
+    2,
+    2
+   ],
+   "note": "one reader took the upright bar of the open gate for a barrier going up; the bar was then removed"
+  },
+  "message": {
+   "stories": [
+    "a letter or message is sent",
+    "a letter or message is sent"
+   ],
+   "sure": [
+    3,
+    3
+   ]
+  },
+  "war_ended": {
+   "stories": [
+    "a war ends",
+    "a war ends"
+   ],
+   "sure": [
+    2,
+    2
+   ]
+  }
+ }
+}
