@@ -745,7 +745,7 @@ def test_a_message_reaches_the_government_it_names_as_a_quotation_and_nobody_els
     assert all(b["messages_to_you"] == [] for b in later)                                       # delivered once
 
 
-# --- Acta Diurna in the match (decision 164) ------------------------------------------------------------------
+# --- Acta Diurna in the match (decision 165) ------------------------------------------------------------------
 def test_the_paper_of_a_match_reports_each_government_s_policies_in_its_own_account_and_the_answers_from_abroad(engine):
     from world_engine import newspaper
 

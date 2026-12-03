@@ -46,7 +46,7 @@ A match runs for a century and produces hundreds of events. The newspaper is how
 3. Should the engine's own event names change (`civil_war_end`, the democracy threshold) so that nobody downstream repeats the two mistakes above? Decided on 30 November 2026: yes (decision 76).
 4. The name. The prototype's masthead says "The Record". (owner)
 
-## Acta Diurna in the match (3 December 2026, decision 164)
+## Acta Diurna in the match (3 December 2026, decision 165)
 
 The owner, after his full test: "The newspaper now is a bunch of bullet point. It must be more elaborate, just like a newspaper, and include the policy ai have taken. More details about what happens." The page had shown one line per event under the paper's name. The editions described above were only in a demonstration.
 

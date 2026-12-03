@@ -56,6 +56,7 @@ All of it is made by scripts in `research/` from match records, so a new record 
 - **Public and laboratory stay apart** in every release.
 - **A held-back part.** Situations used for testing models (`studies.md`, the dilemma bank) are partly kept unpublished, so that a model cannot have been trained on them.
 - **Licences.** Data built from V-Dem carries V-Dem's share-alike licence (open in the decision log). Constitution texts are published (decision 68) after moderation and a privacy check.
+- **A marked part** (decision 164, `harmful-texts.md`). A match whose constitution the filter marks as hateful or violent is not left out. It goes into a marked part of each release, with the same tables, behind a warning and one click. The record says whether its text is marked, on what ground and by which version of the filter.
 
 ## The two tracks, in plain words
 

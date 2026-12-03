@@ -327,7 +327,7 @@ def build_edition(y0: int, y1: int, events: Sequence[Mapping], series: Mapping[s
             "articles": [a.as_dict() for a in articles]}
 
 
-# --- Acta Diurna: the paper of a match, one edition a term (decisions 83, 120, 164) ---------------------------
+# --- Acta Diurna: the paper of a match, one edition a term (decisions 83, 120, 165) ---------------------------
 # Written by rule from the record, like everything above: no language model, one template for every country,
 # every number traceable. What is new is that it reads as a paper: a lead story, a report on each government
 # with its policies and, in its own words, what it says they mean, the answers from abroad, the rest of the world.
