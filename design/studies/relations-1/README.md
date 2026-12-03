@@ -86,6 +86,7 @@ In a demonstration match played with engine 0.4.0 (`match-6`, seed 1, scripted g
 - One side is always the one that acts (the left). On the globe the direction has to follow who did it.
 - The board is not the globe. These have to be redrawn on the land and at the camera height of `../world-1/`, or opened as plates as in `../world-2/`.
 - The nuclear strike is drawn plainly and without people. Whether it should be shown at all on a public page is not decided.
+- The nuclear strike was not clear to the owner. It now carries the radiation sign: on the launch pad, on two posts beside it, as a yellow band on the missile, and on the ground around the cloud afterwards (decision 167). The missile is drawn flying and the cloud grows.
 - Things still appear from one frame to the next, and people stand still.
 - The detail is drawn by rule, not from a real place: the two countries are nowhere.
 - Smoke is still lumps, and the burnt ground after a war is a flat black disc.

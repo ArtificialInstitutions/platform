@@ -161,6 +161,31 @@ def dress(st, third=False):
         st.put(K.box('bpost', .7, .7, 2.2, G('white', .97)), 0, y, 0); st.put(K.box('bpost2', .74, .74, .5, G('flagC', .5)), 0, y, 0, z=2.2)
 
 
+def trefoil_mesh():
+    """the radiation sign: a yellow disc with a black centre and three black blades"""
+    import bmesh
+    me = bpy.data.meshes.get('trefoil')
+    if me: return me
+    bm = bmesh.new()
+    def sector(r0, r1, a0, a1, z, mi, n=10):
+        for i in range(n):
+            b0 = math.radians(a0 + (a1 - a0) * i / n); b1 = math.radians(a0 + (a1 - a0) * (i + 1) / n)
+            vs = [bm.verts.new((r * math.cos(b), r * math.sin(b), z)) for r, b in ((r0, b0), (r1, b0), (r1, b1), (r0, b1))]
+            f = bm.faces.new(vs); f.material_index = mi
+    sector(0.001, 1.0, 0, 360, 0.0, 0, 36)
+    sector(0.001, .17, 0, 360, .012, 1, 18)
+    for k in range(3): sector(.25, .84, 90 + k * 120 - 30, 90 + k * 120 + 30, .012, 1)
+    me = bpy.data.meshes.new('trefoil'); bm.to_mesh(me); bm.free()
+    me.materials.append(G('nyellow', .9)); me.materials.append(G('ink', .05))
+    return me
+
+
+def trefoil(st, x, y, r, z=.12, stand=False):
+    o = st.put(trefoil_mesh(), x, y, 0, r, z=z)
+    if stand: o.rotation_euler = (math.radians(80), 0, 0)
+    return o
+
+
 def tanks(st, pts, rot):
     for x, y in pts: st.put(Pr.tank(), x, y, rot, 1.0)
 
@@ -379,20 +404,38 @@ def war_ended(st, t):
 
 
 def nuclear(st, t):
-    """A nuclear strike: a trail rises from one country and arcs over the border; a mushroom cloud stands over the other capital"""
+    """A nuclear strike: a launch site marked with the radiation sign; a missile carrying the sign arcs over the border;
+    a mushroom cloud stands over the other capital and the sign marks the ground around it"""
     base(st, road=False, b_flat=t >= 1)
-    st.put(K.box('silo', 5, 5, 1.2, G('step', .8)), -20, -18, 0)
-    if t >= .5:
-        n = 26 if t >= 1 else 13
+    sx, sy = -22, -16
+    trefoil(st, sx, sy, 9)                                                   # the pad
+    st.put(K.box('silo', 5, 5, 1.6, G('step', .8)), sx, sy, 0)
+    for dx in (-13, 13):                                                     # signs on posts beside it
+        st.put(K.box('npost', .5, .5, 7, G('lamp', .3)), sx + dx, sy + 2, 0); trefoil(st, sx + dx, sy + 1.6, 3.2, z=8.2, stand=True)
+    tx, ty = BX, CY + 2
+    def at(u): return sx + (tx - sx) * u, sy + (ty - sy) * u, 2 + 30 * math.sin(math.pi * u)
+    if t < .12:
+        st.put(cyl('missile', 1.1, 8, G('white', .97), 12), sx, sy, 0, z=1.6); st.put(cyl('mband', 1.16, 1.6, G('nyellow', .9), 12), sx, sy, 0, z=6.2)
+    else:
+        u1 = min(1.0, (t - .12) / .7)
+        n = int(u1 * 40)
         for i in range(n):
-            u = i / 25; x = -20 + (BX + 20) * u; y = -18 + (CY + 2 + 18) * u; z = 2 + 26 * math.sin(math.pi * u)
-            st.put(ball('trail', 1.3, G('white', .97)), x, y, 0, z=z)
-        if t < 1: st.put(K.box('missile', 1.4, 1.4, 6, G('ink', .05)), -20 + (BX + 20) * .52, -18 + (CY + 20) * .52, 0, z=2 + 26 * math.sin(math.pi * .52) - 1)
+            x, y, z = at(i / 40 * 1.0); st.put(ball('trail', 1.0 + .5 * (1 - i / 40), G('white', .97)), x, y, 0, z=z)
+        if u1 < 1:
+            x, y, z = at(u1); x0, y0, z0 = at(max(0, u1 - .03))
+            o = st.put(cyl('missile', 1.1, 8, G('white', .97), 12), x, y, 0, z=z); st.put(cyl('mband', 1.2, 2.2, G('nyellow', .9), 12), x, y, 0, z=z + 2.6)
+            pitch = math.atan2(z - z0, math.hypot(x - x0, y - y0) * 1.0)
+            o.rotation_euler = (0, math.pi / 2 - pitch, math.atan2(y - y0, x - x0))
+    if t >= .82:
+        g = min(1.0, (t - .82) / .18) if t < 1 else 1.0
+        st.put(ball('flash', 9 * (1.2 - g), G('fire', .98, .5, 6.0)), tx, ty, 0, z=4)
+        st.put(cyl('stem', 3.6, 22 * g + .5, G('cloud', .86), 16), tx, ty, 0)
+        st.put(ball('cap', 12 * (.4 + .6 * g), G('cloud', .86)), tx, ty, 0, z=25 * g, sz=.62)
+        st.put(ball('cap2', 7.5 * (.4 + .6 * g), G('cloud', .86)), tx, ty, 0, z=31 * g, sz=.7)
+        st.put(cyl('skirt', 10 * g + 1, 1.8, G('cloud', .86), 20), tx, ty, 0, z=.6)
     if t >= 1:
-        st.put(cyl('stem', 3.6, 20, G('cloud', .86), 16), BX, CY + 2, 0)
-        st.put(ball('cap', 11, G('cloud', .86)), BX, CY + 2, 0, z=23, sz=.62)
-        st.put(ball('cap2', 7, G('cloud', .86)), BX, CY + 2, 0, z=28, sz=.7)
-        st.put(cyl('skirt', 9, 1.8, G('cloud', .86), 20), BX, CY + 2, 0, z=.6)
+        for k in range(3):                                                   # the ground is marked
+            a = math.radians(210 + k * 60); trefoil(st, tx + 21 * math.cos(a), ty + 14 * math.sin(a) - 8, 5.5, z=.4)
 
 
 def watch(st, t):
@@ -412,7 +455,7 @@ SIGNS = dict(message=message, pact_offered=pact_offered, pact_agreed=pact_agreed
              war_ended=war_ended, nuclear=nuclear, watch=watch)
 
 
-PALETTE = dict(beach='#E4D6AE', shallow='#2E7E96', verge='#B8AE8E', square='#E6DFCF', domeA='#5E9C8A', domeB='#C9A24C', trunk='#5A4634', palm='#4F7A3A', leaf0='#3F6B35', leaf1='#557F3C', leaf2='#2F5A32', roofA='#A65E44', roofB='#D9D2C2', landA='#93A56C', landB='#CDB786', landC='#A39A90', sea='#1D4460', flagA='#F4F1EA', flagAd='#0F1A22', flagB='#0B5E63', flagBl='#F4F1EA',
+PALETTE = dict(nyellow='#F2C230', beach='#E4D6AE', shallow='#2E7E96', verge='#B8AE8E', square='#E6DFCF', domeA='#5E9C8A', domeB='#C9A24C', trunk='#5A4634', palm='#4F7A3A', leaf0='#3F6B35', leaf1='#557F3C', leaf2='#2F5A32', roofA='#A65E44', roofB='#D9D2C2', landA='#93A56C', landB='#CDB786', landC='#A39A90', sea='#1D4460', flagA='#F4F1EA', flagAd='#0F1A22', flagB='#0B5E63', flagBl='#F4F1EA',
                flagC='#A1152B', flagCl='#F4F1EA', white='#F6F3EB', ink='#15191C', table='#EDE6D4', pole='#D8D2C2', cloud='#E6DFD2', scorchd='#1A1715',
                rubble='#4A433C', awn='#B5553A', road='#5A5853', fire='#F2A23A', olive='#4D5A3A', olive_d='#3C472E', tyre='#17191A', w1='#D9CFC0', w2='#CBBBA6', w3='#C7BBA6')
 
@@ -437,7 +480,7 @@ def build(staging, t, path=None, colour=False, res=(640, 360), samples=12):
     if colour:
         for o in bpy.data.objects:                      # round things are shaded round
             n = o.data.name if o.type == 'MESH' else ''
-            if n.startswith(('cap', 'stem', 'skirt', 'trail', 'hill', 'crown', 'pcrown', 'dome', 'bfire')) or 'smoke' in n:
+            if n.startswith(('cap', 'stem', 'skirt', 'trail', 'flash', 'missile', 'mband', 'hill', 'crown', 'pcrown', 'dome', 'bfire')) or 'smoke' in n:
                 for pl in o.data.polygons: pl.use_smooth = True
         try: bpy.context.scene.view_settings.look = 'AgX - Medium High Contrast'
         except Exception: pass
