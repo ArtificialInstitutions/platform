@@ -1,0 +1,48 @@
+{
+ "terms": 7020,
+ "worlds": 3,
+ "nobody_governs": true,
+ "percent_of_terms_in_which_the_paper_would_say": {
+  "people grew much richer": 29.2,
+  "people grew clearly richer": 31.1,
+  "people grew a little richer": 16.4,
+  "incomes hardly moved": 5.5,
+  "people grew a little poorer": 7.9,
+  "people grew much poorer": 9.9,
+  "the public debt grew": 30.2,
+  "the public debt shrank": 16.4,
+  "people were happier with their lives": 17.3,
+  "people were less happy with their lives": 4.0,
+  "People can expect to live longer.": 49.5,
+  "People can expect to live less long.": 0.1,
+  "The country became more democratic.": 12.5,
+  "The country became less democratic.": 12.1
+ },
+ "a_term_with_nobody_governing_5th_50th_95th_percentile": {
+  "income, change in %": [
+   -9.01,
+   8.87,
+   29.51
+  ],
+  "public debt, points": [
+   -11.56,
+   1.64,
+   14.34
+  ],
+  "life satisfaction": [
+   -0.11,
+   0.07,
+   0.27
+  ],
+  "life expectancy, years": [
+   0.37,
+   0.8,
+   1.3
+  ],
+  "electoral democracy": [
+   -0.09,
+   -0.0,
+   0.13
+  ]
+ }
+}

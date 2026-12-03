@@ -34,6 +34,22 @@ How many of the five are the planted ones, and whether any planted error was mis
 - Twenty-four of the twenty-five passed entries were checked for the citation only. Six entries carried a note; all six notes were compared with the abstract or the text.
 - Five planted errors is few. Five of five would still leave the true catch rate anywhere above about 55%.
 
+## Against the true register (not the key)
+
+After the report above was committed (commit `ec111ca`), the research session compared the copy with `science/literature.json`. Exactly five of the thirty entries differ from the true register, and they are the five the checker marked:
+
+| Entry in the copy | In the true register |
+| --- | --- |
+| Olken (2007), Quarterly Journal of Economics 122(2) | Journal of Political Economy 115(2) |
+| Fearon and Laitin (2001), volume 95 | Fearon and Laitin (2003), volume 97 |
+| Autor, Katz and Hanson (2013) | Autor, Dorn and Hanson (2013) |
+| Oeppen and Vaupel (2002), note: stopped rising, near a limit of 85 | The register's note says the opposite: rising steadily |
+| Peksen and Drury (2012), Journal of Peace Research 49(4) | No such entry; the register has Peksen and Drury (2010), another title, in International Interactions |
+
+So, if the key says what this comparison says: **five of five caught, each for the right reason, no false alarm among twenty-five.** The key is the owner's; this line is confirmed or corrected when he shows it.
+
+What that does and does not show is in `planted-error-test.md`: five is few (the true catch rate could still be anywhere above about 55%), and planted errors are easier than the ones a writer makes without knowing. Four of the five were in the citation, which an index shows at a glance. The one in a note (Oeppen and Vaupel) is the kind that matters most, and it was caught by reading the text. The next round should plant mostly wrong notes and wrong figures.
+
 ## Result against the key
 
 *To be filled in when the key is shown.*

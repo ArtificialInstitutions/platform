@@ -180,8 +180,11 @@
  },
  "Collier and Hoeffler (2007)": {
   "title": "Unintended consequences: does aid promote arms races?",
-  "where": "Oxford Bulletin of Economics and Statistics 69(1)",
-  "status": "unchecked"
+  "where": "Oxford Bulletin of Economics and Statistics 69(1), 1-27",
+  "status": "exists",
+  "checked": "2026-12-03",
+  "url": "https://econpapers.repec.org/RePEc:bla:obuest:v:69:y:2007:i:1:p:1-27",
+  "note": "Abstract read; working-paper version (World Bank WPS 2927), Table 1: the neighbours' military burden has a coefficient of 0.603 (s.e. 0.109) on a country's own, in levels and five-year averages. Direction supported. The engine's 0.15 (0 to 0.35) of a neighbour's rise is in another unit and is the project's reading; the published tables were not read."
  },
  "Commission (2024)": {
   "title": "European Commission: 2024 Ageing Report: Economic and Budgetary Projections for the EU Member States (2022-2070)",
@@ -219,8 +222,11 @@
  },
  "Cutler, Deaton and Lleras-Muney (2006)": {
   "title": "The determinants of mortality",
-  "where": "Journal of Economic Perspectives 20(3)",
-  "status": "unchecked"
+  "where": "Journal of Economic Perspectives 20(3), 97-120",
+  "status": "exists",
+  "checked": "2026-12-03",
+  "url": "https://econpapers.repec.org/RePEc:aea:jecper:v:20:y:2006:i:3:p:97-120",
+  "note": "Abstract read: a review of why mortality fell; no single explanation. What the engine credits to it (income moves life expectancy less than knowledge and public health do) is not stated in the abstract; not checked in the text."
  },
  "Davenport (2007)": {
   "title": "State repression and political order",
@@ -247,8 +253,11 @@
  },
  "Dunne and Perlo-Freeman (2003)": {
   "title": "The demand for military spending in developing countries",
-  "where": "International Review of Applied Economics 17(1)",
-  "status": "unchecked"
+  "where": "International Review of Applied Economics 17(1), 23-48",
+  "status": "exists",
+  "checked": "2026-12-03",
+  "url": "https://econpapers.repec.org/RePEc:taf:irapec:v:17:y:2003:i:1:p:23-48",
+  "note": "Abstract read: military burden in developing countries depends on neighbours' spending, in and after the Cold War. Direction supported; the coefficient was not read."
  },
  "Dunne and Tian (2013)": {
   "title": "Military expenditure and economic growth: a survey",
@@ -296,8 +305,11 @@
  },
  "Felbermayr et al. (2020)": {
   "title": "The Global Sanctions Data Base",
-  "where": "European Economic Review 129",
-  "status": "unchecked"
+  "where": "European Economic Review 129, article 103561",
+  "status": "claim checked",
+  "checked": "2026-12-03",
+  "url": "https://voxeu.org/article/global-sanctions-data-base",
+  "note": "Abstract and the authors' summary read: 729 sanction cases, 1950-2016, each with type, objective and success. It is a data source; it gives no rate of sanctions after a war or after repression, so the engine's three rates stay design choices until counted in the data files."
  },
  "Finkelstein et al. (2012)": {
   "title": "The Oregon health insurance experiment: evidence from the first year",
@@ -344,8 +356,11 @@
  },
  "Ghobarah, Huth and Russett (2003)": {
   "title": "Civil wars kill and maim people, long after the shooting stops",
-  "where": "American Political Science Review 97(2)",
-  "status": "unchecked"
+  "where": "American Political Science Review 97(2), 189-202",
+  "status": "exists",
+  "checked": "2026-12-03",
+  "url": "https://ideas.repec.org/a/cup/apsrev/v97y2003i02p189-202_00.html",
+  "note": "Abstract read: death and disability in 1999 from the lingering effects of the civil wars of 1991-97 were about equal to the direct toll of all wars in 1999; women and children were hit most. Supports the direction of the engine's indirect deaths; it gives no figure in years of life expectancy."
  },
  "Goodwin (2001)": {
   "title": "No Other Way Out: States and Revolutionary Movements, 1945-1991",
@@ -578,8 +593,11 @@
  },
  "Morgan, Bapat and Kobayashi (2014)": {
   "title": "Threat and imposition of economic sanctions 1945-2005: updating the TIES dataset",
-  "where": "Conflict Management and Peace Science 31(5)",
-  "status": "unchecked"
+  "where": "Conflict Management and Peace Science 31(5), 541-558",
+  "status": "claim checked",
+  "checked": "2026-12-03",
+  "url": "https://eprints.whiterose.ac.uk/126201/3/TIESupdateRR11.25.2013.pdf",
+  "note": "Accepted manuscript read in full: 1,412 cases of sanctions threatened or imposed, 1945-2005, with sender, issue and outcome; 845 were imposed. A data source; no rate after a war or after repression is published in it."
  },
  "Mungiu-Pippidi (2015)": {
   "title": "The Quest for Good Governance: How Societies Develop Control of Corruption",
@@ -707,8 +725,11 @@
  },
  "Shkolnikov, McKee and Leon (2001)": {
   "title": "Changes in life expectancy in Russia in the mid-1990s",
-  "where": "The Lancet 357",
-  "status": "unchecked"
+  "where": "The Lancet 357(9260), 917-921",
+  "status": "exists",
+  "checked": "2026-12-03",
+  "url": "https://www.demogr.mpg.de/en/publications_databases_6118/publications_1904/journal_articles/changes_in_life_expectancy_in_russia_in_the_mid_1990s_564",
+  "note": "Abstract read on the institute's page: Russian life expectancy fell from 1987 to 1994 and recovered from 1994 to 1998, mostly through deaths of middle-aged adults linked to alcohol. The engine's 'lost five years between 1990 and 1994' is not in the abstract; the figure is not checked."
  },
  "Stoycheff (2016)": {
   "title": "Under surveillance: examining Facebook's spiral of silence effects in the wake of NSA internet monitoring",
