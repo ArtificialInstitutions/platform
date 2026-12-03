@@ -17,6 +17,18 @@ To open it here: `python3 -m http.server --directory design/studies/pages-1`.
 
 On whether the films should be cut from its lead stories: yes for the lead only, and only where the lead is an event that has a picture in the table of `../world-2/`. A film beside every article would make the paper a screen.
 
+### Changed the same day: plain words (decision 167)
+
+The owner found too many numbers and percentages: a reader wants the story in simple words. The page now rewrites each of the paper's sentences by rule before it sets them:
+
+- "In 2026 the government set clean energy build-out 2 points of GDP above the level of 2025 (it had been 0)" becomes "In 2026 it put more money into clean energy".
+- The paragraph of five figures on a term becomes "Over these four years people grew clearly richer, the public debt grew and people were less happy with their lives".
+- "Morocco defaults, with debt at 90% of a year's income; 32% of the debt is written off and nothing can be borrowed for 4 years" becomes "Morocco has stopped paying its debts. About a third of what it owes is written off, and nobody will lend to it for four years."
+- Governments that changed nothing and said nothing share one article, one sentence each.
+- The table of figures is folded away under "The figures of this term".
+
+The cut-offs between "a little", "clearly" and "much" are the design session's guesses (income over a term: 1%, 6%, 15%; debt: 5 points; life satisfaction: 0.15; democracy: 0.05). A sentence the rules do not know is printed as the record has it. The right place for this is the paper's writer in the engine; it is asked in the backlog.
+
 ## The eleven currents (`#currents`)
 
 - Eleven plates of the same size, colour and weight, with the name, the one line and where the current is found. No current has a colour or a picture of its own, so none looks better than another.

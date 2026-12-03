@@ -15,6 +15,12 @@ To open it here: `python3 -m http.server --directory design/studies/world-2` and
 - A policy that carries a `measure` shows it under the line as "The government says", never as what happened. A debt below zero is shown as savings.
 - Twenty small states have no outline on this map and cannot be tapped.
 
+## Changed on 3 December: from the globe into the film (decision 167)
+
+Before, a mark opened a small plate over the globe: a cut. Now it is one move. The globe turns to the country and goes down toward it; as it gets close the land blurs and grows, and the film comes up out of it and fills the whole stage, with the record's sentence on a plate at the foot. "Back" runs it the other way and returns to where the viewer was. With reduced motion set, the film simply takes the globe's place. An event with no picture keeps the globe and shows only the plate.
+
+It is a blend of two pictures, not one world: the film is not drawn on the land the globe shows.
+
 ## What it does
 
 - **The globe** is the Earth of `../world-1/` in dark space with no glow (decision 101). It turns by dragging, zooms by pinching, the wheel or the buttons. Around the Mediterranean it switches to the finer map of the first study.
