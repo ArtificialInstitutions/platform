@@ -23,9 +23,10 @@ from ..schema import Field, Level
 from .catalogue import CHANNELS, INSTITUTION_INDICES, Catalogue
 from .ideas import ReferenceClass, idea_effects, reference_classes
 from ..seen import SEEN, first_estimate
-from .interpreter import MAX_RULE_ACTS, MAX_RULES, MAX_WATCH, interpret
+from .interpreter import MAX_RULE_ACTS, MAX_RULES, MAX_WATCH, PACTS, interpret
 
 IDEA_SLOTS = 6
+AID_MOST = 20.0  # % of its own GDP a country can receive in aid in a year, from all givers together
 CARBON_REFERENCE = 0.00015  # tonnes of CO2 per dollar of income (2021 PPP) in the economies of the carbon tax studies
 RULE_FIGURES = tuple((name, field, factor) for name, field, factor, _ in SEEN)  # what a standing rule may read
 EXCLUDED = {"POWERLESS", "DISCRIMINATED", "SELF-EXCLUSION"}  # Ethnic Power Relations statuses without access to power
@@ -53,7 +54,7 @@ def _country_names() -> dict[str, str]:
 class PolicyModule(Module):
     name = "policy"
     slot = Slot.POLICIES
-    event_types = frozenset({"policy_change", "warning", "effect"})
+    event_types = frozenset({"policy_change", "warning", "effect", "treaty"})
 
     def __init__(self, catalogue: Catalogue | None = None, groups: dict[str, list[dict]] | None = None):
         """groups: each country's identity groups with population share and status (Ethnic Power Relations)."""
@@ -135,6 +136,10 @@ class PolicyModule(Module):
             f.append(Field(f"idea_category:{s}", C, "index", f"Category of the idea in slot {s}"))
             f.append(Field(f"idea_strength:{s}", C, "0-1", f"Strength the government chose for slot {s}"))
             f.append(Field(f"idea_realised:{s}", C, "0-1", f"Realised strength of slot {s}"))
+        for kind, label in PACTS.items():   # promises between governments: kept as years so that a world replays
+            f.append(Field(f"pact:{kind}", L, "year", f"Year a {label} between two countries came into force (0 = none)"))
+            f.append(Field(f"pact_offer:{kind}", L, "year", f"Year one country offered another a {label} (0 = no offer)"))
+        f.append(Field("aid_received", C, "% of GDP", "Aid received from other countries this year"))
         f.append(Field("reaction_calm", C, "years", "Years since this country last gave other countries cause to "
                                                     "sanction it (a war begun, a strike, severe repression)"))
         for k in range(MAX_WATCH):  # the countries a government asked to have reported in its briefings
@@ -174,6 +179,7 @@ class PolicyModule(Module):
                              names=self.names)
             self._apply(ctx, i, country, plan, turn.event_id)
         self._rules(ctx)
+        self._pacts(ctx)
         self._reactions(ctx)
 
         cap = np.clip(0.5 * st["rule_of_law"] + 0.5 * (1.0 - st["political_corruption"]), 0.0, 1.0)
@@ -252,6 +258,37 @@ class PolicyModule(Module):
             ctx.emit("policy_change", country=country, magnitude=ch.setting - before, causes=[decision_id],
                      data={"block": b.id, "setting": ch.setting, "before": before, "target": ch.target,
                            **({"measure": ch.measure} if ch.measure else {})})  # its own account: no module reads it
+        for to, kind, do in plan.pacts:
+            j, pact, offer = st.index[to], st[f"pact:{kind}"], st[f"pact_offer:{kind}"]
+
+            def told(act: str) -> None:
+                ctx.emit("policy_change", country=country, magnitude=1.0, causes=[decision_id],
+                         data={"pact": kind, "act": act, "with": to})
+
+            def back(reason: str) -> None:
+                plan.receipt.refused.append({"item": {"with": to, "kind": kind, "do": do}, "reason": reason})
+            if do == "leave":
+                if pact[i, j] > 0:
+                    pact[i, j] = pact[j, i] = 0.0
+                    told("left")
+                elif offer[i, j] > 0:
+                    offer[i, j] = 0.0
+                    told("withdrawn")
+                else:
+                    back(f"there is no {PACTS[kind]} with that country to leave")
+            elif st["governed"][j] <= 0:
+                back("nobody governs that country in this match, so no one can agree a pact for it")
+            elif pact[i, j] > 0:
+                back(f"that {PACTS[kind]} is already in force")
+            elif offer[j, i] > 0:   # the other side has offered: saying yes, or offering the same, makes the pact
+                pact[i, j] = pact[j, i] = float(year)
+                offer[i, j] = offer[j, i] = 0.0
+                told("agreed")
+            elif do == "accept":
+                back(f"that country has not offered you a {PACTS[kind]}; you may offer one")
+            else:
+                offer[i, j] = float(year)
+                told("offered")
         for to, text in plan.messages:
             if st["governed"][st.index[to]] > 0:
                 ctx.emit("policy_change", country=country, magnitude=1.0, causes=[decision_id],
@@ -350,6 +387,31 @@ class PolicyModule(Module):
                     st[f"since:{b.id}"][i] = year
                     ctx.emit("policy_change", country=country, magnitude=setting - before,
                              data={"block": b.id, "setting": setting, "before": before, "target": None, "by_rule": k + 1})
+
+    def _pacts(self, ctx) -> None:
+        """What a declaration of war does to promises (docs/specs/relations.md, version 1). A government that
+        declares war on a country it has a pact with has broken the pact, and that is recorded. The partners of
+        the country attacked, under a defence pact, are told at once; what they do is theirs to decide.
+        An offer nobody took up lapses after eight years."""
+        st, year = ctx.state, ctx.year
+        if "declare_war" not in self.catalogue:
+            return
+        new = (st["link:declare_war"] > 0) & (st["since_link:declare_war"] == year)
+        for a, v in np.argwhere(new):
+            a, v = int(a), int(v)
+            for kind in PACTS:
+                pact = st[f"pact:{kind}"]
+                if pact[a, v] > 0:
+                    pact[a, v] = pact[v, a] = 0.0
+                    ctx.emit("treaty", country=st.countries[a], magnitude=1.0,
+                             data={"kind": "pact_broken", "pact": kind, "act": "broken", "with": st.countries[v]})
+            for ally in np.flatnonzero(st["pact:defence"][v] > 0):
+                if int(ally) != a:
+                    ctx.emit("treaty", country=st.countries[int(ally)], magnitude=1.0,
+                             data={"kind": "ally_attacked", "ally": st.countries[v], "by": st.countries[a]})
+        for kind in PACTS:
+            offer = st[f"pact_offer:{kind}"]
+            st[f"pact_offer:{kind}"] = np.where((offer > 0) & (year - offer >= 8), 0.0, offer)
 
     def _reactions(self, ctx) -> None:
         """How countries nobody governs answer a government in the match (docs/specs/relations.md, decision 162):
@@ -485,6 +547,15 @@ class PolicyModule(Module):
                 rev += s * st["co2_pc"] / np.maximum(st["gdp_pc"], 100.0) * 100.0
             elif b.fiscal == "tariff":
                 rev += np.clip(s * st["trade_openness"] * 0.35, -1.5, 5.0)
+        for b in self.pair_blocks:
+            if b.fiscal == "aid":   # money given: it leaves one budget and enters another, and nothing more is assumed
+                give = np.maximum(st[link_field(b)], 0.0)                      # [giver, receiver], % of the giver's GDP
+                size = np.maximum(st["gdp_pc"] * st["population"], 1.0)
+                offered = (give * size[:, None]).sum(axis=0) / size             # % of the receiver's GDP
+                taken = np.minimum(1.0, AID_MOST / np.maximum(offered, 1e-9))   # a country can take only so much
+                spend += (give * taken[None, :]).sum(axis=1)
+                rev += offered * taken
+                st["aid_received"] = offered * taken
         for s in range(IDEA_SLOTS):
             spend += np.where(st[f"idea_key:{s}"] != 0, st[f"idea_strength:{s}"] * p["policy.idea_cost"], 0.0)
         st["policy_spending"] = spend

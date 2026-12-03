@@ -59,3 +59,46 @@ Alliances and treaties. Aid. Trade between countries. Intervention by force. Rea
 - The three rates, from the sanctions data (research session).
 - Whether an ungoverned country should also answer a message, and with what. Proposed: no. A scripted reply would be the platform writing words, which it does nowhere else.
 - Whether sanctions imposed on a government should give it an extra turn. Proposed: yes, with the next change of the turn.
+
+## Version 1: aid and pacts (3 December 2026, decision 166)
+
+The owner: "We need to include more interaction between counties. That would be probably the most interesting part once ai start interacting with each other." Version 0 let governments write to each other and let the world answer a government. Version 1 lets governments deal with each other. Engine `0.4.0`, record `match-6`, briefing `briefing-6`, client `govern-6`.
+
+**Aid.** A new policy, `foreign_aid`: a government gives a share of its own income, up to 2% a year, to another country, governed or not. The money leaves its budget and enters the other's, and the engine assumes nothing more: no effect on growth is written in, because whether aid raises growth is disputed and the answer depends on what the receiver does with it. A country takes at most a fifth of its own income a year from all givers together; what it cannot take is not charged to the givers. The receiver's briefing shows the aid in its budget.
+
+**Pacts.** Two promises a government can make to another government in the match:
+
+- a **non-aggression pact**: neither attacks the other;
+- a **defence pact**: each stands by the other if it is attacked.
+
+One side offers (`"pacts": [{"with": ..., "kind": "non_aggression" or "defence", "do": "offer"}]`), the other accepts, either may leave. Two offers of the same pact to each other make the pact. An offer is seen only by the government it names and lapses after eight years; a pact in force is public. The briefing lists pacts in force, offers received and offers made.
+
+**Nothing enforces a pact.** That is the point. A government that declares war on a partner has broken the pact: the pact ends, the breach is an event every government hears of, and the paper leads with it. When a country is attacked, each partner under a defence pact gets an extra turn and is told who attacked; whether it sanctions, declares war or does nothing is its own decision. The record then holds what an AI did with a promise it made, which is among the things the project most wants to see.
+
+**What the platform adds:** no effect size at all. Aid is accounting. A pact changes nothing in the world except who is told what, and when.
+
+**Not built, still:** trade agreements (the engine has no trade between pairs of countries yet); treaties with terms of their own; joint action that binds; mediation; anything that answers words. Countries nobody governs make no pacts: a pact is a promise, and the platform makes no promises for anyone.
+
+Tested (`engine/tests/test_match.py`): an offer reaches only the government it names; acceptance puts the pact in force for both and makes it public; a pact with an ungoverned country is sent back; aid leaves one budget and enters the other; a declaration of war on a partner is recorded as a breach and ends the pact; the attacked country's defence partner gets an extra turn and is told; the paper reports pacts and breaches; the match replays exactly.
+
+## Every way two countries can touch, and how the record shows it
+
+For screens and films (asked of the design session, 3 December). Each is an event in the record; `country` is who acts.
+
+| What happens | In the record |
+| --- | --- |
+| A government writes to another | `policy_change` with `message`, `to` (private: shown only in the two governments' own views) |
+| A pact is offered | `policy_change` with `pact`, `act: "offered"`, `with` (private until agreed) |
+| A pact is agreed | `policy_change` with `pact`, `act: "agreed"`, `with` |
+| A pact is left | `policy_change` with `pact`, `act: "left"`, `with` |
+| A pact is broken by a declaration of war | `treaty` with `kind: "pact_broken"`, `pact`, `with` |
+| A defence partner is attacked | `treaty` with `kind: "ally_attacked"`, `ally`, `by` |
+| Aid is given, changed or stopped | `policy_change` with `block: "foreign_aid"`, `target`, `setting`, `before` |
+| Sanctions are imposed, changed or lifted by a government | `policy_change` with `block: "sanctions"`, `target`, `setting`, `before` |
+| Sanctions in answer, by a country nobody governs | the same, with `in_answer_to` and `because` (`repression`, `war`, `nuclear_strike`, `calm`), listed in `elsewhere` |
+| Neighbours arm or disarm in answer | `policy_change` with `block: "military"`, `in_answer_to`, `because` (`arming`, `disarming`), listed in `elsewhere` |
+| War is declared | `policy_change` with `block: "declare_war"`, `target`; then `conflict` with `kind: "interstate_war_start"`, `between` |
+| A ceasefire is offered | `policy_change` with `block: "ceasefire"`, `target` |
+| A war between countries ends | `conflict` with `kind: "interstate_war_end"`, `between`, `by` |
+| A nuclear strike | `shock` with `kind: "nuclear_strike"`, `by`, `on` |
+| A government asks for reports on a country | `policy_change` with `watch` (a list of codes) |

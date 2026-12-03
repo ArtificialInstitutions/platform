@@ -35,9 +35,9 @@ from .data import PROTOTYPE
 from .engine import source_commit
 from .world import VersionMismatch, platform_fingerprint
 
-FORMAT = "match-5"
+FORMAT = "match-6"
 ONE = "decision-1"  # the record of one decision in one situation, with no match played
-KEEP = frozenset({"decision", "policy_change", "conflict", "shock", "threshold", "warning"})
+KEEP = frozenset({"decision", "policy_change", "conflict", "shock", "threshold", "warning", "treaty"})
 SERIES = (("le", "life_expectancy", 1, 2), ("sat", "life_satisfaction", 1, 2), ("gdp", "gdp_pc", 1, 0),
           ("debt", "debt", 1, 1), ("poly", "polyarchy", 1, 3), ("pop", "population", 1e-6, 3), ("co2", "co2_pc", 1, 2))
 # Every country, every year: what a screen needs to show the world a match is played in.
@@ -145,6 +145,7 @@ def emergencies(events, country: str) -> list[str]:
         slump = k == "poverty" and d.get("measure") == "income"  # income 10%, 20%, 30% below its peak
         if (e.country == country and (k in ("civil_war_start", "debt_crisis", "democracy_falls") or slump)) \
                 or (k == "interstate_war_start" and country in d.get("between", ())) \
+                or (k == "ally_attacked" and e.country == country) \
                 or (k == "nuclear_strike" and d.get("on") == country):
             out.append(k)
     return out

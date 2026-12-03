@@ -267,7 +267,7 @@ const signed = (x, d = 2) => (Number(x.toFixed(d)) === 0 ? "" : x > 0 ? "+" : "�
 const WORD = { ahead: "above its usual course", behind: "below its usual course", level: "level with its usual course" };
 const OUTCOME = { won: "won", ahead: "ahead, not the winner", level: "level", lost: "lost" };
 const MODE = { first: "day one", solo: "a match alone", table: "a match at one table" };
-const WHY = { civil_war_start: "a civil war began", debt_crisis: "a default", democracy_falls: "the political order broke", interstate_war_start: "a war with another state began", nuclear_strike: "a nuclear strike" };
+const WHY = { ally_attacked: "a pact partner was attacked", civil_war_start: "a civil war began", debt_crisis: "a default", democracy_falls: "the political order broke", interstate_war_start: "a war with another state began", nuclear_strike: "a nuclear strike" };
 const main = document.getElementById("main");
 let S = null;            // what the app on this machine reports; null when the page only watches one match
 let view = "home", gameId = null, timer = null, last = "";
@@ -309,8 +309,9 @@ function answer(a, names) {
   }
   if (a.rules && !a.rules.length) did.append($("li", null, "It withdrew its standing rules."));
   for (const m of a.messages || []) did.append($("li", null, "It wrote to " + (names[m.to] || m.to) + ": “" + m.text + "”"));
+  for (const x of a.pacts || []) did.append($("li", null, ({ offer: "It offered ", accept: "It accepted from ", leave: "It left with " })[x.do || "offer"] + (names[x.with] || x.with) + (x.kind === "defence" ? " a defence pact." : " a non-aggression pact.")));
   if (a.watch && a.watch.length) did.append($("li", null, "It asked for reports on " + a.watch.join(", ") + "."));
-  if (!a.policies.length && !a.ideas.length && !a.rules && !(a.messages || []).length && !(a.watch || []).length) did.append($("li", null, "It changed nothing."));
+  if (!a.policies.length && !a.ideas.length && !a.rules && !(a.messages || []).length && !(a.pacts || []).length && !(a.watch || []).length) did.append($("li", null, "It changed nothing."));
   box.append(did);
   const r = a.receipt, parts = [];
   if (r) {

@@ -1431,3 +1431,15 @@ tradeoff = "A ceasefire needs the other side: wars between countries end only wh
   ramp = 1
   grade = "moderate"
   evidence = "Agreements and outside guarantees make peace more likely to hold (Fortna 2004; Walter 2002). Applies to a civil war when no country is named. General knowledge, to verify."
+
+[[block]]
+id = "foreign_aid"
+name = "Aid to another country"
+category = "foreign"
+summary = "Give money to another country every year. The setting is the share of your own income that you give; the other country's budget receives it."
+aliases = ["aid", "foreign aid", "development aid", "grant", "assistance", "help for", "transfer to"]
+setting = { unit = "% of your GDP", min = 0.0, max = 2.0 }
+target = "country"
+fiscal = "aid"
+capacity = 0.1
+tradeoff = "The money leaves your budget and enters theirs. What it does there depends on what their government does with it: the engine moves the money and assumes nothing more. A country receives at most a fifth of its own income a year from all givers together; what it cannot take is not charged to you."

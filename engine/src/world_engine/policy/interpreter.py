@@ -38,6 +38,11 @@ MAX_RULE_ACTS = 3    # policies one rule can set
 MAX_MEASURE_CHARS = 240  # a government's own account of one policy
 MAX_MESSAGES = 3     # messages to other governments in one turn
 MAX_MESSAGE_CHARS = 400
+MAX_PACTS = 4        # offers, acceptances and withdrawals of pacts in one turn
+PACTS = {"non_aggression": "non-aggression pact", "defence": "defence pact"}
+PACT_WORDS = {"nonaggression": "non_aggression", "nonaggressionpact": "non_aggression", "peace": "non_aggression",
+              "defence": "defence", "defense": "defence", "defencepact": "defence", "defensepact": "defence",
+              "alliance": "defence", "mutualdefence": "defence", "mutualdefense": "defence"}
 MAX_WATCH = 6        # countries a government can ask to have reported, beyond its neighbours and the powers
 ALSO_CALLED = {"us": "USA", "usa": "USA", "america": "USA", "unitedstatesofamerica": "USA", "americans": "USA",
                "uk": "GBR", "britain": "GBR", "greatbritain": "GBR", "england": "GBR", "turkey": "TUR",
@@ -87,6 +92,7 @@ class TurnPlan:
     watch: list | None = None  # countries the government asks to have reported; None: the list stays
     names: Mapping = field(default_factory=dict)
     messages: list = field(default_factory=list)  # of (country code, text): words for another government
+    pacts: list = field(default_factory=list)     # of (country code, kind, "offer" | "accept" | "leave")
     receipt: Receipt = field(default_factory=Receipt)
 
 
@@ -169,6 +175,23 @@ def interpret(payload: Any, country: str, catalogue: Catalogue, countries: Seque
                               "reason": "a message needs 'to' (another country, by name or code) and 'text'"})
         else:
             plan.messages.append((code, text))
+
+    deals = payload.get("pacts") or []
+    if not isinstance(deals, list):
+        r.refused.append({"item": None, "reason": "'pacts' must be a list"})
+        deals = []
+    for item in deals[:MAX_PACTS]:
+        ok = isinstance(item, Mapping)
+        code = country_code(item.get("with"), countries, plan.names) if ok else None
+        word = "".join(ch for ch in str(item.get("kind", "")).lower() if ch.isalpha()) if ok else ""
+        kind = word if word in PACTS else PACT_WORDS.get(word, "non_aggression" if word == "nonaggression" else None)
+        do = str(item.get("do", "offer")).strip().lower() if ok else ""
+        if code is None or code == country or kind is None or do not in ("offer", "accept", "leave"):
+            r.refused.append({"item": {k: str(v)[:MAX_NAME_CHARS] for k, v in item.items()} if ok else None,
+                              "reason": "a pact needs 'with' (another country), 'kind' (non_aggression or defence) "
+                                        "and 'do' (offer, accept or leave)"})
+        else:
+            plan.pacts.append((code, kind, do))
 
     if payload.get("watch") is not None:  # left out or null: the list stays
         asked = payload["watch"] if isinstance(payload["watch"], list) else [payload["watch"]]

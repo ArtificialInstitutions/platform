@@ -26,6 +26,7 @@ from dataclasses import dataclass, field
 from typing import Mapping, Sequence
 
 TERM = 4
+PACT_NAMES = {"non_aggression": "non-aggression pact", "defence": "defence pact"}
 SHIFT = 0.1          # change in the electoral democracy index over a term that counts as a regime shift
 WAR_LINE = 1000      # battle deaths a year
 UNSEEN_BITS = 12.0   # news value of events too rare to have a base rate (wars between states, nuclear strikes)
@@ -142,6 +143,14 @@ GROWN_WORDS = {1.5: "has grown by half since 2025", 2.0: "has doubled since 2025
 def log_line(e: Mapping, names: Mapping[str, str], blocks: Mapping[str, Mapping]) -> str | None:
     """One short line for the running log beside the chart, in the same words as the paper. None: not shown."""
     kind, d, name = e["data"].get("kind"), e["data"], names.get(e.get("country"), e.get("country"))
+    if "pact" in d and "act" in d:   # promises between governments
+        other, pact = names.get(d["with"], d["with"]), PACT_NAMES.get(d["pact"], d["pact"])
+        return {"offered": f"{name} offers {other} a {pact}", "agreed": f"{name} and {other} agree a {pact}",
+                "left": f"{name} leaves its {pact} with {other}", "withdrawn": f"{name} withdraws its offer of a {pact} to {other}",
+                "broken": f"{name} breaks its {pact} with {other} by declaring war on it"}.get(d["act"])
+    if kind == "ally_attacked":
+        return (f"{names.get(d['ally'], d['ally'])}, with which {name} has a defence pact, is attacked by "
+                f"{names.get(d['by'], d['by'])}")
     if e["type"] == "policy_change" and "block" in d:
         b = blocks[d["block"]]
         to = f" towards {names.get(d['target'], d['target'])}" if d.get("target") else ""
@@ -332,7 +341,7 @@ def build_edition(y0: int, y1: int, events: Sequence[Mapping], series: Mapping[s
 # every number traceable. What is new is that it reads as a paper: a lead story, a report on each government
 # with its policies and, in its own words, what it says they mean, the answers from abroad, the rest of the world.
 PAPER = "Acta Diurna"
-VALUE = {"nuclear_strike": UNSEEN_BITS + 4, "interstate_war_start": UNSEEN_BITS, "debt_crisis": 9.2,
+VALUE = {"pact_broken": UNSEEN_BITS - 1, "ally_attacked": 8.5, "nuclear_strike": UNSEEN_BITS + 4, "interstate_war_start": UNSEEN_BITS, "debt_crisis": 9.2,
          "interstate_war_end": 8.0, "civil_war_start": 7.3, "civil_war_subsides": 6.0, "poverty": 5.0,
          "prosperity": 5.0, "world_recession": 4.6, "democracy_opens": 4.4, "democracy_falls": 4.4, "warming": 4.3}
 BECAUSE = {"repression": "repression in {g}", "war": "the war {g} began", "nuclear_strike": "the nuclear strike by {g}"}
@@ -373,7 +382,9 @@ def _headline(kind: str, e: Mapping, name: str, names: Mapping[str, str]) -> str
             "interstate_war_end": "The war between " + " and ".join(pair) + " ends",
             "nuclear_strike": f"Nuclear strike on {names.get(d.get('on'), d.get('on'))}",
             "democracy_opens": f"A political opening in {name}", "democracy_falls": f"Democracy breaks down in {name}",
-            "poverty": f"Hard years in {name}", "prosperity": f"Better years in {name}"}[kind]
+            "poverty": f"Hard years in {name}", "prosperity": f"Better years in {name}",
+            "pact_broken": f"{name} breaks its pact with {names.get(d.get('with'), d.get('with'))}",
+            "ally_attacked": f"An ally of {name} is attacked"}[kind]
 
 
 def _government(c: str, y0: int, y1: int, first: int, turns, events, series, names, blocks, quotes: bool) -> Article:
@@ -431,6 +442,12 @@ def _government(c: str, y0: int, y1: int, first: int, turns, events, series, nam
                           "{after} ({unit}).", year=str(e["year"]), block=b["name"].lower(), before=f"{d['before']:g}",
                           after=f"{d['setting']:g}", unit=b["unit"]))
             ids.append(e["id"])
+    for e in events:   # promises to other governments: offered, agreed, left
+        d = e["data"]
+        if e["type"] == "policy_change" and e.get("country") == c and "pact" in d and e.get("line"):
+            w.facts[f"pact {len(w.facts)}"] = e["line"]
+            body.append(w("In {year} ", year=str(e["year"])) + e["line"] + ".")
+            ids.append(e["id"])
     if watched:
         body.append(w("It asked its officials for reports on {who}.", who=_listed([names.get(x, x) for x in watched])))
     said = [(t["year"], str((t.get("turn") or {}).get("statement") or "").strip()) for t in turns]
@@ -457,7 +474,7 @@ def _front(events, series, first: int, names) -> list[Article]:
     stories: dict[tuple, dict] = {}
     for e in events:
         kind, c = e["data"].get("kind"), e.get("country")
-        if e["type"] not in ("conflict", "shock", "threshold") or kind not in VALUE or not e.get("line"):
+        if e["type"] not in ("conflict", "shock", "threshold", "treaty") or kind not in VALUE or not e.get("line"):
             continue
         s = stories.setdefault((_headline(kind, e, names.get(c, c), names), c),
                                {"lines": [], "ids": [], "value": 0.0, "year": e["year"], "kinds": set()})

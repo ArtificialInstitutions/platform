@@ -164,7 +164,7 @@ def test_the_launcher_plays_day_one_and_a_match_alone(tmp_path):
         assert play.main(["solo", "--country", "ITA", "--out", str(tmp_path / "solo"), *common]) == 0
         record = json.loads((tmp_path / "solo" / "match.json").read_text())
         live = json.loads((tmp_path / "solo" / "live.json").read_text())
-        assert record["format"] == "match-5" and list(record["seats"]) == ["ITA"]
+        assert record["format"] == "match-6" and list(record["seats"]) == ["ITA"]
         assert [t["status"] for t in record["turns"]][:2] == ["invalid", "sent"]
         assert (live["state"], live["files"]["replays"]) == ("finished", True)
         assert live["result"]["seats"]["ITA"] == record["result"]["seats"]["ITA"]
