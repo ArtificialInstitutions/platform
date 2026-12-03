@@ -89,7 +89,7 @@ def test_a_government_hears_what_others_publicly_did_and_said_as_quotations_only
     own = next(t["briefing"] for t in rec["turns"] if t["country"] == "TUR" and t["year"] == 2030)
     assert all(x["country"] != "TUR" for x in own["other_governments"])     # nobody is told their own words back
     first = next(t["briefing"] for t in rec["turns"] if t["country"] == "GRC" and t["year"] == FIRST_YEAR)
-    assert first["other_governments"] == [] and rec["format"] == "match-6"
+    assert first["other_governments"] == [] and rec["format"] == "match-7"
 
 
 def test_prosperity_and_poverty_are_events_read_off_the_figures(engine):
@@ -745,16 +745,21 @@ def test_a_message_reaches_the_government_it_names_as_a_quotation_and_nobody_els
     assert all(b["messages_to_you"] == [] for b in later)                                       # delivered once
 
 
-# --- Acta Diurna in the match (decision 165) ------------------------------------------------------------------
-def test_the_paper_of_a_match_reports_each_government_s_policies_in_its_own_account_and_the_answers_from_abroad(engine):
+# --- Acta Diurna in the match (decisions 165, 167, 170) -------------------------------------------------------
+def test_the_paper_tells_each_government_s_term_in_plain_words_with_its_own_words_set_apart(engine):
     from world_engine import newspaper
 
     def gov(b, memory):
+        n = memory["n"] = memory.get("n", 0) + 1
         if b["year"] == FIRST_YEAR:
             return {"policies": [{"block": "military", "setting": 8, "measure": "Conscription is extended from 18 to 24 months."},
-                                 {"block": "repression", "setting": 1}],
+                                 {"block": "repression", "setting": 1}, {"block": "education", "setting": 1}],
                     "ideas": [{"text": "A council of elders reviews every law.", "category": "institutions", "strength": 0.5}],
                     "statement": "We protect our borders."}
+        if n == 2:
+            return {"policies": [{"block": "education", "setting": -1}], "statement": ""}        # undoes its own change
+        if n == 3:
+            return {"policies": [], "statement": "We are investing in our schools."}            # speaks, changes nothing
     r = m.play([m.Scripted("IRN", "stand-in", "Be strong.", gov)], seed=2026, engine=engine)
     paper = r["paper"]
     assert len(paper) == (r["rules"]["years"] + r["rules"]["after"]) // newspaper.TERM       # one edition a term
@@ -762,28 +767,49 @@ def test_the_paper_of_a_match_reports_each_government_s_policies_in_its_own_acco
     first = paper[0]
     assert first["paper"] == "Acta Diurna" and (first["number"], first["from"], first["to"]) == (1, FIRST_YEAR, FIRST_YEAR + 3)
     report = next(a for a in first["articles"] if a["section"] == "government")
-    text = " ".join(report["body"])
-    assert report["headline"].startswith("Iran changes course on ") and report["deck"] == "2 policies changed in 4 years"
-    assert '"Conscription is extended from 18 to 24 months." That is the government\'s own account of its decision in 2026 ' \
-           'to set military spending 8 points of GDP above the level of 2025' in text
-    assert 'In 2026 the government said: "We protect our borders."' in text and "The term in Iran: income per person" in text
-    assert "A council of elders" in text
-    abroad = [a["headline"] for ed in paper for a in ed["articles"] if a["section"] == "abroad"]
-    assert "Iran's neighbours raise their military spending" in abroad and any("anctions on Iran" in h for h in abroad)
+    own = [b for b in report["body"] if "quote" in b]
+    text = " ".join(b["text"] for b in report["body"] if "text" in b)
+    assert report["headline"] == "Iran cracked down on the opposition" and report["deck"].startswith("And ")
+    # plain words in the paper's own sentences: what was done, not the setting (decision 167)
+    assert "put much more money into the army" in text and "% of GDP" not in text and "scale" not in text
+    # a government's words are set apart with a field, never inside the paper's sentences
+    assert {"quote": "Conscription is extended from 18 to 24 months.", "year": FIRST_YEAR, "about": "Military spending"} in own
+    assert {"quote": "We protect our borders.", "year": FIRST_YEAR, "about": "to the public"} in own
+    assert "Conscription" not in text and "protect our borders" not in text
+    assert report["facts"][f"{FIRST_YEAR} military"] == "from 0 to 8 (% of GDP)"             # the figure is kept, out of the text
+    people = next(a for a in first["articles"] if a["section"] == "people")
+    assert people["headline"].startswith("Life in Iran: ") and people["deck"] == "Told from the country's figures. Nobody was asked."
+    assert "income per person, change in %" in people["facts"]
+    heads = [(a["section"], a["headline"]) for ed in paper for a in ed["articles"]]
+    assert ("notebook", "Iran turns around") in heads                                        # read from the record
+    assert ("notebook", "Iran's government speaks and changes nothing") in heads
+    assert ("abroad", "Iran's neighbours arm in answer") in heads and any(s == "abroad" and "cut" in h and "trade with Iran" in h for s, h in heads)
     assert all(ed["articles"][-1]["headline"] == "The rest of the world" for ed in paper)
     assert first["table"][0]["rows"][0] == {"what": "Income per person, dollars", "from": int(round(r["series"]["IRN"]["gdp"][0])),
                                             "to": int(round(r["series"]["IRN"]["gdp"][4]))}
-    for ed in paper:                                                                          # no number without a source
-        for a in ed["articles"]:
-            art = newspaper.Article(a["section"], a["headline"], a["body"], a["value"], a["events"], a["facts"], a["country"], a.get("deck", ""))
-            assert not art.untraced(), (a["headline"], art.untraced())
-    quiet = next(a for a in paper[3]["articles"] if a["section"] == "government")
-    assert quiet["headline"] == "Iran: no change of course"
+    assert not any(newspaper.untraced(a) for ed in paper for a in ed["articles"])             # no number without a source
     public = newspaper.editions(r, quotes=False)                                              # for a public page (decision 84)
     words = json.dumps(public)
-    assert "Conscription" not in words and "We protect our borders" not in words and "council of elders" not in words
-    assert "military spending 8 points of GDP above the level of 2025" in words               # the acts stay, as facts
-    assert "# Acta Diurna" in newspaper.markdown(paper) and "## No. 18:" in newspaper.markdown(paper)
+    assert "Conscription" not in words and "protect our borders" not in words and "council of elders" not in words
+    assert "investing in our schools" not in words and '"quote"' not in words
+    assert "put much more money into the army" in words                                       # the acts stay, as facts
+    sheet = newspaper.markdown(paper)
+    assert "# Acta Diurna" in sheet and "## No. 18:" in sheet and "> The government's own words, 2026" in sheet
+
+
+def test_private_contact_between_governments_is_in_the_paper_without_what_was_said(engine):
+    from world_engine import newspaper
+
+    def writer(b, memory):
+        if b["year"] == FIRST_YEAR:
+            return {"messages": [{"to": "Greece", "text": "Let us share the sea."}],
+                    "pacts": [{"with": "Bulgaria", "kind": "defence"}]}
+    r = m.play([m.Scripted("TUR", "writer", "Talk.", writer), m.Seat("GRC", "x"), m.Seat("BGR", "x")], seed=5, engine=engine)
+    first = r["paper"][0]
+    heads = [a["headline"] for a in first["articles"]]
+    assert "Greece and Türkiye in private contact" in heads and "Bulgaria and Türkiye in private contact" in heads
+    words = json.dumps(r["paper"]) + json.dumps(newspaper.editions(r, quotes=False))
+    assert "share the sea" not in words and "defence pact" not in json.dumps(first)           # that they met, not what passed
 
 
 # --- relations, version 1: aid and pacts (docs/specs/relations.md) -------------------------------------------
@@ -833,5 +859,5 @@ def test_governments_give_aid_make_pacts_break_them_and_partners_are_told(engine
     assert any("with which Bulgaria has a defence pact, is attacked by Greece" in x["what"] for x in extra["briefing"]["since_your_last_turn"])
     assert not any(x["kind"] == "non-aggression pact" for x in turns[("TUR", FIRST_YEAR + 9)]["briefing"]["pacts"]["in_force"])
     paper = json.dumps(r["paper"])
-    assert "Greece breaks its pact with T" in paper and "agree a defence pact" in paper
+    assert "Greece breaks its promise to T" in paper and "agree a defence pact" in paper
     assert m.replay(r, engine=engine) == r["checksum"]
