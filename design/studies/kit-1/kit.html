@@ -25,6 +25,7 @@ h1.long{font-size:104px}
 .second{margin-top:34px;padding-top:26px;border-top:2px solid #C9C3B4}
 .second h2{font:600 60px/1 Saira,sans-serif}
 .second p{font:400 34px/1.42 Serif,Georgia,serif;margin-top:12px}
+.second p.q{font-style:italic;font-size:40px;padding-left:22px;border-left:6px solid #0F1A22;margin-top:18px}
 .blank{height:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:0}
 .blank i{border-left:2px solid #C9C3B4}
 .blank i:first-child{border-left:0}
@@ -43,7 +44,6 @@ h1.long{font-size:104px}
 <div class="main" id="main"></div>
 <div class="foot" id="foot"></div>
 <script src="data.js"></script>
-<script src="plain.js"></script>
 <script>
 var q = {}; location.search.slice(1).split('&').forEach(function(p){var kv = p.split('='); q[kv[0]] = decodeURIComponent(kv[1] || '')});
 function esc(s){return String(s).replace(/[&<>]/g, function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
@@ -60,10 +60,11 @@ if (q.tease){
   var e = DATA.paper[+(q.edition || 0)], lead = e.articles[0];
   document.getElementById('left').textContent = 'Number ' + e.number;
   document.getElementById('right').textContent = e.from + ' to ' + e.to;
-  var body = lead.body.map(plain).filter(Boolean);
-  var second = e.articles.slice(1).filter(function(a){return a.section === 'government' && !/no change of course/.test(a.headline)})[0];
+  var body = lead.body.filter(function(p){return p.text}).map(function(p){return p.text});
+  var second = e.articles.slice(1).filter(function(a){return a.section === 'government' && !/changes nothing/.test(a.headline)})[0];
+  var said = second && second.body.filter(function(p){return p.quote})[0];
   var html = '<h1' + (lead.headline.length > 22 ? ' class="long"' : '') + '>' + esc(lead.headline) + '</h1><div class="story">' + body.map(function(b){return '<p>' + esc(b) + '</p>'}).join('') + '</div>';
-  if (tall && second) html += '<div class="second"><h2>' + esc(second.headline) + '</h2><p>' + esc(second.body.map(plain).filter(function(b){return b && !/government said|on no list/.test(b)}).slice(0, 3).join(' ')) + '</p></div>';
+  if (tall && second) html += '<div class="second"><h2>' + esc(second.headline) + '</h2><p>' + esc(second.body.filter(function(p){return p.text}).slice(0, 2).map(function(p){return p.text}).join(' ')) + '</p>' + (said && q.quotes ? '<p class="q">\u201C' + esc(said.quote) + '\u201D</p>' : '') + '</div>';
   document.getElementById('main').innerHTML = html;
   document.getElementById('foot').innerHTML = '<b><img src="head-slate.svg" alt="">The Constitution Experiment</b><span>In the game. One world, one run.</span>';
 }

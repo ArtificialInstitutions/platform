@@ -4,17 +4,18 @@ Made on 3 December 2026 for the launch session's ask (backlog, #147): (a) the fr
 
 ## What is here
 
-`out/`, ten pictures, each 1080 by 1080 (square) and 1080 by 1350 (upright):
+`out/`, twelve pictures, each 1080 by 1080 (square) and 1080 by 1350 (upright):
 
 | File | What |
 | --- | --- |
-| `front-page-*` | Edition 3 of a demonstration match: a default |
-| `front-page-war-*` | Edition 1 of the same match: a war. Upright, it also carries the first government report |
+| `front-page-*` | Edition 4 of the demonstration match of `demo_relations.py 3`: a war. Upright, it also carries the first government report, without the government's words: the edition for a public page |
+| `front-page-with-the-governments-words-*` | The same with one quotation (`quotes=1`): for the player's own page only |
+| `front-page-nuclear-*` | Edition 9: a nuclear strike (shown everywhere, decision 175) |
 | `teaser-1-*`, `teaser-2-*`, `teaser-3-*` | The three teasers: the masthead, a game date, an empty page in three columns, the emblem, the line |
 
 Every front page from a record ends with "In the game. One world, one run.", as the kit asks under every result.
 
-The front pages use the plain words of decision 167 (`plain.js`, the same rules as `../pages-1/`).
+The front pages use the paper's own words (`match-7`); the rewriting rules of the first version are gone.
 
 ## How to make them again
 

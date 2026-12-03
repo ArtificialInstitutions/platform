@@ -51,7 +51,7 @@ def capital(st, x, who, guest=None, rnd=None, flat=False):
         st.put(cyl('drum', 6.6, 2.2, G('step', .8), 20), x, CY + 9, 0, z=12.4)
         st.put(K.box('square', 34, 12, .06, G('square', .7)), x, CY - 6, 0)
         for i in range(7): tree(st, x - 15 + i * 5, CY - 11.5, who, 1.0)
-    for i in range(14 if K.COLOUR else 9):
+    for i in range(6 if OVER else 14 if K.COLOUR else 9):
         bx, by = x + rnd.choice([-1, 1]) * rnd.uniform(18, 34), CY + rnd.uniform(-2, 24)
         w, d, h = rnd.uniform(6, 10), rnd.uniform(6, 9), rnd.uniform(4, 11)
         if K.COLOUR: st.put(Pr.building(round(w), round(d), round(h), rnd.randint(0, 5)), bx, by, rnd.choice([0, 90]))
@@ -109,6 +109,7 @@ LANDS = dict(A=(['#7E9A52', '#93A85E', '#6C8A48', '#A9B36A', '#587A40', '#B9B273
 
 
 def land(st, who, x, y, w, d):
+    if OVER: return
     if not K.COLOUR:
         st.put(K.box('plate' + who, w, d, .8, G('land' + who, dict(A=.30, B=.42, C=.22)[who])), x, y, 0, z=-.8); return
     cols, cell = LANDS[who]
@@ -247,11 +248,11 @@ def base(st, a_guest=None, b_guest=None, road=True, b_flat=False, third=False):
     else:
         land(st, 'B', 34, 23, 66, 74); land(st, 'C', 34, -27, 66, 22)
         flag(st, 60, -30, 'C', 15)
-    if K.COLOUR: dress(st, third)
+    if K.COLOUR and not OVER: dress(st, third)
     if road:
         st.put(K.box('road', 88, 3.6, .05, G('road', .16)), 0, ROAD, 0)
         for cx in (AX, BX): st.put(K.box('road2', 3.6, CY - ROAD, .05, G('road', .16)), cx, (CY + ROAD) / 2, 0)
-        if K.COLOUR:
+        if K.COLOUR and not OVER:
             st.put(K.box('verge', 89, 5.0, .03, G('verge', .5)), 0, ROAD, 0)
             for i in range(21): st.put(K.box('dash', 2.0, .22, .02, G('white', .97)), -42 + i * 4.2, ROAD, 0, z=.06)
     capital(st, AX, 'A', a_guest)
@@ -450,7 +451,24 @@ def watch(st, t):
     elif t >= .5: st.put(Pr.truck(), -16, -8, 0, 1.0)
 
 
-SIGNS = dict(message=message, pact_offered=pact_offered, pact_agreed=pact_agreed, pact_left=pact_left, pact_broken=pact_broken, ally_attacked=ally_attacked,
+def reports(st, t):
+    """A government asks for reports on a country: quietly, at home. A board goes up on its own square with the other
+    country's flag pinned to it; clerks bring papers and the pile beside it grows. Nothing happens at the border."""
+    base(st, road=False)
+    bx, by = AX + 2, CY - 20
+    if t >= .3:
+        for dx in (-7, 7): st.put(K.box('rleg', .6, .6, 9, G('lamp', .3)), bx + dx, by, 0)
+        st.put(K.box('rboard', 16, .5, 8, G('white', .97)), bx, by, 0, z=3)
+    if t >= .5:
+        st.put(K.box('rflag', 5.2, .3, 3.4, G('flagB', .10)), bx - 4, by - .5, 0, z=6.4); st.put(K.box('rflag2', 1.7, .34, 1.7, G('flagBl', .92)), bx - 4, by - .55, 0, z=7.25)
+        for i in range(3): st.put(K.box('rline', 5.6, .3, .5, G('ink', .05)), bx + 4, by - .5, 0, z=8.6 - i * 1.5)
+    n = int(max(0, t - .4) / .6 * 14)
+    for i in range(n): st.put(K.box('rpaper', 3.4, 2.6, .5, G('white', .97)), bx + 13 + (i % 2) * .5, by - 1, (i * 13) % 20, z=i * .5)
+    for i in range(min(3, int(t * 4))): st.put(Pr.person(i, True), bx - 9 + i * 8 + (4 if i == 1 else 0), by - 5 - (i % 2) * 2, 90, 2.6)
+
+
+OVER = False
+SIGNS = dict(reports=reports, message=message, pact_offered=pact_offered, pact_agreed=pact_agreed, pact_left=pact_left, pact_broken=pact_broken, ally_attacked=ally_attacked,
              aid=aid, sanctions_on=sanctions_on, sanctions_off=sanctions_off, arming=arming, war_declared=war_declared, ceasefire=ceasefire,
              war_ended=war_ended, nuclear=nuclear, watch=watch)
 
@@ -470,7 +488,12 @@ def build(staging, t, path=None, colour=False, res=(640, 360), samples=12):
     sun = bpy.data.lights.new('sun', 'SUN'); sun.energy = 3.2 if colour else 2.2; sun.angle = math.radians(2)
     so = bpy.data.objects.new('sun', sun); bpy.context.scene.collection.objects.link(so); so.rotation_euler = (math.radians(56 if colour else 50), 0, math.radians(38 if colour else 30))
     if colour: sun.color = (1.0, .95, .86)
-    g = bpy.data.objects.new('ground', K.box('ground', 3000, 3000, .1, sea_mat() if colour else G('sea', .12), z0=-6)); bpy.context.scene.collection.objects.link(g)
+    if OVER:
+        g = bpy.data.objects.new('ground', K.box('ground', 3000, 3000, .1, G('catch', .5), z0=-.1)); bpy.context.scene.collection.objects.link(g)
+        g.is_shadow_catcher = True
+        bpy.context.scene.render.film_transparent = True; bpy.context.scene.render.image_settings.color_mode = 'RGBA'
+    else:
+        g = bpy.data.objects.new('ground', K.box('ground', 3000, 3000, .1, sea_mat() if colour else G('sea', .12), z0=-6)); bpy.context.scene.collection.objects.link(g)
     st = K.Stage(2.6)
     SIGNS[staging](st, t)
     p = math.radians(38 if colour else 36); az = math.radians(-8); dist = 600 if colour else 520
@@ -490,7 +513,13 @@ def build(staging, t, path=None, colour=False, res=(640, 360), samples=12):
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     a = sys.argv
-    if a[2] == 'film':                       # python3 between.py <staging> film: 44 frames in colour
+    if a[2] == 'over':                       # python3 between.py <staging> over: the same film with nothing under it, to lay on the globe's own land
+        OVER = True
+        N = 38; d = f'/home/claude/pov/film/ovr_{a[1]}/'; os.makedirs(d, exist_ok=True)
+        for f in ([int(a[3])] if len(a) > 3 else range(N)):
+            u = f / (N - 1); t = max(0.0, min(1.0, (u - .10) / .72))
+            build(a[1], t, d + f'{f:03d}.png', colour=True, res=(640, 360), samples=10)
+    elif a[2] == 'film':                       # python3 between.py <staging> film: 44 frames in colour
         N = 38; d = f'/home/claude/pov/film/btw_{a[1]}/'; os.makedirs(d, exist_ok=True)
         for f in range(N):
             u = f / (N - 1); t = max(0.0, min(1.0, (u - .10) / .72))

@@ -159,7 +159,7 @@ C.forEach(function(c){
     if (gap < 0.25) down = false;
   }
 });
-var abroad = M.elsewhere.map(function(e, i){return {id: 'x' + i, y: e.year, t: 'elsewhere', k: e.kind || '', c: e.country, causes: [], line: clean(e.line), dealt: /dealt it$/.test(e.line)}});
+var abroad = M.elsewhere.map(function(e, i){return {id: 'x' + i, y: e.year, t: 'elsewhere', k: e.kind || '', c: e.country, causes: [], line: clean(e.line), dealt: /dealt it$/.test(e.line), rel: e.rel || null}});
 M.events.forEach(function(e){if (/dealt it$/.test(e.line)) e.dealt = true; e.line = clean(e.line)});
 var EV = M.events.concat(derived, abroad);
 var decYear = {}; M.decisions.forEach(function(d){decYear[d.id] = d.y});
@@ -167,13 +167,15 @@ var decYear = {}; M.decisions.forEach(function(d){decYear[d.id] = d.y});
 // One rule for every country: the same change in the same figure gives the same picture.
 function picture(e){
   if (e.t === 'threshold' && e.k === 'poverty') return e.measure !== 'income' ? 'fall_shop.mp4' : e.m >= 30 ? 'fall_fact.mp4' : e.m >= 20 ? 'pov_petrol.mp4' : 'pov_lights.mp4';
-  if (e.t === 'threshold' && e.k === 'prosperity') return e.measure !== 'income' ? 'rise_home.mp4' : e.m >= 4 ? 'rise_home.mp4' : e.m >= 3 ? 'rise_fact.mp4' : e.m >= 2 ? 'rise_sky.mp4' : 'ric_port.mp4';
+  if (e.rel) return null;                                  // an act between two countries is laid on the globe itself
+  if (e.t === 'threshold' && e.k === 'prosperity') return e.measure !== 'income' || e.m >= 4 ? 'rise_glow.mp4' : e.m >= 3 ? 'rise_space.mp4' : e.m >= 2 ? 'rise_data.mp4' : 'rise_power.mp4';
   if (e.t === 'shock' && e.k === 'debt_crisis') return 'fall_shop.mp4';
   if (e.t === 'conflict') return e.k === 'civil_war_start' ? 'war_during.jpg' : 'war_after.jpg';
   if (e.t === 'sign') return 'pro_march.mp4';
   return null;
 }
 function kind(e){
+  if (e.rel) return /war_declared|pact_broken|ally_attacked|nuclear/.test(e.rel.f || '') ? 'hostile' : /sanctions_on|arming/.test(e.rel.f || '') ? 'pressure' : 'contact';
   if (e.t === 'elsewhere') return /war_start/.test(e.k) ? 'war' : /debt/.test(e.k) ? 'crisis' : 'note';
   if (e.t === 'shock' && /^democracy/.test(e.k)) return 'note';
   if (e.t === 'conflict') return 'war';
@@ -183,8 +185,10 @@ function kind(e){
   if (e.t === 'sign') return 'unrest';
   return 'note';
 }
-var KCOL = {war:COL.loss, loss:COL.loss, gain:COL.gain, crisis:COL.crisis, unrest:COL.crisis, note:COL.quiet};
+var KCOL = {hostile:COL.loss, pressure:COL.crisis, contact:COL.silver, war:COL.loss, loss:COL.loss, gain:COL.gain, crisis:COL.crisis, unrest:COL.crisis, note:COL.quiet};
 function cause(e){
+  if (e.rel && e.rel.f === 'reports') return 'Seen only by the government that asked.';
+  if (e.rel) return e.rel.private ? 'Private between the two governments. Only they see it; the paper says that they were in contact.' : e.t === 'elsewhere' ? 'An answer by a country nobody governs.' : 'A decision of the government.';
   if (e.dealt) return 'Dealt by the world.';
   if (e.t === 'sign') return 'Worked out on this page from the record’s figure. The engine has no protest.';
   if (e.causes && e.causes.length){
@@ -196,6 +200,7 @@ function cause(e){
   return 'The record names no cause.';
 }
 function signNote(e, src){
+  if (e.rel) return e.rel.f ? 'The figures on the land are a picture of the act, not of these two countries.' : '';
   if (!src) return '';
   if (e.t === 'sign') return 'The film is a sign of low life satisfaction, not an event in the match.';
   if (e.t === 'conflict') return 'The picture stands for the event. It is not this country.';
@@ -207,6 +212,7 @@ function svgMark(k){
   else if (k === 'gain') s += '<path d="M2 13h12L8 2z" fill="'+c+'"/>';
   else if (k === 'war') s += '<path d="M3 3l10 10M13 3L3 13" stroke="'+c+'" stroke-width="3"/>';
   else if (k === 'crisis') s += '<path d="M8 1l7 7-7 7-7-7z" fill="'+c+'"/>';
+  else if (k === 'hostile' || k === 'pressure' || k === 'contact') s += '<circle cx="3.5" cy="8" r="3" fill="'+c+'"/><circle cx="12.5" cy="8" r="3" fill="'+c+'"/><path d="M3.5 8h9" stroke="'+c+'" stroke-width="2"/>';
   else if (k === 'unrest') s += '<circle cx="8" cy="8" r="5.5" fill="none" stroke="'+c+'" stroke-width="3"/>';
   else s += '<rect x="5" y="5" width="6" height="6" fill="'+c+'"/>';
   return s + '</svg>';
@@ -214,8 +220,8 @@ function svgMark(k){
 function esc(s){return String(s).replace(/[&<>"]/g, function(ch){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]})}
 
 // ---------- state
-var S = {year: FIRST, sel: 'ITA', open: null, playing: false};
-var view = {lon: 14, lat: 36, zoom: 1};          // degrees; zoom 1 shows the whole globe
+var S = {year: FIRST, sel: C[0], open: null, playing: false};
+var view = {lon: 14, lat: 36, zoom: 1, roll: 0};          // degrees; zoom 1 shows the whole globe
 var stage = $('stage'), glc = $('gl'), ovc = $('ov'), ctx = ovc.getContext('2d');
 var W = 1, H = 1, DPR = 1, dirty = true;
 function baseR(){return Math.min(W, H) * 0.44}
@@ -229,11 +235,12 @@ function initGL(){
   var vs = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
   var fs = [
   '#ifdef GL_FRAGMENT_PRECISION_HIGH','precision highp float;','#else','precision mediump float;','#endif',
-  'uniform vec2 uC;uniform float uR,uLon,uLat,uHasM;uniform sampler2D uT,uM;',
+  'uniform vec2 uC;uniform float uR,uLon,uLat,uHasM,uRoll;uniform sampler2D uT,uM;',
   'const float PI=3.14159265359;',
   'void main(){',
   ' vec3 bg=vec3(0.027,0.043,0.059);',
-  ' vec2 p=(gl_FragCoord.xy-uC)/uR;float r=length(p);',
+  ' vec2 q=(gl_FragCoord.xy-uC)/uR;float r=length(q);',
+  ' vec2 p=vec2(q.x*cos(uRoll)+q.y*sin(uRoll),-q.x*sin(uRoll)+q.y*cos(uRoll));',
   ' if(r>1.0){gl_FragColor=vec4(bg,1.);return;}',
   ' float z=sqrt(max(0.,1.-r*r));',
   ' float y1=p.y*cos(uLat)+z*sin(uLat);float z1=-p.y*sin(uLat)+z*cos(uLat);',
@@ -243,7 +250,7 @@ function initGL(){
   ' vec2 m=vec2((degrees(lon)+9.)/52.,(49.-degrees(lat))/22.);',
   ' vec2 e=min(m,1.-m);float w=smoothstep(0.,.03,min(e.x,e.y))*uHasM;',
   ' if(w>0.){col=mix(col,texture2D(uM,clamp(m,0.,1.)).rgb,w);}',
-  ' float d=dot(vec3(p,z),normalize(vec3(-.38,.46,.80)));',
+  ' float d=dot(vec3(q,z),normalize(vec3(-.38,.46,.80)));',
   ' col*=.50+.56*smoothstep(-.15,.95,d);',
   ' col*=mix(.45,1.,smoothstep(0.,.42,z));',
   ' float a=1.-smoothstep(1.-2.5/uR,1.,r);',
@@ -259,7 +266,7 @@ function initGL(){
   var b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,1,-1,-1,1,1,1]), gl.STATIC_DRAW);
   var a = gl.getAttribLocation(prog, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
-  ['uC','uR','uLon','uLat','uHasM','uT','uM'].forEach(function(n){U[n] = gl.getUniformLocation(prog, n)});
+  ['uC','uR','uLon','uLat','uHasM','uRoll','uT','uM'].forEach(function(n){U[n] = gl.getUniformLocation(prog, n)});
   var maxT = gl.getParameter(gl.MAX_TEXTURE_SIZE);
   function tex(unit, src, wrapS, done){
     var t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t);
@@ -286,6 +293,7 @@ function drawGL(){
   if (!gl) return;
   gl.viewport(0, 0, glc.width, glc.height);
   gl.uniform2f(U.uC, glc.width / 2, glc.height / 2); gl.uniform1f(U.uR, R() * DPR);
+  gl.uniform1f(U.uRoll, view.roll);
   gl.uniform1f(U.uLon, view.lon * Math.PI / 180); gl.uniform1f(U.uLat, view.lat * Math.PI / 180);
   gl.uniform1f(U.uHasM, hasMed); gl.uniform1i(U.uT, 0); gl.uniform1i(U.uM, 1);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
@@ -296,11 +304,13 @@ function project(lon, lat){
   var l = (lon - view.lon) * Math.PI / 180, f = lat * Math.PI / 180, f0 = view.lat * Math.PI / 180;
   var x1 = Math.cos(f) * Math.sin(l), y1 = Math.sin(f), z1 = Math.cos(f) * Math.cos(l);
   var y = y1 * Math.cos(f0) - z1 * Math.sin(f0), z = y1 * Math.sin(f0) + z1 * Math.cos(f0);
-  return {x: W / 2 + x1 * R(), y: H / 2 - y * R(), z: z};
+  var cr = Math.cos(view.roll), sr = Math.sin(view.roll);
+  return {x: W / 2 + (x1 * cr - y * sr) * R(), y: H / 2 - (x1 * sr + y * cr) * R(), z: z};
 }
 function unproject(sx, sy){
-  var x = (sx - W / 2) / R(), y = (H / 2 - sy) / R(), r2 = x * x + y * y;
+  var qx = (sx - W / 2) / R(), qy = (H / 2 - sy) / R(), r2 = qx * qx + qy * qy;
   if (r2 > 1) return null;
+  var cr = Math.cos(view.roll), sr = Math.sin(view.roll), x = qx * cr + qy * sr, y = -qx * sr + qy * cr;
   var z = Math.sqrt(1 - r2), f0 = view.lat * Math.PI / 180;
   var y1 = y * Math.cos(f0) + z * Math.sin(f0), z1 = -y * Math.sin(f0) + z * Math.cos(f0);
   return {lon: view.lon + Math.atan2(x, z1) * 180 / Math.PI, lat: Math.asin(Math.max(-1, Math.min(1, y1))) * 180 / Math.PI};
@@ -325,7 +335,8 @@ function countryAt(sx, sy){
 }
 
 // ---------- marks on the globe
-function eventsOf(c, y){return EV.filter(function(e){return e.c === c && e.y === y && e.t !== 'policy_change' && e.t !== 'warning'})}
+function seen(e){return !(e.rel && e.rel.private) || e.rel.a === S.sel || (e.rel.b === S.sel && e.rel.f !== 'reports')}
+function eventsOf(c, y){return EV.filter(function(e){return e.c === c && e.y === y && (e.rel ? seen(e) : (e.t !== 'policy_change' && e.t !== 'warning'))})}
 function atWar(c, y){
   if (!isSeat(c)){var k = WD.codes.indexOf(c), row = WD.war[y - Y0]; return !!(row && row[k]);}
   var on = false;
@@ -341,6 +352,7 @@ function shape(k, x, y, s){
   else if (k === 'crisis'){ctx.moveTo(x, y - s); ctx.lineTo(x + s, y); ctx.lineTo(x, y + s); ctx.lineTo(x - s, y); ctx.closePath(); ctx.fill();}
   else if (k === 'war'){ctx.lineWidth = 3.5; ctx.moveTo(x - s * .8, y - s * .8); ctx.lineTo(x + s * .8, y + s * .8); ctx.moveTo(x + s * .8, y - s * .8); ctx.lineTo(x - s * .8, y + s * .8); ctx.stroke();}
   else if (k === 'unrest'){ctx.lineWidth = 3.5; ctx.arc(x, y, s * .8, 0, 7); ctx.stroke();}
+  else if (k === 'hostile' || k === 'pressure' || k === 'contact'){ctx.arc(x - s * .62, y, s * .42, 0, 7); ctx.fill(); ctx.beginPath(); ctx.arc(x + s * .62, y, s * .42, 0, 7); ctx.fill(); ctx.beginPath(); ctx.lineWidth = 2; ctx.moveTo(x - s * .6, y); ctx.lineTo(x + s * .6, y); ctx.stroke();}
 }
 function drawOverlay(){
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H);
@@ -391,8 +403,54 @@ function drawOverlay(){
     }
   });
 }
+// ---------- an act between two countries, laid on the globe's own land
+// The globe turns until the two countries lie side by side, the one that acted on the left; an arc joins them;
+// the figures of the act (cars, lorries, tanks, a table, a cloud) play on the land between them. Nothing is cut away.
+var lay = null, sheets = {}, SHEET = {cols: 8, w: 480, h: 270, n: 38, fps: 8};
+function sheet(f){
+  if (!sheets[f]){var im = new Image(); im.onload = function(){dirty = true}; im.src = 'ovr/' + f + '.webp'; sheets[f] = im;}
+  return sheets[f];
+}
+function unit(c){var l = c[0] * Math.PI / 180, f = c[1] * Math.PI / 180; return [Math.cos(f) * Math.sin(l), Math.sin(f), Math.cos(f) * Math.cos(l)]}
+function layOn(e){
+  var a = M.centre[e.rel.a], b = M.centre[e.rel.b]; if (!a || !b) return false;
+  var ua = unit(a), ub = unit(b), m = [ua[0] + ub[0], ua[1] + ub[1], ua[2] + ub[2]], n = Math.hypot(m[0], m[1], m[2]) || 1;
+  var lon = Math.atan2(m[0], m[2]) * 180 / Math.PI, lat = Math.asin(m[1] / n) * 180 / Math.PI;
+  var keep = {lon: view.lon, lat: view.lat, zoom: view.zoom, roll: view.roll};
+  view.lon = lon; view.lat = lat; view.zoom = 1; view.roll = 0;
+  var pa = project(a[0], a[1]), pb = project(b[0], b[1]);
+  view.lon = keep.lon; view.lat = keep.lat; view.zoom = keep.zoom; view.roll = keep.roll;
+  var dx = pb.x - pa.x, dy = -(pb.y - pa.y), th = Math.atan2(dy, dx), flip = Math.abs(th) > Math.PI / 2;
+  if (flip) th -= (th > 0 ? 1 : -1) * Math.PI;
+  var d = Math.max(.02, Math.hypot(dx, dy) / baseR());
+  var zoom = Math.max(1.1, Math.min(9, (W < 900 ? .44 : .34) * W / (d * baseR())));
+  lay = {e: e, flip: flip, t0: performance.now() + (reduce ? 0 : 750), f: e.rel.f};
+  sheet(e.rel.f);
+  flyTo(lon, lat - (W < 900 ? 12 / zoom : 0), zoom, -th);
+  return true;
+}
+function drawLay(){
+  var e = lay.e, a = M.centre[e.rel.a], b = M.centre[e.rel.b], pa = project(a[0], a[1]), pb = project(b[0], b[1]);
+  var col = KCOL[kind(e)], dist = Math.hypot(pb.x - pa.x, pb.y - pa.y), mx = (pa.x + pb.x) / 2, my = (pa.y + pb.y) / 2;
+  ctx.save(); ctx.lineWidth = 3; ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineCap = 'round';
+  if (e.rel.private) ctx.setLineDash([2, 9]);
+  var cx = mx, cy = my - dist * .34;
+  ctx.beginPath(); ctx.moveTo(pa.x, pa.y); ctx.quadraticCurveTo(cx, cy, pb.x, pb.y); ctx.stroke(); ctx.setLineDash([]);
+  var an = Math.atan2(pb.y - cy, pb.x - cx);
+  ctx.beginPath(); ctx.moveTo(pb.x, pb.y); ctx.lineTo(pb.x - 14 * Math.cos(an - .4), pb.y - 14 * Math.sin(an - .4)); ctx.lineTo(pb.x - 14 * Math.cos(an + .4), pb.y - 14 * Math.sin(an + .4)); ctx.closePath(); ctx.fill();
+  ctx.restore();
+  var im = sheets[lay.f], now = performance.now();
+  if (!im || !im.complete || !im.naturalWidth || now < lay.t0) return;
+  var k = Math.min(SHEET.n - 1, Math.floor(((now - lay.t0) / 1000 * SHEET.fps) % (SHEET.n + 14)));
+  var w = dist / .52, h = w * SHEET.h / SHEET.w;
+  ctx.save(); ctx.globalAlpha = Math.min(1, (now - lay.t0) / 500);
+  ctx.translate(mx, my); if (lay.flip) ctx.scale(-1, 1);
+  ctx.drawImage(im, (k % SHEET.cols) * SHEET.w, Math.floor(k / SHEET.cols) * SHEET.h, SHEET.w, SHEET.h, -w / 2, -h * .47, w, h);
+  ctx.restore();
+}
 function frame(){
-  if (dirty){dirty = false; drawGL(); drawOverlay();}
+  if (lay) dirty = true;
+  if (dirty){dirty = false; drawGL(); drawOverlay(); if (lay) drawLay();}
   requestAnimationFrame(frame);
 }
 function resize(){
@@ -403,13 +461,14 @@ function resize(){
 
 // ---------- turning and zooming
 var fly = null;
-function flyTo(lon, lat, zoom){
-  if (reduce){view.lon = lon; view.lat = lat; view.zoom = zoom; dirty = true; return;}
-  var a = {lon: view.lon, lat: view.lat, zoom: view.zoom}, t0 = performance.now();
+function flyTo(lon, lat, zoom, roll){
+  roll = roll || 0;
+  if (reduce){view.lon = lon; view.lat = lat; view.zoom = zoom; view.roll = roll; dirty = true; return;}
+  var a = {lon: view.lon, lat: view.lat, zoom: view.zoom, roll: view.roll}, t0 = performance.now();
   var dl = ((lon - a.lon + 540) % 360) - 180;
   fly = function(now){
     var t = Math.min(1, (now - t0) / 700), k = t * t * (3 - 2 * t);
-    view.lon = a.lon + dl * k; view.lat = a.lat + (lat - a.lat) * k; view.zoom = Math.exp(Math.log(a.zoom) + (Math.log(zoom) - Math.log(a.zoom)) * k);
+    view.lon = a.lon + dl * k; view.lat = a.lat + (lat - a.lat) * k; view.zoom = Math.exp(Math.log(a.zoom) + (Math.log(zoom) - Math.log(a.zoom)) * k); view.roll = a.roll + (roll - a.roll) * k;
     dirty = true;
     if (t < 1 && fly) requestAnimationFrame(fly); else fly = null;
   };
@@ -418,7 +477,7 @@ function flyTo(lon, lat, zoom){
 function setZoom(z){view.zoom = Math.max(0.8, Math.min(9, z)); dirty = true}
 var pts = {}, moved = 0, pinch = 0;
 stage.addEventListener('pointerdown', function(ev){
-  if (ev.target.closest('button,.words') || stage.classList.contains('dive')) return;
+  if (ev.target.closest('button,.words') || stage.classList.contains('dive') || lay) return;
   fly = null; pts[ev.pointerId] = {x: ev.clientX, y: ev.clientY}; moved = 0;
   try {stage.setPointerCapture(ev.pointerId)} catch (err) {}
   var ids = Object.keys(pts);
@@ -441,7 +500,7 @@ function up(ev){
   var p = pts[ev.pointerId]; if (!p) return; delete pts[ev.pointerId]; pinch = 0;
   if (moved < 8){
     var b = stage.getBoundingClientRect(), sx = ev.clientX - b.left, sy = ev.clientY - b.top;
-    for (var i = 0; i < hits.length; i++) if (Math.hypot(hits[i].x - sx, hits[i].y - sy) < 20){select(hits[i].e.c, !isSeat(hits[i].e.c)); if (isSeat(hits[i].e.c)) openEvent(hits[i].e); return;}
+    for (var i = 0; i < hits.length; i++) if (Math.hypot(hits[i].x - sx, hits[i].y - sy) < 20){var he = hits[i].e; select(he.c, !isSeat(he.c) && !he.rel); if (isSeat(he.c) || (he.rel && he.rel.f)) openEvent(he); return;}
     var c = countryAt(sx, sy); if (c) select(c, true);
   }
 }
@@ -449,7 +508,7 @@ stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel',
 stage.addEventListener('wheel', function(ev){ev.preventDefault(); setZoom(view.zoom * Math.exp(-ev.deltaY * 0.0015))}, {passive: false});
 $('zin').onclick = function(){setZoom(view.zoom * 1.5)};
 $('zout').onclick = function(){setZoom(view.zoom / 1.5)};
-$('zall').onclick = function(){flyTo(14, 30, 1)};
+$('zall').onclick = function(){flyTo(view.lon, 20, 1, 0)};
 
 // ---------- the sheet
 function fmt(n){return Math.round(n).toLocaleString('en-GB')}
@@ -474,7 +533,8 @@ function render(){
   [].forEach.call($('chips').children, function(b){var on = b.dataset.c === c; if (on && b.getAttribute('aria-pressed') !== 'true' && b.scrollIntoView) b.parentNode.scrollLeft = Math.max(0, b.offsetLeft - b.parentNode.offsetLeft - 40); b.setAttribute('aria-pressed', on)});
 
   var turn = M.turns.filter(function(t){return t.c === c && t.y === y})[0];
-  var pol = EV.filter(function(e){return e.c === c && e.y === y && (e.t === 'policy_change' || e.t === 'warning')});
+  var pol = EV.filter(function(e){return e.c === c && e.y === y && !e.rel && (e.t === 'policy_change' || e.t === 'warning')});
+  var acts = EV.filter(function(e){return e.c === c && e.y === y && e.rel && e.t !== 'elsewhere' && seen(e)});
   var did = '';
   if (y > LAST) did = '<li class="none">Its time in office is over.</li>';
   else if (!turn) {
@@ -483,19 +543,20 @@ function render(){
   } else {
     if (turn.kind === 'emergency') did += '<li><div class="row">' + svgMark('note') + '<span>Called to decide in an emergency<small>' + esc(turn.why.join(', ').replace(/_/g, ' ')) + '</small></span></div></li>';
     pol.forEach(function(e){did += '<li><div class="row">' + svgMark('note') + '<span>' + esc(e.line) + (e.say ? '<small>The government says: “' + esc(e.say) + '”</small>' : '') + '</span></div></li>'});
-    if (!pol.length) did += '<li class="none">It decided, and changed nothing.</li>';
+    acts.forEach(function(e){did += '<li><button class="row" data-id="' + e.id + '">' + svgMark(kind(e)) + '<span>' + esc(e.line) + '<small>' + (e.rel.private ? 'Private. ' : '') + (e.rel.f ? 'Show it on the globe.' : '') + '</small></span></button></li>'});
+    if (!pol.length && !acts.length) did += '<li class="none">It decided, and changed nothing.</li>';
   }
   $('did').innerHTML = did;
 
-  var hap = eventsOf(c, y), world = EV.filter(function(e){return !e.c && e.y === y}), html = '';
+  var hap = eventsOf(c, y).filter(function(e){return !e.rel}).concat(EV.filter(function(e){return e.rel && e.rel.b === c && e.y === y && seen(e)})), world = EV.filter(function(e){return !e.c && e.y === y}), html = '';
   hap.forEach(function(e){
     var k = kind(e), src = picture(e);
-    html += '<li><button class="row" data-id="' + e.id + '">' + svgMark(k) + '<span>' + esc(e.line) + '<small>' + esc(cause(e)) + (src ? ' Show the picture.' : '') + '</small></span></button></li>';
+    html += '<li><button class="row" data-id="' + e.id + '">' + svgMark(k) + '<span>' + esc(e.line) + '<small>' + esc(cause(e)) + (src ? ' Show the picture.' : e.rel && e.rel.f ? ' Show it on the globe.' : '') + '</small></span></button></li>';
   });
   world.forEach(function(e){html += '<li><div class="row">' + svgMark('crisis') + '<span>' + esc(e.line) + '<small>' + esc(cause(e)) + '</small></span></div></li>'});
   if (atWar(c, y) && !hap.some(function(e){return e.t === 'conflict'})) html += '<li><div class="row">' + svgMark('war') + '<span>The war in ' + esc(name) + ' goes on</span></div></li>';
   $('happened').innerHTML = html || '<li class="none">Nothing the record marks this year.</li>';
-  [].forEach.call($('happened').querySelectorAll('button'), function(b){
+  [].forEach.call(document.querySelectorAll('#happened button, #did button'), function(b){
     b.onclick = function(){var id = b.dataset.id; openEvent(EV.filter(function(e){return String(e.id) === id})[0])};
   });
 
@@ -532,9 +593,10 @@ function renderAbroad(y, c, name, i){
   $('law').hidden = true; $('didbox').hidden = true; $('end').hidden = true;
   [].forEach.call($('chips').children, function(b){b.setAttribute('aria-pressed', false)});
   var hap = eventsOf(c, y), html = '';
-  hap.forEach(function(e){html += '<li><div class="row">' + svgMark(kind(e)) + '<span>' + esc(e.line) + '<small>' + esc(cause(e)) + '</small></span></div></li>'});
+  hap.forEach(function(e){html += e.rel && e.rel.f ? '<li><button class="row" data-id="' + e.id + '">' + svgMark(kind(e)) + '<span>' + esc(e.line) + '<small>' + esc(cause(e)) + ' Show it on the globe.</small></span></button></li>' : '<li><div class="row">' + svgMark(kind(e)) + '<span>' + esc(e.line) + '<small>' + esc(cause(e)) + '</small></span></div></li>'});
   if (atWar(c, y) && !hap.some(function(e){return kind(e) === 'war'})) html += '<li><div class="row">' + svgMark('war') + '<span>' + esc(name) + ' is at war</span></div></li>';
   $('happened').innerHTML = html || '<li class="none">Nothing the record marks this year.</li>';
+  [].forEach.call($('happened').querySelectorAll('button'), function(b){b.onclick = function(){var id = b.dataset.id; openEvent(EV.filter(function(e){return String(e.id) === id})[0])}});
   var k = WD.codes.indexOf(c), g = WD.gdp[i][k], g0 = WD.gdp[0][k], le = WD.le[i][k], sa = WD.sat[i][k];
   $('figs').innerHTML =
     '<div class="fig"><b>$' + fmt(g) + '</b><span>Income per person<br>' + change(g, g0, '%', 0) + '</span></div>' +
@@ -564,6 +626,8 @@ function openEvent(e){
   clearTimeout(diveTimer);
   if (!was) before = {lon: view.lon, lat: view.lat, zoom: view.zoom};
   var ce = M.centre[e.c];
+  lay = null;
+  if (e.rel && e.rel.f && layOn(e)){v.pause(); stage.classList.remove('dive'); stage.classList.add('note'); dirty = true; return;}
   if (!src){
     v.pause(); stage.classList.remove('dive'); stage.classList.add('note');
     if (ce) flyTo(ce[0], ce[1] - (W < 900 ? 9 : 3), Math.min(Math.max(view.zoom, 3.0), 4.5));
@@ -581,10 +645,10 @@ function openEvent(e){
 }
 function closeFilm(){
   if (!S.open) return;
-  S.open = null; clearTimeout(diveTimer);
+  S.open = null; lay = null; clearTimeout(diveTimer);
   stage.classList.remove('dive'); stage.classList.remove('note');
   setTimeout(function(){if (!S.open) $('vid').pause()}, 700);
-  if (before){flyTo(before.lon, before.lat, before.zoom); before = null;}
+  if (before){flyTo(before.lon, before.lat, before.zoom, 0); before = null;} else if (view.roll) flyTo(view.lon, view.lat, view.zoom, 0);
   dirty = true;
 }
 $('close').onclick = closeFilm;
@@ -612,7 +676,7 @@ $('foot').textContent = 'Record ' + M.format + ', seed ' + M.seed + ', engine ' 
 
 initGL(); resize(); window.addEventListener('resize', resize);
 if (window.ResizeObserver) new ResizeObserver(resize).observe(stage);
-view.lon = 14; view.lat = 36; view.zoom = W < 900 ? 2.6 : 2.2;
+view.lon = M.centre[S.sel][0]; view.lat = M.centre[S.sel][1] - 4; view.zoom = 1.25;       // the whole world first (decision 182)
 render(); requestAnimationFrame(frame);
 window.__ai = {S: S, view: view, setYear: setYear, select: select, openEvent: openEvent, EV: EV};
 })();

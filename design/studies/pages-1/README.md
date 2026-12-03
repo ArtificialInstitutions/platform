@@ -29,6 +29,19 @@ The owner found too many numbers and percentages: a reader wants the story in si
 
 The cut-offs between "a little", "clearly" and "much" are the design session's guesses (income over a term: 1%, 6%, 15%; debt: 5 points; life satisfaction: 0.15; democracy: 0.05). A sentence the rules do not know is printed as the record has it. The right place for this is the paper's writer in the engine; it is asked in the backlog.
 
+### Changed on 3 December, afternoon: the paper the engine now writes (decisions 170, 175)
+
+The engine writes the plain words itself now (`match-7`), so the page's own rewriting rules are gone. The page reads the new shape:
+
+- A paragraph that is a government's own words is set as a quotation, signed with the government, the year and what it was about. The first thing a government said to the public in an edition stands large under the lead.
+- "Life in ..." stands in a box under that government's report, with the paper's own line "Told from the country's figures. Nobody was asked."
+- The other front-page stories follow the lead; then the governments, the answers from abroad, the notebook, the world.
+- **A film stands beside the lead story only** (175), chosen by the approved table from the events the lead is about, with the line that it is a picture and not something the engine computed.
+- The body is IBM Plex Serif (175).
+- The record shown is the demonstration match of `engine/scripts/demo_relations.py 3`.
+
+The eleven currents: the order shown is written on the grid as `data-order`, for the game to put in the record (175).
+
 ## The eleven currents (`#currents`)
 
 - Eleven plates of the same size, colour and weight, with the name, the one line and where the current is found. No current has a colour or a picture of its own, so none looks better than another.

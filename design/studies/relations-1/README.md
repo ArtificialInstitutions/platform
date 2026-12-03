@@ -28,7 +28,7 @@ The flags are invented: light with a dark bar, dark with a light square, and a s
 | A ceasefire is offered | In the middle of the fighting one side stops and raises a white flag |
 | A war between countries ends | The tanks drive back over the border, the smoke clears, people come back |
 | A nuclear strike | A trail rises from one country and arcs over the border; a mushroom cloud stands where the other capital was |
-| A government asks for reports on a country | A watchtower goes up on the border and looks across |
+| A government asks for reports on a country | Quietly, at home: a board goes up on its own square with the other country's flag pinned to it, clerks bring papers, the pile grows. Nothing happens at the border (decision 175: "a quieter sign than a watchtower"; the watchtower of the first version is gone) |
 
 The table has one row more than this for sanctions "in answer, by a country nobody governs". It is the same act and gets the same staging.
 
@@ -75,6 +75,12 @@ Each strip of three frames was copied in grey under a random four-letter name. T
 **Second pass, the same day.** The owner found the first films "very low in the details". The board is now a place: land as a patchwork of fields with a little relief in the light, a beach and shallow water round each country, the sea with a swell, woods in one country and palms in the other, villages, hills along the far edge, posts along the border, a square and a dome at each capital, buildings with windows and roofs, a marked road, warmer light and longer shadows. The stagings themselves are unchanged, so the blind naming above still stands for what happens, but nobody has named these richer pictures.
 
 They are the same stagings with more steps between the three moments. Cars, lorries and tanks move; most other things appear from one frame to the next. They were not shown blind as films.
+
+## On the globe (3 December, afternoon)
+
+The owner chose the next step (decision 175): these fifteen on the globe. `src/between.py <name> over` renders a film with nothing under it: no board, no sea, only the two capitals, the figures and their shadows. Packed into sprite sheets, they are laid on the globe's own land in `../world-2/`, between the two real countries, with the globe turned so that the one that acted is on the left. A private act is shown only to the two governments involved (175). The nuclear strike is shown everywhere (175).
+
+The record they are tied to is the main session's demonstration match, `engine/scripts/demo_relations.py 3`, in which each of the fifteen happens.
 
 ## What the record needs for them
 
