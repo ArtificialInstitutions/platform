@@ -35,13 +35,13 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "engine" / "src"), str(ROOT / "engine" / "scripts"), str(ROOT / "client")]
 import govern  # noqa: E402
 import play_match  # noqa: E402
-from world_engine import match  # noqa: E402
+from world_engine import match, newspaper  # noqa: E402
 from world_engine.build import build_engine  # noqa: E402
 
 LIVE = "live-1"  # what the watch page reads; not a research record
 STARTER = ROOT / "client" / "starter-constitution.txt"
 PAGE = ROOT / "client" / "watch" / "index.html"
-SERVED = ("live.json", "match.json", "decision.json", "sheet.md")
+SERVED = ("live.json", "match.json", "decision.json", "sheet.md", "paper.md")
 MODES = {"first": "day one: one decision, about a minute",
          "solo": "a match alone: your AI governs one country, the others keep their usual course",
          "table": "a match with several governments on this machine"}
@@ -126,6 +126,9 @@ class Live:
                             "kind": e["data"].get("kind"), "line": e["line"]} for e in snap["events"]
                            if e["type"] != "decision"],
                    atlas=snap.get("atlas"),
+                   paper=[{"number": ed["number"], "from": ed["from"], "to": ed["to"], "table": ed["table"],
+                           "articles": [{k: a[k] for k in ("section", "headline", "deck", "body", "country") if k in a}
+                                        for a in ed["articles"]]} for ed in snap.get("paper") or []],
                    # what other countries did in answer to a government in the match is never cut; the rest is
                    answers=[x for x in snap.get("elsewhere") or [] if x.get("line") and x.get("kind") is None],
                    elsewhere=[x for x in snap.get("elsewhere") or [] if x.get("line") and x.get("kind") is not None][-60:],
@@ -510,6 +513,7 @@ def play(a, mode: str, seats: list, names: dict, table: Table, live: Live, out: 
     record = match.play(every, seed=a.seed, rules=rules, engine=engine, say=say, watch=table.watch)
     (out / "match.json").write_text(json.dumps(record, ensure_ascii=False, allow_nan=False))
     (out / "sheet.md").write_text(match.sheet(record))
+    (out / "paper.md").write_text(newspaper.markdown(record["paper"]))   # Acta Diurna, every edition, to read or print
     same = match.replay(record, engine) == record["checksum"]
     res = record["result"]
     live.match(table.snap, "finished", result=res, files={"replays": same, "folder": str(out)})
