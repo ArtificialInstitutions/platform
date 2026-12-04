@@ -301,7 +301,7 @@ def test_the_engine_s_name_changes_with_its_code_and_the_library_s_with_its_numb
     from world_engine import engine as eng
     from world_engine.build import build_library
 
-    assert re.fullmatch(r"0\.4\.0\[.+\]@[0-9a-f]{12}", engine.signature)
+    assert re.fullmatch(r"0\.4\.1\[.+\]@[0-9a-f]{12}", engine.signature)
     library = build_library(engine).version
     assert re.search(r"\+numbers@[0-9a-f]{12}$", library)
     module = next(x for x in engine.modules if x.name == "public_finance")
@@ -343,6 +343,36 @@ def test_nothing_answers_the_debt_a_government_s_own_programme_makes(engine):
     assert all(abs(a[0] - b[0]) < 0.6 for a, b in zip(quiet, spending))
     assert spending[-1][1] - quiet[-1][1] > 40                           # eight years of 9% of GDP, unanswered
     assert spending[-1][1] - spending[-1][2] > 40
+
+
+def test_after_the_last_decision_the_usual_response_answers_the_whole_debt(engine):
+    """Decision 184: once its government has stopped deciding, a country is answered like one nobody governs."""
+    from world_engine.build import build_world
+
+    def run(released):
+        w = build_world(seed=7, engine=engine, keep_snapshots=False, governed=("ITA",))
+        st, i, rows = w.state, w.state.index["ITA"], []
+        w.submit("ITA", _spender({"year": FIRST_YEAR}, None))
+        w.step()
+        if released:
+            m.release(st)
+        for _ in range(6):
+            w.step()
+            rows.append({k: float(st[k][i]) for k in ("primary_balance", "debt", "debt_shadow", "programme_funded")})
+        return rows
+
+    kept, freed = run(False), run(True)
+    assert all(r["debt"] == r["debt_shadow"] for r in freed)            # the whole debt is the one answered
+    assert all(r["programme_funded"] == 1.0 for r in kept)                # before: nothing answers the programme
+    assert freed[-1]["programme_funded"] < 0.6                            # after: the programme left is cut back
+    assert freed[-1]["primary_balance"] - kept[-1]["primary_balance"] > 5
+    assert kept[-1]["debt"] - freed[-1]["debt"] > 20
+
+
+def test_a_match_and_its_replay_release_the_countries_at_the_same_moment(engine):
+    r = m.play([m.Scripted("ITA", "x", "Spend.", _spender)], seed=7, rules=m.Rules(years=4, after=4, part=4),
+               engine=engine)
+    assert m.replay(r, engine=engine) == r["checksum"]
 
 
 def test_the_usual_response_of_governments_stops_where_real_ones_have(engine):
