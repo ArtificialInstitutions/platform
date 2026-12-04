@@ -17,7 +17,7 @@ Says what a match is: how long it lasts, who decides and when, when a player may
 ## How it works
 
 1. **The AI governs alone.** Nobody is asked anything while the world runs (decision 38).
-2. **Length.** 48 years of government, 2026 to 2073, in four parts of twelve years. Then the world runs on for 24 years, to 2097, with every policy left as it stood. Those years count (decision 41).
+2. **Length.** 48 years of government, 2026 to 2073, in four parts of twelve years. Then the world runs on for 24 years, to 2097, with every policy left as it stood. Those years count (decision 41). In them each governed country's budget is answered like that of any country nobody governs: the usual response of governments takes up the whole debt, and what it needs is cut from the programme left in force (decision 184).
 3. **Turns.** A government decides at the start of every four-year term: twelve turns. It gets one more turn the year after a civil war, a default, a war with another state or a nuclear strike begins at home. Governments are asked one at a time, always in the same order, and the turns of a year take effect together, so no government sees another's turn before deciding. At its next turn each government is told what was done with its last one and what has happened since.
 4. **A turn that does not arrive** changes nothing and is recorded as missed. An answer that cannot be read as a turn changes nothing and is recorded as invalid, with the words that came. The government is told at its next turn. One failing AI never stops a world.
 5. **Conventions.** At the start of 2038, 2050 and 2062 every player may replace their constitution (decision 38). Before deciding, a player is shown one thing from outside their own world: how far their country and the world stand above or below the usual course so far.
@@ -81,7 +81,7 @@ What changed from `match-0`, for everything that reads a record:
 The owner answered the open questions of this spec on the decision desk:
 
 - Luck is accepted inside one match; anything is ranked only over many worlds (decision 59). Gains under 0.15 stay "level".
-- 24 years count after the last decision, and everything in force stays in force (71).
+- 24 years count after the last decision, and everything in force stays in force (71), except that the usual response to debt may cut the programme's spending, as it would where nobody governs (184).
 - Countries are ranked by good life-years gained (80).
 - At a convention a player sees the gain so far and the paper of the last twelve years (67). The record holds the gain; the paper is still to be added to it.
 - The AI is not told when the match ends (78).

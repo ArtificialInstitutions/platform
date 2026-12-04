@@ -77,6 +77,8 @@ SCIENCE_FIELDS = [
     Field("fiscal_crisis", C, "years", "Years left of a debt crisis (0 = none)"),
     Field("fiscal_crisis_hit", C, "log points", "Income lost this year to a debt crisis and to budget tightening"),
     Field("governed", C, "0 or 1", "1 where a government in the match decides for this country; 0 where nobody does"),
+    Field("released", C, "0 or 1", "1 once the government in the match has made its last decision: the usual "
+                                   "response of governments then answers the whole debt, as where nobody governs"),
     Field("budget_inherited", C, "% of GDP", "Primary balance without the programme of the government in the match"),
     Field("debt_shadow", C, "% of GDP", "The debt as it would stand without the programme of the government in the "
                                         "match: what the usual response of governments answers"),

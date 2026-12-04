@@ -6,6 +6,7 @@
 - A government decides at the start of every four-year term, and once more the year after a war or a default
   starts at home. The owner wants to try a turn every year as well (Rules.turn_years = 1) before deciding.
 - After the last decision the world runs on for 24 years with every policy left as it stood. Those years count.
+  In them each governed country's budget is answered like that of any country nobody governs (decision 184).
 - The score is good life-years: life expectancy times life satisfaction from 0 to 1, averaged over all 72 years.
 - Each country is compared with itself in the same world on its usual course: same seed, same luck, no policy
   changed by anyone. A country that ends below its usual course has lost. If the world ends below its usual
@@ -135,6 +136,12 @@ def usual_course(engine, seed: int, rules: Rules) -> tuple[np.ndarray, np.ndarra
         g.append(good(w.state))
         p.append(w.state["population"].astype(np.float64))
     return np.array(g, dtype=np.float64), np.array(p)
+
+
+def release(st) -> None:
+    """The last decision is in: from now on each governed country's budget is answered like that of any country
+    nobody governs (decision 184). Its policies stay as they were left."""
+    st["released"][:] = np.where(st["governed"] > 0, 1.0, 0.0)
 
 
 def emergencies(events, country: str) -> list[str]:
@@ -293,6 +300,8 @@ def play(seats: Sequence[Seat], seed: int = 2026, rules: Rules = Rules(), engine
     paper = []   # Acta Diurna: one edition for each term of four years, written by rule from what is recorded
     record(good(st), good(st))  # the data for the year before the match: every series starts there
     for t in range(total):
+        if t == rules.years:
+            release(st)
         year = w.year
         sent = []
         shocks = w.log.in_year(year - 1) if t % rules.turn_years and rules.emergency_turns else []
@@ -439,7 +448,9 @@ def replay(record: Mapping, engine=None) -> str:
     for t in record["turns"]:
         if t["status"] == "sent":
             by_year.setdefault(t["year"], []).append(t)
-    for _ in range(record["rules"]["years"] + record["rules"]["after"]):
+    for k in range(record["rules"]["years"] + record["rules"]["after"]):
+        if k == record["rules"]["years"]:
+            release(w.state)
         for t in by_year.get(w.year, []):
             w.submit(t["country"], t["turn"])
         w.step()

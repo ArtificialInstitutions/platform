@@ -76,11 +76,17 @@ class PublicFinance(Module):
     level adds to public spending on pensions, health and care, more where income is higher and such systems
     cover more people. Nobody decides it; the usual response of governments answers the debt it makes, and a
     government in the match can answer it sooner, for example with its setting for pensions.
+
+    Once a government has made its last decision, its country is answered like any country nobody governs: the
+    usual response of governments takes up the whole debt and the whole budget, the programme's included: it
+    moves the whole primary balance towards its target at its usual pace and up to its usual limit, and what that
+    needs is taken from the programme the government left, which then buys that much less (decision 184).
     """
     name = "public_finance"
     slot = Slot.PUBLIC_FINANCE
     reads = frozenset({"policy_spending", "policy_revenue", "gdp_pc_growth", "population_growth", "gdp_pc_growth_recent",
-                       "interstate_wars", "gdp_pc", "debt_start", "primary_balance_start", "governed", "share_65_plus"})
+                       "interstate_wars", "gdp_pc", "debt_start", "primary_balance_start", "governed", "released",
+                       "share_65_plus"})
     writes = frozenset({"debt", "debt_shadow", "real_interest_shadow", "extra_debt", "primary_balance", "real_interest", "fiscal_balance", "fiscal_crisis",
                         "fiscal_crisis_hit", "budget_inherited", "consolidation", "forced_cut", "market_exclusion",
                         "borrowing_rate", "programme_funded", "ageing_cost", "share_65_start", "market_reentry"})
@@ -188,7 +194,11 @@ class PublicFinance(Module):
     def step(self, ctx):
         st, p, rng = ctx.state, ctx.params, ctx.rng
         debt = st["debt"]
-        governed = st["governed"] > 0
+        # After its government's last decision a country is answered like any country nobody governs: the usual
+        # response of governments takes up the whole debt, the programme's included (decision 184). Before
+        # 4 December 2026 nothing answered that debt in the 24 years after the last decision, and countries
+        # defaulted again and again.
+        governed = (st["governed"] > 0) & (st["released"] <= 0)
         g = np.clip(st["gdp_pc_growth"] + st["population_growth"], -0.3, 0.3)
         rho, beta, gamma = (p["public_finance.balance_persistence"], p["public_finance.debt_response"],
                             p["public_finance.growth_response"])
@@ -221,6 +231,14 @@ class PublicFinance(Module):
         war = p["public_finance.war_spending"] * st["interstate_wars"]
         policy = st["policy_revenue"] - st["policy_spending"] - war
         balance = own + policy - ageing
+        # After the last decision (decision 184) the usual response answers the whole budget, as where nobody
+        # governs: it moves the whole primary balance towards the same target at the same pace and to the same
+        # limit, and what it lacks is taken from the programme the government left, never more than it spends.
+        released = (st["governed"] > 0) & (st["released"] > 0)
+        whole = np.minimum(rho * (st["primary_balance"] + st["ageing_cost"] + war) + (1.0 - rho) * target + stabilisers,
+                           np.maximum(p["public_finance.surplus_limit"], st["primary_balance_start"])) - war - ageing
+        trim = np.where(released, np.clip(whole - balance, 0.0, np.maximum(st["policy_spending"], 0.0)), 0.0)
+        balance = balance + trim
         # shut out of capital markets: nothing can be borrowed for the budget, so what it lacks is cut; in the
         # years of return only a limited deficit can be borrowed
         limit = p["public_finance.reentry_deficit"]
@@ -259,7 +277,7 @@ class PublicFinance(Module):
         debt = np.where(start, debt * (1.0 - written_off), debt)  # restructuring writes off part of the debt
         shadow = np.where(start, shadow * (1.0 - written_off), shadow)
         # tightening nobody chose as a policy costs income while it lasts; loosening gives it back
-        tightening = own - st["primary_balance_start"] - stabilisers + forced
+        tightening = own - st["primary_balance_start"] - stabilisers + forced + trim
         st["fiscal_crisis"] = np.where(start, 3.0, np.maximum(crisis - 1.0, 0.0))
         st["fiscal_crisis_hit"] = (np.where(crisis > 0, p["public_finance.crisis_cost"], 0.0)
                                    + p["public_finance.tightening_cost"] * (tightening - st["consolidation"]))
@@ -271,7 +289,7 @@ class PublicFinance(Module):
         st["ageing_cost"] = ageing
         st["consolidation"] = tightening
         st["forced_cut"] = forced
-        st["programme_funded"] = np.clip(1.0 - forced / np.maximum(st["policy_spending"], 1e-9), 0.0, 1.0)
+        st["programme_funded"] = np.clip(1.0 - (forced + trim) / np.maximum(st["policy_spending"], 1e-9), 0.0, 1.0)
         st["budget_inherited"] = own
         st["borrowing_rate"] = market
         st["debt"] = debt
