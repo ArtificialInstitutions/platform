@@ -301,7 +301,7 @@ def test_the_engine_s_name_changes_with_its_code_and_the_library_s_with_its_numb
     from world_engine import engine as eng
     from world_engine.build import build_library
 
-    assert re.fullmatch(r"0\.4\.0\[.+\]@[0-9a-f]{12}", engine.signature)
+    assert re.fullmatch(r"0\.4\.1\[.+\]@[0-9a-f]{12}", engine.signature)
     library = build_library(engine).version
     assert re.search(r"\+numbers@[0-9a-f]{12}$", library)
     module = next(x for x in engine.modules if x.name == "public_finance")
