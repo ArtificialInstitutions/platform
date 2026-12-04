@@ -1301,6 +1301,7 @@ function home() {
     const seats = [{ country: form.country, constitution: form.text, guide: guide.made ? { ...guide.made, text_changed_after: form.text.trim() !== (guide.made_text || "").trim() } : guide.used ? written() : undefined }, ...(form.mode === "table" ? form.others.map(x => ({ country: x.country, constitution: x.text })) : [])];
     try {
       await ask("api/start", { mode: form.mode, model: o.model, endpoint: o.endpoint, seats, seed: form.seed, every_year: form.every, wait: form.wait });
+      form.seed = newWorld();          // the next match gets a world of its own (decision 173); "Play this world again" sets it back
       S = await ask("api/state"); gameId = null; go("game");
     } catch (e) { err.textContent = e.message; start.disabled = false; }
   };
