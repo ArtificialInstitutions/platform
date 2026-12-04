@@ -193,3 +193,22 @@ The owner asked to put together what the four sessions had made. The design sess
 
 Tested (`engine/tests/test_first_test.py`): after a match played through the app, both pages are served unchanged with data that names this match's country, world and format; the globe has an outline for every country; a film is served in parts; five requests for anything outside are refused. Looked at in a browser with a stand-in match of Iran: the globe turned to Iran with its neighbours' answers marked, and the newspaper with the lead, the quotation and the columns.
 
+## The match as pages, the globe first (4 December 2026, decision 183)
+
+Code: the shell in `client/watch/index.html`; `so_far` in `engine/src/world_engine/match.py`; `client/play.py`; `client/screens.py`.
+
+The owner watched two matches on a page that grew downward, saw no globe and no film, and said how it should be: pages; the globe as the main view; a country's figures and the journal on pages of their own; and when something happens, the game takes you to the globe, to the place, with the film and the article.
+
+- **Pages.** A match has five: World, Country, Journal, Decisions, and Result when it has ended. One is on screen at a time and the screen does not grow. The world's page fills the window.
+- **World.** The design session's globe (`design/studies/world-2/`), from the first moment of a match and while it runs. The game shows that page whole except its side column, whose content the other pages hold. A strip names the country the viewer tapped, with three figures and a way to its page.
+- **A running match on the globe.** The globe's page reads a record. The engine now gives the match so far in the record's shape (`so_far` in what `match.play` shows a watcher; `match-so-far.json` in the match's folder, rewritten each time the world stands still, gone when the record is written). The page's clock ends where the match has come. Before the first year has been played, the year before the match is shown as that year. Each time the world stands still a second globe loads the newer data out of sight and takes the first one's place, with the same view.
+- **Films.** When events arrive that a film or a staging exists for (a default, a war, a civil war, a broken pact, sanctions, a pact, aid, a ceasefire, a nuclear strike, a threshold of poverty or prosperity, democracy falling or opening), the game goes to the World page, the globe turns to the country and plays it, and a card shows the story from Acta Diurna: the article that names the event, else that government's report of the term, else a plain headline with the record's line. At most three for each pause, the gravest first; each stays eleven seconds or until "Next". "Do not take me there" stops it for the match.
+- **Country.** The chosen country: the governed ones with their line against the usual course and their figures; a country nobody governs with its figures at the start and now; the table of the world.
+- **Journal.** Acta Diurna, one edition at a time.
+- **The AI's live panel** stays folded on the World page unless opened.
+- **Replay** runs inside the same pages, and the globe follows its year.
+
+Limits, said plainly. The game reaches into the design session's page by a handle that page keeps for its own tests (`window.__ai`) and hides its side column with a style; a change of that page can break this, which is why the design session is asked for a proper way in (backlog). An event in the middle of a term has no article yet. Answers by countries nobody governs are on the globe and in the journal but do not call the viewer.
+
+Tested (`engine/tests/`): the match so far has the record's keys and no result, matches the record year for year, and looking changes nothing; the globe's data for a match that has not played a year; the live file carries the match's name, each event's number and act, and each article's events. Driven in a browser with a slow stand-in model through a whole match at 1280 and 400 pixels: the globe from the first decision; a staging of sanctions between two countries with its card; a default with its card; every page; the result after the last film; the replay with the globe following.
+

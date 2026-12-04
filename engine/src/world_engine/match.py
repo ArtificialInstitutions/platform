@@ -264,8 +264,18 @@ def play(seats: Sequence[Seat], seed: int = 2026, rules: Rules = Rules(), engine
                    "atlas": {"codes": atlas["codes"], "names": atlas["names"],
                              "start": {k: atlas[k][0] for k in atlas if k not in ("codes", "names")},
                              "now": {k: atlas[k][-1] for k in atlas if k not in ("codes", "names")}},
-                   "elsewhere": abroad, "paper": paper,
+                   "elsewhere": abroad, "paper": paper, "so_far": so_far,
                    "standing": stand and {"world": stand["world"], "seats": stand["seats"]}})
+
+    def so_far() -> dict:
+        """The record as far as the match has come, in the record's own shape and with no result. For a screen
+        that reads a record and is to show a match while it runs. It is not a record: nothing replays from it."""
+        return {"format": FORMAT, "so_far": True, "seed": int(seed), "first_year": FIRST_YEAR, "rules": asdict(rules),
+                "engine": engine.signature, "names": {c: names[c] for c in idx}, "blocks": blocks,
+                "seats": {s.country: {"government": s.government, "declared": s.declared,
+                                      "constitutions": texts[s.country]} for s in seats},
+                "turns": turns, "conventions": conventions, "events": news, "series": series, "world": planet,
+                "countries": atlas, "elsewhere": [x for x in abroad if x["line"]], "paper": paper, "result": None}
 
     def record(now: np.ndarray, usual: np.ndarray):
         for k, f, mult, dec in ATLAS:
