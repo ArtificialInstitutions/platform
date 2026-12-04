@@ -126,3 +126,14 @@ The watch page shows the world (decision 161): where each governed country stand
 Messages between governments, and the reactions of countries nobody governs, are in `docs/specs/relations.md` (decision 162). The instructions (`govern-5`) tell a government that other countries answer what it does and not what it says, and that it may write to a government listed under `other_governments`.
 
 The world view lists what other countries did in answer to a government in the match under its own heading, in full; the other news from abroad keeps its last sixty lines.
+
+## After the table test of 3 December 2026: `briefing-7`, `govern-7`
+
+Four governments of one model played a whole match at one table and exchanged nothing: no message, no pact, no aid, no sanction in 64 turns (`docs/reports/second-test-2026-12-03.md`). Two things in the protocol stood in the way and are changed; the rest is the model and the constitutions.
+
+- **`governments_in_this_match`**, new in the briefing: every other country a government decides for, from the first year. Until now a government learned of another only once that one had acted (`other_governments`), so at its first turn it knew of nobody to write to. The client's instructions name the new list as the one that says whom a message can reach.
+- **The briefing's list of pacts sent back as `pacts`** is taken as no pact asked for. Three times a model returned `{"in_force": [], "offered_to_you": [], "you_offered": []}` and was told `'pacts' must be a list`. Nothing was meant by it.
+- The first screen draws a new world after each start; the second match of the test had kept the first one's number.
+
+A record made with `briefing-7` does not replay under `briefing-6` and the other way round: the briefing is part of what a scripted government is given.
+

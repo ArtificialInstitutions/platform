@@ -177,6 +177,8 @@ def interpret(payload: Any, country: str, catalogue: Catalogue, countries: Seque
             plan.messages.append((code, text))
 
     deals = payload.get("pacts") or []
+    if isinstance(deals, dict) and set(deals) <= {"in_force", "offered_to_you", "you_offered"}:
+        deals = []      # the briefing's own list of pacts, sent back as it came: it asks for nothing
     if not isinstance(deals, list):
         r.refused.append({"item": None, "reason": "'pacts' must be a list"})
         deals = []

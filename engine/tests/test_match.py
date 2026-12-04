@@ -377,7 +377,7 @@ def test_a_default_writes_off_debt_and_shuts_the_country_out_of_markets(engine):
 def test_the_briefing_holds_the_government_s_own_record_and_its_budget(engine):
     r = m.play([m.Scripted("ITA", "spender", "Spend.", _spender)], seed=7, engine=engine)
     first, second, third = (t["briefing"] for t in r["turns"][:3])
-    assert first["format"] == "briefing-6" and first["your_record"] == []
+    assert first["format"] == "briefing-7" and first["your_record"] == []
     assert [x["year"] for x in second["your_record"]] == [FIRST_YEAR]
     assert second["your_record"][0]["you_changed"][0].startswith("Health spending: 0 to 3")
     assert third["your_record"][1]["you_changed"] == ["nothing"] and len(third["your_record"]) == 2
@@ -879,3 +879,18 @@ def test_a_running_match_can_be_read_in_the_record_s_shape(engine):
     assert later["series"]["ITA"]["good"] == r["series"]["ITA"]["good"][:9] and len(later["countries"]["gdp"]) == 9
     assert later["paper"] == r["paper"][:2] and later["events"] == [e for e in r["events"] if e["year"] < FIRST_YEAR + 8]
     assert m.replay(r, engine) == r["checksum"]                  # looking changes nothing
+
+
+def test_a_government_knows_from_the_first_year_who_else_is_governed(engine):
+    """The table test of 3 December 2026: four governments, 64 turns, and not one word between them."""
+    first = {}
+
+    def gov(b, memory):
+        first.setdefault(b["country"]["code"], b)
+        if b["year"] == FIRST_YEAR:
+            return {"pacts": b["pacts"], "statement": "Here."}     # the briefing's own list, sent back as it came
+    r = m.play([m.Scripted(c, "x", "Talk.", gov) for c in ("FRA", "SVK", "VEN")], seed=5, engine=engine,
+               rules=m.Rules(years=4, after=4, part=4))
+    assert first["FRA"]["governments_in_this_match"] == [{"country": "SVK", "name": "Slovakia"}, {"country": "VEN", "name": "Venezuela"}]
+    assert first["FRA"]["other_governments"] == []                 # nobody has done anything yet
+    assert not [e for e in r["events"] if e["type"] == "warning"]  # and that list was not refused as an order
