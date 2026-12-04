@@ -133,6 +133,31 @@ details td, details th { padding: 2px 12px 2px 0; text-align: right; font-weight
 .dot.conflict { background: var(--war); } .dot.shock { background: var(--unrest); }
 .dot.prosperity { background: var(--prosperity); } .dot.poverty { background: var(--poverty); }
 .none { color: var(--quiet); padding: 12px 0; border-top: 1px solid var(--rule); }
+.shell { display: flex; flex-direction: column; height: calc(100vh - 110px); min-height: 420px; margin-top: 10px; }
+body.onworld .wrap { padding-bottom: 0; }
+.shell .shellbar { flex: none; }
+.shell .tabs { flex: none; display: flex; gap: 2px; border-bottom: 1px solid var(--rule-strong); margin: 6px 0 0; overflow-x: auto; }
+.shell .tabs button { border: 0; border-bottom: 3px solid transparent; border-radius: 0; padding: 10px 16px; font: 700 14px var(--display); letter-spacing: .08em; text-transform: uppercase; color: var(--quiet); background: none; }
+.shell .tabs button[aria-selected=true] { color: var(--text); border-bottom-color: var(--text); }
+.shell .pane { flex: 1; min-height: 0; }
+.shell .pane.page { overflow-y: auto; padding: 18px 0 40px; }
+.shell .pane.world { position: relative; background: #0A1016; margin: 0 calc(-1 * max(16px, env(safe-area-inset-left))); }
+.shell .globe, .shell .globe iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.shell .globe iframe.next { visibility: hidden; }
+.shell .waitglobe { position: absolute; inset: 0; display: grid; place-items: center; color: #9DAAB3; }
+.shell .strip { position: absolute; left: 12px; bottom: 12px; display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; background: rgba(15,26,34,.92); color: #E6EBED; border-radius: 4px; padding: 8px 12px; max-width: calc(100% - 24px); }
+.shell .strip b { font: 800 20px/1 var(--display); }
+.shell .strip .hint { color: #9DAAB3; margin: 0; }
+.shell .strip .fig i { font-style: normal; color: #9DAAB3; margin-right: 6px; font-size: 12px; }
+.shell .strip button { color: #E6EBED; border-color: #56646E; padding: 5px 10px; font-size: 13px; }
+.shell .card { position: absolute; left: 12px; top: 12px; width: min(400px, calc(100% - 24px)); background: #ECE7DC; color: #0F1A22; border-radius: 3px; padding: 14px 16px; box-shadow: 0 8px 30px rgba(0,0,0,.45); }
+.shell .card .kicker { font: 700 11px var(--display); letter-spacing: .14em; text-transform: uppercase; color: #4D5860; border-bottom: 2px solid #0F1A22; padding-bottom: 6px; margin-bottom: 8px; }
+.shell .card h3 { font: 800 26px/1.05 var(--display); margin: 0 0 8px; color: #0F1A22; }
+.shell .card p { font: 15px/1.45 Georgia, "Times New Roman", serif; margin: 0 0 8px; }
+.shell .card .row { margin-top: 10px; gap: 8px; }
+.shell .card button { color: #0F1A22; border-color: #0F1A22; padding: 6px 12px; font-size: 13px; }
+.shell .card button.plain { border-color: transparent; text-decoration: underline; font-weight: 400; }
+body.onworld .wrap { max-width: none; }
 .replay { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: var(--ground); border-bottom: 1px solid var(--rule-strong); padding: 10px 0; margin: 0 0 18px; }
 .replay button.go { font-size: 14px; padding: 8px 18px; min-width: 9ch; }
 .replay .where { font: 13px var(--number); color: var(--quiet); margin: 0 auto 0 6px; }
@@ -491,35 +516,41 @@ function convention(d) {
   return box;
 }
 
-function match(d) {
-  const codes = Object.keys(d.names), who = d.asking && d.names[d.asking];
-  setState(d.state === "replay" ? "Replay · " + (d.first_year - 1 + d.done) : d.state === "finished" ? "Finished" : d.state === "convention" ? d.year + " · convention " + d.convention + " of 3"
-    : who ? d.year + " · " + who + "’s government is deciding" : String(d.year), d.state === "replay" ? rep.playing : d.state !== "finished");
-  main.append(timeline(d));
-  if (rep.on) main.append(replayBar(d));
-  if (d.state === "convention" && d.waiting && d.texts && S && !gameId) main.append(convention(d));
-  if (d.result) {
-    const w = d.result.world, r = $("div", "result");
-    r.append($("h2", null, "The result"));
-    if (w.counts === false) r.append($("p", null, "The governments in this match govern " + (w.people_governed_share < 0.001 ? "less than 0.1" : num(w.people_governed_share * 100, 1)) + "% of the world's people. With so few, only each country's own gain decides; the rest of the world does not count."));
-    else r.append($("p", null, "The world ended " + ({ ahead: "above", behind: "below", level: "level with" })[w.verdict] + " its usual course (" + signed(w.gain) + " good life-years a year for each person governed in this match)."));
-    for (const c of Object.keys(d.result.seats || {})) { const g = d.result.seats[c].gain; r.append($("p", null, d.names[c] + " ended " + num(Math.abs(g)) + " good life-years a year " + (g < 0 ? "below" : "above") + " the same country left alone, in this world.")); }
-    r.append($("p", null, "One world, one run: a gain or loss under " + d.rules.level + " counts as level, and a single match does not show that a government is good. Play this world again, or take a new one."));
-    const files = $("p", "gate");
-    if (d.files) files.append("The record replays exactly: " + (d.files.replays ? "yes" : "no") + ". Kept in " + d.files.folder + ". ");
-    if (S) for (const [name, label] of [["sheet.md", "The match in words"], ["match.json", "The full record"]]) {
-      const a = $("a", "file", label); a.href = "api/file?id=" + encodeURIComponent(gameId || S.current) + "&name=" + name; a.target = "_blank"; files.append(a, "  ");
-    }
-    r.append(files);
-    if (!rep.on && d.of) {
-      const b = $("button", null, "Replay this match"), row = $("div", "row"), id = gameId || (S && S.current); b.type = "button"; b.onclick = () => replay(d); row.append(b);
-      if (S && id) for (const [kind, label] of [["globe", "On the globe"], ["paper", "The paper, set as a newspaper"]]) { const a = $("a", "button", label); a.href = "screen/" + kind + "/" + encodeURIComponent(id) + "/index.html"; a.target = "_blank"; a.rel = "noopener"; row.append(a); }
-      r.append(row, $("p", "hint", "The replay runs the match again a term at a time. The globe and the newspaper open in a new tab, with this match."));
-    }
-    main.append(r);
-  }
-  const seats = $("div", "seats"); for (const c of codes) seats.append(seat(d, c)); main.append(seats);
-  const acta = paper(d); if (acta && rep.on) main.append(acta);          // in a replay the paper is the story: it comes first
+// --- a match as pages, the world first (the owner, 4 December 2026, decision 183) -----------------------------
+// The globe is the main view and stays on screen; a country's figures, the journal and the decisions are pages of
+// their own. When something happens the game goes to the globe, to the place, plays the film and shows the article.
+const shell = { id: null, el: null, tab: null, auto: true, frame: null, next: null, stamp: null, seen: null, queue: [], timer: null, sel: null, poll: null, follow: true, d: null };
+const PAGES = [["world", "World"], ["country", "Country"], ["journal", "Journal"], ["decisions", "Decisions"], ["result", "Result"]];
+const FILM_MS = 11000, MOST_FILMS = 3;
+const HEADLINE = { debt_crisis: n => n + " stops paying its debts", civil_war_start: n => "Civil war breaks out in " + n, civil_war_subsides: n => "The civil war in " + n + " dies down",
+  democracy_falls: n => "Democracy falls in " + n, democracy_opens: n => n + " opens to democracy", poverty: n => "Hard years in " + n, prosperity: n => "Better years in " + n,
+  pact_broken: n => n + " breaks its promise", ally_attacked: n => "A partner of " + n + " is attacked" };       // until the paper of the term is out
+const WEIGHT = e => !e.country ? 0 : e.act === "nuclear_strike" ? 9 : e.act === "declare_war" || /interstate_war_start/.test(e.kind || "") ? 8 : e.type === "treaty" ? 7 : /civil_war_start/.test(e.kind || "") ? 7
+  : e.kind === "debt_crisis" ? 6 : e.type === "conflict" ? 5 : e.act === "sanctions" ? 5 : e.act === "pact" ? 4 : e.act === "foreign_aid" || e.act === "ceasefire" ? 3 : e.type === "threshold" ? 2 : e.type === "shock" && /^democracy/.test(e.kind || "") ? 2 : 0;
+function shellDrop() { clearTimeout(shell.timer); clearInterval(shell.poll); Object.assign(shell, { id: null, el: null, frame: null, next: null, stamp: null, seen: null, queue: [], sel: null, d: null, tab: null, auto: true }); }
+function ai() { try { return shell.frame && shell.frame.contentWindow && shell.frame.contentWindow.__ai || null; } catch (e) { return null; } }
+function shellBuild(id) {
+  shellDrop(); shell.id = id;
+  const el = shell.el = $("div", "shell"), tabs = $("div", "tabs"), bar = $("div", "shellbar");
+  tabs.setAttribute("role", "tablist");
+  for (const [k, label] of PAGES) { const b = $("button", null, label); b.type = "button"; b.dataset.tab = k; b.setAttribute("role", "tab"); b.onclick = () => { shell.auto = false; shellTab(k); shellFill(); }; tabs.append(b); }
+  const world = $("div", "pane world"), globe = $("div", "globe"), card = $("div", "card"), strip = $("div", "strip"), wait = $("div", "waitglobe", "The globe opens in a moment.");
+  world.dataset.pane = "world"; card.hidden = true; strip.hidden = true; globe.append(wait); world.append(globe, card, strip);
+  const page = $("div", "pane page"); page.dataset.pane = "page";
+  el.append(bar, tabs, world, page); main.replaceChildren(el);
+  shell.poll = setInterval(shellPicked, 600);
+}
+function shellTab(k) {
+  shell.tab = k;
+  for (const b of shell.el.querySelectorAll(".tabs button")) { b.setAttribute("aria-selected", b.dataset.tab === k ? "true" : "false"); }
+  shell.el.querySelector(".pane.world").hidden = k !== "world";
+  shell.el.querySelector(".pane.page").hidden = k === "world";
+  document.body.classList.toggle("onworld", k === "world");
+  if (!monEl.hidden) monFold();
+  shellSize();
+}
+function shellSize() { if (shell.el) shell.el.style.height = Math.max(420, window.innerHeight - shell.el.getBoundingClientRect().top - window.scrollY - 14) + "px"; }
+function decisionsPane(d) {
   const cols = $("div", "cols"), left = $("section"), right = $("section");
   left.append($("h2", null, "Decisions"));
   const feed = $("ul", "feed");
@@ -529,19 +560,149 @@ function match(d) {
     li.append(head, answer(t, d.names)); feed.append(li);
   }
   left.append(d.turns.length ? feed : $("div", "none", "No decision yet."));
-  const printed = (d.paper || []).length ? d.paper[d.paper.length - 1].to : 0;   // the paper below has the rest
-  right.append($("h2", null, printed ? "Since the last edition" : "News"));
-  const news = $("ul", "feed news");
-  const shown = d.events.filter(e => (e.type === "conflict" || e.type === "shock" || e.type === "threshold") && e.year > printed);
-  for (const e of shown.slice().reverse()) {
-    const li = $("li");
-    li.append($("span", "when", String(e.year)), $("span", "dot " + (e.type === "threshold" ? e.kind : e.type)), $("span", null, e.line));
-    news.append(li);
+  right.append($("h2", null, "News"));
+  const news = $("ul", "feed news"), shown = d.events.filter(e => e.type === "conflict" || e.type === "shock" || e.type === "threshold" || e.type === "treaty");
+  for (const e of shown.slice().reverse()) { const li = $("li"); li.append($("span", "when", String(e.year)), $("span", "dot " + (e.type === "threshold" ? e.kind : e.type)), $("span", null, e.line)); news.append(li); }
+  right.append(shown.length ? news : $("div", "none", "Nothing to report yet."));
+  cols.append(left, right); return cols;
+}
+function resultPane(d) {
+  const w = d.result.world, r = $("div", "result");
+  r.append($("h2", null, "The result"));
+  if (w.counts === false) r.append($("p", null, "The governments in this match govern " + (w.people_governed_share < 0.001 ? "less than 0.1" : num(w.people_governed_share * 100, 1)) + "% of the world's people. With so few, only each country's own gain decides; the rest of the world does not count."));
+  else r.append($("p", null, "The world ended " + ({ ahead: "above", behind: "below", level: "level with" })[w.verdict] + " its usual course (" + signed(w.gain) + " good life-years a year for each person governed in this match)."));
+  for (const c of Object.keys(d.result.seats || {})) { const g = d.result.seats[c].gain; r.append($("p", null, d.names[c] + " ended " + num(Math.abs(g)) + " good life-years a year " + (g < 0 ? "below" : "above") + " the same country left alone, in this world.")); }
+  r.append($("p", null, "One world, one run: a gain or loss under " + d.rules.level + " counts as level, and a single match does not show that a government is good."));
+  const files = $("p", "gate");
+  if (d.files) files.append("The record replays exactly: " + (d.files.replays ? "yes" : "no") + ". Kept in " + d.files.folder + ". ");
+  if (S) for (const [name, label] of [["sheet.md", "The match in words"], ["match.json", "The full record"]]) { const a = $("a", "file", label); a.href = "api/file?id=" + encodeURIComponent(gameId || S.current) + "&name=" + name; a.target = "_blank"; files.append(a, "  "); }
+  r.append(files);
+  const row = $("div", "row"); row.style.gap = "10px";
+  if (!rep.on && d.of) { const b = $("button", null, "Replay this match"); b.type = "button"; b.onclick = () => replay(d); row.append(b); }
+  if (S && !gameId && !rep.on) {
+    const b = $("button", "go", "Play again"), same = $("button", "plain", "Play this world again");
+    b.onclick = () => { form.seed = newWorld(); go("home"); }; same.onclick = () => { form.seed = d.seed; go("home"); };
+    same.title = "World " + d.seed + ": the same luck, for another constitution or another model"; row.append(b, same);
   }
-  right.append(shown.length ? news : $("div", "none", printed ? "Nothing new since the paper went to print." : "Nothing to report yet."));
-  cols.append(left, right); main.append(cols);
-  if (acta && !rep.on) main.append(acta);
-  const w = world(d); if (w) main.append(w);
+  r.append(row); return r;
+}
+function countryPane(d) {
+  const box = $("div"), seats = $("div", "seats"), A = d.atlas, c = shell.sel;
+  if (c && !d.names[c] && A && A.now && A.codes.includes(c)) {
+    const i = A.codes.indexOf(c), card = $("section", "seat"), t = $("table"), h = $("tr");
+    card.append($("h2", null, "On the globe you chose"), $("h3", null, A.names[c] || c), $("p", "hint", "Nobody governs it in this match: it keeps the policy it had in 2025 and answers what governments do."));
+    for (const x of ["", String(d.first_year - 1), String(d.first_year - 1 + d.done)]) h.append($("th", null, x)); t.append(h);
+    for (const [k, label, dec] of [["gdp", "Income per person, dollars", 0], ["le", "Life expectancy, years", 1], ["sat", "Life satisfaction, of 10", 1], ["poly", "Electoral democracy, 0 to 1", 2], ["mil", "Military spending, % of GDP", 1], ["pop", "People, millions", 1]])
+      if (A.now[k]) { const tr = $("tr"); tr.append($("td", null, label), $("td", "n", num(A.start[k][i], dec)), $("td", "n", num(A.now[k][i], dec))); t.append(tr); }
+    const w = $("div", "wide"); w.append(t); card.append(w); box.append(card);
+  }
+  for (const code of Object.keys(d.names)) seats.append(seat(d, code));
+  box.append(seats); const w = world(d); if (w) box.append(w);
+  return box;
+}
+function shellFill() {
+  const d = shell.d, page = shell.el.querySelector(".pane.page"); if (!d || shell.tab === "world") return;
+  const top = page.scrollTop; charts.length = 0;
+  const acta = shell.tab === "journal" ? paper(d) : null;
+  page.replaceChildren(shell.tab === "country" ? countryPane(d) : shell.tab === "journal" ? (acta || $("div", "none", "The first edition of Acta Diurna comes out when four years have been played."))
+    : shell.tab === "result" && d.result ? resultPane(d) : shell.tab === "convention" ? convention(d) : decisionsPane(d));
+  page.scrollTop = top; charts.forEach(f => f());
+}
+// the globe: the design session's own page, with this match's data; a second frame loads the newer data and takes over
+function globeLoad(d, stamp) {
+  if (!S || shell.stamp === stamp || shell.next) return;
+  const f = document.createElement("iframe"), holder = shell.el.querySelector(".globe");
+  f.title = "The world"; f.className = "next"; shell.next = f;
+  f.src = "screen/globe/" + encodeURIComponent(shell.id) + "/index.html?v=" + encodeURIComponent(stamp);
+  f.onload = () => {
+    let api = null; try { api = f.contentWindow.__ai; } catch (e) { api = null; }
+    shell.next = null;
+    if (!api || !shell.d || !shell.el) { f.remove(); if (shell.el && !api) setTimeout(() => shell.d && !shell.frame && globeLoad(shell.d, stamp), 1500); return; }                          // no data yet: the next look tries again
+    const old = ai(), doc = f.contentDocument, css = doc.createElement("style");
+    css.textContent = ".app{grid-template-columns:1fr!important;grid-template-rows:100%!important;height:100%!important;min-height:0!important}.sheet{display:none!important}html,body{height:100%;overflow:hidden}#end{display:none!important}.film .words{bottom:64px!important}";
+    doc.head.append(css);
+    const year = shell.d.first_year - 1 + Math.max(1, shell.d.done);
+    try {
+      if (old) { api.select(old.S.sel, false); Object.assign(api.view, { lon: old.view.lon, lat: old.view.lat, zoom: old.view.zoom, roll: 0 }); }
+      else api.select(Object.keys(shell.d.names)[0], false);
+      api.setYear(year); f.contentWindow.dispatchEvent(new Event("resize"));
+    } catch (e) { /* the page changed its handles: it still shows the match */ }
+    const was = shell.frame; shell.frame = f; shell.stamp = stamp; f.className = "";
+    setTimeout(() => { if (was) was.remove(); const w = shell.el && shell.el.querySelector(".waitglobe"); if (w) w.remove(); }, 250);
+    filmsRun();
+  };
+  holder.append(f);
+}
+function shellPicked() {                                       // what the viewer tapped on the globe
+  const api = ai(); if (!api || !shell.d) return;
+  const c = api.S.sel; if (c === shell.sel && shell.stripYear === shell.d.done) return;
+  shell.sel = c; shell.stripYear = shell.d.done;
+  const d = shell.d, strip = shell.el.querySelector(".strip"), A = d.atlas, name = d.names[c] || (A && A.names[c]) || c, b = $("button", null, "Its figures");
+  let figs = [];
+  if (d.series[c]) { const s = d.series[c], n = s.gdp.length - 1; figs = [["Income", "$" + Math.round(s.gdp[n]).toLocaleString("en-GB")], ["Life satisfaction", num(s.sat[n], 1)], [s.debt[n] < 0 ? "Savings" : "Debt", Math.round(Math.abs(s.debt[n])) + "%"]]; }
+  else if (A && A.now && A.codes.includes(c)) { const i = A.codes.indexOf(c); figs = [["Income", "$" + Math.round(A.now.gdp[i]).toLocaleString("en-GB")], ["Life satisfaction", num(A.now.sat[i], 1)]]; }
+  b.type = "button"; b.onclick = () => { shell.auto = false; shellTab("country"); shellFill(); };
+  strip.replaceChildren($("b", null, name), $("span", "hint", d.names[c] ? "governed by an AI" : "nobody governs it"), ...figs.map(([k, v]) => { const x = $("span", "fig"); x.append($("i", null, k), v); return x; }), b);
+  strip.hidden = false;
+  if (shell.tab === "country") shellFill();
+}
+// films: when something happens, go to the globe, to the place, play the film and show the article
+function filmsFind(d) {
+  const ids = d.events.filter(e => e.id != null).map(e => e.id), top = ids.length ? Math.max(...ids) : -1;
+  if (shell.seen === null || d.state === "replay") { shell.seen = top; return; }      // what was there when the screen opened is not news
+  const fresh = d.events.filter(e => e.id > shell.seen && WEIGHT(e) > 0).sort((a, b) => WEIGHT(b) - WEIGHT(a) || a.year - b.year).slice(0, MOST_FILMS);
+  shell.seen = top;
+  if (shell.follow) shell.queue.push(...fresh);
+}
+function article(d, e) {                                      // the paper's own story of it: by the event, else the government's report of that term
+  for (const ed of (d.paper || []).slice().reverse()) for (const a of ed.articles) if ((a.events || []).includes(e.id)) return a;
+  const ed = (d.paper || []).find(x => x.from <= e.year && e.year <= x.to);
+  return ed && e.act ? ed.articles.find(a => a.section === "government" && a.country === e.country) || null : null;
+}
+function filmsRun() {
+  clearTimeout(shell.timer);
+  const api = ai(), card = shell.el && shell.el.querySelector(".card"); if (!api || !card) return;
+  const e = shell.queue.shift();
+  if (!e) {
+    if (!card.hidden) { card.hidden = true; try { shell.frame.contentDocument.getElementById("close").click(); } catch (x) {} }
+    if (shell.d && shell.d.result && shell.auto && !rep.on) { shell.auto = false; shellTab("result"); shellFill(); }     // the match is over and the last film has run
+    return;
+  }
+  const ev = api.EV.filter(x => String(x.id) === String(e.id))[0];
+  if (!ev) return filmsRun();
+  shellTab("world");
+  try { api.setYear(e.year); if (e.country) api.select(e.country, false); api.openEvent(ev); } catch (x) { return filmsRun(); }
+  const a = article(shell.d, e), head = $("div", "kicker", "Acta Diurna · " + e.year), next = $("button", null, shell.queue.length ? "Next" : "Back to the world"), stop = $("button", "plain", "Do not take me there");
+  next.type = stop.type = "button"; next.onclick = filmsRun;
+  stop.onclick = () => { shell.follow = false; shell.queue = []; filmsRun(); };
+  const row = $("div", "row"); row.append(next, stop);
+  const name = shell.d.names[e.country] || e.country, plain = HEADLINE[e.kind] ? HEADLINE[e.kind](name) : e.line.replace(/ to [-0-9.]+ \([^)]*\), from [-0-9.]+$/, "").replace(/ sets /, " changes ");
+  card.replaceChildren(head, $("h3", null, a ? a.headline : plain), ...(a || plain === e.line ? [] : [$("p", null, e.line + ".")]), ...(a ? a.body.filter(x => x.text).slice(0, 3).map(x => $("p", null, x.text)) : []), row);
+  card.hidden = false;
+  shell.timer = setTimeout(filmsRun, FILM_MS);
+}
+function match(d) {
+  const who = d.asking && d.names[d.asking], id = d.id || gameId || (S && S.current) || "this";
+  setState(d.state === "replay" ? "Replay · " + (d.first_year - 1 + d.done) : d.state === "finished" ? "Finished" : d.state === "convention" ? d.year + " · convention " + d.convention + " of 3"
+    : who ? d.year + " · " + who + "’s government is deciding" : String(d.year), d.state === "replay" ? rep.playing : d.state !== "finished");
+  if (!shell.el || shell.id !== id || !main.contains(shell.el)) shellBuild(id);
+  shell.d = d;
+  const bar = shell.el.querySelector(".shellbar"); bar.replaceChildren(timeline(d)); if (rep.on) bar.append(replayBar(d));
+  const meeting = d.state === "convention" && d.waiting && d.texts && S && !gameId;
+  for (const b of shell.el.querySelectorAll(".tabs button")) b.hidden = (b.dataset.tab === "world" && !S) || (b.dataset.tab === "result" && !d.result);
+  let tab = shell.tab;
+  if (meeting) tab = "convention";
+  else if (tab === "convention" || !tab) tab = S ? "world" : "decisions";
+  if (d.result && shell.auto && !rep.on && tab !== "result" && !shell.queue.length && shell.el.querySelector(".card").hidden) { tab = "result"; shell.auto = false; }
+  if (tab !== shell.tab) shellTab(tab);
+  shellFill();
+  if (S) {
+    if (d.state === "replay" || rep.on) { const api = ai(); if (api) try { api.setYear(d.first_year - 1 + Math.max(1, d.done)); } catch (e) {} if (!shell.frame) globeLoad(d, "final"); }
+    else if (d.state === "finished") globeLoad(d, "final");
+    else if (d.asking || d.state === "convention" || d.done % 4 === 0 || !shell.frame) globeLoad(d, "y" + d.done);     // the world stands still: bring the globe up to date
+    filmsFind(d);
+    if (shell.frame && shell.stamp === (d.state === "finished" ? "final" : "y" + d.done) && shell.el.querySelector(".card").hidden) filmsRun();
+  }
 }
 
 // --- replay: a finished match again, a year at a time, with the paper of each term (decision 171) -----------------
@@ -675,7 +836,9 @@ function world(d) {
 }
 
 function game(d) {
-  main.replaceChildren(); charts.length = 0;
+  const paged = d.mode !== "first" && !["starting", "waking", "stopped"].includes(d.state);
+  if (!paged) { main.replaceChildren(); shellDrop(); }
+  charts.length = 0;
   mon.rest = d.state === "finished" || d.state === "stopped" || (d.state === "convention" && !!d.waiting);
   if (!monEl.hidden) monFold();
   document.getElementById("what").textContent = (MODE[d.mode] || d.mode) + " · world " + d.seed;
@@ -689,7 +852,6 @@ function game(d) {
   }
   else if (d.mode === "first") first(d);
   else match(rep.on ? cutTo(d, rep.k) : d);
-  if (S && (d.state === "finished") && !gameId && !rep.on) { const b = $("button", "go", "Play again"), r = $("div", "row"), same = $("button", "plain", "Play this world again"); b.onclick = () => { form.seed = newWorld(); go("home"); }; same.onclick = () => { form.seed = d.seed; go("home"); }; same.title = "World " + d.seed + ": the same luck, for another constitution or another model"; r.style.marginTop = "28px"; r.style.gap = "10px"; r.append(b, same); main.append(r); }
   charts.forEach(f => f());
 }
 
@@ -714,7 +876,8 @@ const mon = { id: 0, thinking: "", answer: "", timer: null, asked: false, questi
 const monEl = document.getElementById("monitor"), monBody = document.getElementById("mon-body");
 function monChoice() { try { return localStorage.getItem("monitor") === "folded"; } catch (e) { return mon.shut === true; } }
 // While the game rests (a convention that waits, or the end) the monitor folds itself away, so it does not sit on the result.
-function monFolded() { return mon.rest ? !mon.peek : monChoice(); }
+const onWorld = () => document.body.classList.contains("onworld");      // on the globe the AI's panel stays folded unless asked for
+function monFolded() { return mon.rest || onWorld() ? !mon.peek : monChoice(); }
 function monFold() { monEl.classList.toggle("folded", monFolded()); document.getElementById("mon-fold").textContent = monFolded() ? "Show" : "Hide"; }
 function monParts() {            // some models write their thinking inside the answer, between <think> marks
   const m = mon.answer.match(/^\s*<think>([\s\S]*?)(<\/think>|$)([\s\S]*)$/);
@@ -755,14 +918,14 @@ async function monitor() {
       else { mon.thinking += r.thinking; mon.answer += r.answer; }
       mon.last = r;
       monEl.hidden = false; document.body.classList.add("monitored");
-      if (!mon.rest) mon.peek = false;
+      if (!mon.rest && !onWorld()) mon.peek = false;
       monFold(); monPaint(r);
     } else { monEl.hidden = true; document.body.classList.remove("monitored"); mon.last = null; }
   } catch (err) { /* the app was closed: keep the last picture */ }
   mon.timer = setTimeout(monitor, mon.last && !mon.last.status ? 300 : 1000);
 }
 document.getElementById("mon-fold").onclick = () => {
-  if (mon.rest) mon.peek = !mon.peek;
+  if (mon.rest || onWorld()) mon.peek = !mon.peek;
   else { mon.shut = !monChoice(); try { localStorage.setItem("monitor", mon.shut ? "folded" : "open"); } catch (e) { /* kept for this visit only */ } }
   monFold();
 };
@@ -1168,7 +1331,9 @@ function go(to) {
   for (const id of ["home", "game", "matches"]) document.getElementById("nav-" + id).className = id === to ? "on" : "";
   document.getElementById("nav-game").hidden = !(S && (S.current || to === "game"));
   window.scrollTo(0, 0);
-  if (to === "home") refresh(); else if (to === "matches") refresh(); else { main.replaceChildren(); tick(); }
+  if (to !== "game") shellDrop();
+  document.body.classList.toggle("onworld", false);
+  if (to === "home") refresh(); else if (to === "matches") refresh(); else { main.replaceChildren(); shellDrop(); tick(); }
   monitor();
 }
 async function refresh() {
@@ -1178,7 +1343,7 @@ async function refresh() {
 }
 
 let resizing;
-window.addEventListener("resize", () => { clearTimeout(resizing); resizing = setTimeout(() => charts.forEach(f => f()), 150); });
+window.addEventListener("resize", () => { shellSize(); clearTimeout(resizing); resizing = setTimeout(() => charts.forEach(f => f()), 150); });
 (async () => {
   try { S = await ask("api/state"); } catch (e) { S = null; }
   if (!S) { view = "game"; return tick(); }                 // served beside one match only: watch it

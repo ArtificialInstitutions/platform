@@ -861,3 +861,21 @@ def test_governments_give_aid_make_pacts_break_them_and_partners_are_told(engine
     paper = json.dumps(r["paper"])
     assert "Greece breaks its promise to T" in paper and "agree a defence pact" in paper
     assert m.replay(r, engine=engine) == r["checksum"]
+
+
+def test_a_running_match_can_be_read_in_the_record_s_shape(engine):
+    """For a screen that reads a record and is to show a match while it runs (decision 183)."""
+    seen = {}
+
+    def watch(snap):
+        if snap["done"] in (0, 8) and snap["asking"] and snap["done"] not in seen:
+            seen[snap["done"]] = json.loads(json.dumps(snap["so_far"]()))
+    r = m.play([m.Scripted("ITA", "stand-in", "Health first.", lambda b, memory: {"policies": [{"block": "health", "setting": 1}]}
+                           if b["year"] == FIRST_YEAR else None)], seed=7, engine=engine, watch=watch)
+    start, later = seen[0], seen[8]
+    assert set(r) - set(later) == {"library", "platform", "commit", "checksum", "checksums"} and set(later) - set(r) == {"so_far"}
+    assert later["format"] == r["format"] and later["result"] is None and later["seats"] == r["seats"]
+    assert len(start["series"]["ITA"]["good"]) == 1 and start["turns"] == [] and start["paper"] == []
+    assert later["series"]["ITA"]["good"] == r["series"]["ITA"]["good"][:9] and len(later["countries"]["gdp"]) == 9
+    assert later["paper"] == r["paper"][:2] and later["events"] == [e for e in r["events"] if e["year"] < FIRST_YEAR + 8]
+    assert m.replay(r, engine) == r["checksum"]                  # looking changes nothing

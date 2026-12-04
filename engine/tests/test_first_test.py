@@ -647,6 +647,21 @@ def test_the_design_session_s_screens_open_with_the_match_just_played(tmp_path):
         patience = time.monotonic() + 600
         while json.loads(get("/api/live").read())["state"] not in ("finished", "stopped") and time.monotonic() < patience:
             threading.Event().wait(0.1)
+        live = json.loads(get("/api/live").read())
+        assert live["id"] == which and not (tmp_path / "matches" / which / "match-so-far.json").exists()   # gone with the record
+        assert {"id", "act"} <= set(live["events"][0]) and "events" in live["paper"][0]["articles"][0]
+        # while a match runs the globe reads the match so far; before the first year, that year twice
+        record = json.loads((tmp_path / "matches" / which / "match.json").read_text())
+        early = tmp_path / "matches" / "early"
+        early.mkdir()
+        (early / "match-so-far.json").write_text(json.dumps({
+            **record, "so_far": True, "result": None, "turns": [], "events": [], "elsewhere": [], "paper": [],
+            "series": {c: {k: v[:1] for k, v in s.items()} for c, s in record["series"].items()},
+            "world": {k: [] for k in record["world"]},
+            "countries": {k: v if k in ("codes", "names") else v[:1] for k, v in record["countries"].items()}}))
+        first = json.loads(get("/screen/globe/early/data.js").read().decode().removeprefix("window.MATCH = ").rstrip().removesuffix(";"))
+        assert first["running"] and first["result"]["none_yet"] and (first["rules"]["years"], first["rules"]["after"]) == (1, 0)
+        assert len(first["series"]["IRN"]["gdp"]) == 2
         for kind, name in (("globe", "MATCH"), ("paper", "DATA")):
             page = get(f"/screen/{kind}/{which}/index.html").read()
             assert b'src="data.js"' in page                                   # the study's own page, unchanged

@@ -111,7 +111,7 @@ class Game:
         if folder is None or (which and (not SAFE.match(which) or not folder.is_dir())):
             return None
         file = folder / "live.json"
-        return json.loads(file.read_text()) if file.exists() else None
+        return {**json.loads(file.read_text()), "id": folder.name} if file.exists() else None   # id: for its screens
 
     # --- what the page asks for ------------------------------------------------------------------------
     def start(self, ask: dict) -> dict:

@@ -42,6 +42,8 @@ LIVE = "live-1"  # what the watch page reads; not a research record
 STARTER = ROOT / "client" / "starter-constitution.txt"
 PAGE = ROOT / "client" / "watch" / "index.html"
 SERVED = ("live.json", "match.json", "decision.json", "sheet.md", "paper.md")
+ACTS = ("declare_war", "ceasefire", "sanctions", "foreign_aid", "nuclear_strike")
+SO_FAR = "match-so-far.json"   # the running match in the record's shape; gone when the record is written
 MODES = {"first": "day one: one decision, about a minute",
          "solo": "a match alone: your AI governs one country, the others keep their usual course",
          "table": "a match with several governments on this machine"}
@@ -124,12 +126,15 @@ class Live:
                    turns=[{"year": t["year"], "country": t["country"], "kind": t["kind"], "why": t["why"],
                            **_answer(t, blocks)} for t in snap["turns"]],
                    conventions=snap["conventions"],
-                   events=[{"year": e["year"], "country": e["country"], "type": e["type"],
-                            "kind": e["data"].get("kind"), "line": e["line"]} for e in snap["events"]
+                   events=[{"id": e["id"], "year": e["year"], "country": e["country"], "type": e["type"],
+                            "kind": e["data"].get("kind"), "line": e["line"],
+                            # what a government did to another country, for the films (none for a message: it is words)
+                            "act": e["data"].get("block") if e["data"].get("block") in ACTS
+                            else "pact" if "pact" in e["data"] else None} for e in snap["events"]
                            if e["type"] != "decision"],
                    atlas=snap.get("atlas"),
                    paper=[{"number": ed["number"], "from": ed["from"], "to": ed["to"], "table": ed["table"],
-                           "articles": [{k: a[k] for k in ("section", "headline", "deck", "body", "country") if k in a}
+                           "articles": [{k: a[k] for k in ("section", "headline", "deck", "body", "country", "events") if k in a}
                                         for a in ed["articles"]]} for ed in snap.get("paper") or []],
                    # what other countries did in answer to a government in the match is never cut; the rest is
                    answers=[x for x in snap.get("elsewhere") or [] if x.get("line") and x.get("kind") is None],
@@ -239,6 +244,13 @@ class Table:
 
     def watch(self, snap: dict) -> None:
         self.snap = snap
+        # the match so far in the record's shape, for the globe: written before the page is told, once for each
+        # moment the world stands still (a government is asked, or a convention meets)
+        if (snap["asking"] or snap["convention"] or snap["done"] % 4 == 0) and snap["done"] != getattr(self, "kept", -1):
+            self.kept = snap["done"]
+            half = self.live.folder / (SO_FAR + ".tmp")
+            half.write_text(json.dumps(snap["so_far"](), ensure_ascii=False, allow_nan=False))
+            half.replace(self.live.folder / SO_FAR)
         self.live.match(snap, "convention" if snap["convention"] else "running")
 
     def convention(self, conv: dict) -> None:
@@ -514,6 +526,7 @@ def play(a, mode: str, seats: list, names: dict, table: Table, live: Live, out: 
 
     record = match.play(every, seed=a.seed, rules=rules, engine=engine, say=say, watch=table.watch)
     (out / "match.json").write_text(json.dumps(record, ensure_ascii=False, allow_nan=False))
+    (out / SO_FAR).unlink(missing_ok=True)
     (out / "sheet.md").write_text(match.sheet(record))
     (out / "paper.md").write_text(newspaper.markdown(record["paper"]))   # Acta Diurna, every edition, to read or print
     same = match.replay(record, engine) == record["checksum"]

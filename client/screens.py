@@ -28,6 +28,8 @@ KINDS = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=u
 def data(kind: str, folder: Path) -> Path | None:
     """The screen's data for the match in this folder, made once from its record. None when it cannot be made."""
     record, out = folder / "match.json", folder / f"screen-{kind}"
+    if not record.exists():
+        record = folder / "match-so-far.json"      # a match that is still running (written by client/play.py)
     if kind not in SCREENS or not record.exists() or not (SCREENS[kind] / "src" / "prepare.py").exists():
         return None
     made = out / "data.js"
@@ -73,13 +75,37 @@ def _globe(record: str, out: str) -> None:
     made, head = Path(out) / "data.js", "window.MATCH = "
     mine = json.loads(made.read_text().removeprefix(head).rstrip().removesuffix(";"))
     sample = json.loads((home / "data.js").read_text().removeprefix(head).rstrip().removesuffix(";"))
+    played = len(next(iter(mine["series"].values()))["gdp"]) - 1 if mine.get("series") else 0
+    years = mine["rules"]["years"]
+    if played < years + mine["rules"]["after"]:   # a running match: the page's clock ends where the match has come
+        mine["rules"] = {**mine["rules"], "years": max(1, min(played, years)), "after": max(0, played - years)}
+        mine["running"] = True
+    if not mine.get("result"):                    # the page reads a result in its last year; a running match has none
+        mine["result"] = {"seats": {c: {"gain": 0.0, "verdict": "level"} for c in mine["names"]}, "none_yet": True}
     mine["shapes"] = sample["shapes"]
     mine["centre"] = {**sample["centre"], **{c: v for c, v in mine["centre"].items() if c not in sample["centre"]}}
     made.write_text(head + json.dumps(mine, separators=(",", ":"), ensure_ascii=False) + ";\n")
 
 
+def _first_year(record: str, out: str) -> str:
+    """Before the first year has been played a match holds only the year before it. A page that shows years
+    is given that year twice, so the globe is there while the first decision is taken."""
+    r = json.loads(Path(record).read_text())
+    if not r.get("so_far") or len(next(iter(r["series"].values()))["good"]) > 1:
+        return record
+    for s in r["series"].values():
+        for k in s:
+            s[k] = s[k] * 2
+    r["countries"] = {k: (v * 2 if k not in ("codes", "names") else v) for k, v in r["countries"].items()}
+    r["world"] = {k: v or [0] for k, v in r["world"].items()}
+    padded = Path(out) / "first-year.json"
+    padded.write_text(json.dumps(r))
+    return str(padded)
+
+
 if __name__ == "__main__":
     which, record, out = sys.argv[1:4]
+    record = _first_year(record, out)
     if which == "globe":
         _globe(record, out)
     else:
