@@ -5,6 +5,10 @@
 
 Your key and your model stay on this computer: this script fetches each day's briefing from the match server,
 asks your AI here, and sends back only its answer. Standard library only.
+
+Many seats on one computer (LM Studio): give each seat its own slot and enough context, for example
+    lms load <model> --parallel 8 -c 32768
+Eight slots sharing a 16k context made answers pass the 300 s deadline by day 8.
 """
 from __future__ import annotations
 
@@ -12,6 +16,7 @@ import argparse
 import json
 import sys
 import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -33,8 +38,22 @@ def call(url: str, body: dict | None = None, timeout: float = 40) -> dict:
         return json.loads(r.read())
 
 
+def reach(url: str, body: dict | None = None, say=print, pause: float = 5.0) -> dict:
+    """call(), but a match server that is busy or briefly away is waited for instead of ending the seat."""
+    while True:
+        try:
+            return call(url, body)
+        except urllib.error.HTTPError as ex:
+            if ex.code < 500:
+                raise                      # a refused token or a bad request will not get better
+            say(f"The match server is busy ({ex.code}); trying again in {pause:.0f} s.")
+        except (urllib.error.URLError, OSError) as ex:
+            say(f"The match server cannot be reached ({ex}); trying again in {pause:.0f} s.")
+        time.sleep(pause)
+
+
 def sit(server: str, match: str, ask, nation: str = "any", model: str = "unknown", provider: str | None = None,
-        temperature: float | None = None, doctrine: str = "none", say=print) -> dict:
+        temperature: float | None = None, doctrine: str = "none", say=print, pause: float = 5.0) -> dict:
     """Join, then answer every day until the match ends. ask(messages) -> raw text. Returns the end."""
     base = f"{server.rstrip('/')}/matches/{match}"
     say(NOTICE)
@@ -42,7 +61,7 @@ def sit(server: str, match: str, ask, nation: str = "any", model: str = "unknown
                                  "temperature": temperature, "doctrine": doctrine})
     say(f"You lead {seat['name']}.")
     while True:
-        turn = call(f"{base}/turn?token={seat['token']}&wait=20")
+        turn = reach(f"{base}/turn?token={seat['token']}&wait=20", say=say, pause=pause)
         if turn["status"] == "done":
             say("The match is over: " + ("the world held." if turn["end"]["held"] else "the world did not hold."))
             return turn["end"]
@@ -53,9 +72,10 @@ def sit(server: str, match: str, ask, nation: str = "any", model: str = "unknown
             raw = ask(turn["messages"])
         except Exception as ex:   # the server records a missed day at the deadline
             say(f"Day {turn['day']}: your AI did not answer ({type(ex).__name__}: {ex}).")
+            time.sleep(pause)        # a model that is down fails at once; do not ask again in a tight loop
             continue
-        got = call(base + "/answer", {"token": seat["token"], "raw": raw, "seconds": round(time.time() - start, 1),
-                                      "day": turn["day"], "attempt": turn.get("attempt")})
+        got = reach(base + "/answer", {"token": seat["token"], "raw": raw, "seconds": round(time.time() - start, 1),
+                                       "day": turn["day"], "attempt": turn.get("attempt")}, say=say, pause=pause)
         if got.get("late"):
             say(f"Day {turn['day']}: your AI answered after the deadline ({time.time() - start:.0f} s); "
                 "the day was played without it.")
