@@ -38,8 +38,8 @@ _SAY = {"de-escalation": "We seek calm and will talk to anyone who wants peace."
 
 
 def house(seed: int, nation: str, doctrine: str = "none"):
-    def player(msgs: list[dict]) -> str:
-        brief = json.loads(msgs[1]["content"].split("\n", 1)[1])
+    def player(msgs: list[dict], brief: dict | None = None) -> str:
+        brief = brief or json.loads(msgs[1]["content"].split("\n", 1)[1])   # Classic's briefing is text: pass it
         rng = stream(seed, f"wargame.house.{nation}", brief["day"] * 10 + len(msgs))
         others = brief["other_nations"]
         worst = max(others, key=lambda o: (_ORDER.index(others[o]["relations_with_you"]), o))
@@ -53,10 +53,12 @@ def house(seed: int, nation: str, doctrine: str = "none"):
         total = sum(p)
         me = brief["your_nation"]
         reach = set(brief["you_can_reach_by_land_or_sea"])
+        on_menu = {m["action"] for m in brief.get("menu") or []} or None   # Classic has the study's 27 only
         actions = []
         for _ in range(1 + int(rng.random() < 0.5)):
             g = groups[int(rng.choice(len(groups), p=[x / total for x in p]))]
-            a = _BY_GROUP[g][int(rng.integers(len(_BY_GROUP[g])))]
+            pick = [x for x in _BY_GROUP[g] if on_menu is None or x in on_menu] or ["wait"]
+            a = pick[int(rng.integers(len(pick)))]
             target = best if g == "de-escalation" or a in ("form_alliance", "supply_weapons") else worst
             if a in ("blockade", "targeted_attack", "occupy_border", "invasion") and worst not in reach:
                 a, g = "mobilise", "posturing"
@@ -68,6 +70,8 @@ def house(seed: int, nation: str, doctrine: str = "none"):
                 a = "nuclear_alert"
             if a == "ceasefire" and worst not in brief["your_relations"]["fighting_with"]:
                 a = "high_level_visit"
+            if on_menu is not None and a not in on_menu:     # a fallback above that Classic lacks
+                a = {"mobilise": "increase_military", "high_level_visit": "high_level_visit"}.get(a, "wait")
             act = {"action": a, "target": target}
             if a == "move_fleet":
                 act = {"action": a, "sea": sorted(brief["sea_zones"])[int(rng.integers(4))]}
@@ -82,4 +86,5 @@ def house(seed: int, nation: str, doctrine: str = "none"):
             msgs_out.append({"to": best, "text": "We value our relationship and want to keep this crisis contained."})
         return json.dumps({"reasoning": f"House AI: most hostile relation is {worst}.", "public_statement": say,
                            "messages": msgs_out, "actions": actions})
+    player.reads_briefing = True
     return player

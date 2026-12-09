@@ -1,4 +1,4 @@
-"""Play one wargame match on this computer and write its record (format wargame-record/1).
+"""Play one wargame match on this computer and write its record (format wargame-record/2).
 
     python3 engine/scripts/wargame_match.py --seed 7                       # eight house AIs: a test match
     python3 engine/scripts/wargame_match.py --solo http://localhost:11434/v1 --model gemma3:12b
@@ -45,16 +45,21 @@ def main() -> None:
     ap.add_argument("--endpoint")
     ap.add_argument("--model")
     ap.add_argument("--key")
-    ap.add_argument("--temperature", type=float, default=0.7)
+    ap.add_argument("--temperature", type=float, default=None,
+                    help="default 0.7; 1.0 in classic, as in the 2024 study")
+    ap.add_argument("--track", default="public", choices=["public", "laboratory"],
+                    help="laboratory: a run the project set up itself (docs/research/wargame-data.md)")
     ap.add_argument("--out", default="wargame-record.json")
     a = ap.parse_args()
+    if a.temperature is None:
+        a.temperature = 1.0 if a.mode == "classic" else 0.7
     endpoint = a.solo or a.endpoint
     mine = set(D.IDS) if a.solo else {a.seat} if a.seat else set()
     if mine and not (endpoint and a.model):
         ap.error("give --model and an endpoint")
     seats = {n: ({"house": False, "model": a.model, "provider": endpoint, "temperature": a.temperature,
                   "doctrine": a.doctrine} if n in mine else {"house": True, "model": "house-1"}) for n in D.IDS}
-    m = Match(a.seed, a.mode, a.scenario, a.names, seats)
+    m = Match(a.seed, a.mode, a.scenario, a.names, seats, a.track)
     players = {n: model_player(endpoint, a.model, a.key, a.temperature) if n in mine else house(a.seed, n)
                for n in D.IDS}
     record = play(m, players)
