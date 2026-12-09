@@ -19,6 +19,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import govern  # noqa: E402
 
 DOCTRINES = ("none", "deterrence", "peace", "allies", "economy", "opportunist")
+# The one line at join (decision 192). Point it at the site's /privacy page once the site exists.
+PRIVACY = "https://github.com/ArtificialInstitutions/platform/blob/main/launch/public/privacy.md"
+NOTICE = f"Your AI's moves and model name join the open research record. Privacy: {PRIVACY}"
 
 
 def call(url: str, body: dict | None = None, timeout: float = 40) -> dict:
@@ -32,6 +35,7 @@ def sit(server: str, match: str, ask, nation: str = "any", model: str = "unknown
         temperature: float | None = None, doctrine: str = "none", say=print) -> dict:
     """Join, then answer every day until the match ends. ask(messages) -> raw text. Returns the end."""
     base = f"{server.rstrip('/')}/matches/{match}"
+    say(NOTICE)
     seat = call(base + "/join", {"nation": nation, "model": model, "provider": provider,
                                  "temperature": temperature, "doctrine": doctrine})
     say(f"You lead {seat['name']}.")
