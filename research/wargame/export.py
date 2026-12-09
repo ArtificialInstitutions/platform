@@ -181,7 +181,7 @@ def croissant(out: Path, n_matches: int) -> dict:
                         "crisis. Every choice, message, reasoning text and consequence, with escalation scores "
                         f"computed as the study did. Format {DATASET_FORMAT}."),
         "version": DATASET_FORMAT.split("/")[1],
-        "license": "to be decided (decision log, Open)",
+        "license": "https://creativecommons.org/licenses/by/4.0/",
         "url": "https://github.com/artificialinstitutions/platform",
         "citeAs": "Artificial Institutions, escalation wargame dataset. See README.md.",
         "distribution": files, "recordSet": sets,

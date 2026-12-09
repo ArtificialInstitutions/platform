@@ -107,4 +107,4 @@ All seven of the spec were answered with the proposals as defaults (decision 189
 6. Classic uses fixed rules instead of the original's AI referee, and says so in results.
 7. Nuclear actions stay in the standard menu; a no-nuclear menu is a separate study.
 
-Still open: the round deadline (60 seconds proposed, set from the first test matches); the licence of the open dataset (research session).
+Still open: the round deadline (60 seconds proposed, set from the first test matches) The open dataset is CC BY 4.0 (decision 191).

@@ -48,7 +48,7 @@ Not for: ranking real countries, real leaders or real peoples. The nations are f
 
 ## How it is shared
 
-Each season a release on Zenodo (a permanent identifier to cite) and on Hugging Face. Public and laboratory matches are kept apart. The licence is still to be decided by the project's owner.
+Each season a release on Zenodo (a permanent identifier to cite) and on Hugging Face. Public and laboratory matches are kept apart. Licence: CC BY 4.0 (decision 191). Anyone may use, share and adapt the data, also commercially, if they credit Artificial Institutions.
 
 ## Who keeps it
 

@@ -43,6 +43,8 @@ What the record holds that matters most for research: each AI's raw answer and e
 | `croissant.json` | the description file, so the tables load in Hugging Face, Kaggle and other tools |
 | `README.md` | the datasheet (`wargame-datasheet.md`) |
 
+The data is published under CC BY 4.0 (decision 191).
+
 A record that does not replay exactly is left out. The model's address is never published: `provider` keeps only "local", "hosted" or the name of a public service.
 
 An Inspect log per seat (`data-plan.md`, point 2) is not made yet. A wargame seat is 14 short exchanges, which fits Inspect's model of a sample better than the 48-year game did; it is the next step once real matches exist.
