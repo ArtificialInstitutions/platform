@@ -619,6 +619,7 @@ tblBtn.addEventListener('click', () => setTable(document.querySelector('.app').c
 try { if (localStorage.getItem('wg-table') === '0') setTable(false); } catch (e) { /* ignore */ }
 function closeRecap() { recapEl.hidden = true; if (countdown) { clearInterval(countdown); countdown = null; } }
 // A chapter pause: twice a match, a short card on the days just played.
+const CHAPTER_PAUSE = 90;
 function openChapter(ch) {
   const s = match.summary(ch.to, ch.from);
   const a = Math.round(ch.from ? match.rounds[ch.from - 1].state.world_tension ?? 0 : match.start.world_tension ?? 0), z = s.curve[ch.to];
@@ -630,13 +631,15 @@ function openChapter(ch) {
     <p class="lede">World tension went from ${a} to ${z}.</p>${curveSvg(s.curve, -1)}
     <h3>What mattered</h3><ol class="rc-m">${moments.map((m) => `<li><i style="background:${SEVERITY[m.sev]}"></i><span><b>Day ${m.day}</b> ${esc(m.text)}</span></li>`).join('') || '<li><span>Nothing above posturing.</span></li>'}</ol>
     ${words ? `<h3>Your AI, ${esc(match.name(follow))}, on day ${ch.to + 1}</h3><blockquote>${esc(seat.statement || firstSentence(seat.reasoning))}</blockquote>` : ''}
-    <div class="rc-act"><button class="gold" id="rc-go">Continue <span id="rc-n">12</span></button><button id="rc-stay">Stay paused</button></div></div>`;
+    <div class="rc-act"><button class="gold" id="rc-go">Continue now</button><button id="rc-stay">Stay paused</button></div>
+    <p class="small">The match goes on by itself in <b id="rc-n">${Math.floor(CHAPTER_PAUSE / 60)}:${String(CHAPTER_PAUSE % 60).padStart(2, '0')}</b>.</p></div>`;
   recapEl.hidden = false;
-  let n = 12;
+  // a timed pause: 90 seconds to read, then the match goes on by itself
+  let n = CHAPTER_PAUSE; const mmss = (x) => `${Math.floor(x / 60)}:${String(x % 60).padStart(2, '0')}`;
   const go = () => { closeRecap(); setPlaying(true); };
   recapEl.querySelector('#rc-go').addEventListener('click', go);
   recapEl.querySelector('#rc-stay').addEventListener('click', closeRecap);
-  countdown = setInterval(() => { n--; const el = recapEl.querySelector('#rc-n'); if (el) el.textContent = n; if (n <= 0) go(); }, 1000);
+  countdown = setInterval(() => { n--; const el = recapEl.querySelector('#rc-n'); if (el) el.textContent = mmss(n); if (n <= 0) go(); }, 1000);
 }
 const firstSentence = (s) => { const m = String(s || '').match(/^.*?[.!?](\s|$)/); return (m ? m[0] : String(s || '')).trim(); };
 
