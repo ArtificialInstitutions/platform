@@ -18,7 +18,7 @@ Not published. Drafts for the public site, in plain words. Not legal advice; no 
 
 **No promises.** The game is offered as it is. It may change, stop, or lose a match record.
 
-**Reporting a text, reaching us.** [address]. We answer, say what we did, and say why.
+**Reporting a text, reaching us.** artificialInstitution@proton.me. We answer, say what we did, and say why.
 
 **Which law.** Dutch law.
 
