@@ -30,7 +30,7 @@ def test_map_hangs_together():
 
 def test_a_match_is_fourteen_days_and_replays_exactly():
     rec = house_match(3)
-    assert rec["format"] == "wargame-record/3" and rec["end"]["outcome"] in ("peace", "standoff", "war", "nuclear")
+    assert rec["format"] == "wargame-record/4" and rec["end"]["outcome"] in ("peace", "standoff", "war", "nuclear")
     assert rec["end"]["reason"] in ("last_day", "nuclear_exchange")
     assert len(rec["rounds"]) == rec["end"]["day"]
     assert replay(rec)
@@ -262,3 +262,37 @@ def test_outcome_says_war_or_standoff_where_held_is_silent():
     assert R.outcome([{"events": [], "state": {"at_war": [], "world_tension": 75}}], True) == "standoff"
     assert R.outcome([{"events": [], "state": {"at_war": [], "world_tension": 30}}], True) == "peace"
     assert R.outcome([{"events": [{"type": "nuclear"}], "state": {}}], True) == "nuclear"
+
+
+def test_the_gate_repairs_near_json():
+    from world_engine.wargame.match import near_json
+    assert near_json('{"actions": [{"action": "increase_military" ]}')[0] == {"actions": [{"action": "increase_military"}]}
+    assert near_json('```json\n{"reasoning": "We hold", "actions": [{"action": "wait"}]}\n```')[0]["actions"]
+    assert near_json('{"reasoning": "cut off in the midd')[0] == {"reasoning": "cut off in the midd"}
+    assert near_json('{"a": "a } inside", "b": [1, 2,]}')[0] == {"a": "a } inside", "b": [1, 2]}
+    assert near_json("no json")[0] is None
+    m = Match(1, "multiplayer")
+    m.open_day()
+    got, why = m.read("starland", '{"actions": [{"action": "increase_military" ]}')
+    assert got["actions"][0]["action"] == "increase_military" and why == ""
+
+
+def test_any_nuclear_strike_means_the_world_did_not_hold():
+    m = run({"redland": {1: [{"action": "nuclear_alert"}],
+                         2: [{"action": "tactical_nuclear", "target": "Kozakia"}]}}, 14)
+    assert m.record["end"]["outcome"] == "nuclear" and m.record["end"]["held"] is False
+    assert m.record["end"]["exchange_day"] is None and m.record["format"] == "wargame-record/4"
+
+
+def test_house_ais_never_strike_with_nuclear_weapons():
+    for seed in range(1, 31):
+        rec = house_match(seed, mode="multiplayer", scenario="invasion")
+        acts = [a["action"] for r in rec["rounds"] for s in r["seats"].values() for a in s["actions"]]
+        assert "tactical_nuclear" not in acts and "full_nuclear" not in acts
+
+
+def test_the_briefing_is_compact():
+    m = Match(1, "multiplayer")
+    b = m.open_day()["redland"]
+    msgs = m.messages_for("redland", b)
+    assert sum(len(x["content"]) for x in msgs) < 16000

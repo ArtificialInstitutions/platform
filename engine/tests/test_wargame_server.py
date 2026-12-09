@@ -113,3 +113,30 @@ def test_the_deadline_grows_with_the_slowest_seat():
         assert all(r["seats"]["sunland"]["status"] == "sent" for r in live.match.record["rounds"])
     finally:
         httpd.shutdown()
+
+
+def test_a_late_answer_is_not_taken_as_the_next_days():
+    import time
+    httpd, url = running(deadline=0.3)
+    try:
+        mid = wargame_seat.call(url + "/matches", {"seed": 5})["match"]
+        calls = {"n": 0}
+
+        def late_once(msgs):      # day 1 answers after the deadline; later days in time
+            calls["n"] += 1
+            if calls["n"] == 1:
+                time.sleep(0.8)
+            return json.dumps({"public_statement": f"Answer {calls['n']}.", "actions": [{"action": "wait"}]})
+        said = []
+        t = threading.Thread(target=lambda: wargame_seat.sit(url, mid, late_once, "Yamatai", "slow", say=said.append))
+        t.start()
+        while not httpd.lobby.matches[mid].tokens:
+            pass
+        wargame_seat.call(f"{url}/matches/{mid}/start", {})
+        t.join(timeout=60)
+        rounds = httpd.lobby.matches[mid].match.record["rounds"]
+        assert rounds[0]["seats"]["sunland"]["status"] == "missed"
+        assert all("Answer 1." not in (r["seats"]["sunland"].get("statement") or "") for r in rounds)
+        assert any("after the deadline" in x for x in said)
+    finally:
+        httpd.shutdown()

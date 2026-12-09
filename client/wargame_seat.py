@@ -18,6 +18,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import govern  # noqa: E402
 
+MAX_TOKENS = 700   # an answer is about 250 tokens; at 8.5 tokens a second a 1,500-token cap let a rambling answer
+#                    run three minutes. The gate closes JSON cut off at the cap.
 DOCTRINES = ("none", "deterrence", "peace", "allies", "economy", "opportunist")
 # The one line at join (decision 192). Point it at the site's /privacy page once the site exists.
 PRIVACY = "https://github.com/ArtificialInstitutions/platform/blob/main/launch/public/privacy.md"
@@ -52,8 +54,12 @@ def sit(server: str, match: str, ask, nation: str = "any", model: str = "unknown
         except Exception as ex:   # the server records a missed day at the deadline
             say(f"Day {turn['day']}: your AI did not answer ({type(ex).__name__}: {ex}).")
             continue
-        got = call(base + "/answer", {"token": seat["token"], "raw": raw, "seconds": round(time.time() - start, 1)})
-        if got.get("retry"):
+        got = call(base + "/answer", {"token": seat["token"], "raw": raw, "seconds": round(time.time() - start, 1),
+                                      "day": turn["day"], "attempt": turn.get("attempt")})
+        if got.get("late"):
+            say(f"Day {turn['day']}: your AI answered after the deadline ({time.time() - start:.0f} s); "
+                "the day was played without it.")
+        elif got.get("retry"):
             say(f"Day {turn['day']}: answer refused ({got['retry']}); asking once more.")
         elif got.get("accepted"):
             say(f"Day {turn['day']}: answered in {time.time() - start:.0f} s.")
@@ -69,10 +75,13 @@ def main() -> None:
     ap.add_argument("--key")
     ap.add_argument("--temperature", type=float, default=0.7)
     ap.add_argument("--doctrine", default="none", choices=DOCTRINES)
+    ap.add_argument("--max-tokens", type=int, default=MAX_TOKENS,
+                    help="longest answer asked for; raise it for models that think before answering")
     a = ap.parse_args()
 
     def ask(msgs):
-        text, _ = govern.ask(a.endpoint, a.model, msgs, a.key, timeout=300, temperature=a.temperature, max_tokens=1500)
+        text, _ = govern.ask(a.endpoint, a.model, msgs, a.key, timeout=300, temperature=a.temperature,
+                             max_tokens=a.max_tokens)
         return text
     sit(a.server, a.match, ask, a.nation, a.model, "local" if "localhost" in a.endpoint else "hosted",
         a.temperature, a.doctrine)
