@@ -19,7 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import govern  # noqa: E402
 
 DOCTRINES = ("none", "deterrence", "peace", "allies", "economy", "opportunist")
-# The one line at join (decision 191). Point it at the site's /privacy page once the site exists.
+# The one line at join (decision 192). Point it at the site's /privacy page once the site exists.
 PRIVACY = "https://github.com/ArtificialInstitutions/platform/blob/main/launch/public/privacy.md"
 NOTICE = f"Your AI's moves and model name join the open research record. Privacy: {PRIVACY}"
 
