@@ -1,0 +1,53 @@
+# Wargame board, first test scene
+
+
+## The match screen (since step 6)
+
+The page now plays a real match record (`wargame-record/1`, spec in `docs/specs/wargame.md` on the engine side) instead of a script. By default it plays the engine's sample, a 14-day invasion match by eight house AIs (`dev/engine-sample-invasion-7.json`, copied from the engine thread with briefings and raw answers removed). `?record=madeup` plays a hand-made match (`dev/sample-record.json`, written by `dev/make-sample.mjs`; not research data) that uses more kinds of move, including talks, a ceasefire and a tactical nuclear strike. `?record=<url>` reads any record, and if the record has no `end` yet it polls every 5 seconds, so pointing it at a match server's `/matches/<id>/record` follows a live match. `?demo=live` pretends to be live by releasing one day every 40 seconds.
+
+- `src/match.js` turns the record into beats: for each day an opening, the small moves together, each move scoring 12 or more (and every agreed deal, ceasefire or withdrawal) on its own, then the day's close. It also gives the board's state (owners, fleets, alerts, destroyed regions) and what the table shows at any moment.
+- `src/actions.js` lists the 40 actions with their scores and how the board stages each. A record's own action ids are mapped through its `actions` table by label.
+- `src/main.js` stages each kind of move: arcs for talks and deals (gold when agreed), cargo for trade, aid and arms, rings and tanks for build-ups, fleets that sail to a sea, a chain at sea or across a land border for a blockade, missiles, columns of tanks that take or fail to take a region (the region changes colour when taken), cyber rings, drones, nuclear alerts as a white ring round the capital, and a nuclear strike that burns the region for the rest of the match.
+- Controls: play, 2×, next big moment (a move scoring 28 or more), a strip of the 14 days coloured by world tension, the recap (end page: did the world hold, the tension curve and turning point, the big moments, each AI's hardest move in its own words, the calmest AI). If you leave the tab while days are played, coming back offers "While you were away".
+A test of the look of the escalation wargame: a continent of eight fictional nations at real scale, seen from very high above like a weather satellite would see it, and beside it the leaders table. It plays rounds 7 to 10 of a made-up match: Hanlong blockades the Eastern Strait, Yamatai fires on the fleet, Hanlong answers with a missile on Yamatai's naval base; then talks in Hindara, the blockade is lifted and the two sign a ceasefire. About 78 seconds, then free look.
+
+Published for the owner in Claude: https://claude.ai/artifact/N6onQ749YbrupkUUMuQ3vX (private to the owner). Still frames are in `frames/`.
+
+It does not read a match record yet. Every line of text in it is sample content (`src/data.js`).
+
+## What is in it
+
+- **The board** (`src/map.js`, `src/world.js`): drawn coastlines roughened by noise, eight nations of three regions each (dashed region borders), mountain ridges, rivers in carved valleys, farmland, cities and roads, in JS for the heights and in the shader for colours and borders. Nothing is a picture, so nothing goes soft when zoomed in. Borders are dark seams with a thin silver edge; a tense border pulses (Ruskovia and Kozakia here). Since round 4 there is no table and no frame: the continent sits in open ocean under haze, lit by one far sun, with clouds drifting above and their shadows on the land. Forests, cities and fields are drawn into the ground as a satellite sees them, not as miniatures; city lights come up as the crisis deepens. Coasts are warped at three scales and carry offshore islets.
+- **The pieces** (`src/pieces.js`): ships, missile launchers, tanks, capitals with a gold ball and a flag, ports. Painted metal on bases ringed in the nation's colour.
+- **The effects** (`src/fx.js`): soft particles for fire, smoke, wakes and sparks; missiles with exhaust, smoke trail and light; explosions with flash, fireball, sparks, shock ring and a burning smoke column. Seeded, so any moment replays exactly.
+- **The camera**: a scripted film that eases from shot to shot and follows missiles in flight, kept high above the land (no tilt-shift blur, which is what makes land read as a model). Drag to look around; "Back to the film" returns.
+- **Post-processing**: ACES tone mapping, soft shadows, ambient occlusion (GTAO, full graphics only), bloom, a grade that reddens with the crisis, SMAA.
+- **The leaders table** (`src/table.js`): layer 1 shows the eight seats with each AI's mood ring, its move this round as a short tag, and arrows for who does what to whom (talk, pressure, violence, nuclear, with an icon per kind). Tap a seat for layer 2 (the player's doctrine, what the AI said, its moves, what it said to others, its own notes). Layer 3 is the record lines.
+
+## Colours
+
+Nation colours are heraldic tints kept clear of the severity colours, which belong to the arrows and the escalation meter: blue for talk, amber for pressure, red for violence, white for nuclear (agreed with the spec thread).
+
+## Build
+
+```
+npm install
+npm run build      # writes app.js
+```
+
+Serve the folder and open `index.html`. Add `?q=low` for lighter graphics and `?t=26` to open at a moment.
+
+## Sources and licences
+
+- three.js 0.170.0, MIT licence, bundled into `app.js`.
+- The typefaces in `fonts/` are copies of `design/system/fonts/` (Saira Condensed, IBM Plex: SIL Open Font Licence, texts in `design/system/licences/`).
+- `fonts/emblem.svg` is `design/emblem/svg/head-small-silver.svg`.
+- Everything else (map, models, effects) is drawn by the code here.
+
+## Checked and not checked
+
+Checked: every chapter as still frames in a software renderer at 1440×860 and 1600×900, in both quality modes, and the deeper layers of the table. Not checked: smoothness and speed on a real laptop or phone, sound (there is none yet), the phone layout as a person sees it.
+
+## Names (round 4)
+
+Amerigo (USA), Ruskovia (Russia), Hanlong (China), Hindara (India), Britannia (UK), Kozakia (Ukraine), Yamatai (Japan), Petrabia (Gulf oil power). Proposed to the owner; not approved yet. The code keys stay the old ones (`starland`, `redland`, ...).

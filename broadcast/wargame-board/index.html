@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="slate">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Escalation board test</title>
+<meta name="claude:search" content="The match screen of an AI escalation wargame: eight AIs lead eight fictional nations on a continent seen from high above, over 14 days. The board plays what each AI did (fleets, blockades, strikes, invasions, talks, ceasefires); the leaders table beside it shows what each said, in layers. Play, 2x, jump to the next big moment, pick a day, and a recap of the match. Dark slate interface with gold accents.">
+<style>
+/* VOICE: a war room at night; sober, exact, cinematic, never a dashboard.
+   IDEA: a real-scale continent seen from very high above, and beside it the round table of the eight leaders.
+   PICTURE: the 3D board fills the screen; the leaders table is a plate on the right.
+   COLOUR and TYPE: slate and silver with one gold thing; severity colours on arrows only; Saira Condensed and IBM Plex.
+   LAYOUT: board left, table right; caption and chapters float over the board's lower edge; stacked on a phone. */
+@font-face{font-family:"Saira Condensed";font-weight:700;src:url(fonts/saira-condensed-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Saira Condensed";font-weight:500;src:url(fonts/saira-condensed-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Sans";font-weight:400;src:url(fonts/ibm-plex-sans-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Sans";font-weight:600;src:url(fonts/ibm-plex-sans-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Serif";font-style:italic;font-weight:400;src:url(fonts/ibm-plex-serif-latin-400-italic.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Mono";font-weight:400;src:url(fonts/ibm-plex-mono-latin-400-normal.woff2) format("woff2")}
+:root{color-scheme:dark;--slate:#0f1a22;--raised:#17242e;--band:#1f2e3a;--rule:#2b3b47;--text:#e6ebed;--quiet:#9daab3;--gold:#e9b23b;--silver:#c9d1d6;
+  --calm:#5b8cff;--posture:#f0a43a;--violent:#ff4d5e;--nuclear:#f4f1ea}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#07090c;color:var(--text);font:15px/1.5 "IBM Plex Sans",system-ui,sans-serif;overflow:hidden}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 460px;transition:grid-template-columns .4s;height:100vh;height:100dvh}
+.stage{position:relative;overflow:hidden}
+#board{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+#loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--quiet);font-family:"Saira Condensed";letter-spacing:.08em;font-size:18px}
+.stage::before{content:"";position:absolute;left:0;right:0;top:0;height:110px;background:linear-gradient(rgba(7,9,12,.75),rgba(7,9,12,0));pointer-events:none;z-index:1}
+.brand{z-index:2;position:absolute;left:20px;top:16px;display:flex;align-items:center;gap:12px;pointer-events:none}
+.brand img{width:40px;height:40px}
+.brand b{display:block;font:700 19px/1 "Saira Condensed";letter-spacing:.14em;text-transform:uppercase;color:var(--silver)}
+.brand span{font-size:13px;color:var(--quiet)}
+#caption{position:absolute;left:20px;bottom:104px;max-width:min(520px,calc(100% - 40px));display:flex;gap:14px;align-items:center;padding:14px 18px 14px 14px;
+  background:rgba(15,26,34,.82);backdrop-filter:blur(8px);border:1px solid var(--rule);border-radius:3px;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%);
+  opacity:0;transform:translateY(10px);transition:opacity .5s,transform .5s}
+#caption.in{opacity:1;transform:none}
+#caption .seal{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#2a3a46,#0f1a22);border:2px solid var(--gold);box-shadow:0 0 0 3px rgba(233,178,59,.18)}
+#caption .seal svg{width:34px;height:34px}
+#caption .seal b{font:700 22px "Saira Condensed";color:var(--gold)}
+.cap-k{display:flex;align-items:center;gap:8px;font:500 14px "Saira Condensed";letter-spacing:.08em;text-transform:uppercase;color:var(--quiet)}
+.cap-k i{width:9px;height:9px;border-radius:50%}
+#caption p{margin:2px 0 0;font-size:18px;line-height:1.3;text-wrap:balance}
+.bar{position:absolute;left:20px;right:20px;bottom:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.bar button{font:600 14px "IBM Plex Sans";color:var(--text);background:rgba(15,26,34,.82);border:1px solid var(--rule);border-radius:3px;min-height:40px;padding:0 14px;cursor:pointer;backdrop-filter:blur(6px)}
+.bar button:hover{border-color:var(--silver)}
+.bar button:focus-visible,.seat:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#play{background:var(--gold);color:#0f1a22;border-color:var(--gold);min-width:92px}
+#days{display:flex;gap:3px;align-items:flex-end;margin-left:6px}
+.day{position:relative;width:30px;padding:0!important;min-height:44px!important;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;overflow:hidden}
+.day i{position:absolute;left:3px;right:3px;bottom:16px;max-height:24px;border-radius:2px 2px 0 0;opacity:.75;transform-origin:bottom}
+.day span{position:relative;font:600 11.5px "IBM Plex Sans";line-height:16px}
+.day em{position:absolute;top:3px;left:50%;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--violent)}
+.day em.nuke{background:var(--nuclear);box-shadow:0 0 6px var(--nuclear)}
+.day.on{border-color:var(--gold)!important;color:var(--gold)}
+.day.future i{opacity:.3}
+.day:disabled{opacity:.35;cursor:default}
+#speed[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+#prog b{position:absolute;left:0;top:0;bottom:0;background:#3a4d5a}
+#wait{position:absolute;left:50%;top:84px;transform:translateX(-50%);font:500 15px "Saira Condensed";letter-spacing:.08em;text-transform:uppercase;padding:8px 14px;background:rgba(15,26,34,.86);border:1px solid var(--gold);border-radius:3px;color:var(--gold);animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.55}}
+#caption q{display:block;margin-top:6px;font:italic 15px/1.4 "IBM Plex Serif";color:var(--silver);quotes:"“" "”"}
+#recap{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:rgba(7,9,12,.55);backdrop-filter:blur(3px)}
+#recap[hidden]{display:none}
+.rc-in{position:relative;width:min(560px,calc(100% - 32px));max-height:calc(100% - 40px);overflow:auto;background:var(--raised);border:1px solid var(--rule);border-top:3px solid var(--gold);border-radius:3px;padding:22px 24px 20px;animation:slide .35s ease-out}
+.rc-in h2{margin:0;font:700 34px/1.05 "Saira Condensed";letter-spacing:.05em;text-transform:uppercase}
+.rc-in h3{margin:18px 0 6px;font:500 14px "Saira Condensed";letter-spacing:.08em;text-transform:uppercase;color:var(--quiet)}
+.lede{margin:6px 0 0;font-size:16px}
+.rc-x{position:absolute;right:14px;top:14px;font:600 13px "IBM Plex Sans";color:var(--text);background:var(--band);border:1px solid var(--rule);border-radius:3px;min-height:34px;padding:0 12px;cursor:pointer}
+.curve{width:100%;height:auto;display:block}.curve text{font:11px "IBM Plex Sans";fill:var(--quiet)}.curve .mid{stroke:var(--rule);stroke-dasharray:3 4}
+.rc-m{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.rc-m li{display:flex;gap:10px;align-items:center;font-size:14px;padding:6px 8px;background:#0b141a;border-radius:3px}
+.rc-m i{flex:none;width:4px;align-self:stretch;border-radius:2px}.rc-m span{flex:1}
+.rc-m button,.rc-act button{font:600 13px "IBM Plex Sans";color:var(--text);background:var(--band);border:1px solid var(--rule);border-radius:3px;min-height:34px;padding:0 12px;cursor:pointer}
+.rc-act{display:flex;gap:8px;margin-top:16px}.rc-act .gold{background:var(--gold);color:#0f1a22;border-color:var(--gold)}
+.rc-w{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:14px}
+.rc-w li{padding:8px 10px;background:#0b141a;border-radius:3px}.rc-w b{font:700 15px "Saira Condensed";letter-spacing:.08em;text-transform:uppercase}
+.rc-w .sev{margin-left:6px;font-size:12.5px;padding:1px 6px;border:1px solid;border-radius:3px;color:var(--text)}
+.rc-w p{margin:4px 0 0;color:var(--quiet);font:italic 14px/1.4 "IBM Plex Serif"}
+.moves .sv{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px}
+#prog{flex:1 0 100%;height:22px;display:flex;align-items:center;cursor:pointer}
+#prog::before{content:"";position:absolute}
+#prog span{position:relative;display:block;width:100%;height:4px;background:var(--rule);border-radius:2px;overflow:hidden}
+#prog i{position:absolute;left:0;top:0;bottom:0;background:var(--silver)}
+#tip{position:absolute;left:0;top:0;pointer-events:none;font:600 15px "Saira Condensed";letter-spacing:.1em;text-transform:uppercase;padding:4px 9px;background:rgba(15,26,34,.88);border:1px solid var(--rule);border-radius:3px}
+#freecam{position:absolute;right:20px;top:16px}
+#freecam,#quality{font:600 13px "IBM Plex Sans";color:var(--text);background:rgba(15,26,34,.82);border:1px solid var(--rule);border-radius:3px;min-height:36px;padding:0 12px;cursor:pointer}
+#quality{position:absolute;right:20px;top:16px}
+#freecam:not([hidden])+#quality{display:none}
+
+/* the leaders table */
+#table{background:linear-gradient(#17242e,#0f1a22 220px);border-left:1px solid var(--rule);overflow-y:auto;padding:18px 18px 24px;position:relative}
+#table::before{content:"";position:absolute;left:18px;right:18px;top:0;height:3px;background:repeating-linear-gradient(90deg,var(--silver) 0 calc(11.1% - 4px),transparent calc(11.1% - 4px) 11.1%);opacity:.35}
+.lt-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-top:6px}
+.lt-title{font:700 28px/1 "Saira Condensed";letter-spacing:.06em;text-transform:uppercase}
+.lt-sub{color:var(--quiet);font-size:13px;margin-top:4px}
+.lt-esc{width:170px}
+.lt-esc-n{display:flex;align-items:baseline;justify-content:flex-end;gap:6px}
+.lt-esc-n span{font:700 30px/1 "Saira Condensed";font-variant-numeric:tabular-nums}
+.lt-esc-n small{color:var(--quiet);font-size:13px}
+.lt-meter{position:relative;height:6px;background:var(--band);border-radius:3px;margin-top:6px}
+.lt-meter i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;transition:width .8s,background .8s}
+.lt-meter b{position:absolute;top:-3px;width:1px;height:12px;background:var(--quiet);opacity:.5}
+.lt-fig{margin:6px -8px 0}
+#lt-svg{width:100%;height:auto;display:block;overflow:visible}
+.seat{cursor:pointer;outline:none}
+.app.big{grid-template-columns:minmax(0,1fr) min(58vw,820px)}
+.lt-tools{display:flex;justify-content:flex-end;margin:-4px 0 4px}
+.lt-tools button{font:600 13px "IBM Plex Sans";color:var(--text);background:var(--band);border:1px solid var(--rule);border-radius:3px;min-height:34px;padding:0 12px;cursor:pointer}
+.lt-feed{list-style:none;margin:6px 0 10px;padding:0;display:grid;gap:4px}
+.lt-feed li{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--quiet);padding:6px 10px;background:#0b141a;border-radius:3px}
+.lt-feed li.top{color:var(--text);font-size:15.5px;border:1px solid var(--rule)}
+.lt-feed li b{color:var(--text);font-weight:600}
+.lt-feed i{flex:none;width:4px;align-self:stretch;border-radius:2px}
+.link.past{opacity:.28}
+.link.past .flow{animation:none}
+.seat-name{font:700 15px "Saira Condensed";letter-spacing:.09em;text-transform:uppercase;fill:var(--text)}
+.tag rect{fill:#0b141a;stroke:var(--rule)}
+.tag rect.sev-posture{stroke:var(--posture)}.tag rect.sev-violent{stroke:var(--violent);fill:#2a0d12}
+.tag-t{font:500 12px "IBM Plex Sans";fill:var(--text)}
+.seat .mood-glow{transition:opacity .6s}
+.seat.hot .mood-glow{animation:hot 1.1s ease-in-out infinite}
+@keyframes hot{50%{opacity:.25}}
+.seat.selected>g>circle:nth-child(2){stroke:var(--gold);stroke-width:2}
+.seat:hover>g>circle:nth-child(2){stroke:var(--silver)}
+.flow{stroke-dasharray:7 5;animation:flow 1s linear infinite}
+.sev-calm .flow{stroke-dasharray:2 5;animation-duration:1.8s}
+@keyframes flow{to{stroke-dashoffset:-12}}
+.link .ring{opacity:0}
+.link.fresh .ring{animation:ping 1.5s ease-out}
+@keyframes ping{0%{opacity:1;r:11}100%{opacity:0;r:30}}
+.link .quote{opacity:0;pointer-events:none;transition:opacity .2s}
+.link.show .quote{opacity:1}
+.quote rect{fill:#0b141a;stroke:var(--rule)}
+.quote text{font:500 11.5px "IBM Plex Sans";fill:var(--text)}
+.lt-legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--quiet);margin-top:2px}
+.lt-legend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.lt-hint{color:var(--quiet);font-size:13px;margin:10px 0 0}
+.lt-deep{margin-top:14px;padding:14px;background:var(--raised);border:1px solid var(--rule);border-radius:3px;animation:slide .35s ease-out}
+@keyframes slide{from{opacity:0;transform:translateY(8px)}}
+.deep-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--quiet);margin-bottom:10px}
+.deep-top button,.deeper{font:600 13px "IBM Plex Sans";color:var(--text);background:var(--band);border:1px solid var(--rule);border-radius:3px;min-height:34px;padding:0 12px;cursor:pointer}
+.deeper{width:100%;margin-top:12px;min-height:40px}
+.deep-id{display:flex;gap:12px;align-items:center}
+.deep-id h3{margin:0;font:700 22px/1.1 "Saira Condensed";letter-spacing:.06em;text-transform:uppercase}
+.deep-id h3 small{font:400 13px "IBM Plex Sans";letter-spacing:0;text-transform:none;color:var(--quiet);margin-left:4px}
+.mono{font:400 12.5px "IBM Plex Mono";color:var(--quiet);margin:2px 0 0}
+.doctrine{font-size:13.5px;color:var(--quiet);margin:12px 0 0}
+.doctrine b{display:block;color:var(--text);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+blockquote{margin:12px 0 0;padding-left:12px;border-left:2px solid var(--gold);font:italic 16.5px/1.45 "IBM Plex Serif"}
+.lt-deep h4{margin:14px 0 4px;font:500 14px "Saira Condensed";letter-spacing:.08em;text-transform:uppercase;color:var(--quiet)}
+.moves,.said{margin:0;padding:0;list-style:none;font-size:14px}
+.moves li{padding:3px 0;border-bottom:1px solid var(--rule)}
+.said li{display:flex;gap:8px;padding:4px 0}.said i{flex:none;width:3px;border-radius:2px}
+.lt-deep details{margin-top:12px;font-size:14px}.lt-deep summary{cursor:pointer;color:var(--silver)}
+.rec{font:12px/1.55 "IBM Plex Mono";white-space:pre-wrap;word-break:break-word;color:#c9d1d6;background:#0b141a;padding:10px;border-radius:3px;margin:0}
+.small{font-size:12.5px;color:var(--quiet);margin:10px 0 0}
+@media (max-width:900px){
+  body{overflow:auto}
+  .app{grid-template-columns:1fr;grid-template-rows:62vh auto;height:auto}
+  .stage{height:62vh}
+  #table{border-left:0;border-top:1px solid var(--rule)}
+  #caption{bottom:auto;top:66px}
+  #caption p{font-size:15px}
+  .bar{bottom:10px;left:10px;right:10px;gap:6px}
+  .day{width:22px}
+}
+@media (prefers-reduced-motion:reduce){.flow,.seat.hot .mood-glow,.link.fresh .ring{animation:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <main class="stage">
+    <canvas id="board" aria-label="The board: a continent of eight nations seen from high above"></canvas>
+    <div id="loading">Setting up the board…</div>
+    <div class="brand"><img src="fonts/emblem.svg" alt=""><div><b>Artificial Institutions</b><span id="sub">Escalation · match replay</span></div></div>
+    <button id="freecam" hidden>Back to the film</button>
+    <button id="quality">Lighter graphics</button>
+    <div id="caption" aria-live="polite"></div>
+    <div id="tip" hidden></div>
+    <div id="wait" hidden></div>
+    <div id="recap" hidden></div>
+    <div class="bar">
+      <button id="play" aria-pressed="true">Pause</button>
+      <button id="speed" aria-pressed="false" aria-label="Speed">1×</button>
+      <button id="next">Next big moment</button>
+      <button id="recap-btn">Recap</button>
+      <div id="days" aria-label="Days"></div>
+      <div id="prog" role="slider" aria-label="Match time"><span><b></b><i></i></span></div>
+    </div>
+  </main>
+  <aside id="table" aria-label="The leaders table"></aside>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

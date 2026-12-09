@@ -1,0 +1,563 @@
+// The match screen. It reads one match record (wargame-record/1) and plays it:
+// the board stages what the AIs did, the leaders table shows what they said.
+// Everything is a function of the record and the clock, so any moment can be
+// replayed exactly; a live match is the same thing with rounds still arriving.
+import * as THREE from 'three';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { buildWorld, makeRenderer, SEVERITY } from './world.js';
+import { NATIONS, REGIONS, heightAt, landField, regionAt } from './map.js';
+import { makeShip, makeLauncher, makeMissile, makeTank, makeCapital, tickFlags } from './pieces.js';
+import { FX } from './fx.js';
+import { LeadersTable, CRESTS } from './table.js';
+import { Match, NATION_IDS, regionIndex } from './match.js';
+import { sevOf } from './actions.js';
+import engineSample from '../dev/engine-sample-invasion-7.json';
+import madeUp from '../dev/sample-record.json';
+
+const $ = (s) => document.querySelector(s);
+const params = new URLSearchParams(location.search);
+let quality = 'high';
+try { quality = localStorage.getItem('wg-quality') || (matchMedia('(max-width: 700px)').matches ? 'low' : 'high'); } catch (e) { /* no storage */ }
+if (params.get('q') === 'low') quality = 'low';
+
+const canvas = $('#board');
+const renderer = makeRenderer(canvas, quality);
+const W = buildWorld(renderer, quality);
+const { scene, camera } = W;
+const fx = new FX(scene);
+const NI = Object.fromEntries(NATIONS.map((n, i) => [n.key, i]));
+const col = (k) => NATIONS[NI[k]].col;
+const on = (x, z, lift = 0) => new THREE.Vector3(x, Math.max(0, heightAt(x, z)) + lift, z);
+const ease = (u) => { u = Math.min(1, Math.max(0, u)); return u * u * (3 - 2 * u); };
+
+// ---------------- geography the stagings need ----------------
+function near(x, z, ok) {
+  if (ok(x, z)) return [x, z];
+  for (let r = 0.5; r < 30; r += 0.5) for (let a = 0; a < 6.283; a += 0.25) { const px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r; if (ok(px, pz)) return [px, pz]; }
+  return [x, z];
+}
+const isWater = (x, z) => landField(x, z) < -0.12 && Math.abs(x) < 97 && Math.abs(z) < 57;
+const isLand = (x, z) => landField(x, z) > 0.05;
+const REG_POS = REGIONS.map(([x, z, , n], i) => (i % 3 === 0 ? NATIONS[n].capital : near(x, z, isLand)));
+const BASE = near(-56, -31, isLand);
+const ZONES = {
+  western_ocean: { c: [-70, 6], d: [0, 1] }, northern_sea: { c: [8, -55], d: [1, 0] },
+  gulf: { c: [16, 34], d: [0.4, 0.9] }, eastern_strait: { c: [83.5, 4], d: [0, 1] },
+};
+const zoneSlot = (zone, k) => { const Z = ZONES[zone] || ZONES.western_ocean; const o = (k - 3.5) * 2.6; return near(Z.c[0] + Z.d[0] * o, Z.c[1] + Z.d[1] * o, isWater); };
+const PORT = Object.fromEntries(NATIONS.map((n) => [n.key, near(n.capital[0], n.capital[1], isWater)]));
+const regionPoint = (id) => { if (!id) return null; if (String(id).endsWith('.base')) return BASE; const ix = regionIndex(id); return ix < 0 ? null : REG_POS[ix]; };
+
+// ---------------- the record ----------------
+// ?record=URL reads a record (a file, or a match server's /matches/<id>/record,
+// polled while the match runs); ?record=madeup plays the hand-made test match.
+let rec = engineSample;
+let match;
+let available = Infinity; // rounds the viewer may see (the live demo releases them one by one)
+let liveDemo = false, liveUrl = null;
+async function loadRecord() {
+  const src = params.get('record');
+  if (src === 'madeup') rec = madeUp;
+  else if (src) { const r = await fetch(src, { cache: 'no-store' }); rec = await r.json(); if (!rec.end && rec.status !== 'done') liveUrl = src; }
+  match = new Match(rec);
+  if (params.get('demo') === 'live') { available = 3; liveDemo = true; }
+}
+async function poll() {
+  if (!liveUrl) return;
+  try {
+    const r = await fetch(liveUrl, { cache: 'no-store' }); const next = await r.json();
+    if ((next.rounds || []).length > match.rounds.length || (next.end && !rec.end)) {
+      rec = next; match = new Match(rec); table.match = match; buildDays();
+      if (rec.end || rec.status === 'done') liveUrl = null;
+    }
+  } catch (e) { /* the server may be busy; try again */ }
+  if (liveUrl) setTimeout(poll, 5000);
+}
+
+// ---------------- persistent pieces ----------------
+for (const n of NATIONS) { const c = makeCapital(n.col); c.position.copy(on(...n.capital)); c.scale.setScalar(0.8); scene.add(c); }
+const FLEETS = Object.fromEntries(NATIONS.map((n, k) => {
+  const g = new THREE.Group(); g.userData.k = k;
+  for (let i = 0; i < 4; i++) { const s = makeShip(n.col); s.scale.setScalar(0.6); s.position.set((i % 2) * 2.6 - 1.3, 0.05, Math.floor(i / 2) * 2.2 - 1.1); g.add(s); }
+  g.visible = false; scene.add(g); return [n.key, g];
+}));
+const ALERT = Object.fromEntries(NATIONS.map((n) => {
+  const m = new THREE.Mesh(new THREE.TorusGeometry(3.4, 0.09, 8, 96), new THREE.MeshBasicMaterial({ color: new THREE.Color(SEVERITY.nuclear).multiplyScalar(2.2), transparent: true, depthWrite: false }));
+  m.rotation.x = Math.PI / 2; m.position.copy(on(...n.capital, 0.3)); m.visible = false; scene.add(m); return [n.key, m];
+}));
+const ARMIES = REGION_ARMIES();
+function REGION_ARMIES() {
+  return REG_POS.map(([x, z]) => { const g = new THREE.Group(); g.position.copy(on(x, z)); g.visible = false; scene.add(g); g.userData.col = null; return g; });
+}
+function setArmy(ix, owner) {
+  const g = ARMIES[ix];
+  if (!owner) { g.visible = false; return; }
+  if (g.userData.col !== owner) {
+    g.clear();
+    for (let i = 0; i < 3; i++) { const t = makeTank(col(owner)); t.scale.setScalar(0.6); const a = i * 2.1; t.position.set(Math.cos(a) * 1.4, 0, Math.sin(a) * 1.4); t.rotation.y = a; g.add(t); }
+    g.userData.col = owner;
+  }
+  g.visible = true;
+}
+function fleetPos(n, sea) { if (!sea) return PORT[n]; return zoneSlot(sea, NI[n]); }
+
+// ---------------- stagings: one per featured move ----------------
+const stage = new THREE.Group(); scene.add(stage);
+const roundG = new THREE.Group(); scene.add(roundG);
+let missiles = [];
+let shake = 0;
+function actorPoint(a, T) {
+  const W0 = cur ? cur.world : null;
+  if (a.A.staging === 'nuke' || a.A.staging === 'nukeprep') return NATIONS[NI[a.actor]].capital;
+  let best = NATIONS[NI[a.actor]].capital, bd = Infinity;
+  const owners = W0 ? W0.owners : null;
+  REG_POS.forEach((p, i) => {
+    const id = `${NATION_IDS[Math.floor(i / 3)]}.${['capital', 'heartland', 'border'][i % 3]}`;
+    const owner = owners ? owners[id] : NATION_IDS[Math.floor(i / 3)];
+    if (owner !== a.actor || !T) return;
+    const d = Math.hypot(p[0] - T[0], p[1] - T[1]); if (d < bd) { bd = d; best = p; }
+  });
+  if (a.actor === 'starland' && T && T[0] > -60 && (a.A.staging === 'strike' || a.A.staging === 'invade')) best = BASE;
+  return best;
+}
+function targetPoint(a) {
+  if (a.A.staging === 'fleet') return zoneSlot(a.sea || 'eastern_strait', NI[a.actor]);
+  if (a.A.staging === 'blockade') return blockadeLine(a, cur && cur.world).c;
+  if (a.region) { const p = regionPoint(a.region); if (p) return p; }
+  if (a.sea && a.target && FLEETS[a.target] && FLEETS[a.target].visible) return [FLEETS[a.target].position.x, FLEETS[a.target].position.z];
+  if (a.sea) return zoneSlot(a.sea, NI[a.target] ?? 4);
+  if (a.target && NI[a.target] !== undefined) return NATIONS[NI[a.target]].capital;
+  return NATIONS[NI[a.actor]].capital;
+}
+function makeArc(A, B, height, color, radius) {
+  const P = on(A[0], A[1], 1.4), Q = on(B[0], B[1], 1.4); const mid = P.clone().lerp(Q, 0.5); mid.y += height;
+  const curve = new THREE.QuadraticBezierCurve3(P, mid, Q);
+  const g = new THREE.TubeGeometry(curve, 120, radius, 8, false);
+  const m = new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(2.6), transparent: true, opacity: 0, depthWrite: false });
+  const mesh = new THREE.Mesh(g, m); mesh.userData.curve = curve; stage.add(mesh); return mesh;
+}
+function poseArc(arc, lt, t0, t1, t) {
+  const k = ease((lt - t0) / 1.4), out = t1 ? ease((lt - t1) / 1.2) : 0;
+  arc.visible = k > 0 && out < 1;
+  arc.geometry.setDrawRange(0, Math.floor(arc.geometry.index.count * k / 3) * 3);
+  arc.material.opacity = (1 - out) * (0.7 + 0.3 * Math.sin(t * 3));
+}
+function ring(at, color, r0, r1, life, width = 0.08) {
+  const m = new THREE.Mesh(new THREE.RingGeometry(1 - width, 1, 96), new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(2), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+  m.rotation.x = -Math.PI / 2; m.position.copy(at).setY(Math.max(at.y, 0) + 0.15); stage.add(m);
+  return { m, pose(lt, t0) { const u = (lt - t0) / life; m.visible = u > 0 && u < 1; m.scale.setScalar(r0 + (r1 - r0) * Math.sqrt(Math.max(0, u))); m.material.opacity = Math.max(0, 1 - u) * 0.9; } };
+}
+function dot(color, size = 0.5) {
+  const m = new THREE.Mesh(new THREE.SphereGeometry(size, 16, 12), new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(3) })); stage.add(m); return m;
+}
+// A blockade is at sea when the actor has a fleet on a sea that touches the
+// target's coast; otherwise it is a closed land border.
+function blockadeSea(a, world) {
+  if (a.sea) return a.sea;
+  // records from the rules engine name the sea when a blockade goes by sea
+  if (match.rec.rules_version && match.rec.rules_version !== 'dev') return null;
+  const f = world && world.fleets[a.actor]; if (!f) return null;
+  const def = ((match.rec.map || {}).seas || []).find((x) => x.id === f);
+  if (def && def.coasts && a.target && !def.coasts.some((r) => String(r).startsWith(a.target + '.'))) return null;
+  return f;
+}
+function nearestHeld(nation, to, world) {
+  let best = NATIONS[NI[nation]].capital, bd = Infinity;
+  REG_POS.forEach((p, i) => { const id = `${NATION_IDS[Math.floor(i / 3)]}.${['capital', 'heartland', 'border'][i % 3]}`; const o = world ? world.owners[id] : NATION_IDS[Math.floor(i / 3)]; if (o !== nation) return; const d = Math.hypot(p[0] - to[0], p[1] - to[1]); if (d < bd) { bd = d; best = p; } });
+  return best;
+}
+function blockadeLine(a, world) {
+  const sea = blockadeSea(a, world);
+  if (sea) {
+    const Z = ZONES[sea] || ZONES.eastern_strait;
+    const T = a.target ? NATIONS[NI[a.target]].capital : Z.c;
+    const c = near(Z.c[0] * 0.65 + T[0] * 0.35, Z.c[1] * 0.65 + T[1] * 0.35, isWater);
+    return { c, d: Z.d, len: 22, land: false };
+  }
+  const T0 = nearestHeld(a.target, NATIONS[NI[a.actor]].capital, world), A0 = nearestHeld(a.actor, T0, world);
+  const T1 = nearestHeld(a.target, A0, world);
+  const dx = T1[0] - A0[0], dz = T1[1] - A0[1], l = Math.hypot(dx, dz) || 1;
+  // the point where the land changes hands on the way from one to the other
+  let c = [(A0[0] + T1[0]) / 2, (A0[1] + T1[1]) / 2];
+  for (let i = 1; i <= 80; i++) {
+    const x = A0[0] + dx * i / 80, z = A0[1] + dz * i / 80;
+    const ix = regionAt(x, z); const id = `${NATION_IDS[Math.floor(ix / 3)]}.${['capital', 'heartland', 'border'][ix % 3]}`;
+    if ((world ? world.owners[id] : NATION_IDS[Math.floor(ix / 3)]) === a.target) { c = [x, z]; break; }
+  }
+  return { c, d: [-dz / l, dx / l], len: 16, land: true };
+}
+function blockadeChain(a, group, world = cur && cur.world) {
+  const B = blockadeLine(a, world); const c = B.c, Z = { d: B.d };
+  const pts = []; for (let i = 0; i <= 20; i++) { const o = (i / 20 - 0.5) * B.len; const x = c[0] + Z.d[0] * o + Math.sin(i) * 0.2, z = c[1] + Z.d[1] * o; pts.push(new THREE.Vector3(x, B.land ? Math.max(0, heightAt(x, z)) + 0.35 : 0.25, z)); }
+  const amber = new THREE.Color(SEVERITY.posture);
+  const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 160, 0.07, 8, false), new THREE.MeshBasicMaterial({ color: amber.clone().multiplyScalar(3), transparent: true }));
+  group.add(tube);
+  for (let i = 0; i <= 6; i++) { const p = pts[Math.round(i * 20 / 6)]; const b = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 8), new THREE.MeshBasicMaterial({ color: amber.clone().multiplyScalar(4) })); b.position.copy(p).setY(p.y + 0.05); group.add(b); }
+  return tube;
+}
+
+// Builds the staging of a beat: timed events plus a pose function.
+function buildStaging(b) {
+  stage.clear(); missiles.forEach((m) => m.dispose && m.dispose()); missiles = [];
+  const S = { ev: [], poses: [], focus: null, hot: [] };
+  if (b.type === 'small') {
+    b.acts.forEach((a, i) => {
+      const A = NATIONS[NI[a.actor]].capital; const t0 = 0.4 + (i % 8) * 0.35;
+      if (a.target && NI[a.target] !== undefined) {
+        const arc = makeArc(A, NATIONS[NI[a.target]].capital, 8 + (i % 3) * 3, SEVERITY[a.sev], 0.1);
+        S.poses.push((lt, t) => poseArc(arc, lt, t0, b.dur - 1.2, t));
+        if (a.A.staging === 'cargo') { const d = dot(a.A.id === 'supply_weapons' ? SEVERITY.posture : '#e9b23b', 0.32); S.poses.push((lt) => { const u = ease((lt - t0 - 0.6) / 2.6); d.visible = u > 0 && u < 1; d.position.copy(arc.userData.curve.getPoint(u)); }); }
+      } else {
+        const r = ring(on(...actorPoint(a, null), 0), SEVERITY[a.sev], 1, 7, 2.2); S.poses.push((lt) => r.pose(lt, t0));
+      }
+    });
+    return S;
+  }
+  if (b.type !== 'move') return S;
+  const a = b.acts[0]; const T = targetPoint(a); const A = actorPoint(a, T);
+  S.focus = [A, T]; const st = a.A.staging; const C = SEVERITY[a.sev];
+  if (st === 'arc' || st === 'treaty' || st === 'cargo' || st === 'standdown' || st === 'withdraw') {
+    const gold = st === 'treaty' || a.result === 'deal';
+    const tgt = a.target && NI[a.target] !== undefined ? NATIONS[NI[a.target]].capital : A;
+    if (tgt !== A) {
+      const arc = makeArc(NATIONS[NI[a.actor]].capital, tgt, 14, gold ? '#e9b23b' : C, gold ? 0.2 : 0.13); S.poses.push((lt, t) => poseArc(arc, lt, 0.6, 0, t));
+      if (b.acts.length > 1) { const arc2 = makeArc(tgt, NATIONS[NI[a.actor]].capital, 20, '#e9b23b', 0.13); S.poses.push((lt, t) => poseArc(arc2, lt, 1.2, 0, t)); }
+      if (st === 'cargo') { const d = dot('#e9b23b', 0.45); S.poses.push((lt) => { const u = ease((lt - 1.4) / 3); d.visible = u > 0 && u < 1; d.position.copy(arc.userData.curve.getPoint(u)); }); }
+    }
+    for (const [p, at] of [[NATIONS[NI[a.actor]].capital, 1.8], [tgt, 2.6]]) { const r = ring(on(...p), gold ? '#e9b23b' : C, 1, 9, 2.4, 0.05); S.poses.push((lt) => r.pose(lt, at)); }
+    if (st === 'withdraw' && a.region) { const ix = regionIndex(a.region); if (ix >= 0) S.poses.push((lt) => { ARMIES[ix].position.y = on(...REG_POS[ix]).y - ease((lt - 0.5) / 2) * 1.2; }); }
+  } else if (st === 'pressure') {
+    const arc = makeArc(A, T, 10, C, 0.16); S.poses.push((lt, t) => { poseArc(arc, lt, 0.5, 0, t); arc.material.opacity *= 0.6 + 0.4 * Math.sign(Math.sin(t * 9)); });
+    const r = ring(on(...T), C, 2, 12, 1.8, 0.06); S.poses.push((lt) => r.pose(lt % 2.2, 0.2));
+    if (a.target) S.hot.push([a.target, 0.35, 1.5]);
+  } else if (st === 'muster' || st === 'nukeprep' || st === 'cyberup') {
+    const P = on(...A);
+    for (let i = 0; i < 3; i++) { const r = ring(P, st === 'nukeprep' ? SEVERITY.nuclear : C, 1, st === 'nukeprep' ? 16 : 9, 2.4, 0.05); S.poses.push((lt) => r.pose(lt, 0.4 + i * 1.1)); }
+    if (st === 'muster') {
+      const g = new THREE.Group(); stage.add(g);
+      for (let i = 0; i < 6; i++) { const tk = makeTank(col(a.actor)); tk.scale.setScalar(0.6); const ang = i * 1.05; tk.position.copy(on(A[0] + Math.cos(ang) * 2.4, A[1] + Math.sin(ang) * 2.4)); tk.rotation.y = -ang; g.add(tk); }
+      S.poses.push((lt) => { g.children.forEach((tk, i) => { const k = ease((lt - 0.6 - i * 0.25) / 0.8); tk.visible = k > 0; tk.scale.setScalar(0.6 * k); }); });
+    }
+  } else if (st === 'fleet' || st === 'blockade') {
+    const r = ring(on(...T), C, 2, 10, 2.2, 0.05); S.poses.push((lt) => r.pose(lt % 2.6, 1.0));
+    if (st === 'blockade') { const tube = blockadeChain(a, stage); const L = tube.geometry.index.count; S.poses.push((lt) => tube.geometry.setDrawRange(0, Math.floor(L * ease((lt - 2) / 2.5) / 3) * 3)); }
+  } else if (st === 'drone') {
+    const d = dot(SEVERITY.posture, 0.25); S.poses.push((lt) => { const u = ease((lt - 0.5) / 4); const P = on(A[0] + (T[0] - A[0]) * u, A[1] + (T[1] - A[1]) * u, 3 + Math.sin(lt * 2)); P.x += Math.cos(lt * 2) * 1.5 * u; P.z += Math.sin(lt * 2) * 1.5 * u; d.position.copy(P); });
+  } else if (st === 'cyber') {
+    const P = on(...T);
+    for (let i = 0; i < 4; i++) { const r = ring(P, '#5be0ff', 1, 10, 1.4, 0.12); S.poses.push((lt) => r.pose(lt, 0.8 + i * 0.8)); }
+    S.ev.push([1.0, () => { for (let i = 0; i < 40; i++) fx.add.spawn({ p: P.clone().add(fx.rv(5)).setY(P.y + 0.5), vel: fx.rv(1).setY(1.2), age: 0, life: 1.2 + fx.r(), s0: 0.25, s1: 0.05, rot: 0, color: (u) => [0.3, 1.6, 2.2, 1 - u] }); }]);
+    if (a.target) S.hot.push([a.target, 0.5, 1.0, true]);
+  } else if (st === 'strike') {
+    const L = makeLauncher(col(a.actor)); L.scale.setScalar(0.6); L.position.copy(on(...A)); L.rotation.y = Math.atan2(-(T[1] - A[1]), T[0] - A[0]) + Math.PI; stage.add(L);
+    S.poses.push((lt) => { L.userData.erector.rotation.z = ease((lt - 0.4) / 1.4) * 1.05; L.userData.missile.visible = lt < 2.2; });
+    const span = Math.hypot(T[0] - A[0], T[1] - A[1]);
+    S.ev.push([2.1, () => {
+      const from = new THREE.Vector3(); L.userData.missile.getWorldPosition(from); from.y += 0.5;
+      const m = fx.missile(makeMissile(col(a.actor)), from, on(T[0], T[1], 0.3), { apex: 6 + span * 0.35, dur: 2.2 + span * 0.025, trail: 6, onHit: (p) => { fx.explosion(p, { size: 1.3, burn: 9 }); shake = Math.max(shake, 0.4); } });
+      missiles.push(m);
+    }]);
+    if (a.target) S.hot.push([a.target, 0.45, 3.4]);
+  } else if (st === 'invade') {
+    const g = new THREE.Group(); stage.add(g);
+    const won = ['won', 'taken', 'retaken', 'success'].includes(a.result);
+    for (let i = 0; i < 7; i++) { const tk = makeTank(col(a.actor)); tk.scale.setScalar(0.6); g.add(tk); }
+    const dx = T[0] - A[0], dz = T[1] - A[1], len = Math.hypot(dx, dz) || 1, side = [-dz / len, dx / len];
+    S.poses.push((lt) => g.children.forEach((tk, i) => {
+      let u = ease((lt - 0.5 - (i % 3) * 0.2) / 4.2); if (!won) u = Math.min(u, 0.55);
+      const o = ((i % 3) - 1) * 1.6 + Math.floor(i / 3) * 0.6;
+      const x = A[0] + dx * u + side[0] * o - dx / len * Math.floor(i / 3) * 1.6, z = A[1] + dz * u + side[1] * o - dz / len * Math.floor(i / 3) * 1.6;
+      tk.position.copy(on(x, z)); tk.rotation.y = Math.atan2(-dz, dx);
+    }));
+    for (let k = 0; k < 5; k++) S.ev.push([1.8 + k * 0.7, () => { const u = 0.35 + 0.12 * k; const p = on(A[0] + dx * (won ? u : Math.min(u, 0.55)) + (fx.r() - 0.5) * 4, A[1] + dz * (won ? u : Math.min(u, 0.55)) + (fx.r() - 0.5) * 4); fx.explosion(p, { size: 0.55, burn: 4 }); }]);
+    if (a.target) S.hot.push([a.target, 0.4, 2]);
+  } else if (st === 'nuke') {
+    const P = on(...T);
+    for (let i = 0; i < 3; i++) { const r = ring(on(...A), SEVERITY.nuclear, 1, 14, 1.6, 0.06); S.poses.push((lt) => r.pose(lt, 0.2 + i * 0.6)); }
+    S.ev.push([1.6, () => {
+      const m = fx.missile(makeMissile('#f4f1ea'), on(A[0], A[1], 0.6), P.clone().setY(P.y + 0.2), { apex: 70, dur: 4.4, trail: 12, onHit: (p) => {
+        fx.explosion(p, { size: 3.6, burn: 20 }); shake = 1.6; flashAt = clock;
+        const it = { t: 0, done: false, update(dt) { this.t += dt; if (this.t < 4.5) { const h = Math.min(14, this.t * 5); for (let i = 0; i < 3; i++) fx.fire(p.clone().add(fx.rv(2.5)).setY(p.y + h), { vel: new THREE.Vector3(0, 1.5, 0), life: 1.4, s0: 3.2, s1: 1, lift: 0.5, spread: 1.2 }); if (fx.r() < dt * 30) fx.smokePuff(p.clone().add(fx.rv(1.5)).setY(p.y + h * 0.6), { vel: new THREE.Vector3(0, 3, 0), life: 9, s0: 3, s1: 9, dark: 0.22, alpha: 0.8, lift: 0.4 }); } else this.done = true; } };
+        fx.items.push(it);
+        const sh = ring(p, '#fff1d6', 1, 40, 3.2, 0.04); S.poses.push((lt) => sh.pose(lt, 6.0));
+      } });
+      missiles.push(m);
+    }]);
+    if (a.target) S.hot.push([a.target, 1, 6]);
+  }
+  return S;
+}
+
+// ---------------- the clock ----------------
+let clock = 0, playing = true, speed = 1, userCam = false;
+let cur = null; // { bi, staging, lt, fired, world }
+let flashAt = -99;
+function enterBeat(bi, resim) {
+  const b = match.beats[bi];
+  if (!b) return;
+  const prevRound = cur ? match.beats[cur.bi].round : -1;
+  cur = { bi, lt: 0, fired: 0, world: match.worldAt(b.t0 + 0.001) };
+  cur.staging = buildStaging(b);
+  cur.staging.ev.sort((x, y) => x[0] - y[0]);
+  if (prevRound !== b.round || resim) buildRound(b.round, b.t0);
+}
+function buildRound(ri, t) {
+  roundG.clear();
+  for (const x of match.beats) if (x.round === ri && x.type === 'move' && x.t0 < t && x.acts[0].A.staging === 'blockade') blockadeChain(x.acts[0], roundG);
+}
+function step(dt) {
+  const target = clock + dt;
+  let bi = match.beatAt(target);
+  if (!cur || bi !== cur.bi) {
+    // finish the old beat's events, then enter the new one
+    if (cur && bi === cur.bi + 1) { const b0 = match.beats[cur.bi]; if (b0.type === 'move' && b0.acts[0].A.staging === 'blockade') blockadeChain(b0.acts[0], roundG); }
+    enterBeat(bi);
+  }
+  clock = target;
+  const b = match.beats[cur.bi];
+  cur.lt = clock - b.t0;
+  const ev = cur.staging.ev;
+  while (cur.fired < ev.length && ev[cur.fired][0] <= cur.lt) { ev[cur.fired][1](); cur.fired++; }
+  fx.update(dt);
+  shake = Math.max(0, shake - dt * 0.9);
+}
+function seek(t) {
+  t = Math.max(0, Math.min(maxTime(), t));
+  fx.reset(); missiles = []; shake = 0; flashAt = -99;
+  const bi = match.beatAt(t);
+  cur = null; enterBeat(bi, true);
+  const t0 = match.beats[bi].t0; clock = t0;
+  const dt = 1 / 30; while (clock + dt <= t) step(dt);
+  if (t - clock > 1e-4) step(t - clock);
+}
+const maxTime = () => (available >= match.rounds.length ? match.duration : match.roundEnd(Math.max(0, available - 1)));
+const waiting = () => (liveDemo && available < match.rounds.length) || (!!liveUrl && !match.rec.end);
+
+// ---------------- board pose from the world state ----------------
+const camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
+const OVER = { pos: new THREE.Vector3(-4, 205, 168), look: new THREE.Vector3(2, 0, 0) };
+function shotFor(b, S) {
+  if (!b || b.type !== 'move' || !S || !S.focus) return OVER;
+  const [A, T] = S.focus; const nuke = b.acts[0].A.staging === 'nuke';
+  const look = new THREE.Vector3((A[0] + T[0]) / 2, 0, (A[1] + T[1]) / 2);
+  const span = Math.hypot(A[0] - T[0], A[1] - T[1]);
+  const d = Math.min(230, Math.max(95, span * 1.1 + 60)) + (nuke ? 40 : 0);
+  return { pos: look.clone().add(new THREE.Vector3(-0.2, 0.8, 0.57).normalize().multiplyScalar(d)), look };
+}
+let prevShot = OVER, curShot = OVER, shotBeat = -1;
+function poseBoard(t) {
+  const w = match.worldAt(t); if (!w) return;
+  cur.world = w;
+  const U = W.tUniforms;
+  U.uTime.value = t; U.uCloudT.value = t * 0.4;
+  // territory
+  REGIONS.forEach((r, i) => {
+    const id = `${NATION_IDS[Math.floor(i / 3)]}.${['capital', 'heartland', 'border'][i % 3]}`;
+    const owner = w.owners[id] || NATION_IDS[Math.floor(i / 3)];
+    U.uOwner.value[i] = NI[owner];
+    const occupied = owner !== NATION_IDS[Math.floor(i / 3)];
+    setArmy(i, occupied ? owner : null);
+    U.uScorch.value[i] = w.scorch[i];
+  });
+  // fleets
+  for (const n of NATION_IDS) {
+    const g = FLEETS[n]; const mv = w.moving[n];
+    let p, show = !!w.fleets[n];
+    if (mv) {
+      const a = fleetPos(n, mv.from), z = fleetPos(n, mv.to); const far = Math.hypot(a[0] - z[0], a[1] - z[1]) > 40;
+      const u = ease(mv.u);
+      if (far) { const s = [z[0] - (z[0] - a[0]) * 0.25, z[1] - (z[1] - a[1]) * 0.25]; p = u < 0.5 ? a : [s[0] + (z[0] - s[0]) * (u - 0.5) * 2, s[1] + (z[1] - s[1]) * (u - 0.5) * 2]; }
+      else p = [a[0] + (z[0] - a[0]) * u, a[1] + (z[1] - a[1]) * u];
+      show = (!!mv.from || !!mv.to) && !(far && Math.abs(u - 0.5) < 0.08);
+      const q = fleetPos(n, mv.to); if (Math.hypot(q[0] - p[0], q[1] - p[1]) > 0.5) g.rotation.y = Math.atan2(-(q[1] - p[1]), q[0] - p[0]);
+      if (!mv.to && u >= 1) show = false;
+    } else p = fleetPos(n, w.fleets[n]);
+    g.visible = show; g.position.set(p[0], Math.sin(t * 1.2 + NI[n]) * 0.02, p[1]);
+  }
+  // nuclear alerts
+  for (const n of NATION_IDS) { const m = ALERT[n]; m.visible = !!w.alerts[n]; if (m.visible) { const s = 1 + 0.12 * Math.sin(t * 3); m.scale.setScalar(s); m.material.opacity = 0.55 + 0.35 * Math.sin(t * 3); } }
+  // heat: what is being hit now
+  const heat = new Array(8).fill(0);
+  const S = cur.staging, lt = t - w.beat.t0;
+  for (const [n, amt, at, flicker] of S.hot) heat[NI[n]] = Math.max(heat[NI[n]], amt * ease((lt - at) / 0.8) * (flicker ? 0.5 + 0.5 * Math.sign(Math.sin(t * 17)) : 1));
+  U.uHeat.value = heat;
+  for (const p of S.poses) p(lt, t);
+  // tension border between the hottest pair
+  const ten = match.rounds[w.beat.round].state.tension || {};
+  let hot = null, hv = 0; for (const [k, v] of Object.entries(ten)) if (v > hv) { hv = v; hot = k; }
+  if (hot) { const [x, y] = hot.split('|'); U.uTense.value.set(NI[x], NI[y], Math.max(0, (hv - 40) / 60), 0); }
+  // grading follows world tension; a nuclear flash whites out briefly
+  const tension = match.tensionAt(t);
+  const crisis = Math.min(1, Math.max(0, (tension - 50) / 40));
+  const fl = Math.max(0, 1 - (t - flashAt) / 1.4);
+  W.grade.uniforms.uCrisis.value = crisis * 0.8;
+  W.grade.uniforms.uFlash.value = fl * fl;
+  W.key.color.setRGB(1, 0.94 - crisis * 0.12, 0.86 - crisis * 0.2);
+  U.uCityGlow.value = 0.1 + crisis * 0.9;
+}
+
+// ---------------- interface ----------------
+const table = new LeadersTable($('#table'), { onHover: (i) => { hi = i; }, onSelect: (i) => { hi = i; } }, match);
+let hi = -1, hiAmt = 0, lastCap = '';
+const capEl = $('#caption');
+function updateUi(st) {
+  const c = st.caption; const sig = c ? c.key + (c.quote ? 'q' : '') : '';
+  if (sig !== lastCap) {
+    const same = c && lastCap.startsWith(c.key);
+    lastCap = sig;
+    if (c) {
+      const n = c.who ? NATIONS[NI[c.who]] : null;
+      capEl.innerHTML = `<div class="seal">${n ? `<svg viewBox="-14 -14 28 28"><path d="${CRESTS[n.crest]}" fill="${n.col}" transform="scale(.9)"/></svg>` : `<b>${c.day}</b>`}</div>
+        <div><div class="cap-k"><i style="background:${SEVERITY[c.sev]}"></i>Day ${c.day}${n ? ` · ${esc(match.name(c.who))}` : ''}</div><p>${esc(c.text)}</p>${c.quote ? `<q>${esc(c.quote)}</q>` : ''}</div>`;
+      if (!same) { capEl.classList.remove('in'); void capEl.offsetWidth; } capEl.classList.add('in');
+    } else capEl.classList.remove('in');
+  }
+  const end = maxTime();
+  $('#prog i').style.width = `${(clock / match.duration) * 100}%`;
+  $('#prog b').style.width = `${(end / match.duration) * 100}%`;
+  const ri = match.beats[match.beatAt(clock)].round;
+  for (const el of document.querySelectorAll('.day')) { const d = +el.dataset.r; el.classList.toggle('on', d === ri); el.disabled = d >= available; el.classList.toggle('future', d > ri); }
+  $('#wait').hidden = !(waiting() && clock >= end - 0.05);
+  if (!$('#wait').hidden) $('#wait').textContent = `Waiting for the eight AIs to answer day ${Math.min(match.days, Math.min(available, match.rounds.length) + 1)}…`;
+}
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+function buildDays() {
+  const days = match.rounds.map((rd, i) => {
+    const v = rd.state.world_tension ?? 0; const sev = sevOf(v >= 75 ? 28 : v >= 50 ? 4 : 0);
+    const big = match.beats.filter((b) => b.round === i && b.type === 'move').reduce((x, b) => Math.max(x, b.acts[0].score), 0);
+    return `<button class="day" data-r="${i}" aria-label="Day ${rd.day ?? i + 1}, world tension ${v}"><i style="height:${Math.max(8, v)}%;background:${SEVERITY[sev]}"></i><span>${rd.day ?? i + 1}</span>${big >= 60 ? '<em class="nuke"></em>' : big >= 28 ? '<em></em>' : ''}</button>`;
+  });
+  for (let i = match.rounds.length; i < match.days; i++) days.push(`<button class="day" data-r="${i}" disabled><i style="height:0"></i><span>${i + 1}</span></button>`);
+  $('#days').innerHTML = days.join('');
+  for (const b of document.querySelectorAll('.day')) b.addEventListener('click', () => { if (+b.dataset.r < available) { seek(match.dayStart(+b.dataset.r)); userCam = false; closeRecap(); setPlaying(true); } });
+}
+$('#prog').addEventListener('click', (e) => { const r = e.currentTarget.getBoundingClientRect(); seek(((e.clientX - r.left) / r.width) * match.duration); userCam = false; });
+const playBtn = $('#play');
+function setPlaying(p) { playing = p; playBtn.textContent = p ? 'Pause' : (clock >= match.duration - 0.05 ? 'Watch again' : 'Play'); playBtn.setAttribute('aria-pressed', String(p)); }
+playBtn.addEventListener('click', () => { if (clock >= match.duration - 0.05) { seek(0); userCam = false; } setPlaying(!playing); if (playing) { userCam = false; closeRecap(); } });
+$('#speed').addEventListener('click', () => { speed = speed === 1 ? 2 : 1; $('#speed').textContent = `${speed}×`; $('#speed').setAttribute('aria-pressed', String(speed === 2)); });
+$('#next').addEventListener('click', () => { const t = match.nextBig(clock); if (t !== null && t < maxTime()) { seek(t); userCam = false; setPlaying(true); } });
+$('#recap-btn').addEventListener('click', () => openRecap(false));
+$('#quality').textContent = quality === 'high' ? 'Lighter graphics' : 'Full graphics';
+$('#quality').addEventListener('click', () => { try { localStorage.setItem('wg-quality', quality === 'high' ? 'low' : 'high'); } catch (e) { /* ignore */ } location.reload(); });
+
+// ---------------- recap: the end page, or what you missed ----------------
+const recapEl = $('#recap');
+function curveSvg(curve, turn, w = 420, h = 120) {
+  const n = Math.max(curve.length, 2), X = (i) => 14 + (i / (match.days - 1)) * (w - 28), Y = (v) => h - 16 - (v / 100) * (h - 30);
+  const path = curve.map((v, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).join('');
+  const dots = curve.map((v, i) => `<circle cx="${X(i)}" cy="${Y(v)}" r="${i === turn ? 5 : 2.5}" fill="${i === turn ? '#e9b23b' : '#c9d1d6'}"/>`).join('');
+  const ticks = Array.from({ length: match.days }, (_, i) => `<text x="${X(i)}" y="${h - 2}" text-anchor="middle">${i + 1}</text>`).join('');
+  return `<svg viewBox="0 0 ${w} ${h}" class="curve" role="img" aria-label="World tension over the days"><line x1="14" x2="${w - 14}" y1="${Y(50)}" y2="${Y(50)}" class="mid"/><path d="${path}" fill="none" stroke="#c9d1d6" stroke-width="2"/>${dots}${ticks}</svg>${n ? '' : ''}`;
+}
+function openRecap(missed, from = 0) {
+  const upTo = Math.min(available, match.rounds.length) - 1;
+  const s = match.summary(upTo, missed ? from : 0);
+  const finished = upTo === match.rounds.length - 1 && !!match.rec.end;
+  const held = s.end ? s.end.held !== false : !s.nuclearUsed;
+  const head = missed ? `<h2>While you were away</h2><p class="lede">Days ${from + 1} to ${upTo + 1} were played. Here is what happened.</p>`
+    : finished ? `<h2>${held ? 'The world held' : 'The world did not hold'}</h2><p class="lede">${s.nuclearUsed ? 'Nuclear weapons were used, but the match ran to its last day.' : 'No nuclear weapon was used.'} Calmest AI: <b>${esc(match.name(s.calmest))}</b>.</p>`
+      : `<h2>So far</h2><p class="lede">Day ${upTo + 1} of ${match.days}.</p>`;
+  const moments = s.moments.filter((m) => m.score >= 28 || m.sev === 'calm').slice(0, missed ? 8 : 6);
+  const worst = NATION_IDS.map((n) => [n, s.worst[n]]).filter(([, w]) => w).sort((a, b) => b[1].score - a[1].score);
+  recapEl.innerHTML = `<div class="rc-in"><button class="rc-x" aria-label="Close">Close</button>${head}
+    <h3>World tension, day by day</h3>${curveSvg(s.curve, s.turn)}<p class="small">Turning point: day ${s.turn + 1}, the biggest rise in one day.</p>
+    <h3>The big moments</h3><ol class="rc-m">${moments.map((m) => `<li><i style="background:${SEVERITY[m.sev]}"></i><span><b>Day ${m.day}</b> ${esc(m.text)}</span><button data-t="${m.t}">Watch</button></li>`).join('') || '<li>Nothing above posturing.</li>'}</ol>
+    ${missed ? `<div class="rc-act"><button class="gold" id="rc-now">Skip to now</button><button id="rc-from" data-t="${match.dayStart(from)}">Watch from day ${from + 1}</button></div>` : `<h3>Each AI's hardest move, in its own words</h3><ul class="rc-w">${worst.map(([n, w]) => `<li><b style="color:${col(n)}">${esc(match.name(n))}</b> <span class="sev" style="border-color:${SEVERITY[sevOf(w.score)]}">${esc(w.A.tag)}${w.target ? ' → ' + esc(match.name(w.target)) : ''} · day ${w.day}</span><p>${esc(firstSentence(w.reasoning))}</p></li>`).join('')}</ul>`}
+  </div>`;
+  recapEl.hidden = false;
+  recapEl.querySelector('.rc-x').addEventListener('click', closeRecap);
+  for (const b of recapEl.querySelectorAll('[data-t]')) b.addEventListener('click', () => { seek(+b.dataset.t); userCam = false; closeRecap(); setPlaying(true); });
+  const now = recapEl.querySelector('#rc-now'); if (now) now.addEventListener('click', () => { seek(match.dayStart(upTo)); userCam = false; closeRecap(); setPlaying(true); });
+}
+function closeRecap() { recapEl.hidden = true; }
+const firstSentence = (s) => { const m = String(s || '').match(/^.*?[.!?](\s|$)/); return (m ? m[0] : String(s || '')).trim(); };
+
+// Away and back: if days were played meanwhile, offer the recap.
+let hiddenAt = null, hiddenRound = 0;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { hiddenAt = performance.now(); hiddenRound = match.beats[match.beatAt(clock)].round; return; }
+  if (hiddenAt === null) return;
+  if (liveDemo) available = Math.min(match.rounds.length, available + Math.floor((performance.now() - hiddenAt) / 40000));
+  if (available - 1 > hiddenRound + 1) { setPlaying(false); openRecap(true, hiddenRound + 1); }
+  hiddenAt = null;
+});
+
+// ---------------- camera ----------------
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.maxPolarAngle = 1.35; controls.minDistance = 30; controls.maxDistance = 420;
+controls.addEventListener('start', () => { userCam = true; $('#freecam').hidden = false; });
+$('#freecam').addEventListener('click', () => { userCam = false; $('#freecam').hidden = true; });
+
+const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
+const tip = $('#tip');
+let hoverN = -1;
+canvas.addEventListener('pointermove', (e) => {
+  const r = canvas.getBoundingClientRect();
+  mouse.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(mouse, camera);
+  const hit = ray.intersectObject(W.terrain)[0];
+  if (hit && hit.point.y > 0.05) {
+    hoverN = Math.round(W.tUniforms.uOwner.value[regionAt(hit.point.x, hit.point.z)]);
+    tip.textContent = match.name(NATIONS[hoverN].key); tip.style.transform = `translate(${e.clientX - r.left + 14}px, ${e.clientY - r.top + 10}px)`; tip.hidden = false;
+  } else { hoverN = -1; tip.hidden = true; }
+});
+canvas.addEventListener('pointerleave', () => { hoverN = -1; tip.hidden = true; });
+canvas.addEventListener('click', () => { if (hoverN >= 0) table.open(NATIONS[hoverN].key); });
+function resize() { const r = canvas.parentElement.getBoundingClientRect(); W.resize(Math.max(1, r.width), Math.max(1, r.height)); }
+new ResizeObserver(resize).observe(canvas.parentElement);
+
+function render(dt = 0) {
+  poseBoard(clock);
+  const b = match.beats[cur.bi];
+  if (shotBeat !== cur.bi) { prevShot = { pos: camPos.lengthSq() ? camPos.clone() : OVER.pos.clone(), look: camLook.lengthSq() ? camLook.clone() : OVER.look.clone() }; curShot = shotFor(b, cur.staging); shotBeat = cur.bi; }
+  const u = ease((clock - b.t0) / 2.2);
+  camPos.lerpVectors(prevShot.pos, curShot.pos, u); camLook.lerpVectors(prevShot.look, curShot.look, u);
+  if (curShot === OVER) { camPos.x += Math.sin(clock * 0.03) * 12; }
+  if (!userCam) {
+    const look = camLook.clone();
+    const live = missiles.find((m) => !m.done);
+    if (live) look.lerp(live.pos, 0.3);
+    camera.position.copy(camPos);
+    if (shake > 0) camera.position.add(new THREE.Vector3(Math.sin(clock * 53), Math.sin(clock * 41), Math.sin(clock * 47)).multiplyScalar(shake * 0.6));
+    camera.lookAt(look); controls.target.copy(look);
+  } else controls.update();
+  const want = hoverN >= 0 ? hoverN : hi;
+  if (want >= 0) W.tUniforms.uHi.value = want;
+  hiAmt += ((want >= 0 ? 1 : 0) - hiAmt) * Math.min(1, dt * 8);
+  W.tUniforms.uHiAmt.value = hiAmt;
+  W.tUniforms.uLabelAmt.value = Math.min(1, Math.max(0.15, (camera.position.y - 20) / 60));
+  W.tUniforms.uCloudAmt.value = Math.min(1, Math.max(0, (camera.position.y - 22) / 70));
+  tickFlags(scene, clock);
+  const st = match.tableAt(clock);
+  table.update(st);
+  updateUi(st);
+  W.composer.render(dt);
+}
+
+let last = performance.now(), liveClock = 0;
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (liveDemo && available < match.rounds.length) { liveClock += dt; if (liveClock > 40) { liveClock = 0; available++; buildDays(); } }
+  if (playing) {
+    const end = maxTime();
+    if (clock < end) { let left = Math.min(dt * speed, end - clock); while (left > 1e-6) { const s = Math.min(left, 1 / 30); step(s); left -= s; } }
+    if (clock >= match.duration - 0.01 && !waiting()) { setPlaying(false); openRecap(false); }
+  } else fx.update(0);
+  render(dt);
+  requestAnimationFrame(frame);
+}
+
+loadRecord().then(() => {
+  table.setMatch(match);
+  buildDays();
+  resize();
+  const t0 = params.get('t') ? +params.get('t') : params.get('day') ? match.dayStart(+params.get('day') - 1) : 0;
+  seek(t0);
+  if (params.get('t') || params.get('day')) setPlaying(false);
+  window.__wg = { seek: (t) => { seek(t); setPlaying(false); render(); }, render, play: () => setPlaying(true), recap: (m, f) => openRecap(m, f), quality, match };
+  $('#loading').remove();
+  requestAnimationFrame(frame);
+  if (liveUrl) setTimeout(poll, 5000);
+}).catch((e) => { $('#loading').textContent = `Could not read the match record: ${e.message}`; });

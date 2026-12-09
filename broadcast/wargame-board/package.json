@@ -1,0 +1,15 @@
+{
+  "name": "wargame-board",
+  "private": true,
+  "type": "module",
+  "description": "Test scene of the escalation wargame board: the war-room table and the leaders table",
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --minify --format=iife --outfile=app.js"
+  },
+  "dependencies": {
+    "three": "0.170.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.24.0"
+  }
+}
