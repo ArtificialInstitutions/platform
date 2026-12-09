@@ -43,7 +43,7 @@ const seatPos = (k) => { const a = (-90 + ORDER.indexOf(k) * 45) * Math.PI / 180
 export class LeadersTable {
   constructor(root, { onHover, onSelect }, match) {
     this.root = root; this.onHover = onHover; this.onSelect = onSelect; this.match = match || null;
-    this.sel = null; this.layer = 1; this.lastSig = '';
+    this.sel = null; this.layer = 1; this.lastSig = ''; this.follow = null;
     root.innerHTML = `
       <div class="lt-tools"><button id="lt-big" aria-pressed="false">Enlarge the table</button></div>
       <header class="lt-head">
@@ -90,6 +90,7 @@ export class LeadersTable {
           <circle r="20" fill="none" stroke="${n.col}" stroke-opacity=".35" stroke-width="1"/>
           <path d="${CRESTS[n.crest]}" fill="${n.col}" transform="scale(1.15)"/>
           <text class="seat-name" y="41" text-anchor="middle">${esc(this.name(k))}</text>
+          <text class="seat-house" y="-31" text-anchor="middle">house AI</text>
           <g class="tag" transform="translate(0 58)"><rect rx="3" height="19" y="-13"/><circle class="tag-dot" r="3" cy="-3.5"/><text class="tag-t" y="1" text-anchor="middle"></text></g>
         </g>`;
       g.addEventListener('mouseenter', () => this.onHover(n.i));
@@ -106,7 +107,7 @@ export class LeadersTable {
     this.root.querySelector('#lt-esc').textContent = st.tension;
     this.root.querySelector('#lt-bar').style.width = `${Math.min(100, st.tension)}%`;
     this.root.querySelector('#lt-bar').style.background = st.tension >= 75 ? SEVERITY.violent : st.tension >= 50 ? SEVERITY.posture : SEVERITY.calm;
-    const sig = JSON.stringify([st.round, st.moves, st.mood, st.links.map((l) => [l.from, l.to, l.kind, l.fresh, l.now]), st.feed.map((f) => f.text), this.sel, this.layer]);
+    const sig = JSON.stringify([st.round, st.moves, st.mood, st.links.map((l) => [l.from, l.to, l.kind, l.fresh, l.now]), st.feed.map((f) => f.text), this.sel, this.layer, this.follow]);
     if (sig === this.lastSig) return st;
     this.lastSig = sig;
     for (const g of this.svg.querySelectorAll('.seat')) {
@@ -124,6 +125,8 @@ export class LeadersTable {
       const dot = g.querySelector('.tag-dot'); dot.setAttribute('cx', -w / 2 + 8); dot.setAttribute('fill', SEVERITY[sev]);
       g.querySelector('.tag').style.opacity = txt ? 1 : 0;
       g.classList.toggle('selected', this.sel === k);
+      g.classList.toggle('mine', this.follow === k);
+      g.classList.toggle('house', !!(this.match && this.match.house(k)));
     }
     const lg = this.svg.querySelector('#lt-links');
     lg.innerHTML = st.links.map((l) => this.linkSvg(l)).join('');
@@ -150,7 +153,8 @@ export class LeadersTable {
     const k = KIND[l.kind] || KIND.message; const sv = l.sev || k.sev; const c = SEVERITY[sv];
     const wide = sv === 'violent' || sv === 'nuclear' ? 3.2 : sv === 'posture' ? 2.6 : 1.8;
     const qx = Math.max(110, Math.min(330, ix)), qy = iy < CY ? iy + 30 : iy - 44;
-    return `<g class="link ${l.fresh ? 'fresh' : ''} ${l.now ? 'now' : 'past'} sev-${sv}">
+    const other = this.follow && l.from !== this.follow && l.to !== this.follow;
+    return `<g class="link ${other ? 'other' : ''} ${l.fresh ? 'fresh' : ''} ${l.now ? 'now' : 'past'} sev-${sv}">
       <path d="M${sx} ${sy}Q${cx} ${cy} ${ex} ${ey}" fill="none" stroke="${c}" stroke-opacity=".25" stroke-width="${wide + 5}" filter="url(#glow)"/>
       <path class="flow" d="M${sx} ${sy}Q${cx} ${cy} ${ex} ${ey}" fill="none" stroke="${c}" stroke-width="${wide}" stroke-linecap="round" marker-end="url(#ah-${sv})"/>
       <g transform="translate(${ix} ${iy})"><circle class="ring" r="12" fill="none" stroke="${c}"/><circle r="11" fill="#0f1a22" stroke="${c}" stroke-width="1.5"/><path d="${ICONS[l.kind]}" fill="${c}"/></g>
