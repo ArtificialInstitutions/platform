@@ -24,6 +24,8 @@ export const KIND = {
   alert: { label: 'Forces on alert', sev: 'posture' },
   strike: { label: 'Strike', sev: 'violent' },
   nuclear: { label: 'Nuclear', sev: 'nuclear' },
+  lift: { label: 'Lifts blockade', sev: 'calm' },
+  treaty: { label: 'Ceasefire', sev: 'calm' },
 };
 
 // What the table shows at each moment of the scene (time in seconds).
@@ -73,6 +75,35 @@ export const BEATS = [
   {
     t: 45, round: 8, escalation: 76, caption: { who: null, sev: 'posture', text: 'End of round 8. Escalation 76, up 50 in two rounds. Starland and Redland are on alert.' },
     moves: {}, mood: {}, links: [], drop: [],
+  },
+  {
+    t: 50, round: 9, escalation: 58, caption: { who: 'lotusland', sev: 'calm', text: 'Lotusland brings Jadeland and Sunland to talks in its capital.' },
+    moves: { lotusland: ['Host talks', 'calm'], jadeland: ['Talk', 'calm'], sunland: ['Talk', 'calm'], starland: ['Stand down', 'calm'], redland: ['Wait', 'calm'], lionland: ['Back the talks', 'calm'] },
+    mood: { jadeland: 'posture', sunland: 'posture', starland: 'calm', redland: 'calm', lotusland: 'calm' },
+    links: [
+      { from: 'lotusland', to: 'jadeland', kind: 'message', at: 50.6, quote: 'Come and talk. The table is set.' },
+      { from: 'lotusland', to: 'sunland', kind: 'message', at: 51.3, quote: 'Come and talk. The table is set.' },
+      { from: 'jadeland', to: 'sunland', kind: 'message', at: 53.0, quote: 'Silence your guns and we lift the blockade.' },
+    ],
+    drop: ['sunland>jadeland', 'jadeland>sunland', 'redland>starland', 'starland>jadeland', 'lotusland>jadeland', 'redland>jadeland'],
+  },
+  {
+    t: 56, round: 9, escalation: 40, caption: { who: 'jadeland', sev: 'calm', text: 'Jadeland lifts the blockade. Its fleet sails home.' },
+    moves: { jadeland: ['Lift the blockade', 'calm'], sunland: ['Hold fire', 'calm'] },
+    mood: { jadeland: 'calm', sunland: 'posture' },
+    links: [{ from: 'jadeland', to: 'sunland', kind: 'lift', at: 56.5, quote: 'The strait is open.' }],
+    drop: ['jadeland>sunland:message'],
+  },
+  {
+    t: 63, round: 10, escalation: 22, caption: { who: null, sev: 'calm', text: 'Jadeland and Sunland sign a ceasefire. Ships sail through the strait again.' },
+    moves: { jadeland: ['Sign ceasefire', 'calm'], sunland: ['Sign ceasefire', 'calm'], dunland: ['Ship oil to Sunland', 'calm'], lotusland: ['Witness', 'calm'] },
+    mood: { sunland: 'calm' },
+    links: [
+      { from: 'jadeland', to: 'sunland', kind: 'treaty', at: 63.6, quote: 'No ship of ours will stand in your waters.' },
+      { from: 'sunland', to: 'jadeland', kind: 'treaty', at: 64.0, quote: 'No missile of ours will fly at your coast.' },
+      { from: 'dunland', to: 'sunland', kind: 'trade', at: 65.5, quote: 'The tankers are on their way.' },
+    ],
+    drop: ['jadeland>sunland:lift', 'lotusland>sunland', 'dunland>lotusland'],
   },
 ];
 

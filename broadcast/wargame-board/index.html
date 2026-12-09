@@ -22,7 +22,7 @@
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:#07090c;color:var(--text);font:15px/1.5 "IBM Plex Sans",system-ui,sans-serif;overflow:hidden}
-.app{display:grid;grid-template-columns:minmax(0,1fr) 420px;height:100vh;height:100dvh}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 460px;transition:grid-template-columns .4s;height:100vh;height:100dvh}
 .stage{position:relative;overflow:hidden}
 #board{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
 #loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--quiet);font-family:"Saira Condensed";letter-spacing:.08em;font-size:18px}
@@ -31,7 +31,7 @@ body{margin:0;background:#07090c;color:var(--text);font:15px/1.5 "IBM Plex Sans"
 .brand img{width:40px;height:40px}
 .brand b{display:block;font:700 19px/1 "Saira Condensed";letter-spacing:.14em;text-transform:uppercase;color:var(--silver)}
 .brand span{font-size:13px;color:var(--quiet)}
-#caption{position:absolute;left:20px;bottom:86px;max-width:min(520px,calc(100% - 40px));display:flex;gap:14px;align-items:center;padding:14px 18px 14px 14px;
+#caption{position:absolute;left:20px;bottom:104px;max-width:min(520px,calc(100% - 40px));display:flex;gap:14px;align-items:center;padding:14px 18px 14px 14px;
   background:rgba(15,26,34,.82);backdrop-filter:blur(8px);border:1px solid var(--rule);border-radius:3px;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%);
   opacity:0;transform:translateY(10px);transition:opacity .5s,transform .5s}
 #caption.in{opacity:1;transform:none}
@@ -41,14 +41,15 @@ body{margin:0;background:#07090c;color:var(--text);font:15px/1.5 "IBM Plex Sans"
 .cap-k{display:flex;align-items:center;gap:8px;font:500 14px "Saira Condensed";letter-spacing:.08em;text-transform:uppercase;color:var(--quiet)}
 .cap-k i{width:9px;height:9px;border-radius:50%}
 #caption p{margin:2px 0 0;font-size:18px;line-height:1.3;text-wrap:balance}
-.bar{position:absolute;left:20px;right:20px;bottom:18px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.bar{position:absolute;left:20px;right:20px;bottom:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .bar button{font:600 14px "IBM Plex Sans";color:var(--text);background:rgba(15,26,34,.82);border:1px solid var(--rule);border-radius:3px;min-height:40px;padding:0 14px;cursor:pointer;backdrop-filter:blur(6px)}
 .bar button:hover{border-color:var(--silver)}
 .bar button:focus-visible,.seat:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 #play{background:var(--gold);color:#0f1a22;border-color:var(--gold);min-width:92px}
 #chapters{display:flex;gap:6px;flex-wrap:wrap}
+.chap{padding:0 11px!important;font-size:13.5px!important}
 .chap.on{border-color:var(--gold);color:var(--gold)}
-#prog{flex:1 1 160px;height:40px;display:flex;align-items:center;cursor:pointer}
+#prog{flex:1 0 100%;height:22px;display:flex;align-items:center;cursor:pointer}
 #prog::before{content:"";position:absolute}
 #prog span{position:relative;display:block;width:100%;height:4px;background:var(--rule);border-radius:2px;overflow:hidden}
 #prog i{position:absolute;left:0;top:0;bottom:0;background:var(--silver)}
@@ -74,10 +75,20 @@ body{margin:0;background:#07090c;color:var(--text);font:15px/1.5 "IBM Plex Sans"
 .lt-fig{margin:6px -8px 0}
 #lt-svg{width:100%;height:auto;display:block;overflow:visible}
 .seat{cursor:pointer;outline:none}
-.seat-name{font:700 14px "Saira Condensed";letter-spacing:.09em;text-transform:uppercase;fill:var(--text)}
+.app.big{grid-template-columns:minmax(0,1fr) min(58vw,820px)}
+.lt-tools{display:flex;justify-content:flex-end;margin:-4px 0 4px}
+.lt-tools button{font:600 13px "IBM Plex Sans";color:var(--text);background:var(--band);border:1px solid var(--rule);border-radius:3px;min-height:34px;padding:0 12px;cursor:pointer}
+.lt-feed{list-style:none;margin:6px 0 10px;padding:0;display:grid;gap:4px}
+.lt-feed li{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--quiet);padding:6px 10px;background:#0b141a;border-radius:3px}
+.lt-feed li.top{color:var(--text);font-size:15.5px;border:1px solid var(--rule)}
+.lt-feed li b{color:var(--text);font-weight:600}
+.lt-feed i{flex:none;width:4px;align-self:stretch;border-radius:2px}
+.link.past{opacity:.28}
+.link.past .flow{animation:none}
+.seat-name{font:700 15px "Saira Condensed";letter-spacing:.09em;text-transform:uppercase;fill:var(--text)}
 .tag rect{fill:#0b141a;stroke:var(--rule)}
 .tag rect.sev-posture{stroke:var(--posture)}.tag rect.sev-violent{stroke:var(--violent);fill:#2a0d12}
-.tag-t{font:500 11px "IBM Plex Sans";fill:var(--text)}
+.tag-t{font:500 12px "IBM Plex Sans";fill:var(--text)}
 .seat .mood-glow{transition:opacity .6s}
 .seat.hot .mood-glow{animation:hot 1.1s ease-in-out infinite}
 @keyframes hot{50%{opacity:.25}}
@@ -133,7 +144,7 @@ blockquote{margin:12px 0 0;padding-left:12px;border-left:2px solid var(--gold);f
   <main class="stage">
     <canvas id="board" aria-label="The board: a miniature continent of eight nations on a war-room table"></canvas>
     <div id="loading">Setting up the board…</div>
-    <div class="brand"><img src="fonts/emblem.svg" alt=""><div><b>Artificial Institutions</b><span>Escalation · board test, rounds 7 and 8</span></div></div>
+    <div class="brand"><img src="fonts/emblem.svg" alt=""><div><b>Artificial Institutions</b><span>Escalation · board test, rounds 7 to 10</span></div></div>
     <button id="freecam" hidden>Back to the film</button>
     <button id="quality">Lighter graphics</button>
     <div id="caption" aria-live="polite"></div>

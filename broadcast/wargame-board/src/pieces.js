@@ -162,3 +162,24 @@ export function makePort(rand, color) {
   for (let i = 0; i < 5; i++) { const s = rbox(0.6 + rand() * 0.4, 0.3 + rand() * 0.2, 0.4, 0.04, i % 2 ? m.light : m.deck); s.position.set(-1.6 + i * 0.8, 0.4, -0.75); g.add(s); }
   return shadowAll(g);
 }
+
+// A cargo ship: long hull, stacked containers, bridge at the stern.
+export function makeCargo(color) {
+  const m = materials();
+  const g = new THREE.Group();
+  const s = new THREE.Shape();
+  s.moveTo(-2.6, -0.45); s.lineTo(1.8, -0.48); s.quadraticCurveTo(2.5, -0.35, 2.8, 0); s.quadraticCurveTo(2.5, 0.35, 1.8, 0.48); s.lineTo(-2.6, 0.45); s.quadraticCurveTo(-2.75, 0, -2.6, -0.45);
+  const hg = new THREE.ExtrudeGeometry(s, { depth: 0.4, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.05, bevelSegments: 3, curveSegments: 20 });
+  hg.rotateX(-Math.PI / 2); hg.translate(0, -0.15, 0);
+  g.add(new THREE.Mesh(hg, paint(0x2d3a44)));
+  const cols = [0xb4553a, 0x3f6f8f, 0xc9a24a, 0x6d7f5a, 0xd8d2c2];
+  for (let i = 0; i < 7; i++) for (let j = 0; j < 2; j++) for (let k = 0; k < 2; k++) {
+    const c = rbox(0.5, 0.2, 0.36, 0.02, new THREE.MeshStandardMaterial({ color: cols[(i * 3 + j + k * 2) % 5], roughness: 0.6 }));
+    c.position.set(-1.4 + i * 0.52, 0.42 + j * 0.21, -0.2 + k * 0.4); g.add(c);
+  }
+  const br = rbox(0.5, 0.6, 0.8, 0.05, m.light); br.position.set(-2.15, 0.6, 0); g.add(br);
+  const win = rbox(0.52, 0.08, 0.82, 0.02, m.glass); win.position.set(-2.15, 0.78, 0); g.add(win);
+  const f = flag(color); f.position.set(-2.55, 0.95, 0); f.scale.setScalar(0.6); g.add(f);
+  g.scale.setScalar(0.72);
+  return shadowAll(g);
+}

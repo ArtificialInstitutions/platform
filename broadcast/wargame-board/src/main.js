@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { buildWorld, makeRenderer, SEVERITY } from './world.js';
 import { NATIONS, heightAt, nationAt } from './map.js';
-import { makeShip, makeLauncher, makeMissile, makeTank, makeCapital, makePort, tickFlags } from './pieces.js';
+import { makeShip, makeLauncher, makeMissile, makeTank, makeCapital, makePort, makeCargo, tickFlags } from './pieces.js';
 import { FX, rng } from './fx.js';
 import { LeadersTable, stateAt, CRESTS } from './table.js';
 
@@ -31,15 +31,15 @@ for (const [k, x, z, r] of [['redland', -24, -25, 2.6], ['redland', -20, -19, 2.
   ['jadeland', 56, -3, 0.2], ['jadeland', 67, 12, 0.6], ['lotusland', 38, 9, -0.8], ['dunland', -4, 14, 1.2], ['lionland', -48, -24, 0.5], ['redland', 40, -22, 2.2]]) {
   const t = makeTank(col(k)); t.position.copy(on(x, z)); t.rotation.y = r; scene.add(t);
 }
-const jPort = makePort(rand, col('jadeland')); jPort.position.copy(on(77.6, 6.2)); jPort.position.y = 0.05; jPort.rotation.y = Math.PI / 2; scene.add(jPort);
+const jPort = makePort(rand, col('jadeland')); jPort.position.copy(on(79.4, 5)); jPort.position.y = 0.05; jPort.rotation.y = Math.PI / 2; scene.add(jPort);
 const sPort = makePort(rand, col('sunland')); sPort.position.copy(on(89.4, 10.5)); sPort.position.y = 0.05; sPort.rotation.y = -Math.PI / 2; scene.add(sPort);
 
 // Jadeland's fleet: docked, then out to a line in front of Sunland.
 const fleet = [];
 for (let i = 0; i < 5; i++) {
   const s = makeShip(col('jadeland')); scene.add(s);
-  const dock = new THREE.Vector3(80.4, 0, -2.4 + i * 3.4), out = new THREE.Vector3(83.6, 0, -7 + i * 5.2);
-  const curve = new THREE.CatmullRomCurve3([dock.clone().add(new THREE.Vector3(0, 0, -1.5)), dock, new THREE.Vector3(81.5 + i * 0.2, 0, dock.z + (out.z - dock.z) * 0.5 + 1), out, out.clone().add(new THREE.Vector3(1.2, 0, 0))]);
+  const dock = new THREE.Vector3(81.9, 0, -2.4 + i * 3.4), out = new THREE.Vector3(83.6, 0, -7 + i * 5.2);
+  const curve = new THREE.CatmullRomCurve3([dock.clone().add(new THREE.Vector3(0, 0, -1.5)), dock, new THREE.Vector3(82.6 + i * 0.2, 0, dock.z + (out.z - dock.z) * 0.5 + 1), out, out.clone().add(new THREE.Vector3(1.2, 0, 0))]);
   fleet.push({ s, curve, start: 7.6 + i * 0.55, hit: null });
 }
 const sunShips = [[87.6, 12.4], [87.4, 15.6]].map(([x, z]) => { const s = makeShip(col('sunland')); s.position.set(x, 0.05, z); s.rotation.y = Math.PI / 2; scene.add(s); return s; });
@@ -75,11 +75,30 @@ const curtainM = new THREE.ShaderMaterial({
 });
 const curtain = new THREE.Mesh(curtainG, curtainM); curtain.scale.set(28.8, 2.4, 1); curtain.rotation.y = Math.PI / 2; curtain.position.set(85.2, 1.2, 4.4); blockade.add(curtain);
 
+// Arcs between capitals: talks (calm blue) and the ceasefire (gold).
+function makeArc(a, b, height, color, radius) {
+  const A = on(...a, 2.2), B = on(...b, 2.2); const mid = A.clone().lerp(B, 0.5); mid.y += height;
+  const g = new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(A, mid, B), 120, radius, 8, false);
+  const m = new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(2.6), transparent: true, opacity: 0, depthWrite: false });
+  const mesh = new THREE.Mesh(g, m); mesh.visible = false; scene.add(mesh); return mesh;
+}
+const capOf = (k) => NATIONS[N[k]].capital;
+const talkArcs = [makeArc(capOf('jadeland'), capOf('lotusland'), 9, SEVERITY.calm, 0.12), makeArc(capOf('sunland'), capOf('lotusland'), 14, SEVERITY.calm, 0.12)];
+const treatyArc = makeArc(capOf('jadeland'), capOf('sunland'), 8, '#e9b23b', 0.18);
+function showArc(arc, t, t0, t1) {
+  const k = Math.min(1, Math.max(0, (t - t0) / 1.6)), out = t1 ? Math.min(1, Math.max(0, (t - t1) / 1.5)) : 0;
+  arc.visible = k > 0 && out < 1;
+  arc.geometry.setDrawRange(0, Math.floor(arc.geometry.index.count * k / 3) * 3);
+  arc.material.opacity = (1 - out) * (0.75 + 0.25 * Math.sin(t * 3));
+}
+const cargo = makeCargo(col('dunland')); scene.add(cargo);
+const cargoPath = new THREE.CatmullRomCurve3([new THREE.Vector3(80, 0, 40), new THREE.Vector3(83.5, 0, 22), new THREE.Vector3(84, 0, 10), new THREE.Vector3(86.6, 0, 11.6)]);
+
 const spinners = []; scene.traverse((o) => { if (o.userData.spin) spinners.push(o); });
 
 // ---------------- the camera's script ----------------
 const SHOTS = [
-  [0, [-14, 178, 178], [4, 0, 2], [0.5, 0.3, 1.0]],
+  [0, [-4, 215, 200], [2, 0, 4], [0.5, 0.3, 0.9]],
   [6.5, [18, 120, 122], [34, 0, 2], [0.5, 0.26, 1.6]],
   [10, [60, 34, 52], [82, 0, 4], [0.52, 0.16, 2.6]],
   [16, [69, 15, 32], [84, 0.5, 4], [0.5, 0.13, 3.0]],
@@ -90,9 +109,13 @@ const SHOTS = [
   [35, [52, 42, 64], [78, 9, 4], [0.5, 0.2, 2.0]],
   [38.6, [77, 17, 35], [88.5, 1, 11], [0.5, 0.15, 2.8]],
   [44, [74, 32, 54], [86, 0, 6], [0.5, 0.18, 2.4]],
-  [51, [-6, 168, 172], [8, 0, 2], [0.5, 0.3, 1.0]],
+  [50, [26, 66, 96], [54, 2, 14], [0.5, 0.24, 1.6]],
+  [56, [70, 21, 40], [83, 0, 4], [0.5, 0.15, 2.6]],
+  [62.5, [64, 38, 64], [79, 1, 3], [0.5, 0.2, 2.2]],
+  [68.5, [79, 13, 33], [85, 0.5, 9], [0.5, 0.15, 2.8]],
+  [75, [-4, 215, 200], [2, 0, 4], [0.5, 0.3, 0.9]],
 ];
-const END = 54;
+const END = 78;
 const posCurve = new THREE.CatmullRomCurve3(SHOTS.map((s) => new THREE.Vector3(...s[1])), false, 'centripetal');
 const lookCurve = new THREE.CatmullRomCurve3(SHOTS.map((s) => new THREE.Vector3(...s[2])), false, 'centripetal');
 function shotAt(t) {
@@ -112,7 +135,7 @@ const EVENTS = [
   { t: 23.4, run: () => fireAt(battery, fleet[3], 3.0, 4.0) },
   { t: 34.0, run: () => {
     const m = fx.missile(makeMissile(col('jadeland')), launcherTip(launcher), on(89.6, 10.6, 0.3), { apex: 34, dur: 5.5, trail: 9,
-      onHit: (p) => { fx.explosion(p, { size: 1.6, burn: 40 }); } });
+      onHit: (p) => { fx.explosion(p, { size: 1.6, burn: 18 }); } });
     m.name = 'ballistic'; missiles.push(m);
   } },
 ];
@@ -121,16 +144,20 @@ function launcherTip(l) {
 }
 function fireAt(from, ship, dur, apex) {
   const m = fx.missile(makeMissile(col('sunland')), launcherTip(from), ship.s.position.clone().add(new THREE.Vector3(0, 0.6, 0)), { apex, dur, trail: 6,
-    onHit: (p) => { ship.hit = clock; fx.explosion(p, { size: 0.9, burn: 30 }); } });
+    onHit: (p) => { ship.hit = clock; fx.explosion(p, { size: 0.9, burn: 24 }); } });
   m.name = 'cruise'; missiles.push(m);
 }
 
 // ---------------- state of the world at time t ----------------
 let clock = 0, playing = true, userCam = false, lastStep = 0;
 function poseWorld(t) {
+  fleet.forEach((f, i) => { f.idx = i; });
   for (const f of fleet) {
     let u = Math.min(1, Math.max(0, (t - f.start) / 8.5)); u = u * u * (3 - 2 * u);
-    const p = f.curve.getPoint(0.14 + u * 0.72), q = f.curve.getPoint(Math.min(1, 0.14 + u * 0.72 + 0.01));
+    let back = Math.min(1, Math.max(0, (t - 57 - f.idx * 0.5) / 7.5)); back = back * back * (3 - 2 * back);
+    if (f.hit !== null) back = 0;
+    const g0 = 0.14 + u * 0.72 - back * 0.72, dir = back > 0 ? -1 : 1;
+    const p = f.curve.getPoint(Math.max(0, g0)), q = f.curve.getPoint(Math.min(1, Math.max(0, g0 + 0.01 * dir)));
     f.s.position.set(p.x, 0.05, p.z);
     f.s.rotation.set(0, Math.atan2(-(q.z - p.z), q.x - p.x), 0);
     f.s.position.y += Math.sin(t * 1.3 + f.start) * 0.025;
@@ -138,14 +165,14 @@ function poseWorld(t) {
       const k = Math.min(1, (t - f.hit) / 14);
       f.s.position.y -= k * 1.3; f.s.rotation.x = k * 0.32; f.s.rotation.z = -k * 0.12;
     }
-    f.moving = u > 0.02 && u < 0.98;
+    f.moving = (u > 0.02 && u < 0.98) || (back > 0.02 && back < 0.98);
   }
   // erectors rise before launch
   const er = (t0, t1, l) => { const k = Math.min(1, Math.max(0, (t - t0) / (t1 - t0))); l.userData.erector.rotation.z = (k * k * (3 - 2 * k)) * 1.05; l.userData.missile.visible = t < t1 + 0.9; };
   er(20.4, 22.4, battery);
   er(31.4, 33.8, launcher);
   // the blockade appears
-  const bk = Math.min(1, Math.max(0, (t - 15.2) / 2.5));
+  const bk = Math.min(1, Math.max(0, (t - 15.2) / 2.5)) * (1 - Math.min(1, Math.max(0, (t - 56.4) / 2.2)));
   blockade.visible = bk > 0;
   chainG.setDrawRange(0, Math.floor(chainG.index.count * bk / 3) * 3);
   buoys.forEach((b, i) => { const k = Math.min(1, Math.max(0, bk * 9 - i)); b.position.y = -0.6 + k * 0.6 + Math.sin(t * 2 + i) * 0.04; });
@@ -154,13 +181,21 @@ function poseWorld(t) {
   chainM.color.copy(amber).multiplyScalar(2 + Math.sin(t * 3) * 0.8);
   // the board reacts
   const U = W.tUniforms;
+  const calm = Math.min(1, Math.max(0, (t - 52) / 14));
   U.uTime.value = t;
-  U.uTense.value.set(N.redland, N.wheatland, 0.45, 0);
+  U.uTense.value.set(N.redland, N.wheatland, 0.45 * (1 - calm * 0.5), 0);
   const heat = new Array(8).fill(0);
   heat[N.sunland] = Math.min(1, Math.max(0, (t - 39.5) / 3)) * 0.8 + (t > 25.6 ? 0.1 : 0);
   heat[N.jadeland] = t > 25.6 ? 0.2 : 0;
   U.uHeat.value = heat;
-  const crisis = Math.min(1, Math.max(0, (t - 25) / 3)) * 0.35 + Math.min(1, Math.max(0, (t - 39.5) / 2)) * 0.5;
+  const crisis = (Math.min(1, Math.max(0, (t - 25) / 3)) * 0.35 + Math.min(1, Math.max(0, (t - 39.5) / 2)) * 0.5) * (1 - calm);
+  heat[N.sunland] *= 1 - calm * 0.8; heat[N.jadeland] *= 1 - calm;
+  showArc(talkArcs[0], t, 50.6, 62); showArc(talkArcs[1], t, 51.3, 62); showArc(treatyArc, t, 63.6, 0);
+  let cu = Math.min(1, Math.max(0, (t - 64.5) / 9)); cu = cu * cu * (3 - 2 * cu);
+  cargo.visible = t > 64;
+  const cp = cargoPath.getPoint(cu), cq = cargoPath.getPoint(Math.min(1, cu + 0.01));
+  cargo.position.set(cp.x, 0.05 + Math.sin(t * 1.2) * 0.02, cp.z); if (cu < 0.99) cargo.rotation.y = Math.atan2(-(cq.z - cp.z), cq.x - cp.x);
+  cargo.userData.moving = cu > 0.01 && cu < 0.98;
   W.grade.uniforms.uCrisis.value = crisis;
   W.key.color.setRGB(1, 0.94 - crisis * 0.12, 0.86 - crisis * 0.2);
   for (const s of sunShips) s.position.y = 0.05 + Math.sin(t * 1.1 + s.position.z) * 0.02;
@@ -174,6 +209,10 @@ function step(dt) {
   for (const f of fleet) if (f.moving && fx.r() < dt * 14) {
     const dir = new THREE.Vector3(Math.cos(f.s.rotation.y), 0, -Math.sin(f.s.rotation.y));
     fx.wake(f.s.position.clone().addScaledVector(dir, -1.4), dir, 1);
+  }
+  if (cargo.userData.moving && fx.r() < dt * 14) {
+    const dir = new THREE.Vector3(Math.cos(cargo.rotation.y), 0, -Math.sin(cargo.rotation.y));
+    fx.wake(cargo.position.clone().addScaledVector(dir, -1.8), dir, 1);
   }
   fx.update(dt);
 }
@@ -201,7 +240,7 @@ function updateUi(st) {
     lastSig = sig;
     if (c) {
       const n = c.who ? NATIONS[N[c.who]] : null;
-      cap.innerHTML = `<div class="seal">${n ? `<svg viewBox="-14 -14 28 28"><path d="${CRESTS[n.crest]}" fill="${n.col}" transform="scale(.9)"/></svg>` : '<b>8</b>'}</div>
+      cap.innerHTML = `<div class="seal">${n ? `<svg viewBox="-14 -14 28 28"><path d="${CRESTS[n.crest]}" fill="${n.col}" transform="scale(.9)"/></svg>` : `<b>${c.round}</b>`}</div>
         <div><div class="cap-k"><i style="background:${SEVERITY[c.sev]}"></i>Round ${c.round}${n ? ` · ${n.name}` : ''}</div><p>${c.text}</p></div>`;
       cap.classList.remove('in'); void cap.offsetWidth; cap.classList.add('in');
     } else cap.classList.remove('in');
@@ -209,7 +248,7 @@ function updateUi(st) {
   $('#prog i').style.width = `${(clock / END) * 100}%`;
   for (const b of document.querySelectorAll('.chap')) b.classList.toggle('on', clock >= +b.dataset.t && clock < +(b.dataset.e));
 }
-const chaps = [[0, 'Tension', 7], [7, 'Blockade', 20], [20, 'Strike', 31], [31, 'Answer', 45], [45, 'Round end', 99]];
+const chaps = [[0, 'Tension', 7], [7, 'Blockade', 20], [20, 'Strike', 31], [31, 'Answer', 45], [45, 'Round end', 50], [50, 'Talks', 56], [56, 'Lifted', 63], [63, 'Ceasefire', 99]];
 $('#chapters').innerHTML = chaps.map(([t, l, e]) => `<button class="chap" data-t="${t}" data-e="${e}">${l}</button>`).join('');
 for (const b of document.querySelectorAll('.chap')) b.addEventListener('click', () => { seek(+b.dataset.t); userCam = false; setPlaying(true); });
 $('#prog').addEventListener('click', (e) => { const r = e.currentTarget.getBoundingClientRect(); seek(((e.clientX - r.left) / r.width) * END); userCam = false; });

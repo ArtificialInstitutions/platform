@@ -1,6 +1,6 @@
 # Wargame board, first test scene
 
-A test of the look of the escalation wargame: a war-room table with a 3D miniature continent of eight fictional nations, and beside it the leaders table. It plays rounds 7 and 8 of a made-up match: Jadeland blockades the Eastern Strait, Sunland fires on the fleet, Jadeland answers with a missile on Sunland's naval base. About 54 seconds, then free look.
+A test of the look of the escalation wargame: a war-room table with a 3D miniature continent of eight fictional nations, and beside it the leaders table. It plays rounds 7 to 10 of a made-up match: Jadeland blockades the Eastern Strait, Sunland fires on the fleet, Jadeland answers with a missile on Sunland's naval base; then talks in Lotusland, the blockade is lifted and the two sign a ceasefire. About 78 seconds, then free look.
 
 Published for the owner in Claude: https://claude.ai/artifact/N6onQ749YbrupkUUMuQ3vX (private to the owner). Still frames are in `frames/`.
 
@@ -8,7 +8,7 @@ It does not read a match record yet. Every line of text in it is sample content 
 
 ## What is in it
 
-- **The board** (`src/map.js`, `src/world.js`): the continent, nations, mountains and sea are drawn by rule from ellipses and smooth noise, in JS for the heights and in the shader for colours and borders. Nothing is a picture, so nothing goes soft when zoomed in. Borders are dark seams with a thin silver edge; a tense border pulses (Redland and Wheatland here). The board sits in a walnut frame with a brass inlay and a gold light line, lit from above in a dark room. Forests and towns are instanced miniatures.
+- **The board** (`src/map.js`, `src/world.js`): drawn coastlines roughened by noise, eight nations of three regions each (dashed region borders), mountain ridges, rivers in carved valleys, farmland, cities and roads, in JS for the heights and in the shader for colours and borders. Nothing is a picture, so nothing goes soft when zoomed in. Borders are dark seams with a thin silver edge; a tense border pulses (Redland and Wheatland here). The board sits in a walnut frame with a brass inlay and a gold light line, lit from above in a dark room. Forests and towns are instanced miniatures.
 - **The pieces** (`src/pieces.js`): ships, missile launchers, tanks, capitals with a gold ball and a flag, ports. Painted metal on bases ringed in the nation's colour.
 - **The effects** (`src/fx.js`): soft particles for fire, smoke, wakes and sparks; missiles with exhaust, smoke trail and light; explosions with flash, fireball, sparks, shock ring and a burning smoke column. Seeded, so any moment replays exactly.
 - **The camera**: a scripted film that eases from shot to shot and follows missiles in flight, with a tilt-shift blur that makes the board read as a miniature. Drag to look around; "Back to the film" returns.

@@ -9,7 +9,7 @@ import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { SMAAPass } from 'three/examples/jsm/postprocessing/SMAAPass.js';
 import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
-import { MAP, NATIONS, heightAt, landField, nationAt, fbm, GLSL_NOISE, blobUniforms } from './map.js';
+import { MAP, NATIONS, REGIONS, RIVERS, FENCE, heightAt, landField, nationAt, regionAt, riverDist, fbm, GLSL_NOISE } from './map.js';
 import { rng } from './fx.js';
 
 export function makeRenderer(canvas, quality) {
@@ -62,11 +62,11 @@ export function buildWorld(renderer, quality) {
   const p = tg.attributes.position;
   for (let i = 0; i < p.count; i++) p.setY(i, heightAt(p.getX(i), p.getZ(i)));
   tg.computeVertexNormals();
-  const bu = blobUniforms();
   const nationCols = NATIONS.map((n) => new THREE.Color(n.col));
+  const NR = REGIONS.length;
   const tUniforms = {
-    uBlobA: { value: bu.blobA.reduce((a, v, i) => { if (i % 4 === 0) a.push(new THREE.Vector4(bu.blobA[i], bu.blobA[i + 1], bu.blobA[i + 2], bu.blobA[i + 3])); return a; }, []) },
-    uBlobB: { value: bu.blobB.reduce((a, v, i) => { if (i % 2 === 0) a.push(new THREE.Vector2(bu.blobB[i], bu.blobB[i + 1])); return a; }, []) },
+    uReg: { value: REGIONS.map(([x, z, w, n]) => new THREE.Vector4(x, z, w, n)) },
+    uFence: { value: new THREE.Vector2(FENCE.west, FENCE.east) },
     uNatCol: { value: nationCols },
     uHi: { value: -1 }, uHiAmt: { value: 0 },
     uHeat: { value: new Array(8).fill(0) },
@@ -79,24 +79,47 @@ export function buildWorld(renderer, quality) {
     Object.assign(s.uniforms, tUniforms);
     s.vertexShader = 'varying vec3 vW;\n' + s.vertexShader.replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n vW = (modelMatrix*vec4(transformed,1.0)).xyz;');
     s.fragmentShader = `varying vec3 vW;
-      uniform vec4 uBlobA[${bu.count}]; uniform vec2 uBlobB[${bu.count}]; uniform vec3 uNatCol[8];
+      uniform vec4 uReg[${NR}]; uniform vec2 uFence; uniform vec3 uNatCol[8];
       uniform float uHi, uHiAmt, uHeat[8], uTime; uniform vec4 uTense; uniform vec3 uTenseCol;
       ${GLSL_NOISE}
-      float blobScore(vec4 a, float r, vec2 p){ vec2 d=p-a.xy; float c=cos(r), s=sin(r); vec2 uv=vec2((d.x*c+d.y*s)/a.z, (-d.x*s+d.y*c)/a.w); return 1.0-length(uv); }
-      void nations(vec2 p, out int n1, out int n2, out float gap){
-        vec2 w = p + 3.0*vec2(fbm3(p*0.05+vec2(3.1,0.)), fbm3(p*0.05+vec2(0.,7.7)));
-        float sc[8]; for(int i=0;i<8;i++) sc[i]=-9.0;
-        for(int i=0;i<${bu.count};i++){ int n=int(uBlobB[i].y+0.5); sc[n]=max(sc[n], blobScore(uBlobA[i], uBlobB[i].x, w)); }
-        float b1=-9.0,b2=-9.0; n1=0; n2=0;
-        for(int i=0;i<8;i++){ if(sc[i]>b1){ b2=b1; n2=n1; b1=sc[i]; n1=i; } else if(sc[i]>b2){ b2=sc[i]; n2=i; } }
-        gap=b1-b2;
+      float fence(float n, float x){
+        if (n < 0.5) return x > uFence.x ? 1000.0 : 0.0;
+        if (abs(n-6.0) < 0.5) return x < uFence.y ? 1000.0 : 0.0;
+        return (x < uFence.x || x > uFence.y) ? 1000.0 : 0.0;
+      }
+      // n1: nation here, n2: the nearest other nation, ngap: distance to the nation border,
+      // rgap: distance to a region border inside the nation
+      void nations(vec2 p, out int n1, out int n2, out float ngap, out float rgap){
+        vec2 w = p + 4.0*vec2(fbm3(p*0.045+vec2(3.1,0.)), fbm3(p*0.045+vec2(0.,7.7)));
+        float b1=-1e4, b2=-1e4; int r1=0, r2=0;
+        float sc[${NR}];
+        for(int i=0;i<${NR};i++){ vec4 r=uReg[i]; float v = r.z - length(w-r.xy) - fence(r.w, p.x); sc[i]=v;
+          if(v>b1){ b2=b1; r2=r1; b1=v; r1=i; } else if(v>b2){ b2=v; r2=i; } }
+        n1 = int(uReg[r1].w+0.5);
+        float bo=-1e4; n2=n1;
+        for(int i=0;i<${NR};i++){ int n=int(uReg[i].w+0.5); if(n!=n1 && sc[i]>bo){ bo=sc[i]; n2=n; } }
+        ngap = b1-bo;
+        rgap = (int(uReg[r2].w+0.5)==n1) ? b1-b2 : 1e3;
+      }
+      vec3 fields(vec2 P, int n){
+        vec2 cellBig = floor(P/13.0);
+        float a = hash2(cellBig)*3.1416;
+        mat2 R = mat2(cos(a),-sin(a),sin(a),cos(a));
+        vec2 q = R*P; q *= vec2(1.0/1.7, 1.0/1.05);
+        vec2 c = floor(q); vec2 f = fract(q);
+        float k = hash2(c+cellBig*7.0);
+        vec3 crop = k<0.3 ? vec3(0.40,0.50,0.24) : k<0.55 ? vec3(0.62,0.60,0.30) : k<0.8 ? vec3(0.72,0.63,0.36) : vec3(0.50,0.40,0.28);
+        if (n==5) crop = mix(crop, vec3(0.80,0.68,0.34), 0.45);
+        float edge = min(min(f.x,1.0-f.x)*1.7, min(f.y,1.0-f.y)*1.05);
+        float hedge = 1.0 - smoothstep(0.0, 0.06 + fwidth(q.x)*1.5, edge);
+        return mix(crop, crop*0.62, hedge);
       }
       ` + s.fragmentShader
       .replace('#include <color_fragment>', `#include <color_fragment>
         float h = vW.y; vec2 P = vW.xz;
         vec3 nrm = normalize(cross(dFdx(vW), dFdy(vW)));
         float slope = 1.0 - clamp(nrm.y, 0.0, 1.0);
-        int n1, n2; float gap; nations(P, n1, n2, gap);
+        int n1, n2; float gap, rgap; nations(P, n1, n2, gap, rgap);
         float var = fbm5(P*0.35)*0.5+0.5; float fine = vnoise(P*3.1)*0.5+0.5;
         vec3 col;
         if (h < 0.0) {
@@ -104,21 +127,25 @@ export function buildWorld(renderer, quality) {
           col = mix(vec3(0.42,0.55,0.50), vec3(0.03,0.08,0.12), pow(dep,0.6));
           col *= 0.9 + 0.2*var;
         } else {
-          vec3 low = mix(vec3(0.33,0.38,0.24), vec3(0.45,0.45,0.30), var);
-          float desert = smoothstep(-6.0, 6.0, P.y) * smoothstep(-45.0,-30.0,P.x) * (1.0-smoothstep(18.0,28.0,P.x)) * smoothstep(-8.0, 4.0, P.y);
-          low = mix(low, mix(vec3(0.74,0.60,0.40), vec3(0.82,0.70,0.50), fine), desert);
-          float north = smoothstep(-36.0, -50.0, P.y);
-          low = mix(low, vec3(0.50,0.52,0.47), north*0.7);
+          vec3 low = mix(vec3(0.34,0.40,0.24), vec3(0.46,0.47,0.30), var);
+          float desert = (n1==7 ? 1.0 : 0.0) * smoothstep(0.1, 0.4, h + 0.2*var);
+          float north = smoothstep(-40.0, -52.0, P.y);
+          float fm = smoothstep(0.02, 0.22, fbm3(P*0.07+vec2(5.0,1.0)) + 0.12) * (1.0-smoothstep(0.9, 1.3, h)) * (1.0-smoothstep(0.08, 0.16, slope)) * (1.0-desert) * (1.0-north);
+          low = mix(low, fields(P, n1), fm*0.85);
+          float dune = sin(P.x*1.3 + P.y*0.6 + fbm3(P*0.25)*6.0)*0.5+0.5;
+          vec3 sand = mix(vec3(0.62,0.48,0.31), vec3(0.74,0.60,0.40), dune*0.7 + var*0.3);
+          sand = mix(sand, vec3(0.55,0.42,0.30), smoothstep(0.55, 0.9, fbm3(P*0.12+vec2(2.0,9.0))*0.5+0.5)*0.6);
+          low = mix(low, sand, desert);
+          low = mix(low, vec3(0.52,0.54,0.49), north*0.7);
           vec3 rock = mix(vec3(0.42,0.38,0.34), vec3(0.55,0.52,0.48), fine);
           col = mix(low, rock, smoothstep(0.25, 0.55, slope) * smoothstep(0.6, 1.4, h));
           float snow = smoothstep(3.6, 4.4, h + var*0.5 - slope*0.6) * 0.85;
           col = mix(col, vec3(0.90,0.91,0.92), snow);
-          float beach = 1.0 - smoothstep(0.08, 0.22, h);
+          float beach = 1.0 - smoothstep(0.08, 0.2, h);
           col = mix(col, vec3(0.78,0.72,0.58), beach*0.8);
           vec3 tint = uNatCol[n1];
-          col = mix(col, col*0.5 + tint*0.6, 0.5);
+          col = mix(col, col*0.55 + tint*0.5, 0.42);
           if (float(n1) == uHi) col = mix(col, col*1.25 + tint*0.15, uHiAmt);
-          // heat: a nation under attack darkens and reddens at its edges
           float heat = uHeat[n1];
           col = mix(col, col*vec3(0.75,0.45,0.40), heat*0.5);
         }
@@ -127,16 +154,21 @@ export function buildWorld(renderer, quality) {
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         if (h >= 0.02) {
           float fw = fwidth(gap);
-          float line = 1.0 - smoothstep(0.0, 0.010 + fw*1.2, gap);
-          float halo = 1.0 - smoothstep(0.0, 0.05, gap);
-          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.06,0.06,0.07), line*0.85);
-          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb*0.8, halo*0.4);
-          float silver = 1.0 - smoothstep(0.0, 0.004 + fw, abs(gap-0.006));
+          float line = 1.0 - smoothstep(0.22, 0.22 + fw*1.5, gap);
+          float halo = 1.0 - smoothstep(0.0, 1.6, gap);
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.06,0.06,0.07), line*0.88);
+          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb*0.82, halo*0.35);
+          float silver = 1.0 - smoothstep(0.06, 0.06 + fw*1.5, abs(gap-0.32));
           totalEmissiveRadiance += vec3(0.55,0.58,0.6)*silver*0.10;
+          // region borders: a fine dashed line
+          float rw = fwidth(rgap);
+          float dash = step(0.45, fract((P.x+P.y)*0.55));
+          float rline = (1.0 - smoothstep(0.08, 0.08 + rw*1.5, rgap)) * dash;
+          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb*0.55, rline*0.7);
           bool tense = (float(n1)==uTense.x && float(n2)==uTense.y) || (float(n1)==uTense.y && float(n2)==uTense.x);
           if (tense) {
             float pulse = 0.6 + 0.4*sin(uTime*4.0 - length(P)*0.3);
-            totalEmissiveRadiance += uTenseCol * (line*2.4 + halo*0.6) * uTense.z * pulse;
+            totalEmissiveRadiance += uTenseCol * (line*2.4 + halo*0.5) * uTense.z * pulse;
           }
           if (float(n1) == uHi) totalEmissiveRadiance += uNatCol[n1]*halo*0.35*uHiAmt;
         }
@@ -174,8 +206,7 @@ export function buildWorld(renderer, quality) {
   for (let i = 0; i < N_TREES * 8 && t < N_TREES; i++) {
     const x = -100 + rand() * 200, z = -60 + rand() * 120;
     const h = heightAt(x, z); if (h < 0.35 || h > 2.6) continue;
-    const desert = z > -4 && x > -44 && x < 24 && z < 40;
-    if (desert) continue;
+    if (nationAt(x, z) === 7 || z < -46 || riverDist(x, z) < 1.2) continue;
     const dens = fbm(x * 0.08 + 20, z * 0.08, 3); if (dens < 0.14) continue;
     dummy.position.set(x, h - 0.05, z); const s = 0.55 + rand() * 0.6; dummy.scale.set(s, s * (0.8 + rand() * 0.5), s); dummy.rotation.y = rand() * 6;
     dummy.updateMatrix(); trees.setMatrixAt(t, dummy.matrix);
@@ -191,7 +222,13 @@ export function buildWorld(renderer, quality) {
   houses.castShadow = roofs.castShadow = true; houses.receiveShadow = roofs.receiveShadow = true;
   let hc = 0;
   const towns = [];
-  NATIONS.forEach((n) => { towns.push([n.capital[0] + 2.5, n.capital[1] + 2, 4.5, 260]); });
+  NATIONS.forEach((n) => { towns.push([n.capital[0] + 2.2, n.capital[1] + 1.8, 4.2, 240]); });
+  const cities = [];
+  REGIONS.forEach(([x, z], i) => {
+    const n = REGIONS[i][3]; const cap = NATIONS[n].capital;
+    if (Math.hypot(x - cap[0], z - cap[1]) < 6 || heightAt(x, z) < 0.2) return;
+    towns.push([x, z, 2.6, 110]); cities.push([x, z, n]);
+  });
   for (let i = 0; i < 40; i++) { const x = -95 + rand() * 190, z = -55 + rand() * 110; const hh = heightAt(x, z); if (hh > 0.25 && hh < 1.4) towns.push([x, z, 1.5 + rand() * 1.5, 40]); }
   for (const [cx, cz, rad, cnt] of towns) {
     for (let k = 0; k < cnt && hc < N_H; k++) {
@@ -203,6 +240,45 @@ export function buildWorld(renderer, quality) {
     }
   }
   houses.count = roofs.count = hc; scene.add(houses, roofs);
+
+  // ---------------- rivers and roads ----------------
+  const ribbon = (pts, width, lift, mat) => {
+    const pos = [], idx = [];
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[Math.max(0, i - 1)], c = pts[Math.min(pts.length - 1, i + 1)];
+      const dx = c.x - a.x, dz = c.z - a.z, l = Math.hypot(dx, dz) || 1;
+      const w = (typeof width === 'function' ? width(i / (pts.length - 1)) : width) / 2;
+      const nx = -dz / l * w, nz = dx / l * w;
+      for (const sgn of [-1, 1]) { const x = pts[i].x + nx * sgn, z = pts[i].z + nz * sgn; pos.push(x, Math.max(0.02, heightAt(x, z), heightAt(pts[i].x, pts[i].z)) + lift, z); }
+      if (i) { const k = i * 2; idx.push(k - 2, k - 1, k, k - 1, k + 1, k); }
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+    const m = new THREE.Mesh(g, mat); m.receiveShadow = true; return m;
+  };
+  const riverM = new THREE.MeshPhysicalMaterial({ color: 0x2c5f7a, roughness: 0.15, metalness: 0, clearcoat: 0.6, polygonOffset: true, polygonOffsetFactor: -2 });
+  for (const r of RIVERS) {
+    const c = new THREE.CatmullRomCurve3(r.map(([x, z]) => new THREE.Vector3(x, 0, z)));
+    let pts = c.getSpacedPoints(Math.ceil(c.getLength() * 3)).map((p, i) => { p.x += vnoiseLike(p.z * 0.4) * 0.5; p.z += vnoiseLike(p.x * 0.4 + 7) * 0.5; return p; });
+    const cut = pts.findIndex((p) => landField(p.x, p.z) < -0.01); if (cut > 0) pts = pts.slice(0, cut + 1);
+    scene.add(ribbon(pts, (u) => 0.25 + u * 0.55, 0.03, riverM));
+  }
+  const roadM = new THREE.MeshStandardMaterial({ color: 0xcfc6b0, roughness: 0.85, polygonOffset: true, polygonOffsetFactor: -2 });
+  const roadPairs = [];
+  for (const [x, z, n] of cities) roadPairs.push([NATIONS[n].capital, [x, z]]);
+  const capOf = (k) => NATIONS.find((n) => n.key === k).capital;
+  for (const [a, b] of [['redland', 'wheatland'], ['wheatland', 'lionland'], ['redland', 'jadeland'], ['jadeland', 'lotusland'], ['dunland', 'lotusland'], ['dunland', 'redland']]) roadPairs.push([capOf(a), capOf(b)]);
+  for (const [[x1, z1], [x2, z2]] of roadPairs) {
+    const len = Math.hypot(x2 - x1, z2 - z1), n = Math.ceil(len * 2);
+    let seg = [];
+    for (let i = 0; i <= n; i++) {
+      const u = i / n; const bend = Math.sin(u * Math.PI) * fbm(x1 * 0.1 + x2, z1 * 0.1, 2) * len * 0.15;
+      const x = x1 + (x2 - x1) * u + (-(z2 - z1) / len) * bend + fbm(u * 6 + x1, z1, 2) * 0.6, z = z1 + (z2 - z1) * u + ((x2 - x1) / len) * bend + fbm(u * 6, z1 + x1, 2) * 0.6;
+      const h = heightAt(x, z);
+      if (h < 0.1 || h > 3.2 || riverDist(x, z) < 0.5) { if (seg.length > 2) scene.add(ribbon(seg, 0.16, 0.025, roadM)); seg = []; continue; }
+      seg.push(new THREE.Vector3(x, 0, z));
+    }
+    if (seg.length > 2) scene.add(ribbon(seg, 0.16, 0.025, roadM));
+  }
 
   // ---------------- the table and the room ----------------
   const wood = woodTexture();
@@ -269,6 +345,8 @@ export function buildWorld(renderer, quality) {
   }
   return { scene, camera, composer, resize, setFocus, terrain, tUniforms, key, hemi, grade, bloom, gtao, nationAt, landField };
 }
+
+function vnoiseLike(t) { return Math.sin(t) * 0.6 + Math.sin(t * 2.3 + 1.3) * 0.4; }
 
 function woodTexture() {
   const c = document.createElement('canvas'); c.width = 1024; c.height = 256; const g = c.getContext('2d');

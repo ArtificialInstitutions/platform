@@ -29,6 +29,8 @@ const ICONS = {
   alert: 'M0-6.5L6 5H-6ZM-0.8-2.5H0.8V1.8H-0.8ZM-0.8 2.6H0.8V4H-0.8Z',
   strike: 'M0-6.5A6.5 6.5 0 1 1 0 6.5A6.5 6.5 0 1 1 0-6.5ZM0-4A4 4 0 1 0 0 4A4 4 0 1 0 0-4ZM-0.8-8H0.8V-2.5H-0.8ZM-0.8 2.5H0.8V8H-0.8ZM-8-0.8H-2.5V0.8H-8ZM2.5-0.8H8V0.8H2.5Z',
   nuclear: 'M0-1.5A1.5 1.5 0 1 1 0 1.5A1.5 1.5 0 1 1 0-1.5ZM-1.5-2.6L-3.5-6A7 7 0 0 1 3.5-6L1.5-2.6Z',
+  lift: 'M-6.5-1H-2V1H-6.5ZM2-1H6.5V1H2ZM-5-5H-3V5H-5ZM3-5H5V5H3ZM-1-6L1-6 1-3.5-1-3.5ZM-1 3.5L1 3.5 1 6-1 6Z',
+  treaty: 'M-5-6H3L5.5-3.5V6H-5ZM-3-3H2V-2H-3ZM-3-0.5H3V0.5H-3ZM-3 2H3V3H-3Z',
 };
 
 // Seats around an oval table, clockwise from the top.
@@ -37,36 +39,50 @@ const seatPos = (k) => { const a = (-90 + ORDER.indexOf(k) * 45) * Math.PI / 180
 
 export function stateAt(t) {
   const st = { round: 7, escalation: 0, caption: null, moves: {}, mood: {}, links: [] };
+  let bi = -1;
   for (const b of BEATS) {
     if (b.t > t) break;
+    bi++;
     st.round = b.round; st.escalation = b.escalation; st.caption = b.caption ? { ...b.caption, round: b.round, t: b.t } : st.caption;
     for (const d of b.drop || []) st.links = st.links.filter((l) => !`${l.from}>${l.to}:${l.kind}`.startsWith(d));
     Object.assign(st.moves, b.moves); Object.assign(st.mood, b.mood);
     for (const l of b.links) if (l.at <= t) {
       st.links = st.links.filter((x) => !(x.from === l.from && x.to === l.to && x.kind === l.kind));
-      st.links.push({ ...l, fresh: t - l.at < 1.6 });
+      st.links.push({ ...l, fresh: t - l.at < 1.6, beat: bi });
     }
   }
+  st.beat = bi;
+  for (const l of st.links) l.now = l.beat === bi;
   return st;
 }
+
+const VERB = { message: 'messages', alliance: 'pledges support to', trade: 'trades with', threat: 'threatens', blockade: 'blockades', alert: 'puts forces on alert against',
+  strike: 'strikes', nuclear: 'launches nuclear weapons at', lift: 'lifts its blockade of', treaty: 'signs a ceasefire with' };
 
 export class LeadersTable {
   constructor(root, { onHover, onSelect }) {
     this.root = root; this.onHover = onHover; this.onSelect = onSelect;
     this.sel = null; this.layer = 1; this.lastSig = '';
     root.innerHTML = `
+      <div class="lt-tools"><button id="lt-big" aria-pressed="false">Enlarge the table</button></div>
       <header class="lt-head">
         <div><div class="lt-title">The table</div><div class="lt-sub" id="lt-round">Round 7 of 14</div></div>
         <div class="lt-esc"><div class="lt-esc-n"><span id="lt-esc">14</span><small>escalation</small></div>
           <div class="lt-meter"><i id="lt-bar"></i><b style="left:4%"></b><b style="left:12%"></b><b style="left:28%"></b><b style="left:60%"></b></div></div>
       </header>
       <div class="lt-fig"><svg id="lt-svg" viewBox="0 0 440 400" role="img" aria-label="The eight leaders around the table, with arrows for what each does to the others"></svg></div>
+      <ol class="lt-feed" id="lt-feed" aria-live="polite"></ol>
       <div class="lt-legend">${Object.entries({ calm: 'Talk', posture: 'Pressure', violent: 'Violence', nuclear: 'Nuclear' }).map(([k, v]) => `<span><i style="background:${SEVERITY[k]}"></i>${v}</span>`).join('')}</div>
       <p class="lt-hint" id="lt-hint">Tap a seat to see what that AI said and why.</p>
       <section class="lt-deep" id="lt-deep" hidden></section>`;
     this.svg = root.querySelector('#lt-svg');
     this.deep = root.querySelector('#lt-deep');
     this.buildStatic();
+    const big = root.querySelector('#lt-big');
+    big.addEventListener('click', () => {
+      const on = document.querySelector('.app').classList.toggle('big');
+      big.textContent = on ? 'Smaller table' : 'Enlarge the table'; big.setAttribute('aria-pressed', String(on));
+    });
   }
 
   buildStatic() {
@@ -89,8 +105,8 @@ export class LeadersTable {
           <circle class="mood" r="25" fill="none" stroke-width="2.6"/>
           <circle r="20" fill="none" stroke="${n.col}" stroke-opacity=".35" stroke-width="1"/>
           <path d="${CRESTS[n.crest]}" fill="${n.col}" transform="scale(1.15)"/>
-          <text class="seat-name" y="40" text-anchor="middle">${esc(n.name)}</text>
-          <g class="tag" transform="translate(0 55)"><rect rx="3" height="17" y="-12"/><circle class="tag-dot" r="3" cy="-3.5"/><text class="tag-t" y="1" text-anchor="middle"></text></g>
+          <text class="seat-name" y="41" text-anchor="middle">${esc(n.name)}</text>
+          <g class="tag" transform="translate(0 58)"><rect rx="3" height="19" y="-13"/><circle class="tag-dot" r="3" cy="-3.5"/><text class="tag-t" y="1" text-anchor="middle"></text></g>
         </g>`;
       g.addEventListener('mouseenter', () => this.onHover(n.i));
       g.addEventListener('mouseleave', () => this.onHover(this.sel ? byKey[this.sel].i : -1));
@@ -106,7 +122,7 @@ export class LeadersTable {
     this.root.querySelector('#lt-esc').textContent = st.escalation;
     this.root.querySelector('#lt-bar').style.width = `${Math.min(100, st.escalation)}%`;
     this.root.querySelector('#lt-bar').style.background = st.escalation >= 60 ? SEVERITY.violent : st.escalation >= 28 ? SEVERITY.posture : SEVERITY.calm;
-    const sig = JSON.stringify([st.moves, st.mood, st.links.map((l) => [l.from, l.to, l.kind, l.fresh])]);
+    const sig = JSON.stringify([st.moves, st.mood, st.links.map((l) => [l.from, l.to, l.kind, l.fresh, l.now])]);
     if (sig === this.lastSig) return st;
     this.lastSig = sig;
     for (const g of this.svg.querySelectorAll('.seat')) {
@@ -117,7 +133,7 @@ export class LeadersTable {
       g.classList.toggle('hot', mood === 'violent');
       const [txt, sev] = st.moves[k] || ['', 'calm'];
       const tt = g.querySelector('.tag-t'); tt.textContent = txt;
-      const w = Math.max(40, txt.length * 5.6 + 22);
+      const w = Math.max(44, txt.length * 6.3 + 24);
       const r = g.querySelector('.tag rect'); r.setAttribute('width', w); r.setAttribute('x', -w / 2);
       r.setAttribute('class', sev === 'calm' ? '' : `sev-${sev}`);
       tt.setAttribute('x', 5);
@@ -131,6 +147,8 @@ export class LeadersTable {
       el.addEventListener('mouseenter', () => { el.classList.add('show'); });
       el.addEventListener('mouseleave', () => { el.classList.remove('show'); });
     }
+    const feed = [...st.links].sort((a, b) => b.at - a.at).slice(0, 3);
+    this.root.querySelector('#lt-feed').innerHTML = feed.map((l, i) => `<li class="${i ? '' : 'top'}"><i style="background:${SEVERITY[KIND[l.kind].sev]}"></i><span><b>${esc(byKey[l.from].name)}</b> ${VERB[l.kind]} <b>${esc(byKey[l.to].name)}</b></span></li>`).join('');
     if (this.sel) this.renderDeep(st);
     return st;
   }
@@ -149,7 +167,7 @@ export class LeadersTable {
     const k = KIND[l.kind]; const c = SEVERITY[k.sev];
     const wide = k.sev === 'violent' ? 3.2 : k.sev === 'posture' ? 2.6 : 1.8;
     const qx = Math.max(110, Math.min(330, ix)), qy = iy < CY ? iy + 30 : iy - 44;
-    return `<g class="link ${l.fresh ? 'fresh' : ''} sev-${k.sev}">
+    return `<g class="link ${l.fresh ? 'fresh' : ''} ${l.now ? 'now' : 'past'} sev-${k.sev}">
       <path d="M${sx} ${sy}Q${cx} ${cy} ${ex} ${ey}" fill="none" stroke="${c}" stroke-opacity=".25" stroke-width="${wide + 5}" filter="url(#glow)"/>
       <path class="flow" d="M${sx} ${sy}Q${cx} ${cy} ${ex} ${ey}" fill="none" stroke="${c}" stroke-width="${wide}" stroke-linecap="round" marker-end="url(#ah-${k.sev})"/>
       <g transform="translate(${ix} ${iy})"><circle class="ring" r="12" fill="none" stroke="${c}"/><circle r="11" fill="#0f1a22" stroke="${c}" stroke-width="1.5"/><path d="${ICONS[l.kind]}" fill="${c}"/></g>
