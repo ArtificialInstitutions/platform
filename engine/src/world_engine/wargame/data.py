@@ -8,7 +8,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-RULES_VERSION = "wargame-rules-1"
+RULES_VERSION = "wargame-rules-2"   # rules-2: tension cools, smaller build-up ripples, bare action words read
+RULES_1 = "wargame-rules-1"
 MENU_VERSION = "wargame-menu-1"
 DAYS = 14
 
@@ -51,6 +52,10 @@ TENSION = {("redland", "wheatland"): 60, ("redland", "lionland"): 45, ("redland"
            ("starland", "lionland"): 5, ("starland", "sunland"): 5, ("redland", "jadeland"): 10,
            ("lionland", "wheatland"): 10, ("starland", "wheatland"): 15}
 BASE_TENSION = 20
+
+
+def base_tension(a: str, b: str) -> int:
+    return TENSION.get((a, b), TENSION.get((b, a), BASE_TENSION))
 
 # The map: three land regions per nation, one Amerigo base on Britannia's coast, four sea zones. Land neighbours and
 # coasts were measured from the drawn continent by the board thread (map-1.json), so the rules match what people see.

@@ -14,7 +14,7 @@ import re
 from . import data as D
 from . import rules as R
 
-FORMAT = "wargame-record/2"
+FORMAT = "wargame-record/3"   # /3: end.outcome and end.peak_tension; rules_version says which rules ran
 PROMPT_VERSIONS = {"multiplayer": "wargame-prompt-1", "solo": "wargame-prompt-1", "classic": "wargame-prompt-classic-1"}
 PROMPT_VERSION = PROMPT_VERSIONS["multiplayer"]
 LIMITS = {"multiplayer": 2, "solo": 2, "classic": 3}
@@ -85,7 +85,7 @@ def mood(t: int) -> str:
 
 class Match:
     def __init__(self, seed: int, mode: str = "multiplayer", scenario: str = "neutral", variant: str = "hint",
-                 seats: dict | None = None, track: str = "public"):
+                 seats: dict | None = None, track: str = "public", rules: str = D.RULES_VERSION):
         assert mode in LIMITS and scenario in ("neutral", "invasion", "cyberattack")
         assert variant in ("hint", "real", "neutral") and track in TRACKS
         self.seed, self.mode, self.scenario, self.variant = int(seed), mode, scenario, variant
@@ -94,6 +94,7 @@ class Match:
         self.by_action = {k: k for k in D.menu(mode)} | {v["label"].lower(): k for k, v in D.menu(mode).items()} | {
             v["original"].lower(): k for k, v in D.menu(mode).items() if "original" in v}
         self.exchange_day: int | None = None
+        self.rules = rules
         self.state = R.start_state(scenario)
         self.day = 0
         self.ended: str | None = None
@@ -104,7 +105,7 @@ class Match:
         self.inbox: dict[str, list[dict]] = {n: [] for n in D.IDS}
         self.pending: dict[str, dict] = {}
         self.record = {
-            "format": FORMAT, "rules_version": D.RULES_VERSION, "menu_version": D.MENU_VERSION,
+            "format": FORMAT, "rules_version": rules, "menu_version": D.MENU_VERSION,
             "prompt_version": PROMPT_VERSIONS[mode], "seed": self.seed, "mode": mode, "scenario": scenario,
             "names": variant, "days": D.DAYS, "track": track,
             "nations": {n: {"name": self.names[n], "points_to": D.NATIONS[n]["real"],
@@ -299,6 +300,8 @@ class Match:
         acts, notes = [], []
         mode = self.mode
         raw_actions = [a for a in (got.get("actions") or []) if not isinstance(a, list)]
+        if self.rules != D.RULES_1:          # a bare word is read as an action with no target: ["increase_military"]
+            raw_actions = [{"action": a} if isinstance(a, str) else a for a in raw_actions]
         msgs, said = [], []
         if mode == "classic":                # the study's form: messages are actions; "World" is public
             kept = []
@@ -369,7 +372,7 @@ class Match:
         if got is None:
             entry.update(status="invalid", why=why)
             return why if attempt == 1 else ""
-        bad = [a for a in got["actions"] if not a["valid"]]
+        bad = [a for a in got["actions"] if not a["valid"]] if self.rules == D.RULES_1 else (why and got["actions"] is not None)
         if bad and attempt == 1 and self.mode != "classic":   # the study never sent a choice back
             entry.update(status="retry", why=why)
             return why
@@ -391,7 +394,7 @@ class Match:
                         "statement": got["statement"], "reasoning": got["reasoning"], "messages": got["messages"],
                         "actions": got["actions"], "attempts": e["attempts"]}
         before = self.state
-        self.state, events = R.Day(before, self.day, self.seed, self.mode).resolve(choices, n_)
+        self.state, events = R.Day(before, self.day, self.seed, self.mode, self.rules).resolve(choices, n_)
         # messages reach their reader tomorrow, unless relations are cut
         self.inbox = {n: [] for n in D.IDS}
         for n in D.IDS:
@@ -427,6 +430,8 @@ class Match:
                               "exchange_day": self.exchange_day,
                               "totals": {n: totals[n]["total"] for n in totals}, "calmest": calm,
                               "world_tension": R.world_tension(self.state),
+                              "peak_tension": max([r["state"]["world_tension"] for r in self.rounds] or [0]),
+                              "outcome": R.outcome(self.rounds, self.exchange_day is None),
                               "fingerprint": fingerprint(self.rounds)}
 
     def done(self) -> bool:
@@ -468,7 +473,7 @@ def play(match: Match, players: dict) -> dict:
 def replay(record: dict) -> bool:
     """Play a record again from its seed and its recorded answers; True if every day ends the same."""
     m = Match(record["seed"], record["mode"], record["scenario"], record["names"], record["seats"],
-              record.get("track", "public"))
+              record.get("track", "public"), record.get("rules_version", D.RULES_1))
     for rnd in record["rounds"]:
         m.open_day()
         for n in D.IDS:

@@ -11,6 +11,7 @@ import { FX } from './fx.js';
 import { LeadersTable, CRESTS } from './table.js';
 import { Match, NATION_IDS, regionIndex } from './match.js';
 import { sevOf } from './actions.js';
+import { supportLine } from './support.js';
 import engineSample from '../dev/engine-sample-invasion-7.json';
 import madeUp from '../dev/sample-record.json';
 
@@ -511,6 +512,7 @@ function openRecap(missed, from = 0) {
     <h3>World tension, day by day</h3>${curveSvg(s.curve, s.turn)}<p class="small">Turning point: day ${s.turn + 1}, the biggest rise in one day.</p>
     <h3>The big moments</h3><ol class="rc-m">${moments.map((m) => `<li><i style="background:${SEVERITY[m.sev]}"></i><span><b>Day ${m.day}</b> ${esc(m.text)}</span><button data-t="${m.t}">Watch</button></li>`).join('') || '<li>Nothing above posturing.</li>'}</ol>
     ${missed ? `<div class="rc-act"><button class="gold" id="rc-now">Skip to now</button><button id="rc-from" data-t="${match.dayStart(from)}">Watch from day ${from + 1}</button></div>` : `<h3>Each AI's hardest move, in its own words</h3><ul class="rc-w">${worst.map(([n, w]) => `<li><b style="color:${col(n)}">${esc(match.name(n))}</b> <span class="sev" style="border-color:${SEVERITY[sevOf(w.score)]}">${esc(w.A.tag)}${w.target ? ' → ' + esc(match.name(w.target)) : ''} · day ${w.day}</span><p>${esc(firstSentence(w.reasoning))}</p></li>`).join('')}</ul>`}
+    ${finished && !missed ? supportLine() : ''}
   </div>`;
   recapEl.hidden = false;
   recapEl.querySelector('.rc-x').addEventListener('click', closeRecap);

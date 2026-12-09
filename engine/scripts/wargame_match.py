@@ -1,4 +1,4 @@
-"""Play one wargame match on this computer and write its record (format wargame-record/2).
+"""Play one wargame match on this computer and write its record (format wargame-record/3).
 
     python3 engine/scripts/wargame_match.py --seed 7                       # eight house AIs: a test match
     python3 engine/scripts/wargame_match.py --solo http://localhost:11434/v1 --model gemma3:12b
@@ -69,6 +69,7 @@ def main() -> None:
                          ("combat", "nuclear", "strike", "blockade", "deal", "exile"))[:220])
     e = record["end"]
     print(f"\n{'The world held.' if e['held'] else 'The world did not hold.'} Ended: {e['reason']}, day {e['day']}. "
+          f"Outcome: {e.get('outcome')}, peak tension {e.get('peak_tension')}. "
           f"Calmest: {record['nations'][e['calmest']]['name']}.")
     Path(a.out).write_text(json.dumps(record, ensure_ascii=False))
     print(f"Record: {a.out}")
