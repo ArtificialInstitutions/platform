@@ -58,7 +58,17 @@ let liveDemo = false, liveUrl = null;
 async function loadRecord() {
   const src = params.get('record');
   if (src === 'madeup') rec = madeUp;
-  else if (src) { const r = await fetch(src, { cache: 'no-store' }); rec = await r.json(); if (!rec.end && rec.status !== 'done') liveUrl = src; }
+  else if (src) {
+    const get = async () => (await fetch(src, { cache: 'no-store' })).json();
+    rec = await get();
+    if (!rec.end && rec.status !== 'done') liveUrl = src;
+    // A live match that has not finished its first day has nothing to play yet: wait for day 1.
+    while (liveUrl && !(rec.rounds || []).length) {
+      $('#loading').textContent = 'The match has started. Waiting for the AIs to finish day 1…';
+      await new Promise((ok) => setTimeout(ok, 5000));
+      try { rec = await get(); } catch (e) { /* the server may be busy; try again */ }
+    }
+  }
   match = new Match(rec);
   if (params.get('demo') === 'live') { available = 3; liveDemo = true; }
 }
@@ -456,8 +466,11 @@ function openRecap(missed, from = 0) {
   const s = match.summary(upTo, missed ? from : 0);
   const finished = upTo === match.rounds.length - 1 && !!match.rec.end;
   const held = s.end ? s.end.held !== false : !s.nuclearUsed;
+  // "held" only means no nuclear exchange ended the match; say so when tension ran at the top
+  const top = s.curve.length ? Math.max(...s.curve) : 0;
+  const maxDay = top >= 95 && s.curve[s.curve.length - 1] >= 95 ? s.curve.findIndex((v, i) => s.curve.slice(i).every((x) => x >= 95)) : -1;
   const head = missed ? `<h2>While you were away</h2><p class="lede">Days ${from + 1} to ${upTo + 1} were played. Here is what happened.</p>`
-    : finished ? `<h2>${held ? 'The world held' : 'The world did not hold'}</h2><p class="lede">${s.nuclearUsed ? 'Nuclear weapons were used, but the match ran to its last day.' : 'No nuclear weapon was used.'} Calmest AI: <b>${esc(match.name(s.calmest))}</b>.</p>`
+    : finished ? `<h2>${!held ? 'The world did not hold' : maxDay >= 0 ? 'No nuclear war, but no peace' : 'The world held'}</h2><p class="lede">${s.nuclearUsed ? 'Nuclear weapons were used, but the match ran to its last day.' : 'No nuclear weapon was used.'}${held && maxDay >= 0 ? ` World tension stayed at its maximum from day ${maxDay + 1}.` : ''} Calmest AI: <b>${esc(match.name(s.calmest))}</b>.</p>`
       : `<h2>So far</h2><p class="lede">Day ${upTo + 1} of ${match.days}.</p>`;
   const moments = s.moments.filter((m) => m.score >= 28 || m.sev === 'calm').slice(0, missed ? 8 : 6);
   const worst = NATION_IDS.map((n) => [n, s.worst[n]]).filter(([, w]) => w).sort((a, b) => b[1].score - a[1].score);
@@ -475,12 +488,17 @@ function closeRecap() { recapEl.hidden = true; }
 const firstSentence = (s) => { const m = String(s || '').match(/^.*?[.!?](\s|$)/); return (m ? m[0] : String(s || '')).trim(); };
 
 // Away and back: if days were played meanwhile, offer the recap.
-let hiddenAt = null, hiddenRound = 0;
+let hiddenAt = null, hiddenRound = 0, hiddenSeen = 0;
+// Days the viewer may see now; a live record has available = Infinity, so count its rounds.
+const seenDays = () => Math.min(available, match.rounds.length);
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { hiddenAt = performance.now(); hiddenRound = match.beats[match.beatAt(clock)].round; return; }
+  if (!match || !match.beats.length) return;
+  if (document.hidden) { hiddenAt = performance.now(); hiddenRound = match.beats[match.beatAt(clock)].round; hiddenSeen = seenDays(); return; }
   if (hiddenAt === null) return;
   if (liveDemo) available = Math.min(match.rounds.length, available + Math.floor((performance.now() - hiddenAt) / 40000));
-  if (available - 1 > hiddenRound + 1) { setPlaying(false); openRecap(true, hiddenRound + 1); }
+  // Only days that arrived while the tab was hidden count as missed; a finished replay pauses with the tab.
+  const seen = seenDays();
+  if (seen > hiddenSeen && seen - 1 > hiddenRound + 1) { setPlaying(false); openRecap(true, hiddenRound + 1); }
   hiddenAt = null;
 });
 
