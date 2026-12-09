@@ -90,6 +90,10 @@ body{margin:0;background:#07090c;color:var(--text);font:15px/1.5 "IBM Plex Sans"
 #prog b{position:absolute;left:0;top:0;bottom:0;background:#3a4d5a}
 #wait{position:absolute;left:50%;bottom:112px;transform:translateX(-50%);font:500 15px "Saira Condensed";letter-spacing:.08em;text-transform:uppercase;padding:8px 14px;background:rgba(15,26,34,.86);border:1px solid var(--gold);border-radius:3px;color:var(--gold);animation:pulse 1.6s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.55}}
+#wait.lost{color:var(--violent);border-color:var(--violent);animation:none}
+@media (max-width:900px){#wait{bottom:auto;top:160px;max-width:calc(100% - 40px);text-align:center}}
+@media (max-width:1240px){.brand span{display:none}.brand b{font-size:15px}}
+@media (max-width:1100px){.brand div{display:none}.follow-l{font-size:0;gap:0}}
 #caption q{display:block;margin-top:8px;font:italic 16.5px/1.42 "IBM Plex Serif";color:var(--silver);quotes:"“" "”"}
 #recap{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:rgba(7,9,12,.55);backdrop-filter:blur(3px)}
 #recap[hidden]{display:none}

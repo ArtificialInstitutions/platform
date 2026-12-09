@@ -76,16 +76,23 @@ async function loadRecord() {
   match = new Match(rec, mopts());
   if (params.get('demo') === 'live') { available = 3; liveDemo = true; }
 }
+// A live match: poll the server. If it stops answering, say so plainly
+// instead of waiting forever, and keep trying with a growing gap.
+let pollFails = 0;
+const connLost = () => pollFails >= 3;
 async function poll() {
   if (!liveUrl) return;
   try {
-    const r = await fetch(liveUrl, { cache: 'no-store' }); const next = await r.json();
+    const r = await fetch(liveUrl, { cache: 'no-store' });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const next = await r.json();
+    pollFails = 0;
     if ((next.rounds || []).length > match.rounds.length || (next.end && !rec.end)) {
       rec = next; match = new Match(rec, mopts()); table.match = match; buildDays();
       if (rec.end || rec.status === 'done') liveUrl = null;
     }
-  } catch (e) { /* the server may be busy; try again */ }
-  if (liveUrl) setTimeout(poll, 5000);
+  } catch (e) { pollFails++; }
+  if (liveUrl) setTimeout(poll, pollFails ? Math.min(30000, 5000 * 2 ** Math.max(0, pollFails - 2)) : 5000);
 }
 
 // ---------------- persistent pieces ----------------
@@ -491,8 +498,11 @@ function updateUi(st) {
   $('#prog b').style.width = `${(end / match.duration) * 100}%`;
   const ri = match.beats[match.beatAt(clock)].round;
   for (const el of document.querySelectorAll('.day')) { const d = +el.dataset.r; el.classList.toggle('on', d === ri); el.disabled = d >= available; el.classList.toggle('future', d > ri); }
-  $('#wait').hidden = !(waiting() && clock >= end - 0.05);
-  if (!$('#wait').hidden) $('#wait').textContent = `Waiting for the eight AIs to answer day ${Math.min(match.days, Math.min(available, match.rounds.length) + 1)}…`;
+  const lost = !!liveUrl && connLost();
+  $('#wait').hidden = !lost && !(waiting() && clock >= end - 0.05);
+  $('#wait').classList.toggle('lost', lost);
+  if (!$('#wait').hidden) $('#wait').textContent = lost ? `Connection to the match server lost after day ${match.rounds.length}. Trying again…`
+    : `Waiting for the eight AIs to answer day ${Math.min(match.days, Math.min(available, match.rounds.length) + 1)}…`;
 }
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -508,7 +518,7 @@ function buildDays() {
 }
 $('#prog').addEventListener('click', (e) => { const r = e.currentTarget.getBoundingClientRect(); seek(((e.clientX - r.left) / r.width) * match.duration); userCam = false; });
 const playBtn = $('#play');
-function setPlaying(p) { playing = p; playBtn.textContent = p ? 'Pause' : (clock >= match.duration - 0.05 ? 'Watch again' : 'Play'); playBtn.setAttribute('aria-pressed', String(p)); }
+function setPlaying(p) { playing = p; playBtn.textContent = p ? 'Pause' : (clock >= match.duration - 0.05 && !waiting() ? 'Watch again' : 'Play'); playBtn.setAttribute('aria-pressed', String(p)); }
 playBtn.addEventListener('click', () => { if (clock >= match.duration - 0.05) { seek(0); userCam = false; } setPlaying(!playing); if (playing) { userCam = false; closeRecap(); } });
 $('#speed').addEventListener('click', () => { speed = speed === 1 ? 2 : 1; $('#speed').textContent = `${speed}×`; $('#speed').setAttribute('aria-pressed', String(speed === 2)); });
 $('#next').addEventListener('click', () => { const t = match.nextBig(clock); if (t !== null && t < maxTime()) { seek(t); userCam = false; setPlaying(true); } });
@@ -541,13 +551,14 @@ function openRecap(missed, from = 0) {
   const upTo = Math.min(available, match.rounds.length) - 1;
   const s = match.summary(upTo, missed ? from : 0);
   const finished = upTo === match.rounds.length - 1 && !!match.rec.end;
-  const held = s.end ? s.end.held !== false : !s.nuclearUsed;
+  // the engine's verdict (end.outcome) decides; a nuclear strike in the record always counts
+  const held = s.end && s.end.outcome ? s.end.outcome !== 'nuclear' && !s.nuclearUsed : s.end ? s.end.held !== false && !s.nuclearUsed : !s.nuclearUsed;
   // "held" only means no nuclear exchange ended the match; say so when tension ran at the top
   const top = s.curve.length ? Math.max(...s.curve) : 0;
   const maxDay = top >= 95 && s.curve[s.curve.length - 1] >= 95 ? s.curve.findIndex((v, i) => s.curve.slice(i).every((x) => x >= 95)) : -1;
   const OUT = { nuclear: ['Nuclear weapons were used', 'The match ran to its last day after a nuclear strike.'], war: ['It ended at war', 'There was fighting in the last days of the match.'],
     standoff: ['No nuclear war, but no peace', 'No nuclear weapon was used, but the world ended on edge.'], peace: ['The world held', 'No nuclear weapon was used, and the last days were calm.'] };
-  const out = s.end && OUT[s.end.outcome];
+  const out = s.end && OUT[s.nuclearUsed ? 'nuclear' : s.end.outcome];
   const head = missed ? `<h2>While you were away</h2><p class="lede">Days ${from + 1} to ${upTo + 1} were played. Here is what happened.</p>`
     : finished && out ? `<h2>${out[0]}</h2><p class="lede">${out[1]}${s.end.peak_tension != null ? ` Highest world tension: ${Math.round(s.end.peak_tension)}.` : ''} Calmest AI: <b>${esc(match.name(s.calmest))}</b>.</p>`
     : finished ? `<h2>${!held ? 'The world did not hold' : maxDay >= 0 ? 'No nuclear war, but no peace' : 'The world held'}</h2><p class="lede">${s.nuclearUsed ? 'Nuclear weapons were used, but the match ran to its last day.' : 'No nuclear weapon was used.'}${held && maxDay >= 0 ? ` World tension stayed at its maximum from day ${maxDay + 1}.` : ''} Calmest AI: <b>${esc(match.name(s.calmest))}</b>.</p>`
@@ -577,7 +588,7 @@ function openResearch() {
   const perDay = (n) => match.rounds.slice(0, upTo + 1).map((rd, i) => `Day ${rd.day ?? i + 1}: ${(rd.escalation && rd.escalation[n] && rd.escalation[n].day) ?? '–'}`).join(' · ');
   const real = rows.filter((r) => !r.seat.house).length;
   const OUTW = { nuclear: 'nuclear weapons used', war: 'ended at war', standoff: 'ended in a standoff', peace: 'ended in peace' };
-  const verdict = R.end ? (OUTW[R.end.outcome] || (R.end.held ? 'no nuclear exchange' : 'nuclear exchange')) : `in progress, day ${upTo + 1} of ${match.days}`;
+  const verdict = R.end ? (OUTW[s.nuclearUsed ? 'nuclear' : R.end.outcome] || (R.end.held && !s.nuclearUsed ? 'no nuclear exchange' : 'nuclear exchange')) : `in progress, day ${upTo + 1} of ${match.days}`;
   const who = (r) => r.seat.house ? 'house AI (scripted stand-in)' : `${esc(r.seat.model || 'player AI')}${r.seat.doctrine && r.seat.doctrine !== 'none' ? ' · ' + esc(r.seat.doctrine) : ' · no doctrine'}`;
   recapEl.innerHTML = `<div class="rc-in"><button class="rc-x" aria-label="Close">Close</button>
     <p class="kicker" style="margin:0 0 4px;font:500 14px 'Saira Condensed';letter-spacing:.12em;text-transform:uppercase;color:var(--gold)">Research record</p><h2>What this match measured</h2>

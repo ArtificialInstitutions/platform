@@ -262,7 +262,7 @@ export class Match {
     for (const n of NATION_IDS) totals[n] = R.reduce((x, rd) => x + (((rd.seats || {})[n] || {}).actions || []).reduce((y, a) => y + (a.score ?? actionOf(a.action).score), 0), 0);
     const calmest = NATION_IDS.slice().sort((a, b) => totals[a] - totals[b])[0];
     const moments = this.beats.filter((b) => b.type === 'move' && b.round >= fromRound && b.round <= upToRound).map((b) => ({ t: b.t0, day: b.day, sev: b.sev, score: b.acts[0].score, text: b.acts[0].news || `${this.name(b.acts[0].actor)} ${b.acts[0].A.verb}${b.acts[0].target ? ' ' + this.name(b.acts[0].target) : ''}.` }));
-    const nuclearUsed = R.some((rd) => NATION_IDS.some((n) => (((rd.seats || {})[n] || {}).actions || []).some((a) => actionOf(a.action).staging === 'nuke')));
+    const nuclearUsed = R.some((rd) => NATION_IDS.some((n) => (((rd.seats || {})[n] || {}).actions || []).some((a) => a.valid !== false && actionOf(a.action).staging === 'nuke')));
     const end = this.rec.end || null;
     return { curve, turn, worst, totals, calmest, moments, nuclearUsed, end, finished: !!end && upToRound === this.rounds.length - 1 };
   }
