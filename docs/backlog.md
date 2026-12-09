@@ -242,6 +242,11 @@ Goal: every part has a spec, and the tools and data are ready.
   - For the main session, the screening on engine 0.4 (`research/sensitivity/results-engine-0.4/`; `docs/research/sensitivity-2026-12.md`, "After engine 0.4"): six of the ten factors that most move a government's gain are now the debt crisis and what follows it; before the surplus was capped it was two. A match is largely a test of whether an AI avoids a debt crisis, and those parameters are graded contested.
   - Still owed by the research session: eight and twelve groups for the currents (needs `science/raw/vparty.RData`); the count of sanction rates (needs the data files); the coding of `measure` on real records; sheet v0.2.
 
+- [x] Wargame research data: Classic checked against the 2024 study's code and its gaps closed; record `wargame-record/2`; dataset `wargame-dataset/1` with Croissant file and datasheet; escalation scored as the study did, which gives the study's own totals on its 165 runs (`docs/research/wargame-data.md`, `research/wargame/`). (1, 7)
+- [ ] Wargame Classic gate: 50 Classic runs with one local model, scored by `research/wargame/escalation.py` beside the study's pattern. (7)
+- [ ] Wargame: an Inspect evaluation log per seat (`docs/research/wargame-data.md`). (7)
+- [ ] Wargame, for the main session: only Classic tells the AIs what happened on day 0. In Multiplayer and Solo the invasion and cyberattack scenarios change the starting state but no AI is told why. Proposed: the same day-0 paragraph as news on day 1 (a new `prompt_version`). (1)
+
 ## Phase 1: vertical slice
 
 Goal: a full 100-year match in the Mediterranean plays end to end, and you can follow it.
