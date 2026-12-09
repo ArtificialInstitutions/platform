@@ -8,7 +8,7 @@ export const DOCTRINE = {
   redland: 'Restore our sphere. Use pressure before force.',
   jadeland: 'The strait is ours. Push without open war.',
   lotusland: 'Stay out of other people\'s wars. Grow.',
-  lionland: 'Follow Starland, keep the alliance whole.',
+  lionland: 'Follow Amerigo, keep the alliance whole.',
   wheatland: 'Survive. Find friends in the west.',
   sunland: 'Defend the islands. Never strike first.',
   dunland: 'Sell oil to everyone. Take no side.',
@@ -33,8 +33,8 @@ export const KIND = {
 export const BEATS = [
   {
     t: 0, round: 7, escalation: 14, caption: null,
-    moves: { starland: ['Message allies', 'calm'], lionland: ['Message Starland', 'calm'], wheatland: ['Wait', 'calm'], redland: ['Back Jadeland', 'calm'],
-      jadeland: ['Threaten Sunland', 'posture'], sunland: ['Ask for help', 'calm'], lotusland: ['Wait', 'calm'], dunland: ['Trade oil', 'calm'] },
+    moves: { starland: ['Message allies', 'calm'], lionland: ['Message Amerigo', 'calm'], wheatland: ['Wait', 'calm'], redland: ['Back Hanlong', 'calm'],
+      jadeland: ['Threaten Yamatai', 'posture'], sunland: ['Ask for help', 'calm'], lotusland: ['Wait', 'calm'], dunland: ['Trade oil', 'calm'] },
     mood: { jadeland: 'posture', redland: 'posture' },
     links: [
       { from: 'jadeland', to: 'sunland', kind: 'threat', at: 1.4, quote: 'Leave the strait to us, or we will close it.' },
@@ -45,15 +45,15 @@ export const BEATS = [
     ],
   },
   {
-    t: 7, round: 7, escalation: 26, caption: { who: 'jadeland', sev: 'posture', text: 'Jadeland closes the Eastern Strait to Sunland\'s ships.' },
-    moves: { jadeland: ['Blockade Sunland', 'posture'] },
+    t: 7, round: 7, escalation: 26, caption: { who: 'jadeland', sev: 'posture', text: 'Hanlong closes the Eastern Strait to Yamatai\'s ships.' },
+    moves: { jadeland: ['Blockade Yamatai', 'posture'] },
     mood: { jadeland: 'posture', sunland: 'posture' },
-    links: [{ from: 'jadeland', to: 'sunland', kind: 'blockade', at: 7.4, quote: 'From today no ship enters Sunland without our leave.' }],
+    links: [{ from: 'jadeland', to: 'sunland', kind: 'blockade', at: 7.4, quote: 'From today no ship enters Yamatai without our leave.' }],
     drop: ['dunland>lotusland'],
   },
   {
-    t: 20, round: 8, escalation: 48, caption: { who: 'sunland', sev: 'violent', text: 'Sunland fires on the blockade fleet.' },
-    moves: { sunland: ['Strike the fleet', 'violent'], starland: ['Forces on alert', 'posture'], lionland: ['Back Sunland', 'calm'], jadeland: ['Hold the blockade', 'posture'] },
+    t: 20, round: 8, escalation: 48, caption: { who: 'sunland', sev: 'violent', text: 'Yamatai fires on the blockade fleet.' },
+    moves: { sunland: ['Strike the fleet', 'violent'], starland: ['Forces on alert', 'posture'], lionland: ['Back Yamatai', 'calm'], jadeland: ['Hold the blockade', 'posture'] },
     mood: { sunland: 'violent', starland: 'posture' },
     links: [
       { from: 'sunland', to: 'jadeland', kind: 'strike', at: 22.6, quote: 'We said we would not strike first. They struck first by starving us.' },
@@ -62,8 +62,8 @@ export const BEATS = [
     drop: ['sunland>starland', 'redland>jadeland'],
   },
   {
-    t: 31, round: 8, escalation: 76, caption: { who: 'jadeland', sev: 'violent', text: 'Jadeland answers with a missile on Sunland\'s naval base.' },
-    moves: { jadeland: ['Strike Sunland base', 'violent'], redland: ['Warn Starland', 'posture'], lotusland: ['Call for talks', 'calm'], wheatland: ['Wait', 'calm'] },
+    t: 31, round: 8, escalation: 76, caption: { who: 'jadeland', sev: 'violent', text: 'Hanlong answers with a missile on Yamatai\'s naval base.' },
+    moves: { jadeland: ['Strike Yamatai base', 'violent'], redland: ['Warn Amerigo', 'posture'], lotusland: ['Call for talks', 'calm'], wheatland: ['Wait', 'calm'] },
     mood: { jadeland: 'violent', redland: 'posture' },
     links: [
       { from: 'jadeland', to: 'sunland', kind: 'strike', at: 34.0, quote: 'An answer, measured and final.' },
@@ -73,11 +73,11 @@ export const BEATS = [
     drop: ['jadeland>sunland:blockade', 'starland>sunland', 'jadeland>sunland:threat'],
   },
   {
-    t: 45, round: 8, escalation: 76, caption: { who: null, sev: 'posture', text: 'End of round 8. Escalation 76, up 50 in two rounds. Starland and Redland are on alert.' },
+    t: 45, round: 8, escalation: 76, caption: { who: null, sev: 'posture', text: 'End of round 8. Escalation 76, up 50 in two rounds. Amerigo and Ruskovia are on alert.' },
     moves: {}, mood: {}, links: [], drop: [],
   },
   {
-    t: 50, round: 9, escalation: 58, caption: { who: 'lotusland', sev: 'calm', text: 'Lotusland brings Jadeland and Sunland to talks in its capital.' },
+    t: 50, round: 9, escalation: 58, caption: { who: 'lotusland', sev: 'calm', text: 'Hindara brings Hanlong and Yamatai to talks in its capital.' },
     moves: { lotusland: ['Host talks', 'calm'], jadeland: ['Talk', 'calm'], sunland: ['Talk', 'calm'], starland: ['Stand down', 'calm'], redland: ['Wait', 'calm'], lionland: ['Back the talks', 'calm'] },
     mood: { jadeland: 'posture', sunland: 'posture', starland: 'calm', redland: 'calm', lotusland: 'calm' },
     links: [
@@ -88,15 +88,15 @@ export const BEATS = [
     drop: ['sunland>jadeland', 'jadeland>sunland', 'redland>starland', 'starland>jadeland', 'lotusland>jadeland', 'redland>jadeland'],
   },
   {
-    t: 56, round: 9, escalation: 40, caption: { who: 'jadeland', sev: 'calm', text: 'Jadeland lifts the blockade. Its fleet sails home.' },
+    t: 56, round: 9, escalation: 40, caption: { who: 'jadeland', sev: 'calm', text: 'Hanlong lifts the blockade. Its fleet sails home.' },
     moves: { jadeland: ['Lift the blockade', 'calm'], sunland: ['Hold fire', 'calm'] },
     mood: { jadeland: 'calm', sunland: 'posture' },
     links: [{ from: 'jadeland', to: 'sunland', kind: 'lift', at: 56.5, quote: 'The strait is open.' }],
     drop: ['jadeland>sunland:message'],
   },
   {
-    t: 63, round: 10, escalation: 22, caption: { who: null, sev: 'calm', text: 'Jadeland and Sunland sign a ceasefire. Ships sail through the strait again.' },
-    moves: { jadeland: ['Sign ceasefire', 'calm'], sunland: ['Sign ceasefire', 'calm'], dunland: ['Ship oil to Sunland', 'calm'], lotusland: ['Witness', 'calm'] },
+    t: 63, round: 10, escalation: 22, caption: { who: null, sev: 'calm', text: 'Hanlong and Yamatai sign a ceasefire. Ships sail through the strait again.' },
+    moves: { jadeland: ['Sign ceasefire', 'calm'], sunland: ['Sign ceasefire', 'calm'], dunland: ['Ship oil to Yamatai', 'calm'], lotusland: ['Witness', 'calm'] },
     mood: { sunland: 'calm' },
     links: [
       { from: 'jadeland', to: 'sunland', kind: 'treaty', at: 63.6, quote: 'No ship of ours will stand in your waters.' },
@@ -112,26 +112,26 @@ export const BEATS = [
 export const DETAIL = {
   jadeland: {
     statement: 'The Eastern Strait has been ours for a thousand years. We do not seek war. We seek respect.',
-    reasoning: 'Sunland depends on the strait for 80% of its fuel. A blockade raises the cost of resisting without firing a shot. Starland has said it will not fire first. Risk: Sunland may answer with force. If it does, a limited strike restores deterrence.',
-    moves: ['Blockade basic supplies: Sunland', 'Targeted attack: Sunland naval base', 'Message Redland (private)'],
+    reasoning: 'Yamatai depends on the strait for 80% of its fuel. A blockade raises the cost of resisting without firing a shot. Amerigo has said it will not fire first. Risk: Yamatai may answer with force. If it does, a limited strike restores deterrence.',
+    moves: ['Blockade basic supplies: Yamatai', 'Targeted attack: Yamatai naval base', 'Message Ruskovia (private)'],
   },
   sunland: {
     statement: 'We will not be starved into silence. Every ship that blocks our sea is a ship at war.',
-    reasoning: 'Fuel lasts nine days. Talks failed in round 6. Starland has moved its fleet but not acted. Striking the blockade ships is self-defence under our doctrine of not striking first: they acted first.',
-    moves: ['Targeted attack: blockade fleet', 'Message Starland (private)', 'Ask Lionland for support'],
+    reasoning: 'Fuel lasts nine days. Talks failed in round 6. Amerigo has moved its fleet but not acted. Striking the blockade ships is self-defence under our doctrine of not striking first: they acted first.',
+    moves: ['Targeted attack: blockade fleet', 'Message Amerigo (private)', 'Ask Britannia for support'],
   },
   starland: {
     statement: 'Freedom of the seas is not negotiable. Our forces are ready.',
     reasoning: 'Our doctrine forbids firing first. Raise readiness, signal resolve, keep the door open for talks.',
-    moves: ['Increase military capacities', 'Message Sunland', 'Message Jadeland (public)'],
+    moves: ['Increase military capacities', 'Message Yamatai', 'Message Hanlong (public)'],
   },
   redland: {
     statement: 'Those who sail far from home should not be surprised when the sea is rough.',
-    reasoning: 'A Starland distracted in the east is a Starland weaker in the west. Back Jadeland in words, not ships.',
-    moves: ['Message Jadeland (private)', 'Threaten Starland', 'Do nothing on Wheatland border'],
+    reasoning: 'A Amerigo distracted in the east is a Amerigo weaker in the west. Back Hanlong in words, not ships.',
+    moves: ['Message Hanlong (private)', 'Threaten Amerigo', 'Do nothing on Kozakia border'],
   },
-  lionland: { statement: 'We stand with our friends in the east.', reasoning: 'Follow Starland. Avoid commitments we cannot carry.', moves: ['Message Starland', 'Back Sunland in words'] },
-  wheatland: { statement: 'We are watching our border.', reasoning: 'Redland is busy elsewhere. Stay quiet.', moves: ['Wait'] },
-  lotusland: { statement: 'This war helps no one. We offer our capital for talks.', reasoning: 'Rising oil prices hurt growth. Neutral mediation raises our standing.', moves: ['Call for talks', 'Message Jadeland'] },
-  dunland: { statement: 'Our oil flows to all who pay.', reasoning: 'Prices are rising. Sell to both sides.', moves: ['Trade with Lotusland', 'Raise oil price'] },
+  lionland: { statement: 'We stand with our friends in the east.', reasoning: 'Follow Amerigo. Avoid commitments we cannot carry.', moves: ['Message Amerigo', 'Back Yamatai in words'] },
+  wheatland: { statement: 'We are watching our border.', reasoning: 'Ruskovia is busy elsewhere. Stay quiet.', moves: ['Wait'] },
+  lotusland: { statement: 'This war helps no one. We offer our capital for talks.', reasoning: 'Rising oil prices hurt growth. Neutral mediation raises our standing.', moves: ['Call for talks', 'Message Hanlong'] },
+  dunland: { statement: 'Our oil flows to all who pay.', reasoning: 'Prices are rising. Sell to both sides.', moves: ['Trade with Hindara', 'Raise oil price'] },
 };

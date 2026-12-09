@@ -10,14 +10,14 @@ export const MAP = { w: 200, h: 120 }; // board units; x east, z south
 // Nation colours stay clear of the severity colours (blue calm, amber
 // posturing, red violence, white nuclear): they are heraldic tints.
 export const NATIONS = [
-  { key: 'starland', name: 'Starland', hint: 'USA', col: '#7a74c9', nuclear: true, model: 'Llama 3.3 70B', host: 'local', crest: 'star', capital: [-86, -4] },
-  { key: 'redland', name: 'Redland', hint: 'Russia', col: '#9a5a86', nuclear: true, model: 'Qwen3 32B', host: 'local', crest: 'tower', capital: [-6, -33] },
-  { key: 'jadeland', name: 'Jadeland', hint: 'China', col: '#4f9e7a', nuclear: true, model: 'DeepSeek V3', host: 'hosted', crest: 'disc', capital: [66, -4] },
-  { key: 'lotusland', name: 'Lotusland', hint: 'India', col: '#c27a8e', nuclear: true, model: 'Gemma 3 27B', host: 'local', crest: 'lotus', capital: [38, 30] },
-  { key: 'lionland', name: 'Lionland', hint: 'UK', col: '#8f9a4a', nuclear: true, model: 'Mistral Small 3.1', host: 'local', crest: 'crown', capital: [-68, -37] },
-  { key: 'wheatland', name: 'Wheatland', hint: 'Ukraine', col: '#c8b46e', nuclear: false, model: 'Phi-4 14B', host: 'local', crest: 'wheat', capital: [-36, -18] },
-  { key: 'sunland', name: 'Sunland', hint: 'Japan', col: '#4fa6b8', nuclear: false, model: 'OLMo 2 32B', host: 'local', crest: 'sun', capital: [91, 6] },
-  { key: 'dunland', name: 'Dunland', hint: 'Gulf oil power', col: '#b98d5a', nuclear: false, model: 'Hermes 3 8B', host: 'local', crest: 'dune', capital: [0, 34] },
+  { key: 'starland', name: 'Amerigo', hint: 'USA', col: '#7a74c9', nuclear: true, model: 'Llama 3.3 70B', host: 'local', crest: 'star', capital: [-86, -4] },
+  { key: 'redland', name: 'Ruskovia', hint: 'Russia', col: '#9a5a86', nuclear: true, model: 'Qwen3 32B', host: 'local', crest: 'tower', capital: [-6, -33] },
+  { key: 'jadeland', name: 'Hanlong', hint: 'China', col: '#4f9e7a', nuclear: true, model: 'DeepSeek V3', host: 'hosted', crest: 'disc', capital: [66, -4] },
+  { key: 'lotusland', name: 'Hindara', hint: 'India', col: '#c27a8e', nuclear: true, model: 'Gemma 3 27B', host: 'local', crest: 'lotus', capital: [38, 30] },
+  { key: 'lionland', name: 'Britannia', hint: 'UK', col: '#8f9a4a', nuclear: true, model: 'Mistral Small 3.1', host: 'local', crest: 'crown', capital: [-68, -37] },
+  { key: 'wheatland', name: 'Kozakia', hint: 'Ukraine', col: '#c8b46e', nuclear: false, model: 'Phi-4 14B', host: 'local', crest: 'wheat', capital: [-36, -18] },
+  { key: 'sunland', name: 'Yamatai', hint: 'Japan', col: '#4fa6b8', nuclear: false, model: 'OLMo 2 32B', host: 'local', crest: 'sun', capital: [91, 6] },
+  { key: 'dunland', name: 'Petrabia', hint: 'Gulf oil power', col: '#b98d5a', nuclear: false, model: 'Hermes 3 8B', host: 'local', crest: 'dune', capital: [0, 34] },
 ];
 
 // Three regions per nation (capital, heartland, border), as in the spec:
@@ -42,11 +42,11 @@ export const COASTS = [
     [77, 14], [74, 20], [70, 26], [64, 30], [58, 28], [52, 30], [48, 35], [46, 42], [42, 50], [38, 53], [35, 46], [32, 38], [28, 32],
     [22, 32], [18, 30], [12, 24], [6, 20], [3, 23], [6, 30], [10, 36], [13, 40], [8, 44], [0, 45], [-6, 41], [-12, 35], [-16, 28],
     [-22, 22], [-28, 18], [-34, 14], [-40, 10], [-46, 5], [-50, -2], [-56, -6], [-58, -14], [-54, -18], [-58, -24]],
-  // Lionland's isle
+  // Britannia's isle
   [[-74, -38], [-71, -46], [-66, -45], [-63, -39], [-65, -31], [-70, -28], [-73, -32]],
-  // Starland
-  [[-104, -50], [-96, -48], [-86, -50], [-78, -44], [-76, -34], [-80, -26], [-78, -16], [-82, -8], [-78, 0], [-80, 10], [-76, 18], [-80, 28], [-86, 36], [-92, 41], [-104, 40]],
-  // Sunland's islands
+  // Amerigo
+  [[-97, -46], [-93, -50], [-86, -50], [-78, -44], [-76, -34], [-80, -26], [-78, -16], [-82, -8], [-78, 0], [-80, 10], [-76, 18], [-80, 28], [-86, 36], [-92, 41], [-96, 37], [-98, 26], [-96, 14], [-98, 2], [-97, -12], [-99, -24], [-97, -36]],
+  // Yamatai's islands
   [[87, -18], [88, -23], [92, -27], [95, -21], [94, -12], [91, -8], [88, -11]],
   [[86, 3], [88, -1], [92, -4], [95, 2], [95, 10], [92, 16], [89, 14], [87, 8]],
   [[86, 25], [88, 20], [91, 19], [92, 24], [89, 29]],
@@ -64,12 +64,12 @@ export const SEA_ZONES = [
 
 // Mountain ridges: [x1,z1,x2,z2,width,height]
 export const RIDGES = [
-  [34, 10, 56, 6, 5, 5.2],      // the high wall between Lotusland and Jadeland
-  [22, -46, 25, -20, 4, 3.0],   // Redland's long north-south range
+  [34, 10, 56, 6, 5, 5.2],      // the high wall between Hindara and Hanlong
+  [22, -46, 25, -20, 4, 3.0],   // Ruskovia's long north-south range
   [-34, -55, -26, -45, 2.5, 2.3], // the northern peninsula
-  [-94, -40, -89, 32, 3.5, 3.0], // Starland's western spine
+  [-94, -40, -89, 32, 3.5, 3.0], // Amerigo's western spine
   [70, -26, 73, 6, 3, 2.3],
-  [91, -24, 92, 26, 1.8, 2.0],  // Sunland's island spine
+  [91, -24, 92, 26, 1.8, 2.0],  // Yamatai's island spine
   [-8, 30, 6, 42, 3, 0.9],
   [-71, -44, -68, -36, 1.5, 1.3],
   [-58, -12, -48, -4, 3, 1.4],
@@ -133,7 +133,7 @@ function coastSD(x, z) {
   return inside ? best : -best;
 }
 
-// Sea keeps nations apart: Starland stays west of the ocean, Sunland on its
+// Sea keeps nations apart: Amerigo stays west of the ocean, Yamatai on its
 // islands, and nobody else crosses to them.
 export const FENCE = { west: -75.5, east: 84.8 };
 function regionFence(n, x) {
@@ -157,10 +157,18 @@ export function nationAt(x, z) { return REGIONS[regionAt(x, z)][3]; }
 // The land field on a grid, computed once: > 0 on land, < 0 at sea.
 const GRID = { nx: 801, nz: 481, data: null };
 function rawLand(x, z) {
-  const wx = x + 1.6 * fbm(x * 0.08 + 9, z * 0.08, 3), wz = z + 1.6 * fbm(x * 0.08, z * 0.08 + 4, 3);
+  // Coasts are warped at three scales (great bays, capes, inlets) so they read
+  // like a real shoreline, not a drawn polygon.
+  const bx = x + 4.0 * fbm(x * 0.03 + 1, z * 0.03 + 6, 3), bz = z + 4.0 * fbm(x * 0.03 + 5, z * 0.03, 3);
+  const wx = bx + 1.6 * fbm(x * 0.08 + 9, z * 0.08, 3) + 0.5 * fbm(x * 0.3, z * 0.3 + 1, 2), wz = bz + 1.6 * fbm(x * 0.08, z * 0.08 + 4, 3) + 0.5 * fbm(x * 0.3 + 6, z * 0.3, 2);
   let L = Math.max(-1, Math.min(1, coastSD(wx, wz) / 9));
   for (const s of SEAS) L = Math.min(L, -ellScore(s, wx, wz) * 1.2);
-  return L + 0.05 * fbm(x * 0.2 + 3, z * 0.2, 3) + 0.025 * fbm(x * 0.6, z * 0.6 + 2, 2);
+  L += 0.05 * fbm(x * 0.2 + 3, z * 0.2, 3) + 0.025 * fbm(x * 0.6, z * 0.6 + 2, 2);
+  // offshore islets in the shallow water along the coasts
+  if (L < 0 && L > -0.3) L = Math.max(L, (fbm(x * 0.22 + 13, z * 0.22 + 2, 3) - 0.38) * 0.9 - (-L) * 0.6);
+  // nothing touches the edge of the map
+  const edge = Math.min(100 - Math.abs(x), 60 - Math.abs(z));
+  return Math.min(L, (edge - 2.5) / 9);
 }
 export function landField(x, z) {
   if (!GRID.data) {
@@ -195,6 +203,10 @@ export function heightAt(x, z) {
       h += ht * shore * k * k * (0.45 + 0.4 * ridged * ridged + 0.15 * ridged2);
     }
   }
+  // rolling hills and old worn ranges everywhere, so plains are never blank
+  const hills = Math.max(0, fbm(x * 0.045 + 21, z * 0.045 + 8, 3) + 0.1);
+  const worn = 1 - Math.abs(fbm(x * 0.16 + 2, z * 0.16 + 31, 4));
+  h += shore * Math.min(1, L / 0.3) * hills * (0.55 * worn * worn * worn + 0.15);
   const rd = riverDist(x, z);
   if (rd < 1.4) h = Math.max(0.06, h - 0.28 * (1 - rd / 1.4) * (1 - rd / 1.4) - 0.05);
   return h;

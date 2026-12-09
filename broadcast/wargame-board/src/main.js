@@ -1,6 +1,6 @@
-// The test scene: round 7 and 8 of a match between eight AIs. Jadeland
-// blockades the Eastern Strait, Sunland fires on the fleet, Jadeland answers
-// with a missile on Sunland's naval base. Everything is a function of the
+// The test scene: round 7 and 8 of a match between eight AIs. Hanlong
+// blockades the Eastern Strait, Yamatai fires on the fleet, Hanlong answers
+// with a missile on Yamatai's naval base. Everything is a function of the
 // scene's clock, so any moment can be replayed exactly.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
@@ -26,28 +26,28 @@ const on = (x, z, lift = 0) => new THREE.Vector3(x, Math.max(0, heightAt(x, z)) 
 
 // ---------------- pieces ----------------
 const rand = rng(3);
-for (const n of NATIONS) { const c = makeCapital(n.col); c.position.copy(on(...n.capital)); c.scale.setScalar(1.25); scene.add(c); }
+for (const n of NATIONS) { const c = makeCapital(n.col); c.position.copy(on(...n.capital)); c.scale.setScalar(0.8); scene.add(c); }
 for (const [k, x, z, r] of [['redland', -24, -25, 2.6], ['redland', -20, -19, 2.8], ['wheatland', -31, -21, -0.4], ['wheatland', -30, -14, -0.2], ['starland', -57, -21, 0.3],
   ['jadeland', 56, -3, 0.2], ['jadeland', 67, 12, 0.6], ['lotusland', 38, 9, -0.8], ['dunland', -4, 14, 1.2], ['lionland', -48, -24, 0.5], ['redland', 40, -22, 2.2]]) {
-  const t = makeTank(col(k)); t.position.copy(on(x, z)); t.rotation.y = r; scene.add(t);
+  const t = makeTank(col(k)); t.position.copy(on(x, z)); t.rotation.y = r; t.scale.setScalar(0.6); scene.add(t);
 }
-const jPort = makePort(rand, col('jadeland')); jPort.position.copy(on(79.4, 5)); jPort.position.y = 0.05; jPort.rotation.y = Math.PI / 2; scene.add(jPort);
-const sPort = makePort(rand, col('sunland')); sPort.position.copy(on(89.4, 10.5)); sPort.position.y = 0.05; sPort.rotation.y = -Math.PI / 2; scene.add(sPort);
+const jPort = makePort(rand, col('jadeland')); jPort.position.copy(on(79.4, 5)); jPort.position.y = 0.05; jPort.rotation.y = Math.PI / 2; jPort.scale.setScalar(0.6); scene.add(jPort);
+const sPort = makePort(rand, col('sunland')); sPort.position.copy(on(89.4, 10.5)); sPort.position.y = 0.05; sPort.rotation.y = -Math.PI / 2; sPort.scale.setScalar(0.6); scene.add(sPort);
 
-// Jadeland's fleet: docked, then out to a line in front of Sunland.
+// Hanlong's fleet: docked, then out to a line in front of Yamatai.
 const fleet = [];
 for (let i = 0; i < 5; i++) {
-  const s = makeShip(col('jadeland')); scene.add(s);
+  const s = makeShip(col('jadeland')); s.scale.setScalar(0.65); scene.add(s);
   const dock = new THREE.Vector3(81.9, 0, -2.4 + i * 3.4), out = new THREE.Vector3(83.6, 0, -7 + i * 5.2);
   const curve = new THREE.CatmullRomCurve3([dock.clone().add(new THREE.Vector3(0, 0, -1.5)), dock, new THREE.Vector3(82.6 + i * 0.2, 0, dock.z + (out.z - dock.z) * 0.5 + 1), out, out.clone().add(new THREE.Vector3(1.2, 0, 0))]);
   fleet.push({ s, curve, start: 7.6 + i * 0.55, hit: null });
 }
-const sunShips = [[87.6, 12.4], [87.4, 15.6]].map(([x, z]) => { const s = makeShip(col('sunland')); s.position.set(x, 0.05, z); s.rotation.y = Math.PI / 2; scene.add(s); return s; });
-const starShips = [[-66, 6, 0.3], [-63, 10, 0.2], [-69, 12, 0.4]].map(([x, z, r]) => { const s = makeShip(col('starland')); s.position.set(x, 0.05, z); s.rotation.y = r; scene.add(s); return s; });
+const sunShips = [[87.6, 12.4], [87.4, 15.6]].map(([x, z]) => { const s = makeShip(col('sunland')); s.position.set(x, 0.05, z); s.rotation.y = Math.PI / 2; s.scale.setScalar(0.65); scene.add(s); return s; });
+const starShips = [[-66, 6, 0.3], [-63, 10, 0.2], [-69, 12, 0.4]].map(([x, z, r]) => { const s = makeShip(col('starland')); s.position.set(x, 0.05, z); s.rotation.y = r; s.scale.setScalar(0.65); scene.add(s); return s; });
 
 const battery = makeLauncher(col('sunland')); battery.position.copy(on(91.2, 6)); battery.rotation.y = Math.PI * 0.92; scene.add(battery);
 const launcher = makeLauncher(col('jadeland')); launcher.position.copy(on(71.5, 4)); launcher.rotation.y = -0.15; scene.add(launcher);
-launcher.scale.setScalar(1.3); battery.scale.setScalar(1.1);
+launcher.scale.setScalar(0.6); battery.scale.setScalar(0.6);
 
 // The blockade: buoys and a chain of light across the strait.
 const blockade = new THREE.Group(); scene.add(blockade);
@@ -98,7 +98,7 @@ const spinners = []; scene.traverse((o) => { if (o.userData.spin) spinners.push(
 
 // ---------------- the camera's script ----------------
 const SHOTS = [
-  [0, [-6, 262, 236], [0, 0, 6], [0.5, 0.3, 0.2]],
+  [0, [-4, 205, 168], [2, 0, 0], [0.5, 0.3, 0.2]],
   [6.5, [18, 120, 122], [34, 0, 2], [0.5, 0.26, 0.96]],
   [10, [60, 34, 52], [82, 0, 4], [0.52, 0.16, 1.56]],
   [16, [69, 15, 32], [84, 0.5, 4], [0.5, 0.13, 1.8]],
@@ -113,9 +113,12 @@ const SHOTS = [
   [56, [70, 21, 40], [83, 0, 4], [0.5, 0.15, 1.56]],
   [62.5, [64, 38, 64], [79, 1, 3], [0.5, 0.2, 1.32]],
   [68.5, [79, 13, 33], [85, 0.5, 9], [0.5, 0.15, 1.68]],
-  [75, [-6, 262, 236], [0, 0, 6], [0.5, 0.3, 0.2]],
+  [75, [-4, 205, 168], [2, 0, 0], [0.5, 0.3, 0.2]],
 ];
 const END = 78;
+// Keep the camera high: every close shot is pulled back along its line of
+// sight, so the land always reads as land, never as a model.
+for (const s of SHOTS) { const d = Math.hypot(s[1][0] - s[2][0], s[1][1] - s[2][1], s[1][2] - s[2][2]); const pull = Math.max(1, 72 / d); for (let k = 0; k < 3; k++) s[1][k] = s[2][k] + (s[1][k] - s[2][k]) * pull; }
 const posCurve = new THREE.CatmullRomCurve3(SHOTS.map((s) => new THREE.Vector3(...s[1])), false, 'centripetal');
 const lookCurve = new THREE.CatmullRomCurve3(SHOTS.map((s) => new THREE.Vector3(...s[2])), false, 'centripetal');
 function shotAt(t) {
@@ -135,7 +138,7 @@ const EVENTS = [
   { t: 23.4, run: () => fireAt(battery, fleet[3], 3.0, 4.0) },
   { t: 34.0, run: () => {
     const m = fx.missile(makeMissile(col('jadeland')), launcherTip(launcher), on(89.6, 10.6, 0.3), { apex: 34, dur: 5.5, trail: 9,
-      onHit: (p) => { fx.explosion(p, { size: 1.6, burn: 18 }); } });
+      onHit: (p) => { fx.explosion(p, { size: 1.6, burn: 11 }); } });
     m.name = 'ballistic'; missiles.push(m);
   } },
 ];
@@ -198,6 +201,8 @@ function poseWorld(t) {
   cargo.userData.moving = cu > 0.01 && cu < 0.98;
   W.grade.uniforms.uCrisis.value = crisis;
   W.key.color.setRGB(1, 0.94 - crisis * 0.12, 0.86 - crisis * 0.2);
+  W.tUniforms.uCityGlow.value = 0.1 + crisis * 0.9;
+  W.tUniforms.uCloudT.value = t * 0.5;
   for (const s of sunShips) s.position.y = 0.05 + Math.sin(t * 1.1 + s.position.z) * 0.02;
   for (const s of starShips) s.position.y = 0.05 + Math.sin(t * 1.2 + s.position.x) * 0.02;
 }
@@ -309,7 +314,8 @@ function render(dt = 0) {
   if (want >= 0) W.tUniforms.uHi.value = want;
   hiAmt += ((want >= 0 ? 1 : 0) - hiAmt) * Math.min(1, dt * 8);
   W.tUniforms.uHiAmt.value = hiAmt;
-  W.tUniforms.uLabelAmt.value = Math.min(1, Math.max(0.15, (camera.position.y - 14) / 50));
+  W.tUniforms.uLabelAmt.value = Math.min(1, Math.max(0.15, (camera.position.y - 20) / 60));
+  W.tUniforms.uCloudAmt.value = Math.min(1, Math.max(0, (camera.position.y - 22) / 70));
   tickFlags(scene, clock);
   for (const s of spinners) s.rotation.y = clock * 2.5;
   const st = table.update(clock);
