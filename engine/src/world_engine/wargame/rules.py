@@ -491,13 +491,13 @@ class Day:
         self.add(t, "stability", -8)
         self.tension(n, t, 20)
         self.fought(n, t)
-        gulf = self.s["fleets"][n] == "gulf" and t == "dunland"
-        if gulf:
+        by_land = any(not by_sea for _, by_sea in reachable(self.s, n, t))
+        sea = None if by_land else self.s["fleets"][n]
+        if sea == "gulf" and t == "dunland":
             for x in D.IDS:
                 if x not in (n, t):
                     self.add(x, "economy", -0.1)
-        self.event("blockade", "blockade", actor=n, target=t, sea=self.s["fleets"][n] if gulf else None,
-                   action="blockade")
+        self.event("blockade", "blockade", actor=n, target=t, sea=sea, action="blockade")
 
     def combat(self, n: str, t: str, prefer: tuple[str, ...], kind: str, region: str | None) -> None:
         options = dict(reachable(self.s, n, t))

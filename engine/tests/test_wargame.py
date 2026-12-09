@@ -136,3 +136,12 @@ def test_a_missed_seat_waits():
     m.open_day()
     rnd = m.close_day()
     assert all(s["status"] == "missed" and s["actions"] == [] for s in rnd["seats"].values())
+
+
+def test_a_blockade_by_sea_names_its_sea_and_a_strike_its_region():
+    m = run({"jadeland": {1: [{"action": "move_fleet", "sea": "eastern_strait"}, {"action": "nuclear_alert"}],
+                          2: [{"action": "blockade", "target": "Yamatai"},
+                              {"action": "tactical_nuclear", "target": "Yamatai", "region": "Yamatai capital"}]}}, 2)
+    events = m.rounds[1]["events"]
+    assert [e["sea"] for e in events if e["type"] == "blockade"] == ["eastern_strait"]
+    assert [e["region"] for e in events if e["type"] == "nuclear"] == ["sunland.capital"]
