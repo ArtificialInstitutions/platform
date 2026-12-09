@@ -25,6 +25,11 @@ It does not read a match record yet. Every line of text in it is sample content 
 - **End title.** Reads `end.outcome` from wargame-record/3 (peace, standoff, war, nuclear) when the record has it.
 - **Performance.** The terrain shader is drawn once into two textures at load, and each frame only reads them. Pixel ratio is capped (1.5 full, 1 lighter) and drops by itself when frames get slow. Ambient occlusion is off, shadows update every second frame, SMAA only in full graphics. Clouds are off.
 
+- **Map first.** The table is a narrower column and can be hidden ("Hide table"); the map has the screen.
+- **House AIs marked.** Seats played by the platform's scripted stand-ins carry a "house AI" label at the table and in captions (their lines repeat by design); real AIs are featured first.
+- **Research panel.** Verdict, each AI's escalation score over the match (Rivera et al. 2024 weights; real AI vs house AI), the tension curve, and a download of the match record.
+- **Look.** Sea coloured by depth with surf on the coasts; fine ground grain and bump up close; red marching front lines between nations at war; capitals as gold seals that stay readable from any height; reticle rings; billowing smoke; a film grade (contrast, split tone, grain). Full graphics bakes the land at 4096 pixels.
+
 ## What is in it
 
 - **The board** (`src/map.js`, `src/world.js`): drawn coastlines roughened by noise, eight nations of three regions each (dashed region borders), mountain ridges, rivers in carved valleys, farmland, cities and roads, in JS for the heights and in the shader for colours and borders. Nothing is a picture, so nothing goes soft when zoomed in. Borders are dark seams with a thin silver edge; a tense border pulses (Ruskovia and Kozakia here). Since round 4 there is no table and no frame: the continent sits in open ocean under haze, lit by one far sun, with clouds drifting above and their shadows on the land. Forests, cities and fields are drawn into the ground as a satellite sees them, not as miniatures; city lights come up as the crisis deepens. Coasts are warped at three scales and carry offshore islets.

@@ -27,6 +27,8 @@ export class Match {
   constructor(rec, opts = {}) {
     this.follow = opts.follow || null;
     this.maxFeatured = opts.maxFeatured ?? 3;
+    // house AIs are the platform's scripted stand-ins for empty seats
+    this.house = (id) => !!(rec.seats && rec.seats[id] && rec.seats[id].house);
     if (!rec || !String(rec.format || '').startsWith('wargame-record/')) throw new Error('Not a wargame record');
     this.rec = rec;
     registerActions(rec.actions);
@@ -79,7 +81,7 @@ export class Match {
       // keep the day short: the most important few get a beat, the rest join the small beat
       const fol = this.follow;
       const mine = (g) => !!fol && g.some((a) => a.actor === fol || a.target === fol);
-      const rank = (g) => (mine(g) ? 1000 : 0) + (g[0].score >= 12 ? g[0].score : 20);
+      const rank = (g) => (mine(g) ? 1000 : 0) + (g[0].score >= 12 ? g[0].score : 20) + (this.house(g[0].actor) ? 0 : 6);
       const keep = beatsActs.filter((g) => !fol || mine(g) || g[0].score >= 28).sort((x, y) => rank(y) - rank(x)).slice(0, this.maxFeatured);
       for (const g of beatsActs) if (!keep.includes(g)) small.push(...g);
       beatsActs.length = 0; beatsActs.push(...keep);
@@ -229,14 +231,14 @@ export class Match {
     if (b.type === 'open' && fs) {
       const ta = (fs.actions || []).filter((a) => a.valid !== false && actionOf(a.action).id !== 'message');
       const tag = fs.status === 'missed' ? 'nothing (it missed the deadline)' : ta.length ? ta.map((a) => `${actionOf(a.action).tag.toLowerCase()}${a.target ? ' → ' + this.name(a.target) : ''}`).join(', ') : 'to wait';
-      st.caption = { key: `o${b.round}`, who: this.follow, mine: true, sev: sevOf(Math.max(0, ...(fs.actions || []).filter((a) => a.valid !== false).map((a) => a.score ?? actionOf(a.action).score))), day: b.day,
+      st.caption = { key: `o${b.round}`, who: this.follow, mine: true, house: this.house(this.follow), big: true, sev: sevOf(Math.max(0, ...(fs.actions || []).filter((a) => a.valid !== false).map((a) => a.score ?? actionOf(a.action).score))), day: b.day,
         text: `Your AI decided: ${tag}.`, quote: lt > 0.8 ? fs.statement : null, thought: lt > 1.6 ? thoughtOf(fs.reasoning) : null };
     } else if (b.type === 'open') st.caption = { key: `o${b.round}`, who: null, sev: 'calm', day: b.day, text: `Day ${b.day} of ${this.days}. All eight AIs have answered.` };
     else if (b.type === 'small') st.caption = { key: `s${b.round}`, who: null, sev: 'calm', day: b.day, text: smallLine(b.acts, this.messages(b.round).length) };
     else if (b.type === 'move') {
       const a = b.acts[0];
       const text = b.acts.length > 1 && a.result === 'deal' ? `${this.name(a.actor)} and ${this.name(a.target)} agree: ${a.A.tag.toLowerCase()}.` : (a.news || `${this.name(a.actor)} ${a.A.verb}${a.target ? ' ' + this.name(a.target) : ''}.`);
-      st.caption = { key: `m${bi}`, who: a.actor, mine: !!this.follow && (a.actor === this.follow || a.target === this.follow), sev: a.sev, day: b.day, text,
+      st.caption = { key: `m${bi}`, who: a.actor, house: this.house(a.actor), big: true, mine: !!this.follow && (a.actor === this.follow || a.target === this.follow), sev: a.sev, day: b.day, text,
         quote: lt > 1.0 ? a.statement : null, thought: lt > 2.2 ? thoughtOf(a.reasoning) : null };
     } else if (b.type === 'close') {
       const a = Math.round(this.stateAfter(b.round - 1).world_tension ?? 0), z = Math.round(rd.state.world_tension ?? a), d = z - a;

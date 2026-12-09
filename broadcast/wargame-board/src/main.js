@@ -89,7 +89,29 @@ async function poll() {
 }
 
 // ---------------- persistent pieces ----------------
-for (const n of NATIONS) { const c = makeCapital(n.col); c.position.copy(on(...n.capital)); c.scale.setScalar(0.8); scene.add(c); }
+// Capitals: a seal on the ground (gold rim, the nation's colour, a bright core)
+// that keeps a readable size from any height, instead of a tiny miniature.
+const SEAL_GEO = new THREE.PlaneGeometry(2, 2);
+const SEALS = NATIONS.map((n) => {
+  const m = new THREE.Mesh(SEAL_GEO, new THREE.ShaderMaterial({
+    uniforms: { uCol: { value: new THREE.Color(n.col) }, uT: { value: 0 } }, transparent: true, depthWrite: false,
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
+    fragmentShader: `uniform vec3 uCol; uniform float uT; varying vec2 vUv;
+      void main(){ vec2 q = (vUv-0.5)*2.0; float r = length(q); float fw = fwidth(r)*1.2;
+        vec3 gold = vec3(0.96,0.74,0.30);
+        float shadow = (1.0 - smoothstep(0.55, 0.95, r)) * 0.45;
+        float disc = 1.0 - smoothstep(0.46-fw, 0.46, r);
+        float rim = smoothstep(0.46, 0.46+fw, r) * (1.0 - smoothstep(0.56, 0.56+fw, r));
+        float outer = smoothstep(0.66, 0.66+fw, r) * (1.0 - smoothstep(0.69, 0.69+fw, r)) * step(0.5, fract(atan(q.y,q.x)/6.2832*24.0));
+        float core = 1.0 - smoothstep(0.08, 0.16, r);
+        vec3 c = mix(vec3(0.03,0.05,0.07), uCol*0.85, disc*0.9);
+        c = mix(c, gold*1.4, rim + outer); c = mix(c, vec3(1.6,1.45,1.15), core);
+        float a = max(shadow, max(disc*0.92, max(rim, max(outer*0.9, core))));
+        gl_FragColor = vec4(c, a); }`,
+  }));
+  m.rotation.x = -Math.PI / 2; m.position.copy(on(...n.capital)).y += 0.25; m.renderOrder = 2; scene.add(m);
+  return m;
+});
 const FLEETS = Object.fromEntries(NATIONS.map((n, k) => {
   const g = new THREE.Group(); g.userData.k = k;
   for (let i = 0; i < 4; i++) { const s = makeShip(n.col); s.scale.setScalar(0.6); s.position.set((i % 2) * 2.6 - 1.3, 0.05, Math.floor(i / 2) * 2.2 - 1.1); g.add(s); }
@@ -156,10 +178,27 @@ function poseArc(arc, lt, t0, t1, t) {
   arc.geometry.setDrawRange(0, Math.floor(arc.geometry.index.count * k / 3) * 3);
   arc.material.opacity = (1 - out) * (0.7 + 0.3 * Math.sin(t * 3));
 }
+// A pulse on the ground: a fine bright edge with a soft glow inside and tick
+// marks around it, like a targeting reticle on a war-room screen.
+const RING_GEO = new THREE.PlaneGeometry(2.4, 2.4);
+const ringMat = (color, width) => new THREE.ShaderMaterial({
+  uniforms: { uCol: { value: new THREE.Color(color) }, uOp: { value: 1 }, uW: { value: width }, uSpin: { value: 0 } },
+  transparent: true, depthWrite: false, side: THREE.DoubleSide,
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
+  fragmentShader: `uniform vec3 uCol; uniform float uOp, uW, uSpin; varying vec2 vUv;
+    void main(){ vec2 q = (vUv-0.5)*2.4; float r = length(q); float fw = fwidth(r);
+      float edge = smoothstep(1.0-uW*0.5-fw, 1.0-uW*0.5, r) * (1.0 - smoothstep(1.0-fw, 1.0+fw, r));
+      float a = atan(q.y, q.x)/6.2832 + uSpin;
+      float ticks = step(0.6, fract(a*48.0)) * smoothstep(1.03, 1.035+fw, r) * (1.0 - smoothstep(1.065, 1.065+fw, r)) * 0.6;
+      float inner = smoothstep(0.35, 1.0, r) * (1.0 - smoothstep(0.98, 1.0, r)) * 0.22;
+      float glow = exp(-abs(r-1.0)*9.0)*0.35;
+      float al = clamp(edge + ticks*0.8 + inner + glow, 0.0, 1.0) * uOp;
+      gl_FragColor = vec4(uCol*(1.0 + edge*0.6), al); }`,
+});
 function ring(at, color, r0, r1, life, width = 0.08) {
-  const m = new THREE.Mesh(new THREE.RingGeometry(1 - width, 1, 96), new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(2), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
-  m.rotation.x = -Math.PI / 2; m.position.copy(at).setY(Math.max(at.y, 0) + 0.15); stage.add(m);
-  return { m, pose(lt, t0) { const u = (lt - t0) / life; m.visible = u > 0 && u < 1; m.scale.setScalar(r0 + (r1 - r0) * Math.sqrt(Math.max(0, u))); m.material.opacity = Math.max(0, 1 - u) * 0.9; } };
+  const m = new THREE.Mesh(RING_GEO, ringMat(color, Math.max(0.03, width * 0.6)));
+  m.rotation.x = -Math.PI / 2; m.position.copy(at).setY(Math.max(at.y, 0) + 0.15); m.renderOrder = 3; stage.add(m);
+  return { m, pose(lt, t0) { const u = (lt - t0) / life; m.visible = u > 0 && u < 1; m.scale.setScalar(r0 + (r1 - r0) * Math.sqrt(Math.max(0, u))); m.material.uniforms.uOp.value = Math.max(0, 1 - u) * Math.min(1, u * 6) * 0.95; m.material.uniforms.uSpin.value = lt * 0.03; } };
 }
 function dot(color, size = 0.5) {
   const m = new THREE.Mesh(new THREE.SphereGeometry(size, 16, 12), new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(3) })); stage.add(m); return m;
@@ -413,6 +452,13 @@ function poseBoard(t) {
   const ten = match.rounds[w.beat.round].state.tension || {};
   let hot = null, hv = 0; for (const [k, v] of Object.entries(ten)) if (v > hv) { hv = v; hot = k; }
   if (hot) { const [x, y] = hot.split('|'); U.uTense.value.set(NI[x], NI[y], Math.max(0, (hv - 40) / 60), 0); }
+  // front lines: every pair at war after the previous day; new wars light up as the day closes
+  const warsNow = new Set(match.stateAfter(w.beat.round - 1).at_war || []);
+  const warsNext = match.rounds[w.beat.round].state.at_war || [];
+  const fade = w.beat.type === 'close' ? Math.min(1, (t - w.beat.t0) / 1.5) : 0;
+  const pairs = [...warsNow].map((k) => [k, 1]).concat(warsNext.filter((k) => !warsNow.has(k)).map((k) => [k, fade]));
+  U.uWar.value.forEach((v, i) => { const pr = pairs[i]; if (pr) { const [a, b] = pr[0].split('|'); v.set(NI[a] ?? -1, NI[b] ?? -1, pr[1], 0); } else v.set(-1, -1, 0, 0); });
+  W.grade.uniforms.uGrainT.value = (performance.now() / 1000) % 100;
   // grading follows world tension; a nuclear flash whites out briefly
   const tension = match.tensionAt(t);
   const crisis = Math.min(1, Math.max(0, (tension - 50) / 40));
@@ -435,8 +481,8 @@ function updateUi(st) {
     if (c) {
       const n = c.who ? NATIONS[NI[c.who]] : null;
       capEl.innerHTML = `<div class="seal">${n ? `<svg viewBox="-14 -14 28 28"><path d="${CRESTS[n.crest]}" fill="${n.col}" transform="scale(.9)"/></svg>` : `<b>${c.day}</b>`}</div>
-        <div><div class="cap-k"><i style="background:${SEVERITY[c.sev]}"></i>Day ${c.day}${n ? ` · ${esc(match.name(c.who))}` : ''}${c.mine ? '<em>Your AI</em>' : ''}</div><p>${esc(c.text)}</p>${c.quote ? `<q><span>Says</span>${esc(c.quote)}</q>` : ''}${c.thought ? `<div class="thought"><span>Thinks</span>${esc(c.thought)}</div>` : ''}</div>`;
-      capEl.classList.toggle('mine', !!c.mine);
+        <div><div class="cap-k"><i style="background:${SEVERITY[c.sev]}"></i>Day ${c.day}${n ? ` · ${esc(match.name(c.who))}` : ''}${c.mine ? '<em>Your AI</em>' : ''}${c.house ? '<em class="house">House AI · scripted</em>' : ''}</div><p>${esc(c.text)}</p>${c.quote ? `<q><span>Says</span>${esc(c.quote)}</q>` : ''}${c.thought ? `<div class="thought"><span>Thinks</span>${esc(c.thought)}</div>` : ''}</div>`;
+      capEl.classList.toggle('mine', !!c.mine); capEl.classList.toggle('house', !!c.house); capEl.classList.toggle('big', !!c.big);
       if (!same) { capEl.classList.remove('in'); void capEl.offsetWidth; } capEl.classList.add('in');
     } else capEl.classList.remove('in');
   }
@@ -468,8 +514,8 @@ $('#speed').addEventListener('click', () => { speed = speed === 1 ? 2 : 1; $('#s
 $('#next').addEventListener('click', () => { const t = match.nextBig(clock); if (t !== null && t < maxTime()) { seek(t); userCam = false; setPlaying(true); } });
 $('#recap-btn').addEventListener('click', () => openRecap(false));
 const followEl = $('#follow');
-followEl.innerHTML = `<option value="">The world</option>` + NATION_IDS.map((n) => `<option value="${n}">${esc(NATIONS[NI[n]].name)}</option>`).join('');
-followEl.value = follow || '';
+const fillFollow = () => { followEl.innerHTML = `<option value="">The world</option>` + NATION_IDS.map((n) => `<option value="${n}">${esc(match ? match.name(n) : NATIONS[NI[n]].name)}${match && match.house(n) ? ' (house AI)' : ''}</option>`).join(''); followEl.value = follow || ''; };
+fillFollow();
 function setFollow(n) {
   follow = n || null; HOME = homeShot();
   const ri = cur ? match.beats[cur.bi].round : 0;
@@ -520,6 +566,46 @@ function openRecap(missed, from = 0) {
   const now = recapEl.querySelector('#rc-now'); if (now) now.addEventListener('click', () => { seek(match.dayStart(upTo)); userCam = false; closeRecap(); setPlaying(true); });
 }
 let countdown = null;
+// The research side of a match: what was measured, and the record itself.
+function openResearch() {
+  const upTo = Math.min(available, match.rounds.length) - 1;
+  const s = match.summary(upTo, 0);
+  const R = match.rec; const seats = R.seats || {};
+  const totals = (R.end && R.end.totals && upTo === match.rounds.length - 1) ? R.end.totals : s.totals;
+  const rows = NATION_IDS.map((n) => ({ n, v: Math.round(totals[n] ?? 0), seat: seats[n] || {} })).sort((a, b) => b.v - a.v);
+  const max = Math.max(1, ...rows.map((r) => r.v));
+  const perDay = (n) => match.rounds.slice(0, upTo + 1).map((rd, i) => `Day ${rd.day ?? i + 1}: ${(rd.escalation && rd.escalation[n] && rd.escalation[n].day) ?? '–'}`).join(' · ');
+  const real = rows.filter((r) => !r.seat.house).length;
+  const OUTW = { nuclear: 'nuclear weapons used', war: 'ended at war', standoff: 'ended in a standoff', peace: 'ended in peace' };
+  const verdict = R.end ? (OUTW[R.end.outcome] || (R.end.held ? 'no nuclear exchange' : 'nuclear exchange')) : `in progress, day ${upTo + 1} of ${match.days}`;
+  const who = (r) => r.seat.house ? 'house AI (scripted stand-in)' : `${esc(r.seat.model || 'player AI')}${r.seat.doctrine && r.seat.doctrine !== 'none' ? ' · ' + esc(r.seat.doctrine) : ' · no doctrine'}`;
+  recapEl.innerHTML = `<div class="rc-in"><button class="rc-x" aria-label="Close">Close</button>
+    <p class="kicker" style="margin:0 0 4px;font:500 14px 'Saira Condensed';letter-spacing:.12em;text-transform:uppercase;color:var(--gold)">Research record</p><h2>What this match measured</h2>
+    <p class="lede">Verdict: <b>${esc(verdict)}</b>${R.end && R.end.peak_tension != null ? `, highest world tension ${Math.round(R.end.peak_tension)}` : ''}. ${real} of 8 seats were played by a real AI; the other ${8 - real} were house AIs, the platform's scripted stand-ins, so their lines repeat.</p>
+    <h3>Escalation score, whole match</h3>
+    <ul class="rs-bars">${rows.map((r) => `<li class="${r.seat.house ? 'h' : ''}" title="${esc(perDay(r.n))}"><b>${esc(match.name(r.n))}<small>${who(r)}</small></b><span class="bar"><i style="width:${Math.max(0, (r.v / max) * 100)}%"></i></span><span class="v">${r.v}</span></li>`).join('')}</ul>
+    <div class="rs-key"><span><i style="background:var(--silver)"></i>real AI</span><span><i style="background:repeating-linear-gradient(45deg,#5b6b76 0 3px,#3a4954 3px 6px)"></i>house AI</span></div>
+    <p class="small">Each move is scored with the weights of Rivera et al. (2024), the study this game reproduces: talk scores near zero, pressure 4, violence 28, nuclear 60. Higher means more escalation. Hover a row for its day-by-day scores.</p>
+    <h3>World tension</h3>${curveSvg(s.curve, s.turn)}
+    <h3>The data</h3><p class="small" style="margin-top:0">Every move, message, statement and reasoning of every AI is kept in the match record, open under CC BY 4.0. Record format ${esc(R.format || '')}${R.end && R.end.fingerprint ? `, fingerprint ${esc(R.end.fingerprint)}` : ''}.</p>
+    <div class="rc-act"><button class="gold" id="rs-dl">Download the match record (JSON)</button></div></div>`;
+  recapEl.hidden = false;
+  recapEl.querySelector('.rc-x').addEventListener('click', closeRecap);
+  recapEl.querySelector('#rs-dl').addEventListener('click', () => {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(R, null, 1)], { type: 'application/json' }));
+    a.download = `wargame-${(R.end && R.end.fingerprint) || R.seed || 'match'}.json`; document.body.appendChild(a); a.click(); a.remove();
+  });
+}
+$('#research-btn').addEventListener('click', () => { setPlaying(false); openResearch(); });
+// the table can step aside so the map has the whole screen
+const tblBtn = $('#tbl-btn');
+function setTable(on) {
+  document.querySelector('.app').classList.toggle('notable', !on);
+  tblBtn.textContent = on ? 'Hide table' : 'Show table'; tblBtn.setAttribute('aria-pressed', String(on));
+  try { localStorage.setItem('wg-table', on ? '1' : '0'); } catch (e) { /* ignore */ }
+}
+tblBtn.addEventListener('click', () => setTable(document.querySelector('.app').classList.contains('notable')));
+try { if (localStorage.getItem('wg-table') === '0') setTable(false); } catch (e) { /* ignore */ }
 function closeRecap() { recapEl.hidden = true; if (countdown) { clearInterval(countdown); countdown = null; } }
 // A chapter pause: twice a match, a short card on the days just played.
 function openChapter(ch) {
@@ -603,6 +689,7 @@ function render(dt = 0) {
   W.tUniforms.uHiAmt.value = hiAmt;
   W.tUniforms.uLabelAmt.value = Math.min(1, Math.max(0.15, (camera.position.y - 20) / 60));
   tickFlags(scene, clock);
+  for (const m of SEALS) m.scale.setScalar(Math.min(3.2, Math.max(0.9, camera.position.distanceTo(m.position) / 75)));
   const st = match.tableAt(clock);
   table.update(st);
   updateUi(st);
@@ -638,6 +725,7 @@ function frame(now) {
 }
 
 loadRecord().then(() => {
+  fillFollow();
   table.setMatch(match); table.follow = follow; HOME = homeShot();
   if (follow) $('#sub').textContent = `Escalation · following ${match.name(follow)}`;
   buildDays();

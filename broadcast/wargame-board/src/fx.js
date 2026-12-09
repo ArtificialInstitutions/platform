@@ -13,13 +13,22 @@ function puffTexture(kind) {
   const c = document.createElement('canvas'); c.width = c.height = 128;
   const g = c.getContext('2d');
   if (kind === 'smoke') {
+    // billowing smoke: many soft lobes of different sizes, then a few dark
+    // pockets, so a puff has form and does not read as a flat disc
     const r = rng(7);
-    for (let i = 0; i < 22; i++) {
-      const x = 64 + (r() - 0.5) * 50, y = 64 + (r() - 0.5) * 50, rad = 14 + r() * 26;
-      const gr = g.createRadialGradient(x, y, 0, x, y, rad);
-      gr.addColorStop(0, 'rgba(255,255,255,0.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    for (let i = 0; i < 70; i++) {
+      const a = r() * 6.283, d = Math.pow(r(), 0.7) * 34, x = 64 + Math.cos(a) * d, y = 64 + Math.sin(a) * d, rad = 6 + r() * 20;
+      const gr = g.createRadialGradient(x - rad * 0.25, y - rad * 0.3, 0, x, y, rad);
+      gr.addColorStop(0, 'rgba(255,255,255,0.32)'); gr.addColorStop(0.6, 'rgba(235,235,235,0.14)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
       g.fillStyle = gr; g.beginPath(); g.arc(x, y, rad, 0, 7); g.fill();
     }
+    g.globalCompositeOperation = 'destination-out';
+    for (let i = 0; i < 14; i++) {
+      const x = 64 + (r() - 0.5) * 80, y = 64 + (r() - 0.5) * 80, rad = 3 + r() * 8;
+      const gr = g.createRadialGradient(x, y, 0, x, y, rad); gr.addColorStop(0, 'rgba(0,0,0,0.35)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = gr; g.beginPath(); g.arc(x, y, rad, 0, 7); g.fill();
+    }
+    g.globalCompositeOperation = 'source-over';
     const mask = g.createRadialGradient(64, 64, 20, 64, 64, 64);
     mask.addColorStop(0, 'rgba(0,0,0,1)'); mask.addColorStop(1, 'rgba(0,0,0,0)');
     g.globalCompositeOperation = 'destination-in'; g.fillStyle = mask; g.fillRect(0, 0, 128, 128);

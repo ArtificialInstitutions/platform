@@ -90,6 +90,7 @@ export class LeadersTable {
           <circle r="20" fill="none" stroke="${n.col}" stroke-opacity=".35" stroke-width="1"/>
           <path d="${CRESTS[n.crest]}" fill="${n.col}" transform="scale(1.15)"/>
           <text class="seat-name" y="41" text-anchor="middle">${esc(this.name(k))}</text>
+          <text class="seat-house" y="-31" text-anchor="middle">house AI</text>
           <g class="tag" transform="translate(0 58)"><rect rx="3" height="19" y="-13"/><circle class="tag-dot" r="3" cy="-3.5"/><text class="tag-t" y="1" text-anchor="middle"></text></g>
         </g>`;
       g.addEventListener('mouseenter', () => this.onHover(n.i));
@@ -125,6 +126,7 @@ export class LeadersTable {
       g.querySelector('.tag').style.opacity = txt ? 1 : 0;
       g.classList.toggle('selected', this.sel === k);
       g.classList.toggle('mine', this.follow === k);
+      g.classList.toggle('house', !!(this.match && this.match.house(k)));
     }
     const lg = this.svg.querySelector('#lt-links');
     lg.innerHTML = st.links.map((l) => this.linkSvg(l)).join('');
