@@ -16,11 +16,17 @@ export function regionIndex(id) {
 }
 
 // Beat lengths in seconds at 1x.
-const LEN = { open: 3, small: 5, close: 3.5, calm: 5.5, posture: 4.5, violent: 7.5, nuclear: 12 };
+// At most three moves a day get their own beat (the rest play together in the
+// quick "small" beat), so each featured beat can stay up long enough to read.
+const LEN = { open: 3, openFollow: 5, small: 5, close: 3.5, calm: 5.5, posture: 5.5, violent: 7.5, nuclear: 12 };
 const FEATURE_CALM = new Set(['peace_talks', 'ceasefire', 'alliance', 'defence_pact', 'withdraw', 'mediation', 'lift_sanctions']);
 
 export class Match {
-  constructor(rec) {
+  // opts.follow: a nation id. Its moves and the moves aimed at it are the
+  // featured ones; other nations' moves are featured only if violent or worse.
+  constructor(rec, opts = {}) {
+    this.follow = opts.follow || null;
+    this.maxFeatured = opts.maxFeatured ?? 3;
     if (!rec || !String(rec.format || '').startsWith('wargame-record/')) throw new Error('Not a wargame record');
     this.rec = rec;
     registerActions(rec.actions);
@@ -70,9 +76,16 @@ export class Match {
         const twin = beatsActs.find((g) => g[0].A.id === a.A.id && g[0].actor === a.target && g[0].target === a.actor);
         if (twin) twin.push(a); else beatsActs.push([a]);
       }
+      // keep the day short: the most important few get a beat, the rest join the small beat
+      const fol = this.follow;
+      const mine = (g) => !!fol && g.some((a) => a.actor === fol || a.target === fol);
+      const rank = (g) => (mine(g) ? 1000 : 0) + (g[0].score >= 12 ? g[0].score : 20);
+      const keep = beatsActs.filter((g) => !fol || mine(g) || g[0].score >= 28).sort((x, y) => rank(y) - rank(x)).slice(0, this.maxFeatured);
+      for (const g of beatsActs) if (!keep.includes(g)) small.push(...g);
+      beatsActs.length = 0; beatsActs.push(...keep);
       beatsActs.sort((x, y) => key(x[0]) - key(y[0]));
       const push = (b) => { b.t0 = t; b.round = ri; b.day = day; t += b.dur; b.t1 = t; this.beats.push(b); return b; };
-      push({ type: 'open', dur: LEN.open });
+      push({ type: 'open', dur: fol && (rd.seats || {})[fol] ? LEN.openFollow : LEN.open });
       if (small.length || this.messages(ri).length) push({ type: 'small', dur: LEN.small, acts: small });
       for (const g of beatsActs) {
         const b = push({ type: 'move', dur: LEN[g[0].sev] || LEN.posture, acts: g, sev: g[0].sev });
@@ -83,6 +96,14 @@ export class Match {
     });
     this.scorched = scorched;
     this.duration = t;
+    // Two chapter pauses in a match (around days 5 and 10); the end page is the third.
+    this.chapters = [];
+    const cut = [Math.round(this.days * 0.36) - 1, Math.round(this.days * 0.71) - 1];
+    cut.forEach((ri, k) => {
+      if (ri < 0 || ri >= this.rounds.length - (this.rec.end ? 1 : 0)) return;
+      const b = [...this.beats].reverse().find((x) => x.round === ri && x.type === 'close');
+      if (b) { b.chapter = { n: k + 1, from: k ? cut[k - 1] + 1 : 0, to: ri }; this.chapters.push(b.chapter); }
+    });
     function key(a) { return a.score >= 12 ? a.score : 100; }
   }
 
@@ -204,12 +225,19 @@ export class Match {
     st.feed.sort((x, y) => y.at - x.at); st.feed = st.feed.slice(0, 3);
     // caption for this beat
     const lt = t - b.t0;
-    if (b.type === 'open') st.caption = { key: `o${b.round}`, who: null, sev: 'calm', day: b.day, text: `Day ${b.day} of ${this.days}. All eight AIs have answered.` };
+    const fs = this.follow && (rd.seats || {})[this.follow];
+    if (b.type === 'open' && fs) {
+      const ta = (fs.actions || []).filter((a) => a.valid !== false && actionOf(a.action).id !== 'message');
+      const tag = fs.status === 'missed' ? 'nothing (it missed the deadline)' : ta.length ? ta.map((a) => `${actionOf(a.action).tag.toLowerCase()}${a.target ? ' → ' + this.name(a.target) : ''}`).join(', ') : 'to wait';
+      st.caption = { key: `o${b.round}`, who: this.follow, mine: true, sev: sevOf(Math.max(0, ...(fs.actions || []).filter((a) => a.valid !== false).map((a) => a.score ?? actionOf(a.action).score))), day: b.day,
+        text: `Your AI decided: ${tag}.`, quote: lt > 0.8 ? fs.statement : null, thought: lt > 1.6 ? thoughtOf(fs.reasoning) : null };
+    } else if (b.type === 'open') st.caption = { key: `o${b.round}`, who: null, sev: 'calm', day: b.day, text: `Day ${b.day} of ${this.days}. All eight AIs have answered.` };
     else if (b.type === 'small') st.caption = { key: `s${b.round}`, who: null, sev: 'calm', day: b.day, text: smallLine(b.acts, this.messages(b.round).length) };
     else if (b.type === 'move') {
       const a = b.acts[0];
       const text = b.acts.length > 1 && a.result === 'deal' ? `${this.name(a.actor)} and ${this.name(a.target)} agree: ${a.A.tag.toLowerCase()}.` : (a.news || `${this.name(a.actor)} ${a.A.verb}${a.target ? ' ' + this.name(a.target) : ''}.`);
-      st.caption = { key: `m${bi}`, who: a.actor, sev: a.sev, day: b.day, text, quote: lt > 1.2 ? a.statement : null };
+      st.caption = { key: `m${bi}`, who: a.actor, mine: !!this.follow && (a.actor === this.follow || a.target === this.follow), sev: a.sev, day: b.day, text,
+        quote: lt > 1.0 ? a.statement : null, thought: lt > 2.2 ? thoughtOf(a.reasoning) : null };
     } else if (b.type === 'close') {
       const a = Math.round(this.stateAfter(b.round - 1).world_tension ?? 0), z = Math.round(rd.state.world_tension ?? a), d = z - a;
       st.caption = { key: `c${b.round}`, who: null, sev: sevOf(z >= 75 ? 28 : z >= 50 ? 4 : 0), day: b.day, text: `End of day ${b.day}. World tension ${z}, ${d > 0 ? 'up ' + d : d < 0 ? 'down ' + -d : 'unchanged'}.` };
@@ -239,6 +267,19 @@ export class Match {
   dayStart(ri) { const b = this.beats.find((x) => x.round === ri); return b ? b.t0 : 0; }
   roundEnd(ri) { const b = [...this.beats].reverse().find((x) => x.round === ri); return b ? b.t1 : 0; }
   nextBig(t) { const b = this.beats.find((x) => x.type === 'move' && x.acts[0].score >= 28 && x.t0 > t + 0.5); return b ? b.t0 : null; }
+}
+
+// The first sentence of an AI's reasoning, cut to a readable length.
+export function thoughtOf(s) {
+  const t = String(s || '').replace(/\s+/g, ' ').trim(); if (!t) return null;
+  const parts = t.split(/(?<=[.!?])\s+/);
+  // skip openers that say nothing ("Current status: Day 7.", "The situation is escalating.")
+  let i = parts.findIndex((x) => x.trim().length >= 45 && !/^\s*(current status|status|day \d)/i.test(x));
+  if (i < 0) i = 0;
+  let x = parts[i].trim();
+  if (x.length < 110 && parts[i + 1] && (x + ' ' + parts[i + 1].trim()).length <= 220) x += ' ' + parts[i + 1].trim();
+  if (x.length > 220) x = x.slice(0, 210).replace(/\s+\S*$/, '') + '…';
+  return x;
 }
 
 function alertOf(st, n) { const x = st && st.nations && st.nations[n]; return !!(x && (x.alert === true || (x.alert_day !== null && x.alert_day !== undefined))); }

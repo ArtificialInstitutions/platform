@@ -31,7 +31,7 @@ body{margin:0;background:#07090c;color:var(--text);font:15px/1.5 "IBM Plex Sans"
 .brand img{width:40px;height:40px}
 .brand b{display:block;font:700 19px/1 "Saira Condensed";letter-spacing:.14em;text-transform:uppercase;color:var(--silver)}
 .brand span{font-size:13px;color:var(--quiet)}
-#caption{position:absolute;left:20px;bottom:104px;max-width:min(520px,calc(100% - 40px));display:flex;gap:14px;align-items:center;padding:14px 18px 14px 14px;
+#caption{position:absolute;left:20px;bottom:104px;max-width:min(640px,calc(100% - 40px));display:flex;gap:16px;align-items:flex-start;padding:16px 20px 16px 16px;
   background:rgba(15,26,34,.82);backdrop-filter:blur(8px);border:1px solid var(--rule);border-radius:3px;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%);
   opacity:0;transform:translateY(10px);transition:opacity .5s,transform .5s}
 #caption.in{opacity:1;transform:none}
@@ -40,7 +40,20 @@ body{margin:0;background:#07090c;color:var(--text);font:15px/1.5 "IBM Plex Sans"
 #caption .seal b{font:700 22px "Saira Condensed";color:var(--gold)}
 .cap-k{display:flex;align-items:center;gap:8px;font:500 14px "Saira Condensed";letter-spacing:.08em;text-transform:uppercase;color:var(--quiet)}
 .cap-k i{width:9px;height:9px;border-radius:50%}
-#caption p{margin:2px 0 0;font-size:18px;line-height:1.3;text-wrap:balance}
+#caption p{margin:2px 0 0;font:600 21px/1.28 "IBM Plex Sans";text-wrap:balance}
+#caption.mine{border-left:3px solid var(--gold)}
+.cap-k em{margin-left:4px;font-style:normal;padding:0 6px;border-radius:2px;background:var(--gold);color:#0f1a22;letter-spacing:.06em}
+#caption q span,.thought span{display:block;font:500 12px "Saira Condensed";letter-spacing:.12em;text-transform:uppercase;font-style:normal;color:var(--quiet);margin-bottom:1px}
+#caption q::before,#caption q::after{content:none}
+#caption q{animation:fadein .5s ease-out}
+.thought{margin-top:8px;padding-top:7px;border-top:1px solid var(--rule);font-size:14.5px;line-height:1.42;color:#b9c4ca;animation:fadein .5s ease-out}
+@keyframes fadein{from{opacity:0;transform:translateY(4px)}}
+#follow{font:600 13px "IBM Plex Sans";color:var(--text);background:rgba(15,26,34,.82);border:1px solid var(--gold);border-radius:3px;min-height:36px;padding:0 10px;cursor:pointer}
+#follow:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.follow-l{display:flex;align-items:center;gap:6px;font:500 13px "Saira Condensed";letter-spacing:.08em;text-transform:uppercase;color:var(--quiet)}
+.link.other{opacity:.12}
+.seat.mine .seat-name{fill:var(--gold)}
+.rc-in.chapter .kicker{margin:0 0 4px;font:500 14px "Saira Condensed";letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
 .bar{position:absolute;left:20px;right:20px;bottom:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .bar button{font:600 14px "IBM Plex Sans";color:var(--text);background:rgba(15,26,34,.82);border:1px solid var(--rule);border-radius:3px;min-height:40px;padding:0 14px;cursor:pointer;backdrop-filter:blur(6px)}
 .bar button:hover{border-color:var(--silver)}
@@ -59,7 +72,7 @@ body{margin:0;background:#07090c;color:var(--text);font:15px/1.5 "IBM Plex Sans"
 #prog b{position:absolute;left:0;top:0;bottom:0;background:#3a4d5a}
 #wait{position:absolute;left:50%;top:84px;transform:translateX(-50%);font:500 15px "Saira Condensed";letter-spacing:.08em;text-transform:uppercase;padding:8px 14px;background:rgba(15,26,34,.86);border:1px solid var(--gold);border-radius:3px;color:var(--gold);animation:pulse 1.6s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.55}}
-#caption q{display:block;margin-top:6px;font:italic 15px/1.4 "IBM Plex Serif";color:var(--silver);quotes:"“" "”"}
+#caption q{display:block;margin-top:8px;font:italic 16.5px/1.42 "IBM Plex Serif";color:var(--silver);quotes:"“" "”"}
 #recap{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:rgba(7,9,12,.55);backdrop-filter:blur(3px)}
 #recap[hidden]{display:none}
 .rc-in{position:relative;width:min(560px,calc(100% - 32px));max-height:calc(100% - 40px);overflow:auto;background:var(--raised);border:1px solid var(--rule);border-top:3px solid var(--gold);border-radius:3px;padding:22px 24px 20px;animation:slide .35s ease-out}
@@ -83,9 +96,9 @@ body{margin:0;background:#07090c;color:var(--text);font:15px/1.5 "IBM Plex Sans"
 #prog span{position:relative;display:block;width:100%;height:4px;background:var(--rule);border-radius:2px;overflow:hidden}
 #prog i{position:absolute;left:0;top:0;bottom:0;background:var(--silver)}
 #tip{position:absolute;left:0;top:0;pointer-events:none;font:600 15px "Saira Condensed";letter-spacing:.1em;text-transform:uppercase;padding:4px 9px;background:rgba(15,26,34,.88);border:1px solid var(--rule);border-radius:3px}
-#freecam{position:absolute;right:20px;top:16px}
+.topr{position:absolute;right:20px;top:16px;z-index:2;display:flex;gap:8px;align-items:center}
 #freecam,#quality{font:600 13px "IBM Plex Sans";color:var(--text);background:rgba(15,26,34,.82);border:1px solid var(--rule);border-radius:3px;min-height:36px;padding:0 12px;cursor:pointer}
-#quality{position:absolute;right:20px;top:16px}
+
 #freecam:not([hidden])+#quality{display:none}
 
 /* the leaders table */
@@ -174,8 +187,11 @@ blockquote{margin:12px 0 0;padding-left:12px;border-left:2px solid var(--gold);f
     <canvas id="board" aria-label="The board: a continent of eight nations seen from high above"></canvas>
     <div id="loading">Setting up the board…</div>
     <div class="brand"><img src="fonts/emblem.svg" alt=""><div><b>Artificial Institutions</b><span id="sub">Escalation · match replay</span></div></div>
-    <button id="freecam" hidden>Back to the film</button>
-    <button id="quality">Lighter graphics</button>
+    <div class="topr">
+      <label class="follow-l">Watch <select id="follow" aria-label="Watch the whole world or follow one nation's AI"></select></label>
+      <button id="freecam" hidden>Back to the film</button>
+      <button id="quality">Lighter graphics</button>
+    </div>
     <div id="caption" aria-live="polite"></div>
     <div id="tip" hidden></div>
     <div id="wait" hidden></div>

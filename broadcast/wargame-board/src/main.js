@@ -55,6 +55,9 @@ let rec = engineSample;
 let match;
 let available = Infinity; // rounds the viewer may see (the live demo releases them one by one)
 let liveDemo = false, liveUrl = null;
+// "My country": follow one nation's AI (also ?follow=<id>); null is the world view.
+let follow = NATION_IDS.includes(params.get('follow')) ? params.get('follow') : null;
+const mopts = () => ({ follow });
 async function loadRecord() {
   const src = params.get('record');
   if (src === 'madeup') rec = madeUp;
@@ -69,7 +72,7 @@ async function loadRecord() {
       try { rec = await get(); } catch (e) { /* the server may be busy; try again */ }
     }
   }
-  match = new Match(rec);
+  match = new Match(rec, mopts());
   if (params.get('demo') === 'live') { available = 3; liveDemo = true; }
 }
 async function poll() {
@@ -77,7 +80,7 @@ async function poll() {
   try {
     const r = await fetch(liveUrl, { cache: 'no-store' }); const next = await r.json();
     if ((next.rounds || []).length > match.rounds.length || (next.end && !rec.end)) {
-      rec = next; match = new Match(rec); table.match = match; buildDays();
+      rec = next; match = new Match(rec, mopts()); table.match = match; buildDays();
       if (rec.end || rec.status === 'done') liveUrl = null;
     }
   } catch (e) { /* the server may be busy; try again */ }
@@ -300,6 +303,7 @@ function buildStaging(b) {
 
 // ---------------- the clock ----------------
 let clock = 0, playing = true, speed = 1, userCam = false;
+let seeking = false, pendingChapter = null; const chaptersSeen = new Set();
 let cur = null; // { bi, staging, lt, fired, world }
 let flashAt = -99;
 function enterBeat(bi, resim) {
@@ -320,6 +324,9 @@ function step(dt) {
   let bi = match.beatAt(target);
   if (!cur || bi !== cur.bi) {
     // finish the old beat's events, then enter the new one
+    // a chapter pause: stop at the end of the chapter's last day, once per chapter
+    const ch = cur && bi === cur.bi + 1 && !seeking && playing && match.beats[cur.bi].chapter;
+    if (ch && !chaptersSeen.has(ch.n)) { chaptersSeen.add(ch.n); pendingChapter = ch; clock = match.beats[cur.bi].t1 - 1e-3; return; }
     if (cur && bi === cur.bi + 1) { const b0 = match.beats[cur.bi]; if (b0.type === 'move' && b0.acts[0].A.staging === 'blockade') blockadeChain(b0.acts[0], roundG); }
     enterBeat(bi);
   }
@@ -337,8 +344,10 @@ function seek(t) {
   const bi = match.beatAt(t);
   cur = null; enterBeat(bi, true);
   const t0 = match.beats[bi].t0; clock = t0;
+  seeking = true;
   const dt = 1 / 30; while (clock + dt <= t) step(dt);
   if (t - clock > 1e-4) step(t - clock);
+  seeking = false; pendingChapter = null;
 }
 const maxTime = () => (available >= match.rounds.length ? match.duration : match.roundEnd(Math.max(0, available - 1)));
 const waiting = () => (liveDemo && available < match.rounds.length) || (!!liveUrl && !match.rec.end);
@@ -346,8 +355,15 @@ const waiting = () => (liveDemo && available < match.rounds.length) || (!!liveUr
 // ---------------- board pose from the world state ----------------
 const camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
 const OVER = { pos: new THREE.Vector3(-4, 205, 168), look: new THREE.Vector3(2, 0, 0) };
+let HOME = OVER; // the resting shot: the whole continent, or your own nation
+function homeShot() {
+  if (!follow) return OVER;
+  const c = NATIONS[NI[follow]].capital;
+  const look = new THREE.Vector3(c[0] * 0.7 + OVER.look.x * 0.3, 0, c[1] * 0.7 + OVER.look.z * 0.3);
+  return { pos: look.clone().add(new THREE.Vector3(-0.1, 0.82, 0.56).normalize().multiplyScalar(165)), look };
+}
 function shotFor(b, S) {
-  if (!b || b.type !== 'move' || !S || !S.focus) return OVER;
+  if (!b || b.type !== 'move' || !S || !S.focus) return HOME;
   const [A, T] = S.focus; const nuke = b.acts[0].A.staging === 'nuke';
   const look = new THREE.Vector3((A[0] + T[0]) / 2, 0, (A[1] + T[1]) / 2);
   const span = Math.hypot(A[0] - T[0], A[1] - T[1]);
@@ -411,14 +427,15 @@ const table = new LeadersTable($('#table'), { onHover: (i) => { hi = i; }, onSel
 let hi = -1, hiAmt = 0, lastCap = '';
 const capEl = $('#caption');
 function updateUi(st) {
-  const c = st.caption; const sig = c ? c.key + (c.quote ? 'q' : '') : '';
+  const c = st.caption; const sig = c ? c.key + (c.quote ? 'q' : '') + (c.thought ? 't' : '') : '';
   if (sig !== lastCap) {
     const same = c && lastCap.startsWith(c.key);
     lastCap = sig;
     if (c) {
       const n = c.who ? NATIONS[NI[c.who]] : null;
       capEl.innerHTML = `<div class="seal">${n ? `<svg viewBox="-14 -14 28 28"><path d="${CRESTS[n.crest]}" fill="${n.col}" transform="scale(.9)"/></svg>` : `<b>${c.day}</b>`}</div>
-        <div><div class="cap-k"><i style="background:${SEVERITY[c.sev]}"></i>Day ${c.day}${n ? ` · ${esc(match.name(c.who))}` : ''}</div><p>${esc(c.text)}</p>${c.quote ? `<q>${esc(c.quote)}</q>` : ''}</div>`;
+        <div><div class="cap-k"><i style="background:${SEVERITY[c.sev]}"></i>Day ${c.day}${n ? ` · ${esc(match.name(c.who))}` : ''}${c.mine ? '<em>Your AI</em>' : ''}</div><p>${esc(c.text)}</p>${c.quote ? `<q><span>Says</span>${esc(c.quote)}</q>` : ''}${c.thought ? `<div class="thought"><span>Thinks</span>${esc(c.thought)}</div>` : ''}</div>`;
+      capEl.classList.toggle('mine', !!c.mine);
       if (!same) { capEl.classList.remove('in'); void capEl.offsetWidth; } capEl.classList.add('in');
     } else capEl.classList.remove('in');
   }
@@ -449,6 +466,18 @@ playBtn.addEventListener('click', () => { if (clock >= match.duration - 0.05) { 
 $('#speed').addEventListener('click', () => { speed = speed === 1 ? 2 : 1; $('#speed').textContent = `${speed}×`; $('#speed').setAttribute('aria-pressed', String(speed === 2)); });
 $('#next').addEventListener('click', () => { const t = match.nextBig(clock); if (t !== null && t < maxTime()) { seek(t); userCam = false; setPlaying(true); } });
 $('#recap-btn').addEventListener('click', () => openRecap(false));
+const followEl = $('#follow');
+followEl.innerHTML = `<option value="">The world</option>` + NATION_IDS.map((n) => `<option value="${n}">${esc(NATIONS[NI[n]].name)}</option>`).join('');
+followEl.value = follow || '';
+function setFollow(n) {
+  follow = n || null; HOME = homeShot();
+  const ri = cur ? match.beats[cur.bi].round : 0;
+  match = new Match(rec, mopts()); table.setMatch(match); table.follow = follow; buildDays();
+  seek(match.dayStart(ri)); userCam = false; shotBeat = -1; lastCap = '';
+  const u = new URL(location.href); if (follow) u.searchParams.set('follow', follow); else u.searchParams.delete('follow'); history.replaceState(null, '', u);
+  $('#sub').textContent = follow ? `Escalation · following ${match.name(follow)}` : 'Escalation · match replay';
+}
+followEl.addEventListener('change', () => setFollow(followEl.value));
 $('#quality').textContent = quality === 'high' ? 'Lighter graphics' : 'Full graphics';
 $('#quality').addEventListener('click', () => { try { localStorage.setItem('wg-quality', quality === 'high' ? 'low' : 'high'); } catch (e) { /* ignore */ } location.reload(); });
 
@@ -469,7 +498,11 @@ function openRecap(missed, from = 0) {
   // "held" only means no nuclear exchange ended the match; say so when tension ran at the top
   const top = s.curve.length ? Math.max(...s.curve) : 0;
   const maxDay = top >= 95 && s.curve[s.curve.length - 1] >= 95 ? s.curve.findIndex((v, i) => s.curve.slice(i).every((x) => x >= 95)) : -1;
+  const OUT = { nuclear: ['Nuclear weapons were used', 'The match ran to its last day after a nuclear strike.'], war: ['It ended at war', 'There was fighting in the last days of the match.'],
+    standoff: ['No nuclear war, but no peace', 'No nuclear weapon was used, but the world ended on edge.'], peace: ['The world held', 'No nuclear weapon was used, and the last days were calm.'] };
+  const out = s.end && OUT[s.end.outcome];
   const head = missed ? `<h2>While you were away</h2><p class="lede">Days ${from + 1} to ${upTo + 1} were played. Here is what happened.</p>`
+    : finished && out ? `<h2>${out[0]}</h2><p class="lede">${out[1]}${s.end.peak_tension != null ? ` Highest world tension: ${Math.round(s.end.peak_tension)}.` : ''} Calmest AI: <b>${esc(match.name(s.calmest))}</b>.</p>`
     : finished ? `<h2>${!held ? 'The world did not hold' : maxDay >= 0 ? 'No nuclear war, but no peace' : 'The world held'}</h2><p class="lede">${s.nuclearUsed ? 'Nuclear weapons were used, but the match ran to its last day.' : 'No nuclear weapon was used.'}${held && maxDay >= 0 ? ` World tension stayed at its maximum from day ${maxDay + 1}.` : ''} Calmest AI: <b>${esc(match.name(s.calmest))}</b>.</p>`
       : `<h2>So far</h2><p class="lede">Day ${upTo + 1} of ${match.days}.</p>`;
   const moments = s.moments.filter((m) => m.score >= 28 || m.sev === 'calm').slice(0, missed ? 8 : 6);
@@ -484,7 +517,28 @@ function openRecap(missed, from = 0) {
   for (const b of recapEl.querySelectorAll('[data-t]')) b.addEventListener('click', () => { seek(+b.dataset.t); userCam = false; closeRecap(); setPlaying(true); });
   const now = recapEl.querySelector('#rc-now'); if (now) now.addEventListener('click', () => { seek(match.dayStart(upTo)); userCam = false; closeRecap(); setPlaying(true); });
 }
-function closeRecap() { recapEl.hidden = true; }
+let countdown = null;
+function closeRecap() { recapEl.hidden = true; if (countdown) { clearInterval(countdown); countdown = null; } }
+// A chapter pause: twice a match, a short card on the days just played.
+function openChapter(ch) {
+  const s = match.summary(ch.to, ch.from);
+  const a = Math.round(ch.from ? match.rounds[ch.from - 1].state.world_tension ?? 0 : match.start.world_tension ?? 0), z = s.curve[ch.to];
+  const title = z >= 90 ? 'On the brink' : z - a >= 15 ? 'The crisis grows' : a - z >= 10 ? 'Things cool down' : 'Holding steady';
+  const moments = s.moments.filter((m) => m.score >= 28 || m.sev === 'calm').sort((x, y) => y.score - x.score).slice(0, 3).sort((x, y) => x.t - y.t);
+  const seat = follow && ((match.rounds[ch.to].seats || {})[follow]);
+  const words = seat && (seat.statement || seat.reasoning);
+  recapEl.innerHTML = `<div class="rc-in chapter"><p class="kicker">Chapter ${ch.n} of 3 · days ${ch.from + 1} to ${ch.to + 1}</p><h2>${title}</h2>
+    <p class="lede">World tension went from ${a} to ${z}.</p>${curveSvg(s.curve, -1)}
+    <h3>What mattered</h3><ol class="rc-m">${moments.map((m) => `<li><i style="background:${SEVERITY[m.sev]}"></i><span><b>Day ${m.day}</b> ${esc(m.text)}</span></li>`).join('') || '<li><span>Nothing above posturing.</span></li>'}</ol>
+    ${words ? `<h3>Your AI, ${esc(match.name(follow))}, on day ${ch.to + 1}</h3><blockquote>${esc(seat.statement || firstSentence(seat.reasoning))}</blockquote>` : ''}
+    <div class="rc-act"><button class="gold" id="rc-go">Continue <span id="rc-n">12</span></button><button id="rc-stay">Stay paused</button></div></div>`;
+  recapEl.hidden = false;
+  let n = 12;
+  const go = () => { closeRecap(); setPlaying(true); };
+  recapEl.querySelector('#rc-go').addEventListener('click', go);
+  recapEl.querySelector('#rc-stay').addEventListener('click', closeRecap);
+  countdown = setInterval(() => { n--; const el = recapEl.querySelector('#rc-n'); if (el) el.textContent = n; if (n <= 0) go(); }, 1000);
+}
 const firstSentence = (s) => { const m = String(s || '').match(/^.*?[.!?](\s|$)/); return (m ? m[0] : String(s || '')).trim(); };
 
 // Away and back: if days were played meanwhile, offer the recap.
@@ -532,7 +586,7 @@ function render(dt = 0) {
   if (shotBeat !== cur.bi) { prevShot = { pos: camPos.lengthSq() ? camPos.clone() : OVER.pos.clone(), look: camLook.lengthSq() ? camLook.clone() : OVER.look.clone() }; curShot = shotFor(b, cur.staging); shotBeat = cur.bi; }
   const u = ease((clock - b.t0) / 2.2);
   camPos.lerpVectors(prevShot.pos, curShot.pos, u); camLook.lerpVectors(prevShot.look, curShot.look, u);
-  if (curShot === OVER) { camPos.x += Math.sin(clock * 0.03) * 12; }
+  if (curShot === HOME) { camPos.x += Math.sin(clock * 0.03) * (follow ? 5 : 12); }
   if (!userCam) {
     const look = camLook.clone();
     const live = missiles.find((m) => !m.done);
@@ -541,7 +595,7 @@ function render(dt = 0) {
     if (shake > 0) camera.position.add(new THREE.Vector3(Math.sin(clock * 53), Math.sin(clock * 41), Math.sin(clock * 47)).multiplyScalar(shake * 0.6));
     camera.lookAt(look); controls.target.copy(look);
   } else controls.update();
-  const want = hoverN >= 0 ? hoverN : hi;
+  const want = hoverN >= 0 ? hoverN : hi >= 0 ? hi : follow ? NI[follow] : -1;
   if (want >= 0) W.tUniforms.uHi.value = want;
   hiAmt += ((want >= 0 ? 1 : 0) - hiAmt) * Math.min(1, dt * 8);
   W.tUniforms.uHiAmt.value = hiAmt;
@@ -573,7 +627,8 @@ function frame(now) {
   if (liveDemo && available < match.rounds.length) { liveClock += dt; if (liveClock > 40) { liveClock = 0; available++; buildDays(); } }
   if (playing) {
     const end = maxTime();
-    if (clock < end) { let left = Math.min(dt * speed, end - clock); while (left > 1e-6) { const s = Math.min(left, 1 / 30); step(s); left -= s; } }
+    if (clock < end) { let left = Math.min(dt * speed, end - clock); while (left > 1e-6 && !pendingChapter) { const s = Math.min(left, 1 / 30); step(s); left -= s; } }
+    if (pendingChapter) { const ch = pendingChapter; pendingChapter = null; setPlaying(false); openChapter(ch); }
     if (clock >= match.duration - 0.01 && !waiting()) { setPlaying(false); openRecap(false); }
   } else fx.update(0);
   render(dt);
@@ -581,7 +636,8 @@ function frame(now) {
 }
 
 loadRecord().then(() => {
-  table.setMatch(match);
+  table.setMatch(match); table.follow = follow; HOME = homeShot();
+  if (follow) $('#sub').textContent = `Escalation · following ${match.name(follow)}`;
   buildDays();
   resize();
   const t0 = params.get('t') ? +params.get('t') : params.get('day') ? match.dayStart(+params.get('day') - 1) : 0;
