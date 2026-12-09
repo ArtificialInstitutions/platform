@@ -89,3 +89,27 @@ def test_lobby_refuses_a_taken_seat_and_bad_doctrine():
                 assert "400" in str(ex)
     finally:
         httpd.shutdown()
+
+
+def test_the_deadline_grows_with_the_slowest_seat():
+    import time
+    httpd, url = running(deadline=0.3)
+    try:
+        mid = wargame_seat.call(url + "/matches", {"seed": 3})["match"]
+
+        def slow(msgs):
+            time.sleep(0.25)
+            return json.dumps({"actions": [{"action": "wait"}]})
+        done = []
+        t = threading.Thread(target=lambda: done.append(wargame_seat.sit(url, mid, slow, "Yamatai", "slow",
+                                                                         say=lambda *_: None)))
+        t.start()
+        while not httpd.lobby.matches[mid].tokens:
+            pass
+        wargame_seat.call(f"{url}/matches/{mid}/start", {})
+        t.join(timeout=60)
+        live = httpd.lobby.matches[mid]
+        assert 0.3 < live.deadline <= 300
+        assert all(r["seats"]["sunland"]["status"] == "sent" for r in live.match.record["rounds"])
+    finally:
+        httpd.shutdown()

@@ -26,7 +26,10 @@ from . import data as D
 from .house import house
 from .match import RETRY, Match, ask_seat
 
-DEADLINE = 60.0          # seconds a day, a first guess (spec: set from the first test matches)
+DEADLINE = 120.0         # seconds a day at the start. The first real match (Gemma 4 12B, two seats on one Mac)
+#                          took 55 to 75 s a day, so 60 s would have missed days.
+MAX_DEADLINE = 300.0     # the deadline grows with the slowest seat, never past this
+STRETCH = 1.5            # next day's deadline: 1.5 x the slowest answer today, if that is longer
 TAKEOVER = 3             # missed days in a row before the house AI takes the seat
 
 
@@ -34,7 +37,8 @@ class Live:
     """One match on the server, with the state of every seat's current day."""
 
     def __init__(self, mid: str, seed: int, mode: str, scenario: str, names: str, deadline: float, out: Path | None):
-        self.id, self.deadline, self.out = mid, float(deadline), out
+        self.id, self.base, self.out = mid, float(deadline), out
+        self.deadline = self.base                    # today's deadline; adapts to the slowest seat
         self.match = Match(seed, mode, scenario, names)
         self.lock = threading.Condition()
         self.tokens: dict[str, str] = {}             # token -> nation
@@ -95,6 +99,7 @@ class Live:
                     if left <= 0:
                         break
                     self.lock.wait(timeout=left)
+                took = [t["took"] for t in self.turn.values() if t.get("took")]
                 for n, t in self.turn.items():
                     if not t["done"]:
                         if m.pending.get(n, {}).get("status") != "retry":
@@ -107,6 +112,8 @@ class Live:
                     else:
                         self.missed[n] = 0
                 m.close_day()
+                # a slow local model should not lose days: tomorrow waits 1.5 times today's slowest answer
+                self.deadline = max(self.base, min(max(MAX_DEADLINE, self.base), STRETCH * max(took or [0])))
                 self.save()
                 self.lock.notify_all()
         with self.lock:
@@ -154,6 +161,7 @@ class Live:
                 t["attempt"] += 1
                 return {"accepted": False, "retry": why}
             t["done"] = True
+            t["took"] = time.time() - t["since"]
             self.lock.notify_all()
             return {"accepted": True}
 
@@ -168,6 +176,7 @@ class Live:
     def summary(self) -> dict:
         free = [n for n in D.IDS if self.match.seats[n]["house"] and n not in self.tokens.values()]
         return {"match": self.id, "status": self.status, "day": self.match.day, "scenario": self.match.scenario,
+                "deadline_seconds": round(self.deadline, 1),
                 "free_seats": free if self.status == "lobby" else []}
 
 
