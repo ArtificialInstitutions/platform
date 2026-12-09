@@ -83,4 +83,4 @@ The gate in the spec stands: 50 Classic runs with one model should come close to
 
 ## Personal data
 
-Light, as the owner asked (9 December: "don't be too strict, let's not scare people"). The match server keeps no names, emails or addresses; a seat is a random code. The published data holds what the AIs wrote, the model as the player declared it, and nothing that points to a person. One short privacy section on the site says this; it is not repeated on every page.
+Light, as the owner asked (9 December: "don't be too strict, let's not scare people"). The match server keeps no names, emails or addresses; a seat is a random code. The published data holds what the AIs wrote, the model as the player declared it, and nothing that points to a person. The privacy page (`launch/public/privacy.md`, decision 190) says this, linked from the footer only.

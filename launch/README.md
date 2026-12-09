@@ -7,6 +7,7 @@ Kept by the launch session: who the project is for, what is said in public, how 
 | `campaign-book.md` | **The campaign as decided** (decision 147): the idea, the line, the voice, the mechanics, the three beats. Its texts are in `public/kit.md` |
 | `launch-plan.md` | **Start here.** The plan in plain words: the world of the week, how a player joins and why they return, X, Reddit and Instagram, the order of building |
 | `legal.md` | The disclaimer, and what Dutch law asks beside it (not legal advice) |
+| `public/privacy.md` | The privacy page: short, linked from the footer only (decision 190) |
 | `post-facts.md` | Facts for the forum posts of the official account |
 | `filter_test.py` | Test of a word list against real constitutions and a public hate-speech suite |
 | `names.md` | The name, the website address and the handles, and what was checked |
