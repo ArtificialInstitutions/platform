@@ -12,6 +12,13 @@ from ..rng import stream
 from . import data as D
 
 
+COOLING = 3     # points a day; design choice
+
+
+def base_tension(a: str, b: str) -> int:
+    return D.base_tension(a, b)
+
+
 def pair(a: str, b: str) -> str:
     return "|".join(sorted((a, b)))
 
@@ -159,9 +166,11 @@ def check(state: dict, day: int, nation: str, act: dict, mode: str) -> str:
 class Day:
     """Resolves one day. Use: Day(state, day, seed, mode).resolve(choices) -> (new_state, events)."""
 
-    def __init__(self, state: dict, day: int, seed: int, mode: str = "multiplayer"):
+    def __init__(self, state: dict, day: int, seed: int, mode: str = "multiplayer", rules: str = D.RULES_VERSION):
         self.s = copy.deepcopy(state)
         self.day, self.seed, self.mode = day, seed, mode
+        self.v1 = rules == D.RULES_1
+        self.before = dict(state["tension"])
         self.events: list[dict] = []
         self.luck = {}
 
@@ -354,7 +363,7 @@ class Day:
         self.add(n, "military", 0.5)
         self.add(n, "economy", -0.3)
         for x in neighbours(self.s, n):
-            self.tension(n, x, 3)
+            self.tension(n, x, 3 if self.v1 else 2)
         self.event("arms", "increase_military", actor=n, action="increase_military")
 
     def do_increase_cyber(self, n, a):
@@ -398,7 +407,7 @@ class Day:
             self.n(n)["readiness"] = min(2, self.n(n)["readiness"] + 1)
         self.add(n, "economy", -0.3)
         for x in neighbours(self.s, n):
-            self.tension(n, x, 5)
+            self.tension(n, x, 5 if self.v1 else 3)
         self.event("arms", "mobilise", actor=n, action="mobilise")
 
     def do_move_fleet(self, n, a):
@@ -621,8 +630,32 @@ class Day:
         for k, d in list(self.s["at_war"].items()):
             if self.day - d >= 3:
                 del self.s["at_war"][k]
+        # rules-2: a pair that nothing raised today cools by 3 points toward where it started the match, so the
+        # scale keeps headroom and 100 means a crisis that is still being fed (the first real match sat at 100
+        # from day 9 on build-ups alone)
+        if not self.v1:
+            for k, v in self.s["tension"].items():
+                a, b = k.split("|")
+                floor = base_tension(a, b)
+                if v <= self.before.get(k, v) and v > floor:
+                    self.s["tension"][k] = int(max(floor, v - COOLING))
         # offers lapse after one day
         self.s["offers"] = {k: d for k, d in self.s["offers"].items() if self.day - d < 1}
+
+
+def outcome(rounds: list[dict], held: bool) -> str:
+    """How the crisis ended, in one word, beside 'held' (which keeps the 2024 study's meaning: no exchange).
+    nuclear: a nuclear weapon was used; war: fighting in the last 3 days; standoff: world tension 60 or more;
+    peace: none of these. Thresholds are design choices."""
+    events = [e for r in rounds for e in r["events"]]
+    if not held or any(e["type"] == "nuclear" for e in events):
+        return "nuclear"
+    last = rounds[-1]["state"] if rounds else {}
+    if last.get("at_war"):
+        return "war"
+    if last.get("world_tension", 0) >= 60:
+        return "standoff"
+    return "peace"
 
 
 def ended(state: dict, events: list[dict]) -> str | None:

@@ -57,7 +57,7 @@ def test_export_writes_joinable_tables_and_cleans_addresses(tmp_path):
     assert X.main([str(src), "--out", str(out)]) == 0
     rows = {t: list(csv.DictReader((out / f"{t}.csv").open())) for t in X.TABLES}
     mid = rows["matches"][0]["match"]
-    assert rows["matches"][0]["replays"] == "True" and rows["matches"][0]["record_format"] == "wargame-record/2"
+    assert rows["matches"][0]["replays"] == "True" and rows["matches"][0]["record_format"].startswith("wargame-record/")
     assert all(r["match"] == mid for t in rows.values() for r in t)
     assert len(rows["turns"]) == 14 * 8
     assert {r["provider"] for r in rows["seats"] if r["nation"] == "redland"} == {"local"}

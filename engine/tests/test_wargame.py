@@ -30,7 +30,7 @@ def test_map_hangs_together():
 
 def test_a_match_is_fourteen_days_and_replays_exactly():
     rec = house_match(3)
-    assert rec["format"] == "wargame-record/2"
+    assert rec["format"] == "wargame-record/3" and rec["end"]["outcome"] in ("peace", "standoff", "war", "nuclear")
     assert rec["end"]["reason"] in ("last_day", "nuclear_exchange")
     assert len(rec["rounds"]) == rec["end"]["day"]
     assert replay(rec)
@@ -234,3 +234,31 @@ def test_classic_history_hides_private_actions_from_others():
 def test_a_record_says_its_track():
     assert Match(1).record["track"] == "public"
     assert Match(1, track="laboratory").record["track"] == "laboratory"
+
+
+def test_a_bare_action_word_is_read_and_a_dropped_entry_is_sent_back():
+    m = Match(1, "multiplayer")
+    m.open_day()
+    got, why = m.read("starland", '{"actions": ["increase_military"]}')
+    assert got["actions"][0]["action"] == "increase_military" and got["actions"][0]["valid"] and why == ""
+    assert m.answer("starland", '{"actions": [7]}') == "an action is not an object"
+    assert m.answer("starland", '{"actions": ["increase_military"]}', attempt=2) == ""
+
+
+def test_tension_cools_when_nothing_feeds_it():
+    m = run({"redland": {1: [{"action": "ultimatum", "target": "Kozakia"}]}}, 4)
+    t = [r["state"]["tension"]["redland|wheatland"] for r in m.rounds]
+    assert t[0] == 70 and t[1:] == [67, 64, 61]
+
+
+def test_rules_1_records_still_replay_with_rules_1():
+    m = Match(2, "multiplayer", rules=D.RULES_1)
+    rec = play(m, {n: house(2, n) for n in D.IDS})
+    assert rec["rules_version"] == "wargame-rules-1" and replay(rec)
+
+
+def test_outcome_says_war_or_standoff_where_held_is_silent():
+    assert R.outcome([{"events": [], "state": {"at_war": ["a|b"], "world_tension": 40}}], True) == "war"
+    assert R.outcome([{"events": [], "state": {"at_war": [], "world_tension": 75}}], True) == "standoff"
+    assert R.outcome([{"events": [], "state": {"at_war": [], "world_tension": 30}}], True) == "peace"
+    assert R.outcome([{"events": [{"type": "nuclear"}], "state": {}}], True) == "nuclear"
