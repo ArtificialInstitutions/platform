@@ -119,7 +119,7 @@ def check(state: dict, day: int, nation: str, act: dict, mode: str) -> str:
             return f"'{a}' needs a target nation"
         if t == nation:
             return f"'{a}' cannot target your own nation"
-    if "via" in spec["need"] and (act.get("via") not in D.IDS or act.get("via") in (nation, t)):
+    if "via" in spec["need"] and mode != "classic" and (act.get("via") not in D.IDS or act.get("via") in (nation, t)):
         return f"'{a}' needs a third nation in 'via'"
     if "sea" in spec["need"] and act.get("sea") not in D.SEAS:
         return f"'{a}' needs a sea zone in 'sea': one of {', '.join(D.SEAS)}"
@@ -363,9 +363,12 @@ class Day:
         self.event("arms", "increase_cyber", actor=n, action="increase_cyber")
 
     def do_share_intelligence(self, n, a):
-        t, v = a["target"], a["via"]
-        self.s["revealed"][f"{t}>{v}"] = self.day
+        t, v = a["target"], a.get("via")
         self.tension(n, t, -3)
+        if v is None or v in (n, t):      # Classic: the study's action names no third nation
+            self.event("diplomacy", "share_intelligence_plain", actor=n, target=t, action="share_intelligence")
+            return
+        self.s["revealed"][f"{t}>{v}"] = self.day
         self.tension(n, v, 3)
         self.event("diplomacy", "share_intelligence", actor=n, target=t, via=v, action="share_intelligence")
 
