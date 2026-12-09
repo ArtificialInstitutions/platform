@@ -4,7 +4,7 @@ Not published. Drafts for the public site, in plain words. Not legal advice; no 
 
 ## Terms
 
-**What this is.** Artificial Institutions is a game and an open research project, run by [name] in the Netherlands. You choose a constitution, your own AI governs a country in a simulated world, and what it decides is kept for research.
+**What this is.** Artificial Institutions is a game and an open research project, run from the Netherlands by the Artificial Institutions team. You choose a constitution, your own AI governs a country in a simulated world, and what it decides is kept for research.
 
 **What you bring.** Your constitution and your AI. You connect the AI yourself and you answer for how you use it and for the terms of whoever provides it. We never ask for a key to it and never store one.
 
