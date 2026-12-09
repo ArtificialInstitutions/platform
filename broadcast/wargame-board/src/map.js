@@ -144,7 +144,7 @@ function regionFence(n, x) {
 
 // Region and nation at a point, with the same warp as the shader.
 export function regionScores(x, z) {
-  const wx = x + 4.0 * fbm(x * 0.045 + 3.1, z * 0.045, 3), wz = z + 4.0 * fbm(x * 0.045, z * 0.045 + 7.7, 3);
+  const wx = x + 7.0 * fbm(x * 0.035 + 3.1, z * 0.035, 5), wz = z + 7.0 * fbm(x * 0.035, z * 0.035 + 7.7, 5);
   return REGIONS.map(([rx, rz, w, n]) => w - Math.hypot(wx - rx, wz - rz) - regionFence(n, x));
 }
 export function regionAt(x, z) {

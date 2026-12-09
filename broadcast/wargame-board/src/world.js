@@ -39,12 +39,12 @@ export const SEVERITY = { calm: '#5b8cff', posture: '#f0a43a', violent: '#ff4d5e
 export function buildWorld(renderer, quality) {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x07090c);
-  scene.fog = new THREE.FogExp2(0x07090c, 0.0035);
+  scene.fog = new THREE.FogExp2(0x07090c, 0.0022);
   const pm = new THREE.PMREMGenerator(renderer);
   scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environmentIntensity = 0.35;
 
-  const camera = new THREE.PerspectiveCamera(32, 1, 0.5, 1200);
+  const camera = new THREE.PerspectiveCamera(32, 1, 0.5, 1600);
 
   // ---------------- light ----------------
   const key = new THREE.SpotLight(0xfff0dc, 11000, 0, 0.62, 0.75, 1.6);
@@ -73,7 +73,26 @@ export function buildWorld(renderer, quality) {
     uTense: { value: new THREE.Vector4(-1, -1, 0, 0) }, // nation a, b, amount, time
     uTenseCol: { value: new THREE.Color(SEVERITY.posture) },
     uTime: { value: 0 },
+    uLabels: { value: null }, uLabelAmt: { value: 1 },
   };
+  const labelCanvas = document.createElement('canvas'); labelCanvas.width = 4096; labelCanvas.height = 2458;
+  const labelTex = new THREE.CanvasTexture(labelCanvas); labelTex.flipY = false; labelTex.anisotropy = 8;
+  tUniforms.uLabels.value = labelTex;
+  function drawLabels() {
+    const g = labelCanvas.getContext('2d'); g.clearRect(0, 0, 4096, 2458);
+    const X = (x) => ((x + 100) / 200) * 4096, Z = (z) => ((z + 60) / 120) * 2458, U = 4096 / 200;
+    const put = (text, x, z, deg, size, spacing, italic) => {
+      g.save(); g.translate(X(x), Z(z)); g.rotate((deg * Math.PI) / 180);
+      g.font = `${italic ? 'italic 400' : '700'} ${size * U}px ${italic ? '"IBM Plex Serif", serif' : '"Saira Condensed", sans-serif'}`;
+      g.letterSpacing = `${spacing * size * U}px`; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillStyle = '#000'; g.fillText(text.toUpperCase(), 0, 0); g.restore();
+    };
+    const L = LABELS(NATIONS);
+    for (const l of L) put(...l);
+    labelTex.needsUpdate = true;
+  }
+  drawLabels();
+  if (document.fonts) document.fonts.load('700 80px "Saira Condensed"').then(() => document.fonts.load('italic 400 40px "IBM Plex Serif"')).then(drawLabels).catch(() => {});
   const tmat = new THREE.MeshStandardMaterial({ roughness: 0.86, metalness: 0.0 });
   tmat.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, tUniforms);
@@ -81,6 +100,7 @@ export function buildWorld(renderer, quality) {
     s.fragmentShader = `varying vec3 vW;
       uniform vec4 uReg[${NR}]; uniform vec2 uFence; uniform vec3 uNatCol[8];
       uniform float uHi, uHiAmt, uHeat[8], uTime; uniform vec4 uTense; uniform vec3 uTenseCol;
+      uniform sampler2D uLabels; uniform float uLabelAmt;
       ${GLSL_NOISE}
       float fence(float n, float x){
         if (n < 0.5) return x > uFence.x ? 1000.0 : 0.0;
@@ -90,7 +110,7 @@ export function buildWorld(renderer, quality) {
       // n1: nation here, n2: the nearest other nation, ngap: distance to the nation border,
       // rgap: distance to a region border inside the nation
       void nations(vec2 p, out int n1, out int n2, out float ngap, out float rgap){
-        vec2 w = p + 4.0*vec2(fbm3(p*0.045+vec2(3.1,0.)), fbm3(p*0.045+vec2(0.,7.7)));
+        vec2 w = p + 7.0*vec2(fbm5(p*0.035+vec2(3.1,0.)), fbm5(p*0.035+vec2(0.,7.7)));
         float b1=-1e4, b2=-1e4; int r1=0, r2=0;
         float sc[${NR}];
         for(int i=0;i<${NR};i++){ vec4 r=uReg[i]; float v = r.z - length(w-r.xy) - fence(r.w, p.x); sc[i]=v;
@@ -101,15 +121,19 @@ export function buildWorld(renderer, quality) {
         ngap = b1-bo;
         rgap = (int(uReg[r2].w+0.5)==n1) ? b1-b2 : 1e3;
       }
+      float fieldSize(int n){ return n==0 ? 2.0 : n==5 ? 1.7 : n==1 ? 1.4 : n==4 ? 0.55 : n==2 ? 0.42 : n==6 ? 0.42 : 0.7; }
       vec3 fields(vec2 P, int n){
-        vec2 cellBig = floor(P/13.0);
+        float sz = fieldSize(n);
+        vec2 cellBig = floor(P/(9.0*sz+4.0));
         float a = hash2(cellBig)*3.1416;
         mat2 R = mat2(cos(a),-sin(a),sin(a),cos(a));
-        vec2 q = R*P; q *= vec2(1.0/1.7, 1.0/1.05);
+        vec2 q = R*P; q *= vec2(1.0/(1.7*sz), 1.0/(1.05*sz));
         vec2 c = floor(q); vec2 f = fract(q);
         float k = hash2(c+cellBig*7.0);
         vec3 crop = k<0.3 ? vec3(0.40,0.50,0.24) : k<0.55 ? vec3(0.62,0.60,0.30) : k<0.8 ? vec3(0.72,0.63,0.36) : vec3(0.50,0.40,0.28);
-        if (n==5) crop = mix(crop, vec3(0.80,0.68,0.34), 0.45);
+        if (n==5) crop = k<0.7 ? mix(vec3(0.82,0.68,0.32), vec3(0.74,0.62,0.30), k) : vec3(0.48,0.52,0.26);
+        if (n==2 || n==6) crop = k<0.6 ? mix(vec3(0.36,0.58,0.30), vec3(0.30,0.48,0.36), k) : vec3(0.48,0.56,0.32);
+        if (n==4) crop = k<0.7 ? mix(vec3(0.38,0.52,0.26), vec3(0.46,0.56,0.30), k) : vec3(0.62,0.58,0.34);
         float edge = min(min(f.x,1.0-f.x)*1.7, min(f.y,1.0-f.y)*1.05);
         float hedge = 1.0 - smoothstep(0.0, 0.06 + fwidth(q.x)*1.5, edge);
         return mix(crop, crop*0.62, hedge);
@@ -127,11 +151,19 @@ export function buildWorld(renderer, quality) {
           col = mix(vec3(0.42,0.55,0.50), vec3(0.03,0.08,0.12), pow(dep,0.6));
           col *= 0.9 + 0.2*var;
         } else {
-          vec3 low = mix(vec3(0.34,0.40,0.24), vec3(0.46,0.47,0.30), var);
+          vec3 lowA = vec3(0.34,0.40,0.24), lowB = vec3(0.46,0.47,0.30);
+          float fieldAmt = 1.0;
+          if (n1==1) { lowA = vec3(0.17,0.25,0.19); lowB = vec3(0.26,0.32,0.22); fieldAmt = smoothstep(-34.0, -22.0, P.y)*0.8; }   // taiga
+          if (n1==0) { lowA = vec3(0.46,0.46,0.28); lowB = vec3(0.54,0.50,0.32); }                                                   // prairie
+          if (n1==5) { lowA = vec3(0.54,0.50,0.30); lowB = vec3(0.62,0.56,0.32); }                                                   // steppe
+          if (n1==3) { lowA = mix(vec3(0.20,0.34,0.14), vec3(0.58,0.48,0.28), smoothstep(30.0, 14.0, P.y)); lowB = lowA*1.2; fieldAmt = 0.7; } // jungle south, dry north
+          if (n1==2) { lowA = vec3(0.26,0.40,0.22); lowB = vec3(0.34,0.46,0.26); }
+          if (n1==6) { lowA = vec3(0.20,0.34,0.20); lowB = vec3(0.28,0.40,0.24); fieldAmt = 0.6; }
+          vec3 low = mix(lowA, lowB, var);
           float desert = (n1==7 ? 1.0 : 0.0) * smoothstep(0.1, 0.4, h + 0.2*var);
           float north = smoothstep(-40.0, -52.0, P.y);
           float fm = smoothstep(0.02, 0.22, fbm3(P*0.07+vec2(5.0,1.0)) + 0.12) * (1.0-smoothstep(0.9, 1.3, h)) * (1.0-smoothstep(0.08, 0.16, slope)) * (1.0-desert) * (1.0-north);
-          low = mix(low, fields(P, n1), fm*0.85);
+          low = mix(low, fields(P, n1), fm*0.85*fieldAmt);
           float dune = sin(P.x*1.3 + P.y*0.6 + fbm3(P*0.25)*6.0)*0.5+0.5;
           vec3 sand = mix(vec3(0.62,0.48,0.31), vec3(0.74,0.60,0.40), dune*0.7 + var*0.3);
           sand = mix(sand, vec3(0.55,0.42,0.30), smoothstep(0.55, 0.9, fbm3(P*0.12+vec2(2.0,9.0))*0.5+0.5)*0.6);
@@ -144,11 +176,16 @@ export function buildWorld(renderer, quality) {
           float beach = 1.0 - smoothstep(0.08, 0.2, h);
           col = mix(col, vec3(0.78,0.72,0.58), beach*0.8);
           vec3 tint = uNatCol[n1];
-          col = mix(col, col*0.55 + tint*0.5, 0.42);
+          col = mix(col, col*0.6 + tint*0.45, 0.3);
           if (float(n1) == uHi) col = mix(col, col*1.25 + tint*0.15, uHiAmt);
           float heat = uHeat[n1];
           col = mix(col, col*vec3(0.75,0.45,0.40), heat*0.5);
         }
+        vec2 luv = vec2((P.x+100.0)/200.0, (P.y+60.0)/120.0);
+        float la = texture2D(uLabels, luv).a * uLabelAmt;
+        float lb = texture2D(uLabels, luv + vec2(-0.0006, -0.0010)).a * uLabelAmt;
+        if (h >= 0.0) { col *= 1.0 - 0.6*la; col += vec3(0.9,0.85,0.7)*max(0.0, lb-la)*0.22; }
+        else col = mix(col, vec3(0.62,0.72,0.76), la*0.55);
         diffuseColor.rgb = col;
       `)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
@@ -200,42 +237,48 @@ export function buildWorld(renderer, quality) {
   const rand = rng(11);
   const treeG = new THREE.ConeGeometry(0.22, 0.7, 7); treeG.translate(0, 0.35, 0);
   const treeM = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 });
-  const N_TREES = quality === 'high' ? 9000 : 6000;
+  const N_TREES = quality === 'high' ? 30000 : 16000;
+  const roundG = new THREE.IcosahedronGeometry(0.2, 1); roundG.scale(1, 0.85, 1); roundG.translate(0, 0.3, 0);
   const trees = new THREE.InstancedMesh(treeG, treeM, N_TREES); trees.castShadow = true; trees.receiveShadow = true;
-  const dummy = new THREE.Object3D(); let t = 0; const tc = new THREE.Color();
-  for (let i = 0; i < N_TREES * 8 && t < N_TREES; i++) {
+  const rounds = new THREE.InstancedMesh(roundG, treeM, N_TREES); rounds.castShadow = true; rounds.receiveShadow = true;
+  const dummy = new THREE.Object3D(); let t = 0, tr = 0; const tc = new THREE.Color();
+  const DENS = [0.1, -0.12, 0.05, 0.0, 0.12, 0.25, -0.1, 9];
+  for (let i = 0; i < N_TREES * 14 && t + tr < N_TREES; i++) {
     const x = -100 + rand() * 200, z = -60 + rand() * 120;
-    const h = heightAt(x, z); if (h < 0.35 || h > 2.6) continue;
-    if (nationAt(x, z) === 7 || z < -46 || riverDist(x, z) < 1.2) continue;
-    const dens = fbm(x * 0.08 + 20, z * 0.08, 3); if (dens < 0.14) continue;
-    dummy.position.set(x, h - 0.05, z); const s = 0.55 + rand() * 0.6; dummy.scale.set(s, s * (0.8 + rand() * 0.5), s); dummy.rotation.y = rand() * 6;
-    dummy.updateMatrix(); trees.setMatrixAt(t, dummy.matrix);
-    tc.setHSL(0.24 + rand() * 0.08, 0.38, 0.2 + rand() * 0.1); trees.setColorAt(t, tc); t++;
+    const h = heightAt(x, z); if (h < 0.3 || h > 2.8) continue;
+    const n = nationAt(x, z);
+    if (z < -50 || riverDist(x, z) < 0.8) continue;
+    const dens = fbm(x * 0.05 + 20, z * 0.05, 4) + 0.15 * fbm(x * 0.3, z * 0.3 + 5, 2); if (dens < DENS[n] + 0.08) continue;
+    const round = n === 3 || (n === 2 && z > 6) || (n === 0 && z > 14) || (n === 4 && rand() < 0.5) || (n === 5 && rand() < 0.6);
+    dummy.position.set(x, h - 0.04, z); const s = 0.26 + rand() * 0.3; dummy.scale.set(s, s * (0.8 + rand() * 0.6), s); dummy.rotation.y = rand() * 6;
+    dummy.updateMatrix();
+    if (round) { rounds.setMatrixAt(tr, dummy.matrix); tc.setHSL(0.22 + rand() * 0.1, 0.4, 0.3 + rand() * 0.12); rounds.setColorAt(tr, tc); tr++; }
+    else { trees.setMatrixAt(t, dummy.matrix); tc.setHSL(n === 1 ? 0.36 + rand() * 0.06 : 0.26 + rand() * 0.08, 0.34, n === 1 ? 0.22 + rand() * 0.07 : 0.28 + rand() * 0.1); trees.setColorAt(t, tc); t++; }
   }
-  trees.count = t; scene.add(trees);
+  trees.count = t; rounds.count = tr; scene.add(trees, rounds);
 
   const houseG = new THREE.BoxGeometry(0.42, 0.3, 0.32); houseG.translate(0, 0.15, 0);
   const roofG = new THREE.ConeGeometry(0.33, 0.2, 4); roofG.rotateY(Math.PI / 4); roofG.scale(1.05, 1, 0.8); roofG.translate(0, 0.4, 0);
-  const N_H = 2600;
+  const N_H = 9000;
   const houses = new THREE.InstancedMesh(houseG, new THREE.MeshStandardMaterial({ color: 0xe6e0d2, roughness: 0.7 }), N_H);
   const roofs = new THREE.InstancedMesh(roofG, new THREE.MeshStandardMaterial({ color: 0x8a5a44, roughness: 0.7 }), N_H);
   houses.castShadow = roofs.castShadow = true; houses.receiveShadow = roofs.receiveShadow = true;
   let hc = 0;
   const towns = [];
-  NATIONS.forEach((n) => { towns.push([n.capital[0] + 2.2, n.capital[1] + 1.8, 4.2, 240]); });
+  NATIONS.forEach((n) => { towns.push([n.capital[0] + 1.8, n.capital[1] + 1.4, 3.6, 900]); });
   const cities = [];
   REGIONS.forEach(([x, z], i) => {
     const n = REGIONS[i][3]; const cap = NATIONS[n].capital;
     if (Math.hypot(x - cap[0], z - cap[1]) < 6 || heightAt(x, z) < 0.2) return;
-    towns.push([x, z, 2.6, 110]); cities.push([x, z, n]);
+    towns.push([x, z, 2.2, 380]); cities.push([x, z, n]);
   });
-  for (let i = 0; i < 40; i++) { const x = -95 + rand() * 190, z = -55 + rand() * 110; const hh = heightAt(x, z); if (hh > 0.25 && hh < 1.4) towns.push([x, z, 1.5 + rand() * 1.5, 40]); }
+  for (let i = 0; i < 120; i++) { const x = -95 + rand() * 190, z = -55 + rand() * 110; const hh = heightAt(x, z); if (hh > 0.25 && hh < 1.4) towns.push([x, z, 0.8 + rand() * 1.0, 30]); }
   for (const [cx, cz, rad, cnt] of towns) {
     for (let k = 0; k < cnt && hc < N_H; k++) {
       const a = rand() * 6.28, d = Math.pow(rand(), 0.7) * rad; const x = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d;
       const h = heightAt(x, z); if (h < 0.15 || h > 2.4) continue;
       dummy.position.set(x, h - 0.04, z); dummy.rotation.y = Math.round(rand() * 4) * 1.57 + (rand() - 0.5) * 0.3;
-      const s = 0.6 + rand() * 0.7 * (1 - d / rad); dummy.scale.set(s, s * (0.8 + rand() * (d < rad * 0.3 ? 2.2 : 0.6)), s);
+      const s = 0.28 + rand() * 0.25 * (1 - d / rad); dummy.scale.set(s, s * (0.8 + rand() * (d < rad * 0.25 ? 3.2 : 0.6)), s);
       dummy.updateMatrix(); houses.setMatrixAt(hc, dummy.matrix); roofs.setMatrixAt(hc, dummy.matrix); hc++;
     }
   }
@@ -262,7 +305,7 @@ export function buildWorld(renderer, quality) {
     const cut = pts.findIndex((p) => landField(p.x, p.z) < -0.01); if (cut > 0) pts = pts.slice(0, cut + 1);
     scene.add(ribbon(pts, (u) => 0.25 + u * 0.55, 0.03, riverM));
   }
-  const roadM = new THREE.MeshStandardMaterial({ color: 0xcfc6b0, roughness: 0.85, polygonOffset: true, polygonOffsetFactor: -2 });
+  const roadM = new THREE.MeshStandardMaterial({ color: 0x8f8676, roughness: 0.85, polygonOffset: true, polygonOffsetFactor: -2 });
   const roadPairs = [];
   for (const [x, z, n] of cities) roadPairs.push([NATIONS[n].capital, [x, z]]);
   const capOf = (k) => NATIONS.find((n) => n.key === k).capital;
@@ -274,10 +317,10 @@ export function buildWorld(renderer, quality) {
       const u = i / n; const bend = Math.sin(u * Math.PI) * fbm(x1 * 0.1 + x2, z1 * 0.1, 2) * len * 0.15;
       const x = x1 + (x2 - x1) * u + (-(z2 - z1) / len) * bend + fbm(u * 6 + x1, z1, 2) * 0.6, z = z1 + (z2 - z1) * u + ((x2 - x1) / len) * bend + fbm(u * 6, z1 + x1, 2) * 0.6;
       const h = heightAt(x, z);
-      if (h < 0.1 || h > 3.2 || riverDist(x, z) < 0.5) { if (seg.length > 2) scene.add(ribbon(seg, 0.16, 0.025, roadM)); seg = []; continue; }
+      if (h < 0.1 || h > 3.2 || riverDist(x, z) < 0.5) { if (seg.length > 2) scene.add(ribbon(seg, 0.12, 0.025, roadM)); seg = []; continue; }
       seg.push(new THREE.Vector3(x, 0, z));
     }
-    if (seg.length > 2) scene.add(ribbon(seg, 0.16, 0.025, roadM));
+    if (seg.length > 2) scene.add(ribbon(seg, 0.12, 0.025, roadM));
   }
 
   // ---------------- the table and the room ----------------
@@ -344,6 +387,18 @@ export function buildWorld(renderer, quality) {
     for (const p of [tsH, tsV]) { p.uniforms.uFocus.value = y; p.uniforms.uRange.value = range; p.uniforms.uAmount.value = amount; }
   }
   return { scene, camera, composer, resize, setFocus, terrain, tUniforms, key, hemi, grade, bloom, gtao, nationAt, landField };
+}
+
+// Names written across the land like an engraved atlas: [text, x, z, angle, size, spacing, italic]
+function LABELS(N) {
+  const n = Object.fromEntries(N.map((x) => [x.key, x.name]));
+  return [
+    [n.starland, -89, 4, -82, 4.6, 0.32], [n.redland, 18, -41, -2, 6.4, 0.55], [n.jadeland, 63, 10, -12, 4.6, 0.32],
+    [n.lotusland, 40, 37, -62, 3.6, 0.22], [n.lionland, -54, -27, -38, 2.6, 0.18], [n.wheatland, -36, -10, -12, 3.4, 0.28],
+    [n.sunland, 93.4, -6, -84, 2.4, 0.2], [n.dunland, -6, 27, -36, 4.2, 0.4],
+    ['Western Ocean', -66, 22, -76, 2.6, 0.12, true], ['Northern Sea', 0, -55.5, 0, 2.4, 0.12, true],
+    ['The Gulf', 15, 37, -50, 1.5, 0.1, true], ['Eastern Strait', 83.4, -12, -84, 1.5, 0.1, true],
+  ];
 }
 
 function vnoiseLike(t) { return Math.sin(t) * 0.6 + Math.sin(t * 2.3 + 1.3) * 0.4; }
