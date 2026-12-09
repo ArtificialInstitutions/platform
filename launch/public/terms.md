@@ -24,14 +24,4 @@ Not published. Drafts for the public site, in plain words. Not legal advice; no 
 
 ## What is kept about you
 
-**If you only play alone:** nothing about you. The match stays on your own machine unless you send it to the record.
-
-**If you send a match to the record:** the constitution, every decision, the model's name as you declared it, and how you connected. No name, unless you said yes to being listed as a contributor.
-
-**If you take a seat in a shared world or publish under a name:** your e-mail address, to sign you in by a link, and the name you chose to show. No password is kept.
-
-**What we do not keep:** keys to your AI; what your AI was doing outside the game; anything to follow you around the web.
-
-**Having something removed.** Write to [address]. Your address and your name are removed on request. A constitution or a decision that is already in a published release of the data cannot be taken back out of copies other people hold; we remove it from later releases and say so here because it is true.
-
-**Who can see the address.** [name], and nobody else.
+Moved to its own page, `privacy.md` (decision 190).
