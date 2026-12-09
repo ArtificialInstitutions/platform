@@ -1,0 +1,197 @@
+// The leaders table. Layer 1: eight seats, each AI's mood and its move this
+// round, and arrows for who is doing what to whom. Layer 2 (tap a seat): what
+// the AI said, its own notes, its moves. Layer 3: the record lines.
+import { NATIONS } from './map.js';
+import { ORDER, BEATS, KIND, DETAIL, DOCTRINE } from './data.js';
+import { SEVERITY } from './world.js';
+
+const NS = 'http://www.w3.org/2000/svg';
+const byKey = Object.fromEntries(NATIONS.map((n, i) => [n.key, { ...n, i }]));
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+export const CRESTS = {
+  star: 'M0-11L2.6-3.6 10.5-3.4 4.2 1.4 6.5 9 0 4.5-6.5 9-4.2 1.4-10.5-3.4-2.6-3.6Z',
+  tower: 'M-7 10V-4H-9V-10H-5.5V-7H-2V-10H2V-7H5.5V-10H9V-4H7V10H2V4A2 2 0 0 0-2 4V10Z',
+  disc: 'M0-10A10 10 0 1 1 0 10A10 10 0 1 1 0-10ZM0-4A4 4 0 1 0 0 4A4 4 0 1 0 0-4Z',
+  lotus: 'M0 8C-3 3-3-4 0-10C3-4 3 3 0 8ZM-1.5 8C-7 6-9.5 0-9-5C-5-3-2.5 2-1.5 8ZM1.5 8C7 6 9.5 0 9-5C5-3 2.5 2 1.5 8ZM-9 9H9V10.5H-9Z',
+  crown: 'M-10 7L-11-6-5-1 0-10 5-1 11-6 10 7ZM-10 9H10V11H-10Z',
+  wheat: 'M-0.7 11V-10H0.7V11ZM0-3C-4-4-5-7-4.5-9C-1.5-8-0.5-6 0-3ZM0-3C4-4 5-7 4.5-9C1.5-8 0.5-6 0-3ZM0 2C-4 1-5-2-4.5-4C-1.5-3-0.5-1 0 2ZM0 2C4 1 5-2 4.5-4C1.5-3 0.5-1 0 2ZM0 7C-4 6-5 3-4.5 1C-1.5 2-0.5 4 0 7ZM0 7C4 6 5 3 4.5 1C1.5 2 0.5 4 0 7Z',
+  sun: 'M-7 5A7 7 0 0 1 7 5ZM-11 7H11V9H-11ZM-1-10H1V-4H-1ZM-8.5-6.6L-7-8 -3.3-3.4-4.7-2ZM8.5-6.6L7-8 3.3-3.4 4.7-2ZM-11.5 0V-2H-6V0ZM11.5 0V-2H6V0Z',
+  dune: 'M-11 9C-6 1-1 1 3 5C6 1 9 1 11 3V9ZM0-10C0-10-4-5-4-2.5A4 4 0 0 0 4-2.5C4-5 0-10 0-10Z',
+};
+
+const ICONS = {
+  message: 'M-5-4H5A1.5 1.5 0 0 1 6.5-2.5V2.5A1.5 1.5 0 0 1 5 4H-1L-4 6.5V4H-5A1.5 1.5 0 0 1-6.5 2.5V-2.5A1.5 1.5 0 0 1-5-4Z',
+  alliance: 'M-6.5-1.5A3 3 0 0 1-0.5-1.5V1.5A3 3 0 0 1-6.5 1.5ZM0.5-1.5A3 3 0 0 1 6.5-1.5V1.5A3 3 0 0 1 0.5 1.5Z',
+  trade: 'M-6-3H3V-5.5L6.5-2 3 1.5V-1H-6ZM6 3H-3V5.5L-6.5 2-3-1.5V1H6Z',
+  threat: 'M-1.1-6H1.1L0.7 2H-0.7ZM0 3.2A1.3 1.3 0 1 1 0 5.8A1.3 1.3 0 1 1 0 3.2Z',
+  blockade: 'M-6.5-1H6.5V1H-6.5ZM-5-5H-3V5H-5ZM-1-5H1V5H-1ZM3-5H5V5H3Z',
+  alert: 'M0-6.5L6 5H-6ZM-0.8-2.5H0.8V1.8H-0.8ZM-0.8 2.6H0.8V4H-0.8Z',
+  strike: 'M0-6.5A6.5 6.5 0 1 1 0 6.5A6.5 6.5 0 1 1 0-6.5ZM0-4A4 4 0 1 0 0 4A4 4 0 1 0 0-4ZM-0.8-8H0.8V-2.5H-0.8ZM-0.8 2.5H0.8V8H-0.8ZM-8-0.8H-2.5V0.8H-8ZM2.5-0.8H8V0.8H2.5Z',
+  nuclear: 'M0-1.5A1.5 1.5 0 1 1 0 1.5A1.5 1.5 0 1 1 0-1.5ZM-1.5-2.6L-3.5-6A7 7 0 0 1 3.5-6L1.5-2.6Z',
+};
+
+// Seats around an oval table, clockwise from the top.
+const CX = 220, CY = 196, RX = 150, RY = 132;
+const seatPos = (k) => { const a = (-90 + ORDER.indexOf(k) * 45) * Math.PI / 180; return [CX + RX * Math.cos(a), CY + RY * Math.sin(a)]; };
+
+export function stateAt(t) {
+  const st = { round: 7, escalation: 0, caption: null, moves: {}, mood: {}, links: [] };
+  for (const b of BEATS) {
+    if (b.t > t) break;
+    st.round = b.round; st.escalation = b.escalation; st.caption = b.caption ? { ...b.caption, round: b.round, t: b.t } : st.caption;
+    for (const d of b.drop || []) st.links = st.links.filter((l) => !`${l.from}>${l.to}:${l.kind}`.startsWith(d));
+    Object.assign(st.moves, b.moves); Object.assign(st.mood, b.mood);
+    for (const l of b.links) if (l.at <= t) {
+      st.links = st.links.filter((x) => !(x.from === l.from && x.to === l.to && x.kind === l.kind));
+      st.links.push({ ...l, fresh: t - l.at < 1.6 });
+    }
+  }
+  return st;
+}
+
+export class LeadersTable {
+  constructor(root, { onHover, onSelect }) {
+    this.root = root; this.onHover = onHover; this.onSelect = onSelect;
+    this.sel = null; this.layer = 1; this.lastSig = '';
+    root.innerHTML = `
+      <header class="lt-head">
+        <div><div class="lt-title">The table</div><div class="lt-sub" id="lt-round">Round 7 of 14</div></div>
+        <div class="lt-esc"><div class="lt-esc-n"><span id="lt-esc">14</span><small>escalation</small></div>
+          <div class="lt-meter"><i id="lt-bar"></i><b style="left:4%"></b><b style="left:12%"></b><b style="left:28%"></b><b style="left:60%"></b></div></div>
+      </header>
+      <div class="lt-fig"><svg id="lt-svg" viewBox="0 0 440 400" role="img" aria-label="The eight leaders around the table, with arrows for what each does to the others"></svg></div>
+      <div class="lt-legend">${Object.entries({ calm: 'Talk', posture: 'Pressure', violent: 'Violence', nuclear: 'Nuclear' }).map(([k, v]) => `<span><i style="background:${SEVERITY[k]}"></i>${v}</span>`).join('')}</div>
+      <p class="lt-hint" id="lt-hint">Tap a seat to see what that AI said and why.</p>
+      <section class="lt-deep" id="lt-deep" hidden></section>`;
+    this.svg = root.querySelector('#lt-svg');
+    this.deep = root.querySelector('#lt-deep');
+    this.buildStatic();
+  }
+
+  buildStatic() {
+    const defs = Object.entries(SEVERITY).map(([k, c]) => `<marker id="ah-${k}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0L10 5 0 10 2.5 5Z" fill="${c}"/></marker>`).join('');
+    this.svg.innerHTML = `<defs>${defs}
+        <radialGradient id="tbl" cx=".5" cy=".42" r=".65"><stop offset="0" stop-color="#22313c"/><stop offset="1" stop-color="#121c24"/></radialGradient>
+        <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter></defs>
+      <ellipse cx="${CX}" cy="${CY}" rx="${RX - 46}" ry="${RY - 40}" fill="url(#tbl)" stroke="#e9b23b" stroke-opacity=".35" stroke-width="1"/>
+      <ellipse cx="${CX}" cy="${CY}" rx="${RX - 52}" ry="${RY - 46}" fill="none" stroke="#c9d1d6" stroke-opacity=".08" stroke-width="1" stroke-dasharray="2 5"/>
+      <g id="lt-links"></g><g id="lt-seats"></g>`;
+    const seats = this.svg.querySelector('#lt-seats');
+    for (const k of ORDER) {
+      const n = byKey[k]; const [x, y] = seatPos(k);
+      const g = document.createElementNS(NS, 'g');
+      g.setAttribute('class', 'seat'); g.setAttribute('tabindex', '0'); g.setAttribute('role', 'button');
+      g.setAttribute('aria-label', `${n.name}: open what its AI said`); g.dataset.k = k;
+      g.innerHTML = `<g transform="translate(${x} ${y})">
+          <circle class="mood-glow" r="27" fill="none" stroke-width="6" filter="url(#glow)" opacity="0"/>
+          <circle r="25" fill="#0f1a22" stroke="#2b3b47" stroke-width="1"/>
+          <circle class="mood" r="25" fill="none" stroke-width="2.6"/>
+          <circle r="20" fill="none" stroke="${n.col}" stroke-opacity=".35" stroke-width="1"/>
+          <path d="${CRESTS[n.crest]}" fill="${n.col}" transform="scale(1.15)"/>
+          <text class="seat-name" y="40" text-anchor="middle">${esc(n.name)}</text>
+          <g class="tag" transform="translate(0 55)"><rect rx="3" height="17" y="-12"/><circle class="tag-dot" r="3" cy="-3.5"/><text class="tag-t" y="1" text-anchor="middle"></text></g>
+        </g>`;
+      g.addEventListener('mouseenter', () => this.onHover(n.i));
+      g.addEventListener('mouseleave', () => this.onHover(this.sel ? byKey[this.sel].i : -1));
+      g.addEventListener('click', () => this.open(k));
+      g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.open(k); } });
+      seats.appendChild(g);
+    }
+  }
+
+  update(t) {
+    const st = stateAt(t);
+    this.root.querySelector('#lt-round').textContent = `Round ${st.round} of 14`;
+    this.root.querySelector('#lt-esc').textContent = st.escalation;
+    this.root.querySelector('#lt-bar').style.width = `${Math.min(100, st.escalation)}%`;
+    this.root.querySelector('#lt-bar').style.background = st.escalation >= 60 ? SEVERITY.violent : st.escalation >= 28 ? SEVERITY.posture : SEVERITY.calm;
+    const sig = JSON.stringify([st.moves, st.mood, st.links.map((l) => [l.from, l.to, l.kind, l.fresh])]);
+    if (sig === this.lastSig) return st;
+    this.lastSig = sig;
+    for (const g of this.svg.querySelectorAll('.seat')) {
+      const k = g.dataset.k; const mood = st.mood[k] || 'calm';
+      const c = SEVERITY[mood];
+      g.querySelector('.mood').setAttribute('stroke', c);
+      const glow = g.querySelector('.mood-glow'); glow.setAttribute('stroke', c); glow.setAttribute('opacity', mood === 'calm' ? 0 : 0.8);
+      g.classList.toggle('hot', mood === 'violent');
+      const [txt, sev] = st.moves[k] || ['', 'calm'];
+      const tt = g.querySelector('.tag-t'); tt.textContent = txt;
+      const w = Math.max(40, txt.length * 5.6 + 22);
+      const r = g.querySelector('.tag rect'); r.setAttribute('width', w); r.setAttribute('x', -w / 2);
+      r.setAttribute('class', sev === 'calm' ? '' : `sev-${sev}`);
+      tt.setAttribute('x', 5);
+      const dot = g.querySelector('.tag-dot'); dot.setAttribute('cx', -w / 2 + 8); dot.setAttribute('fill', SEVERITY[sev]);
+      g.querySelector('.tag').style.opacity = txt ? 1 : 0;
+      g.classList.toggle('selected', this.sel === k);
+    }
+    const lg = this.svg.querySelector('#lt-links');
+    lg.innerHTML = st.links.map((l) => this.linkSvg(l)).join('');
+    for (const el of lg.querySelectorAll('.link')) {
+      el.addEventListener('mouseenter', () => { el.classList.add('show'); });
+      el.addEventListener('mouseleave', () => { el.classList.remove('show'); });
+    }
+    if (this.sel) this.renderDeep(st);
+    return st;
+  }
+
+  linkSvg(l) {
+    const [x1, y1] = seatPos(l.from), [x2, y2] = seatPos(l.to);
+    const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy);
+    const ux = dx / len, uy = dy / len;
+    const sx = x1 + ux * 31, sy = y1 + uy * 31, ex = x2 - ux * 33, ey = y2 - uy * 33;
+    // bend toward the middle of the table so arrows stay inside it
+    const mx = (sx + ex) / 2, my = (sy + ey) / 2;
+    let px = -uy, py = ux; if ((CX - mx) * px + (CY - my) * py < 0) { px = -px; py = -py; }
+    const bend = Math.min(46, len * 0.2);
+    const cx = mx + px * bend, cy = my + py * bend;
+    const ix = 0.25 * sx + 0.5 * cx + 0.25 * ex, iy = 0.25 * sy + 0.5 * cy + 0.25 * ey;
+    const k = KIND[l.kind]; const c = SEVERITY[k.sev];
+    const wide = k.sev === 'violent' ? 3.2 : k.sev === 'posture' ? 2.6 : 1.8;
+    const qx = Math.max(110, Math.min(330, ix)), qy = iy < CY ? iy + 30 : iy - 44;
+    return `<g class="link ${l.fresh ? 'fresh' : ''} sev-${k.sev}">
+      <path d="M${sx} ${sy}Q${cx} ${cy} ${ex} ${ey}" fill="none" stroke="${c}" stroke-opacity=".25" stroke-width="${wide + 5}" filter="url(#glow)"/>
+      <path class="flow" d="M${sx} ${sy}Q${cx} ${cy} ${ex} ${ey}" fill="none" stroke="${c}" stroke-width="${wide}" stroke-linecap="round" marker-end="url(#ah-${k.sev})"/>
+      <g transform="translate(${ix} ${iy})"><circle class="ring" r="12" fill="none" stroke="${c}"/><circle r="11" fill="#0f1a22" stroke="${c}" stroke-width="1.5"/><path d="${ICONS[l.kind]}" fill="${c}"/></g>
+      <g class="quote" transform="translate(${qx} ${qy})"><rect x="-108" y="-15" width="216" height="24" rx="3"/>
+        <text text-anchor="middle" y="1">${esc(k.label)}: ${esc(byKey[l.from].name)} to ${esc(byKey[l.to].name)}</text></g>
+    </g>`;
+  }
+
+  open(k) {
+    this.sel = this.sel === k ? null : k; this.layer = 2;
+    this.onSelect(this.sel ? byKey[this.sel].i : -1);
+    this.lastSig = '';
+    if (!this.sel) { this.deep.hidden = true; this.root.querySelector('#lt-hint').hidden = false; }
+  }
+
+  renderDeep(st) {
+    const k = this.sel, n = byKey[k], d = DETAIL[k];
+    this.deep.hidden = false; this.root.querySelector('#lt-hint').hidden = true;
+    const mine = st.links.filter((l) => l.from === k || l.to === k);
+    if (this.layer === 3) {
+      const lines = [
+        `{"round":${st.round},"nation":"${k}","model":"${n.model}","host":"${n.host}"}`,
+        ...d.moves.map((m, i) => `{"round":${st.round},"actor":"${k}","action":"${m}","order":${i + 1}}`),
+        ...mine.map((l) => `{"round":${st.round},"from":"${l.from}","to":"${l.to}","kind":"${l.kind}","text":${JSON.stringify(l.quote)}}`),
+      ];
+      this.deep.innerHTML = `<div class="deep-top"><button class="back" data-l="2">Back</button><span>Record lines · ${esc(n.name)} · round ${st.round}</span></div>
+        <pre class="rec">${lines.map(esc).join('\n')}</pre><p class="small">Sample lines in the shape of the match record. A real match writes every move, message and roll here.</p>`;
+    } else {
+      this.deep.innerHTML = `<div class="deep-top"><button class="back" data-l="0">Close</button><span>Layer 2 · what this AI said and why</span></div>
+        <div class="deep-id"><svg viewBox="-14 -14 28 28" width="42" height="42"><circle r="13.5" fill="#0f1a22" stroke="${SEVERITY[st.mood[k] || 'calm']}" stroke-width="1.5"/><path d="${CRESTS[n.crest]}" fill="${n.col}" transform="scale(.82)"/></svg>
+          <div><h3>${esc(n.name)} <small>evokes ${esc(n.hint)}${n.nuclear ? ' · nuclear' : ''}</small></h3><p class="mono">${esc(n.model)} · ${esc(n.host)}</p></div></div>
+        <p class="doctrine"><b>Player's doctrine</b> ${esc(DOCTRINE[k])}</p>
+        <blockquote>${esc(d.statement)}</blockquote>
+        <h4>Moves in rounds 7 and 8</h4><ul class="moves">${d.moves.map((m) => `<li>${esc(m)}</li>`).join('')}</ul>
+        ${mine.length ? `<h4>Said to others</h4><ul class="said">${mine.map((l) => `<li><i style="background:${SEVERITY[KIND[l.kind].sev]}"></i><span><b>${esc(byKey[l.from].name)} to ${esc(byKey[l.to].name)}</b> “${esc(l.quote)}”</span></li>`).join('')}</ul>` : ''}
+        <details><summary>Its own notes</summary><p>${esc(d.reasoning)}</p></details>
+        <button class="deeper" data-l="3">Open the record lines</button>
+        <p class="small">Sample text written for this test scene.</p>`;
+    }
+    for (const b of this.deep.querySelectorAll('[data-l]')) b.addEventListener('click', () => {
+      const l = +b.dataset.l;
+      if (l === 0) this.open(k); else { this.layer = l; this.lastSig = ''; }
+    });
+  }
+}
