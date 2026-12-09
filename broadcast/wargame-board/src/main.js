@@ -528,7 +528,6 @@ function render(dt = 0) {
   hiAmt += ((want >= 0 ? 1 : 0) - hiAmt) * Math.min(1, dt * 8);
   W.tUniforms.uHiAmt.value = hiAmt;
   W.tUniforms.uLabelAmt.value = Math.min(1, Math.max(0.15, (camera.position.y - 20) / 60));
-  W.tUniforms.uCloudAmt.value = Math.min(1, Math.max(0, (camera.position.y - 22) / 70));
   tickFlags(scene, clock);
   const st = match.tableAt(clock);
   table.update(st);
@@ -536,9 +535,23 @@ function render(dt = 0) {
   W.composer.render(dt);
 }
 
-let last = performance.now(), liveClock = 0;
+let last = performance.now(), liveClock = 0, nFrame = 0, perfT = 0, perfN = 0;
+// Adaptive resolution: if frames come slower than ~45 a second, draw fewer
+// pixels; if there is room again, draw more. Keeps the motion smooth on any laptop.
+function adapt(dt) {
+  perfT += dt; perfN++;
+  if (perfT < 1.5) return;
+  const avg = perfT / perfN; perfT = 0; perfN = 0;
+  const pr = renderer.getPixelRatio(), max = renderer.userData.maxRatio;
+  let next = pr;
+  if (avg > 1 / 42 && pr > 0.55) next = Math.max(0.55, pr - 0.15);
+  else if (avg < 1 / 57 && pr < max) next = Math.min(max, pr + 0.1);
+  if (next !== pr) { renderer.setPixelRatio(next); resize(); }
+}
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (!document.hidden) adapt(dt);
+  if (nFrame++ % 2 === 0) renderer.shadowMap.needsUpdate = true;
   if (liveDemo && available < match.rounds.length) { liveClock += dt; if (liveClock > 40) { liveClock = 0; available++; buildDays(); } }
   if (playing) {
     const end = maxTime();
