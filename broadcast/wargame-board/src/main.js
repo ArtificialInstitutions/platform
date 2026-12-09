@@ -58,7 +58,7 @@ let liveDemo = false, liveUrl = null;
 async function loadRecord() {
   const src = params.get('record');
   if (src === 'madeup') rec = madeUp;
-  else if (src) { const r = await fetch(src, { cache: 'no-store' }); rec = await r.json(); if (!rec.end) liveUrl = src; }
+  else if (src) { const r = await fetch(src, { cache: 'no-store' }); rec = await r.json(); if (!rec.end && rec.status !== 'done') liveUrl = src; }
   match = new Match(rec);
   if (params.get('demo') === 'live') { available = 3; liveDemo = true; }
 }
@@ -68,7 +68,7 @@ async function poll() {
     const r = await fetch(liveUrl, { cache: 'no-store' }); const next = await r.json();
     if ((next.rounds || []).length > match.rounds.length || (next.end && !rec.end)) {
       rec = next; match = new Match(rec); table.match = match; buildDays();
-      if (rec.end) liveUrl = null;
+      if (rec.end || rec.status === 'done') liveUrl = null;
     }
   } catch (e) { /* the server may be busy; try again */ }
   if (liveUrl) setTimeout(poll, 5000);
@@ -154,6 +154,8 @@ function dot(color, size = 0.5) {
 // target's coast; otherwise it is a closed land border.
 function blockadeSea(a, world) {
   if (a.sea) return a.sea;
+  // records from the rules engine name the sea when a blockade goes by sea
+  if (match.rec.rules_version && match.rec.rules_version !== 'dev') return null;
   const f = world && world.fleets[a.actor]; if (!f) return null;
   const def = ((match.rec.map || {}).seas || []).find((x) => x.id === f);
   if (def && def.coasts && a.target && !def.coasts.some((r) => String(r).startsWith(a.target + '.'))) return null;
