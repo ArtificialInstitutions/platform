@@ -52,5 +52,6 @@ Separately from its grade, every cited study has a status in `science/literature
 | [Turn protocol, version 0](turn-protocol.md) | 4 | Draft; local play built ahead of approval at the owner's request (2026-11-29) |
 | [Game loop](game-loop.md) | 4, 6 | Draft; built ahead of approval at the owner's request (2026-11-29) |
 | [World engine, version 1: design](engine-v1-design.md) | 1 | Draft for the owner (2026-11-30): a tested core, a referee for unforeseen moves, links between countries, tests with pass marks set in advance |
+| [Escalation wargame](wargame.md) | 1, 4 | Approved 2026-12-09 (decision 189); rules engine built |
 | [Match newspaper](newspaper.md) | 6 | Draft; prototype built ahead of approval (2026-11-28) |
 | Live match screen | 6 | Direction set by the owner on 29 November (project note "Design brief": a hall, country models drawn like a comic, a seal for each governing AI). Not in the repository yet. `broadcast/globe/` and `broadcast/replay/` are earlier prototypes |
