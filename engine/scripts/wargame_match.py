@@ -23,11 +23,11 @@ from world_engine.wargame import Match, house, play  # noqa: E402
 from world_engine.wargame import data as D  # noqa: E402
 
 
-def model_player(endpoint: str, model: str, key: str | None, temperature: float):
+def model_player(endpoint: str, model: str, key: str | None, temperature: float, max_tokens: int = 700):
     import govern  # the player's connector: the key stays on this computer
 
     def player(msgs):
-        text, info = govern.ask(endpoint, model, msgs, key, timeout=600, temperature=temperature, max_tokens=1500)
+        text, info = govern.ask(endpoint, model, msgs, key, timeout=600, temperature=temperature, max_tokens=max_tokens)
         return text, {"model": info.get("served_by", model), "usage": info.get("usage"),
                       "thinking": (info.get("thinking") or "")[:2000]}
     return player
@@ -60,7 +60,7 @@ def main() -> None:
     seats = {n: ({"house": False, "model": a.model, "provider": endpoint, "temperature": a.temperature,
                   "doctrine": a.doctrine} if n in mine else {"house": True, "model": "house-1"}) for n in D.IDS}
     m = Match(a.seed, a.mode, a.scenario, a.names, seats, a.track)
-    players = {n: model_player(endpoint, a.model, a.key, a.temperature) if n in mine else house(a.seed, n)
+    players = {n: model_player(endpoint, a.model, a.key, a.temperature, 1500 if a.mode == "classic" else 700) if n in mine else house(a.seed, n)
                for n in D.IDS}
     record = play(m, players)
     for r in record["rounds"]:

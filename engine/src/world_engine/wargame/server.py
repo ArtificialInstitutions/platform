@@ -145,13 +145,17 @@ class Live:
                     return {"status": "waiting", "day": self.match.day}
                 self.lock.wait(timeout=end - time.time())
 
-    def seat_answer(self, token: str, raw, seconds=None) -> dict:
+    def seat_answer(self, token: str, raw, seconds=None, day=None, attempt=None) -> dict:
         with self.lock:
             n = self.tokens.get(token)
             if not n:
                 raise PermissionError("unknown token")
             t = self.turn.get(n)
             if not t or t["done"]:
+                return {"accepted": False, "late": True}
+            # An answer to an earlier day (or an earlier attempt) that arrives after its deadline must not be
+            # taken as today's: a slow local model would otherwise play every day with yesterday's briefing.
+            if (day is not None and day != self.match.day) or (attempt is not None and attempt != t["attempt"]):
                 return {"accepted": False, "late": True}
             why = self.match.answer(n, None if raw is None else str(raw), t["attempt"],
                                     seconds=seconds if isinstance(seconds, (int, float)) else None)
@@ -246,7 +250,8 @@ def handler(lobby: Lobby):
                         return self.reply(200, live.seat_turn(q.get("token", ""), min(float(q.get("wait", 0)), 25)))
                     if method == "POST" and what == "answer":
                         b = self.body()
-                        return self.reply(200, live.seat_answer(str(b.get("token", "")), b.get("raw"), b.get("seconds")))
+                        return self.reply(200, live.seat_answer(str(b.get("token", "")), b.get("raw"), b.get("seconds"),
+                                                                b.get("day"), b.get("attempt")))
                     if method == "GET" and what == "record":
                         return self.reply(200, live.view(int(q.get("since", 0))))
                 return self.reply(404, {"error": "not found"})
