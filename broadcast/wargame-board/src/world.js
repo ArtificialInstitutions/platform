@@ -94,6 +94,8 @@ export function buildWorld(renderer, quality) {
   const NR = REGIONS.length;
   const tUniforms = {
     uReg: { value: REGIONS.map(([x, z, w, n]) => new THREE.Vector4(x, z, w, n)) },
+    uOwner: { value: REGIONS.map((r) => r[3]) }, // who holds each region now
+    uScorch: { value: REGIONS.map(() => 0) },     // nuclear damage, 0..1
     uFence: { value: new THREE.Vector2(FENCE.west, FENCE.east) },
     uNatCol: { value: nationCols },
     uHi: { value: -1 }, uHiAmt: { value: 0 },
@@ -128,7 +130,8 @@ export function buildWorld(renderer, quality) {
     Object.assign(s.uniforms, tUniforms);
     s.vertexShader = 'varying vec3 vW;\n' + s.vertexShader.replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n vW = (modelMatrix*vec4(transformed,1.0)).xyz;');
     s.fragmentShader = `varying vec3 vW;
-      uniform vec4 uReg[${NR}]; uniform vec2 uFence; uniform vec3 uNatCol[8];
+      uniform vec4 uReg[${NR}]; uniform float uOwner[${NR}]; uniform float uScorch[${NR}]; uniform vec2 uFence; uniform vec3 uNatCol[8];
+      int gReg;
       uniform float uHi, uHiAmt, uHeat[8], uTime; uniform vec4 uTense; uniform vec3 uTenseCol;
       uniform sampler2D uLabels; uniform float uLabelAmt;
       uniform vec4 uCity[${NC}]; uniform float uCityGlow, uCloudT, uCloudAmt; uniform vec3 uSun;
@@ -155,11 +158,11 @@ export function buildWorld(renderer, quality) {
         float sc[${NR}];
         for(int i=0;i<${NR};i++){ vec4 r=uReg[i]; float v = r.z - length(w-r.xy) - fence(r.w, p.x); sc[i]=v;
           if(v>b1){ b2=b1; r2=r1; b1=v; r1=i; } else if(v>b2){ b2=v; r2=i; } }
-        n1 = int(uReg[r1].w+0.5);
+        n1 = int(uOwner[r1]+0.5); gReg = r1;
         float bo=-1e4; n2=n1;
-        for(int i=0;i<${NR};i++){ int n=int(uReg[i].w+0.5); if(n!=n1 && sc[i]>bo){ bo=sc[i]; n2=n; } }
+        for(int i=0;i<${NR};i++){ int n=int(uOwner[i]+0.5); if(n!=n1 && sc[i]>bo){ bo=sc[i]; n2=n; } }
         ngap = b1-bo;
-        rgap = (int(uReg[r2].w+0.5)==n1) ? b1-b2 : 1e3;
+        rgap = (int(uOwner[r2]+0.5)==n1) ? b1-b2 : 1e3;
       }
       float fieldSize(int n){ return 0.42*(n==0 ? 2.0 : n==5 ? 1.7 : n==1 ? 1.4 : n==4 ? 0.55 : n==2 ? 0.42 : n==6 ? 0.42 : 0.7); }
       vec3 fields(vec2 P, int n){
@@ -235,6 +238,14 @@ export function buildWorld(renderer, quality) {
           col = mix(col, col*vec3(0.75,0.45,0.40), heat*0.5);
           float cGlow = ub * step(0.55, hash2(floor(P*4.0))) * (0.4 + core);
           cityLight = vec3(1.0,0.72,0.42) * cGlow * uCityGlow;
+          // nuclear damage: burnt ground, dead cities, embers
+          float sc = 0.0; for (int i=0;i<${NR};i++) if (i==gReg) sc = uScorch[i];
+          if (sc > 0.0) {
+            float burnt = smoothstep(-0.3, 0.3, fbm3(P*0.25)+sc*0.8-0.4);
+            col = mix(col, vec3(0.10,0.09,0.08)*(0.7+0.6*fine), sc*burnt);
+            cityLight *= 1.0 - sc;
+            cityLight += vec3(1.0,0.35,0.1) * step(0.93, hash2(floor(P*5.0))) * sc * burnt * (0.6+0.4*sin(uTime*3.0+hash2(floor(P*5.0))*20.0));
+          }
         }
         // cloud shadows, cast along the sun
         float csh = cloudCover(P + uSun.xz/uSun.y*CLOUD_Y, uCloudT);
@@ -351,12 +362,13 @@ export function buildWorld(renderer, quality) {
   const tsH = new ShaderPass(TiltShift), tsV = new ShaderPass(TiltShift);
   tsV.uniforms.uDir.value.set(0, 1);
   const grade = new ShaderPass({
-    uniforms: { tDiffuse: { value: null }, uCrisis: { value: 0 } },
+    uniforms: { tDiffuse: { value: null }, uCrisis: { value: 0 }, uFlash: { value: 0 } },
     vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
-    fragmentShader: `uniform sampler2D tDiffuse; uniform float uCrisis; varying vec2 vUv;
+    fragmentShader: `uniform sampler2D tDiffuse; uniform float uCrisis, uFlash; varying vec2 vUv;
       void main(){ vec4 c = texture2D(tDiffuse, vUv);
         float v = smoothstep(0.95, 0.25, length(vUv-0.5)); c.rgb *= mix(0.55, 1.0, v);
         c.rgb = mix(c.rgb, c.rgb*vec3(1.12,0.86,0.78), uCrisis*0.6);
+        c.rgb = mix(c.rgb, vec3(1.6,1.5,1.35), uFlash*0.85);
         gl_FragColor = c; }`,
   });
   composer.addPass(grade);

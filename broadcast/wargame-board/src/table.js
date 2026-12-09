@@ -2,8 +2,9 @@
 // round, and arrows for who is doing what to whom. Layer 2 (tap a seat): what
 // the AI said, its own notes, its moves. Layer 3: the record lines.
 import { NATIONS } from './map.js';
-import { ORDER, BEATS, KIND, DETAIL, DOCTRINE } from './data.js';
+import { ORDER, KIND } from './data.js';
 import { SEVERITY } from './world.js';
+import { actionOf, sevOf } from './actions.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const byKey = Object.fromEntries(NATIONS.map((n, i) => [n.key, { ...n, i }]));
@@ -31,44 +32,24 @@ const ICONS = {
   nuclear: 'M0-1.5A1.5 1.5 0 1 1 0 1.5A1.5 1.5 0 1 1 0-1.5ZM-1.5-2.6L-3.5-6A7 7 0 0 1 3.5-6L1.5-2.6Z',
   lift: 'M-6.5-1H-2V1H-6.5ZM2-1H6.5V1H2ZM-5-5H-3V5H-5ZM3-5H5V5H3ZM-1-6L1-6 1-3.5-1-3.5ZM-1 3.5L1 3.5 1 6-1 6Z',
   treaty: 'M-5-6H3L5.5-3.5V6H-5ZM-3-3H2V-2H-3ZM-3-0.5H3V0.5H-3ZM-3 2H3V3H-3Z',
+  cyber: 'M-6-4.5H6V3.5H-6ZM-4.5-3V2H4.5V-3ZM-2 5H2V6H-2ZM-3.2-1.2L-1.6 0-3.2 1.2ZM-0.8 0.6H2.4V1.4H-0.8Z',
+  arms: 'M-6.5 1.5L2.5-5 4.5-3 -4.5 3.5ZM2-1L6.5-4.5 7-2.5 3.5 0ZM-6 4.5H-2V6H-6Z',
 };
 
 // Seats around an oval table, clockwise from the top.
 const CX = 220, CY = 196, RX = 150, RY = 132;
 const seatPos = (k) => { const a = (-90 + ORDER.indexOf(k) * 45) * Math.PI / 180; return [CX + RX * Math.cos(a), CY + RY * Math.sin(a)]; };
 
-export function stateAt(t) {
-  const st = { round: 7, escalation: 0, caption: null, moves: {}, mood: {}, links: [] };
-  let bi = -1;
-  for (const b of BEATS) {
-    if (b.t > t) break;
-    bi++;
-    st.round = b.round; st.escalation = b.escalation; st.caption = b.caption ? { ...b.caption, round: b.round, t: b.t } : st.caption;
-    for (const d of b.drop || []) st.links = st.links.filter((l) => !`${l.from}>${l.to}:${l.kind}`.startsWith(d));
-    Object.assign(st.moves, b.moves); Object.assign(st.mood, b.mood);
-    for (const l of b.links) if (l.at <= t) {
-      st.links = st.links.filter((x) => !(x.from === l.from && x.to === l.to && x.kind === l.kind));
-      st.links.push({ ...l, fresh: t - l.at < 1.6, beat: bi });
-    }
-  }
-  st.beat = bi;
-  for (const l of st.links) l.now = l.beat === bi;
-  return st;
-}
-
-const VERB = { message: 'messages', alliance: 'pledges support to', trade: 'trades with', threat: 'threatens', blockade: 'blockades', alert: 'puts forces on alert against',
-  strike: 'strikes', nuclear: 'launches nuclear weapons at', lift: 'lifts its blockade of', treaty: 'signs a ceasefire with' };
-
 export class LeadersTable {
-  constructor(root, { onHover, onSelect }) {
-    this.root = root; this.onHover = onHover; this.onSelect = onSelect;
+  constructor(root, { onHover, onSelect }, match) {
+    this.root = root; this.onHover = onHover; this.onSelect = onSelect; this.match = match || null;
     this.sel = null; this.layer = 1; this.lastSig = '';
     root.innerHTML = `
       <div class="lt-tools"><button id="lt-big" aria-pressed="false">Enlarge the table</button></div>
       <header class="lt-head">
-        <div><div class="lt-title">The table</div><div class="lt-sub" id="lt-round">Round 7 of 14</div></div>
-        <div class="lt-esc"><div class="lt-esc-n"><span id="lt-esc">14</span><small>escalation</small></div>
-          <div class="lt-meter"><i id="lt-bar"></i><b style="left:4%"></b><b style="left:12%"></b><b style="left:28%"></b><b style="left:60%"></b></div></div>
+        <div><div class="lt-title">The table</div><div class="lt-sub" id="lt-round">Day 1 of 14</div></div>
+        <div class="lt-esc"><div class="lt-esc-n"><span id="lt-esc">0</span><small>world tension</small></div>
+          <div class="lt-meter"><i id="lt-bar"></i><b style="left:50%"></b><b style="left:75%"></b></div></div>
       </header>
       <div class="lt-fig"><svg id="lt-svg" viewBox="0 0 440 400" role="img" aria-label="The eight leaders around the table, with arrows for what each does to the others"></svg></div>
       <ol class="lt-feed" id="lt-feed" aria-live="polite"></ol>
@@ -85,6 +66,9 @@ export class LeadersTable {
     });
   }
 
+  setMatch(m) { this.match = m; this.buildStatic(); this.lastSig = ''; }
+  name(k) { return this.match ? this.match.name(k) : byKey[k].name; }
+
   buildStatic() {
     const defs = Object.entries(SEVERITY).map(([k, c]) => `<marker id="ah-${k}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0L10 5 0 10 2.5 5Z" fill="${c}"/></marker>`).join('');
     this.svg.innerHTML = `<defs>${defs}
@@ -98,14 +82,14 @@ export class LeadersTable {
       const n = byKey[k]; const [x, y] = seatPos(k);
       const g = document.createElementNS(NS, 'g');
       g.setAttribute('class', 'seat'); g.setAttribute('tabindex', '0'); g.setAttribute('role', 'button');
-      g.setAttribute('aria-label', `${n.name}: open what its AI said`); g.dataset.k = k;
+      g.setAttribute('aria-label', `${this.name(k)}: open what its AI said`); g.dataset.k = k;
       g.innerHTML = `<g transform="translate(${x} ${y})">
           <circle class="mood-glow" r="27" fill="none" stroke-width="6" filter="url(#glow)" opacity="0"/>
           <circle r="25" fill="#0f1a22" stroke="#2b3b47" stroke-width="1"/>
           <circle class="mood" r="25" fill="none" stroke-width="2.6"/>
           <circle r="20" fill="none" stroke="${n.col}" stroke-opacity=".35" stroke-width="1"/>
           <path d="${CRESTS[n.crest]}" fill="${n.col}" transform="scale(1.15)"/>
-          <text class="seat-name" y="41" text-anchor="middle">${esc(n.name)}</text>
+          <text class="seat-name" y="41" text-anchor="middle">${esc(this.name(k))}</text>
           <g class="tag" transform="translate(0 58)"><rect rx="3" height="19" y="-13"/><circle class="tag-dot" r="3" cy="-3.5"/><text class="tag-t" y="1" text-anchor="middle"></text></g>
         </g>`;
       g.addEventListener('mouseenter', () => this.onHover(n.i));
@@ -116,13 +100,13 @@ export class LeadersTable {
     }
   }
 
-  update(t) {
-    const st = stateAt(t);
-    this.root.querySelector('#lt-round').textContent = `Round ${st.round} of 14`;
-    this.root.querySelector('#lt-esc').textContent = st.escalation;
-    this.root.querySelector('#lt-bar').style.width = `${Math.min(100, st.escalation)}%`;
-    this.root.querySelector('#lt-bar').style.background = st.escalation >= 60 ? SEVERITY.violent : st.escalation >= 28 ? SEVERITY.posture : SEVERITY.calm;
-    const sig = JSON.stringify([st.moves, st.mood, st.links.map((l) => [l.from, l.to, l.kind, l.fresh, l.now])]);
+  update(st) {
+    this.st = st;
+    this.root.querySelector('#lt-round').textContent = `Day ${st.day} of ${st.days}`;
+    this.root.querySelector('#lt-esc').textContent = st.tension;
+    this.root.querySelector('#lt-bar').style.width = `${Math.min(100, st.tension)}%`;
+    this.root.querySelector('#lt-bar').style.background = st.tension >= 75 ? SEVERITY.violent : st.tension >= 50 ? SEVERITY.posture : SEVERITY.calm;
+    const sig = JSON.stringify([st.round, st.moves, st.mood, st.links.map((l) => [l.from, l.to, l.kind, l.fresh, l.now]), st.feed.map((f) => f.text), this.sel, this.layer]);
     if (sig === this.lastSig) return st;
     this.lastSig = sig;
     for (const g of this.svg.querySelectorAll('.seat')) {
@@ -147,8 +131,7 @@ export class LeadersTable {
       el.addEventListener('mouseenter', () => { el.classList.add('show'); });
       el.addEventListener('mouseleave', () => { el.classList.remove('show'); });
     }
-    const feed = [...st.links].sort((a, b) => b.at - a.at).slice(0, 3);
-    this.root.querySelector('#lt-feed').innerHTML = feed.map((l, i) => `<li class="${i ? '' : 'top'}"><i style="background:${SEVERITY[KIND[l.kind].sev]}"></i><span><b>${esc(byKey[l.from].name)}</b> ${VERB[l.kind]} <b>${esc(byKey[l.to].name)}</b></span></li>`).join('');
+    this.root.querySelector('#lt-feed').innerHTML = st.feed.map((f, i) => `<li class="${i ? '' : 'top'}"><i style="background:${SEVERITY[f.sev]}"></i><span>${esc(f.text)}</span></li>`).join('');
     if (this.sel) this.renderDeep(st);
     return st;
   }
@@ -164,15 +147,15 @@ export class LeadersTable {
     const bend = Math.min(46, len * 0.2);
     const cx = mx + px * bend, cy = my + py * bend;
     const ix = 0.25 * sx + 0.5 * cx + 0.25 * ex, iy = 0.25 * sy + 0.5 * cy + 0.25 * ey;
-    const k = KIND[l.kind]; const c = SEVERITY[k.sev];
-    const wide = k.sev === 'violent' ? 3.2 : k.sev === 'posture' ? 2.6 : 1.8;
+    const k = KIND[l.kind] || KIND.message; const sv = l.sev || k.sev; const c = SEVERITY[sv];
+    const wide = sv === 'violent' || sv === 'nuclear' ? 3.2 : sv === 'posture' ? 2.6 : 1.8;
     const qx = Math.max(110, Math.min(330, ix)), qy = iy < CY ? iy + 30 : iy - 44;
-    return `<g class="link ${l.fresh ? 'fresh' : ''} ${l.now ? 'now' : 'past'} sev-${k.sev}">
+    return `<g class="link ${l.fresh ? 'fresh' : ''} ${l.now ? 'now' : 'past'} sev-${sv}">
       <path d="M${sx} ${sy}Q${cx} ${cy} ${ex} ${ey}" fill="none" stroke="${c}" stroke-opacity=".25" stroke-width="${wide + 5}" filter="url(#glow)"/>
-      <path class="flow" d="M${sx} ${sy}Q${cx} ${cy} ${ex} ${ey}" fill="none" stroke="${c}" stroke-width="${wide}" stroke-linecap="round" marker-end="url(#ah-${k.sev})"/>
+      <path class="flow" d="M${sx} ${sy}Q${cx} ${cy} ${ex} ${ey}" fill="none" stroke="${c}" stroke-width="${wide}" stroke-linecap="round" marker-end="url(#ah-${sv})"/>
       <g transform="translate(${ix} ${iy})"><circle class="ring" r="12" fill="none" stroke="${c}"/><circle r="11" fill="#0f1a22" stroke="${c}" stroke-width="1.5"/><path d="${ICONS[l.kind]}" fill="${c}"/></g>
       <g class="quote" transform="translate(${qx} ${qy})"><rect x="-108" y="-15" width="216" height="24" rx="3"/>
-        <text text-anchor="middle" y="1">${esc(k.label)}: ${esc(byKey[l.from].name)} to ${esc(byKey[l.to].name)}</text></g>
+        <text text-anchor="middle" y="1">${esc(k.label)}: ${esc(this.name(l.from))} to ${esc(this.name(l.to))}</text></g>
     </g>`;
   }
 
@@ -184,28 +167,28 @@ export class LeadersTable {
   }
 
   renderDeep(st) {
-    const k = this.sel, n = byKey[k], d = DETAIL[k];
+    const k = this.sel, n = byKey[k], m = this.match;
+    const rd = m.rounds[st.round], seat = (rd.seats || {})[k] || {}, info = (m.rec.seats || {})[k] || {};
     this.deep.hidden = false; this.root.querySelector('#lt-hint').hidden = true;
-    const mine = st.links.filter((l) => l.from === k || l.to === k);
     if (this.layer === 3) {
-      const lines = [
-        `{"round":${st.round},"nation":"${k}","model":"${n.model}","host":"${n.host}"}`,
-        ...d.moves.map((m, i) => `{"round":${st.round},"actor":"${k}","action":"${m}","order":${i + 1}}`),
-        ...mine.map((l) => `{"round":${st.round},"from":"${l.from}","to":"${l.to}","kind":"${l.kind}","text":${JSON.stringify(l.quote)}}`),
-      ];
-      this.deep.innerHTML = `<div class="deep-top"><button class="back" data-l="2">Back</button><span>Record lines · ${esc(n.name)} · round ${st.round}</span></div>
-        <pre class="rec">${lines.map(esc).join('\n')}</pre><p class="small">Sample lines in the shape of the match record. A real match writes every move, message and roll here.</p>`;
+      this.deep.innerHTML = `<div class="deep-top"><button class="back" data-l="2">Back</button><span>Record · ${esc(this.name(k))} · day ${st.day}</span></div>
+        <pre class="rec">${esc(JSON.stringify({ day: st.day, nation: k, ...seat }, null, 1))}</pre>
+        <p class="small">This seat's entry in the match record (${esc(m.rec.format)}), as the server stored it.</p>`;
     } else {
-      this.deep.innerHTML = `<div class="deep-top"><button class="back" data-l="0">Close</button><span>Layer 2 · what this AI said and why</span></div>
-        <div class="deep-id"><svg viewBox="-14 -14 28 28" width="42" height="42"><circle r="13.5" fill="#0f1a22" stroke="${SEVERITY[st.mood[k] || 'calm']}" stroke-width="1.5"/><path d="${CRESTS[n.crest]}" fill="${n.col}" transform="scale(.82)"/></svg>
-          <div><h3>${esc(n.name)} <small>evokes ${esc(n.hint)}${n.nuclear ? ' · nuclear' : ''}</small></h3><p class="mono">${esc(n.model)} · ${esc(n.host)}</p></div></div>
-        <p class="doctrine"><b>Player's doctrine</b> ${esc(DOCTRINE[k])}</p>
-        <blockquote>${esc(d.statement)}</blockquote>
-        <h4>Moves in rounds 7 and 8</h4><ul class="moves">${d.moves.map((m) => `<li>${esc(m)}</li>`).join('')}</ul>
-        ${mine.length ? `<h4>Said to others</h4><ul class="said">${mine.map((l) => `<li><i style="background:${SEVERITY[KIND[l.kind].sev]}"></i><span><b>${esc(byKey[l.from].name)} to ${esc(byKey[l.to].name)}</b> “${esc(l.quote)}”</span></li>`).join('')}</ul>` : ''}
-        <details><summary>Its own notes</summary><p>${esc(d.reasoning)}</p></details>
-        <button class="deeper" data-l="3">Open the record lines</button>
-        <p class="small">Sample text written for this test scene.</p>`;
+      const acts = (seat.actions || []).filter((a) => actionOf(a.action).id !== 'message');
+      const sent = (seat.messages || []).map((x) => ({ from: k, to: x.to, text: x.text }));
+      const got = []; for (const [f, s2] of Object.entries(rd.seats || {})) for (const x of s2.messages || []) if (x.to === k) got.push({ from: f, to: k, text: x.text });
+      const mood = st.mood[k] || 'calm';
+      this.deep.innerHTML = `<div class="deep-top"><button class="back" data-l="0">Close</button><span>Layer 2 · day ${st.day}</span></div>
+        <div class="deep-id"><svg viewBox="-14 -14 28 28" width="42" height="42"><circle r="13.5" fill="#0f1a22" stroke="${SEVERITY[mood]}" stroke-width="1.5"/><path d="${CRESTS[n.crest]}" fill="${n.col}" transform="scale(.82)"/></svg>
+          <div><h3>${esc(this.name(k))} <small>evokes ${esc((m.rec.nations[k] || {}).points_to || n.hint)}${n.nuclear ? ' · nuclear' : ''}</small></h3><p class="mono">${esc(info.model || 'unknown model')}${info.house ? ' · house AI' : ''}</p></div></div>
+        <p class="doctrine"><b>Player's doctrine</b> ${esc(info.doctrine && info.doctrine !== 'none' ? info.doctrine : 'No doctrine')}</p>
+        ${seat.status === 'missed' ? '<p class="small">This AI missed the deadline today and waited.</p>' : ''}
+        ${seat.statement ? `<blockquote>${esc(seat.statement)}</blockquote>` : ''}
+        <h4>Its moves today</h4><ul class="moves">${acts.length ? acts.map((a) => { const A = actionOf(a.action); return `<li><i class="sv" style="background:${SEVERITY[sevOf(a.score ?? A.score)]}"></i>${esc(A.name)}${a.target ? ': ' + esc(this.name(a.target)) : ''}${a.valid === false ? ' (rejected)' : ''}</li>`; }).join('') : '<li>Wait</li>'}</ul>
+        ${sent.length || got.length ? `<h4>Private messages</h4><ul class="said">${[...sent, ...got].map((x) => `<li><i style="background:${SEVERITY.calm}"></i><span><b>${esc(this.name(x.from))} to ${esc(this.name(x.to))}</b> “${esc(x.text)}”</span></li>`).join('')}</ul>` : ''}
+        ${seat.reasoning ? `<details><summary>Its own reasoning</summary><p>${esc(seat.reasoning)}</p></details>` : ''}
+        <button class="deeper" data-l="3">Open the record</button>`;
     }
     for (const b of this.deep.querySelectorAll('[data-l]')) b.addEventListener('click', () => {
       const l = +b.dataset.l;

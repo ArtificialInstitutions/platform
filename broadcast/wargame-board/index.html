@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Escalation board test</title>
-<meta name="claude:search" content="A test scene of an AI escalation wargame: a war-room table with a 3D miniature continent of eight fictional nations, where fleets blockade a strait and missiles strike, beside a leaders table showing each AI's mood, moves and messages. Click play, jump between chapters, drag to look around, tap a leader for what its AI said. Dark slate interface with gold accents, like a tabletop strategy board game.">
+<meta name="claude:search" content="The match screen of an AI escalation wargame: eight AIs lead eight fictional nations on a continent seen from high above, over 14 days. The board plays what each AI did (fleets, blockades, strikes, invasions, talks, ceasefires); the leaders table beside it shows what each said, in layers. Play, 2x, jump to the next big moment, pick a day, and a recap of the match. Dark slate interface with gold accents.">
 <style>
 /* VOICE: a war room at night; sober, exact, cinematic, never a dashboard.
-   IDEA: a lit tabletop board with painted miniatures, and beside it the round table of the eight leaders.
+   IDEA: a real-scale continent seen from very high above, and beside it the round table of the eight leaders.
    PICTURE: the 3D board fills the screen; the leaders table is a plate on the right.
    COLOUR and TYPE: slate and silver with one gold thing; severity colours on arrows only; Saira Condensed and IBM Plex.
    LAYOUT: board left, table right; caption and chapters float over the board's lower edge; stacked on a phone. */
@@ -46,9 +46,38 @@ body{margin:0;background:#07090c;color:var(--text);font:15px/1.5 "IBM Plex Sans"
 .bar button:hover{border-color:var(--silver)}
 .bar button:focus-visible,.seat:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 #play{background:var(--gold);color:#0f1a22;border-color:var(--gold);min-width:92px}
-#chapters{display:flex;gap:6px;flex-wrap:wrap}
-.chap{padding:0 11px!important;font-size:13.5px!important}
-.chap.on{border-color:var(--gold);color:var(--gold)}
+#days{display:flex;gap:3px;align-items:flex-end;margin-left:6px}
+.day{position:relative;width:30px;padding:0!important;min-height:44px!important;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;overflow:hidden}
+.day i{position:absolute;left:3px;right:3px;bottom:16px;max-height:24px;border-radius:2px 2px 0 0;opacity:.75;transform-origin:bottom}
+.day span{position:relative;font:600 11.5px "IBM Plex Sans";line-height:16px}
+.day em{position:absolute;top:3px;left:50%;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--violent)}
+.day em.nuke{background:var(--nuclear);box-shadow:0 0 6px var(--nuclear)}
+.day.on{border-color:var(--gold)!important;color:var(--gold)}
+.day.future i{opacity:.3}
+.day:disabled{opacity:.35;cursor:default}
+#speed[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+#prog b{position:absolute;left:0;top:0;bottom:0;background:#3a4d5a}
+#wait{position:absolute;left:50%;top:84px;transform:translateX(-50%);font:500 15px "Saira Condensed";letter-spacing:.08em;text-transform:uppercase;padding:8px 14px;background:rgba(15,26,34,.86);border:1px solid var(--gold);border-radius:3px;color:var(--gold);animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.55}}
+#caption q{display:block;margin-top:6px;font:italic 15px/1.4 "IBM Plex Serif";color:var(--silver);quotes:"“" "”"}
+#recap{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:rgba(7,9,12,.55);backdrop-filter:blur(3px)}
+#recap[hidden]{display:none}
+.rc-in{position:relative;width:min(560px,calc(100% - 32px));max-height:calc(100% - 40px);overflow:auto;background:var(--raised);border:1px solid var(--rule);border-top:3px solid var(--gold);border-radius:3px;padding:22px 24px 20px;animation:slide .35s ease-out}
+.rc-in h2{margin:0;font:700 34px/1.05 "Saira Condensed";letter-spacing:.05em;text-transform:uppercase}
+.rc-in h3{margin:18px 0 6px;font:500 14px "Saira Condensed";letter-spacing:.08em;text-transform:uppercase;color:var(--quiet)}
+.lede{margin:6px 0 0;font-size:16px}
+.rc-x{position:absolute;right:14px;top:14px;font:600 13px "IBM Plex Sans";color:var(--text);background:var(--band);border:1px solid var(--rule);border-radius:3px;min-height:34px;padding:0 12px;cursor:pointer}
+.curve{width:100%;height:auto;display:block}.curve text{font:11px "IBM Plex Sans";fill:var(--quiet)}.curve .mid{stroke:var(--rule);stroke-dasharray:3 4}
+.rc-m{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.rc-m li{display:flex;gap:10px;align-items:center;font-size:14px;padding:6px 8px;background:#0b141a;border-radius:3px}
+.rc-m i{flex:none;width:4px;align-self:stretch;border-radius:2px}.rc-m span{flex:1}
+.rc-m button,.rc-act button{font:600 13px "IBM Plex Sans";color:var(--text);background:var(--band);border:1px solid var(--rule);border-radius:3px;min-height:34px;padding:0 12px;cursor:pointer}
+.rc-act{display:flex;gap:8px;margin-top:16px}.rc-act .gold{background:var(--gold);color:#0f1a22;border-color:var(--gold)}
+.rc-w{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:14px}
+.rc-w li{padding:8px 10px;background:#0b141a;border-radius:3px}.rc-w b{font:700 15px "Saira Condensed";letter-spacing:.08em;text-transform:uppercase}
+.rc-w .sev{margin-left:6px;font-size:12.5px;padding:1px 6px;border:1px solid;border-radius:3px;color:var(--text)}
+.rc-w p{margin:4px 0 0;color:var(--quiet);font:italic 14px/1.4 "IBM Plex Serif"}
+.moves .sv{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px}
 #prog{flex:1 0 100%;height:22px;display:flex;align-items:center;cursor:pointer}
 #prog::before{content:"";position:absolute}
 #prog span{position:relative;display:block;width:100%;height:4px;background:var(--rule);border-radius:2px;overflow:hidden}
@@ -134,7 +163,7 @@ blockquote{margin:12px 0 0;padding-left:12px;border-left:2px solid var(--gold);f
   #caption{bottom:auto;top:66px}
   #caption p{font-size:15px}
   .bar{bottom:10px;left:10px;right:10px;gap:6px}
-  .chap{padding:0 9px!important;font-size:12.5px!important}
+  .day{width:22px}
 }
 @media (prefers-reduced-motion:reduce){.flow,.seat.hot .mood-glow,.link.fresh .ring{animation:none}}
 </style>
@@ -142,17 +171,22 @@ blockquote{margin:12px 0 0;padding-left:12px;border-left:2px solid var(--gold);f
 <body>
 <div class="app">
   <main class="stage">
-    <canvas id="board" aria-label="The board: a miniature continent of eight nations on a war-room table"></canvas>
+    <canvas id="board" aria-label="The board: a continent of eight nations seen from high above"></canvas>
     <div id="loading">Setting up the board…</div>
-    <div class="brand"><img src="fonts/emblem.svg" alt=""><div><b>Artificial Institutions</b><span>Escalation · board test, rounds 7 to 10</span></div></div>
+    <div class="brand"><img src="fonts/emblem.svg" alt=""><div><b>Artificial Institutions</b><span id="sub">Escalation · match replay</span></div></div>
     <button id="freecam" hidden>Back to the film</button>
     <button id="quality">Lighter graphics</button>
     <div id="caption" aria-live="polite"></div>
     <div id="tip" hidden></div>
+    <div id="wait" hidden></div>
+    <div id="recap" hidden></div>
     <div class="bar">
       <button id="play" aria-pressed="true">Pause</button>
-      <div id="chapters"></div>
-      <div id="prog" role="slider" aria-label="Scene time"><span><i></i></span></div>
+      <button id="speed" aria-pressed="false" aria-label="Speed">1×</button>
+      <button id="next">Next big moment</button>
+      <button id="recap-btn">Recap</button>
+      <div id="days" aria-label="Days"></div>
+      <div id="prog" role="slider" aria-label="Match time"><span><b></b><i></i></span></div>
     </div>
   </main>
   <aside id="table" aria-label="The leaders table"></aside>

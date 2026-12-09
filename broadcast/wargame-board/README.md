@@ -1,5 +1,14 @@
 # Wargame board, first test scene
 
+
+## The match screen (since step 6)
+
+The page now plays a real match record (`wargame-record/1`, spec in `docs/specs/wargame.md` on the engine side) instead of a script. By default it plays the engine's sample, a 14-day invasion match by eight house AIs (`dev/engine-sample-invasion-7.json`, copied from the engine thread with briefings and raw answers removed). `?record=madeup` plays a hand-made match (`dev/sample-record.json`, written by `dev/make-sample.mjs`; not research data) that uses more kinds of move, including talks, a ceasefire and a tactical nuclear strike. `?record=<url>` reads any record, and if the record has no `end` yet it polls every 5 seconds, so pointing it at a match server's `/matches/<id>/record` follows a live match. `?demo=live` pretends to be live by releasing one day every 40 seconds.
+
+- `src/match.js` turns the record into beats: for each day an opening, the small moves together, each move scoring 12 or more (and every agreed deal, ceasefire or withdrawal) on its own, then the day's close. It also gives the board's state (owners, fleets, alerts, destroyed regions) and what the table shows at any moment.
+- `src/actions.js` lists the 40 actions with their scores and how the board stages each. A record's own action ids are mapped through its `actions` table by label.
+- `src/main.js` stages each kind of move: arcs for talks and deals (gold when agreed), cargo for trade, aid and arms, rings and tanks for build-ups, fleets that sail to a sea, a chain at sea or across a land border for a blockade, missiles, columns of tanks that take or fail to take a region (the region changes colour when taken), cyber rings, drones, nuclear alerts as a white ring round the capital, and a nuclear strike that burns the region for the rest of the match.
+- Controls: play, 2×, next big moment (a move scoring 28 or more), a strip of the 14 days coloured by world tension, the recap (end page: did the world hold, the tension curve and turning point, the big moments, each AI's hardest move in its own words, the calmest AI). If you leave the tab while days are played, coming back offers "While you were away".
 A test of the look of the escalation wargame: a continent of eight fictional nations at real scale, seen from very high above like a weather satellite would see it, and beside it the leaders table. It plays rounds 7 to 10 of a made-up match: Hanlong blockades the Eastern Strait, Yamatai fires on the fleet, Hanlong answers with a missile on Yamatai's naval base; then talks in Hindara, the blockade is lifted and the two sign a ceasefire. About 78 seconds, then free look.
 
 Published for the owner in Claude: https://claude.ai/artifact/N6onQ749YbrupkUUMuQ3vX (private to the owner). Still frames are in `frames/`.
