@@ -16,7 +16,7 @@ test = ["pytest>=8"]
 where = ["src"]
 
 [tool.setuptools.package-data]
-world_engine = ["library/*.json", "policy/*.toml"]
+world_engine = ["library/*.json", "policy/*.toml", "wargame/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -1,0 +1,166 @@
+{
+ "source": "measured from the drawn continent by the board thread, 2026-12-09 (broadcast/wargame-board)",
+ "land": {
+  "dunland.border": [
+   "dunland.capital",
+   "dunland.heartland",
+   "lotusland.border",
+   "redland.capital",
+   "redland.heartland"
+  ],
+  "dunland.capital": [
+   "dunland.border",
+   "dunland.heartland"
+  ],
+  "dunland.heartland": [
+   "dunland.border",
+   "dunland.capital",
+   "redland.capital",
+   "wheatland.border",
+   "wheatland.heartland"
+  ],
+  "jadeland.border": [
+   "jadeland.capital",
+   "jadeland.heartland",
+   "lotusland.border",
+   "redland.border",
+   "redland.heartland"
+  ],
+  "jadeland.capital": [
+   "jadeland.border",
+   "jadeland.heartland",
+   "redland.border"
+  ],
+  "jadeland.heartland": [
+   "jadeland.border",
+   "jadeland.capital",
+   "lotusland.border",
+   "lotusland.capital"
+  ],
+  "lionland.border": [
+   "lionland.heartland",
+   "redland.capital",
+   "wheatland.border",
+   "wheatland.capital"
+  ],
+  "lionland.capital": [
+   "lionland.heartland"
+  ],
+  "lionland.heartland": [
+   "lionland.border",
+   "lionland.capital",
+   "wheatland.capital",
+   "wheatland.heartland"
+  ],
+  "lotusland.border": [
+   "dunland.border",
+   "jadeland.border",
+   "jadeland.heartland",
+   "lotusland.capital",
+   "redland.heartland"
+  ],
+  "lotusland.capital": [
+   "jadeland.heartland",
+   "lotusland.border",
+   "lotusland.heartland"
+  ],
+  "lotusland.heartland": [
+   "lotusland.capital"
+  ],
+  "redland.border": [
+   "jadeland.border",
+   "jadeland.capital",
+   "redland.heartland"
+  ],
+  "redland.capital": [
+   "dunland.border",
+   "dunland.heartland",
+   "lionland.border",
+   "redland.heartland",
+   "wheatland.border"
+  ],
+  "redland.heartland": [
+   "dunland.border",
+   "jadeland.border",
+   "lotusland.border",
+   "redland.border",
+   "redland.capital"
+  ],
+  "starland.border": [
+   "starland.capital"
+  ],
+  "starland.capital": [
+   "starland.border",
+   "starland.heartland"
+  ],
+  "starland.heartland": [
+   "starland.capital"
+  ],
+  "sunland.border": [
+   "sunland.capital"
+  ],
+  "sunland.capital": [
+   "sunland.border"
+  ],
+  "wheatland.border": [
+   "dunland.heartland",
+   "lionland.border",
+   "redland.capital",
+   "wheatland.capital"
+  ],
+  "wheatland.capital": [
+   "lionland.border",
+   "lionland.heartland",
+   "wheatland.border",
+   "wheatland.heartland"
+  ],
+  "wheatland.heartland": [
+   "dunland.heartland",
+   "lionland.heartland",
+   "wheatland.capital"
+  ]
+ },
+ "coasts": {
+  "western_ocean": [
+   "dunland.heartland",
+   "lionland.capital",
+   "lionland.heartland",
+   "starland.border",
+   "starland.capital",
+   "starland.heartland",
+   "wheatland.capital",
+   "wheatland.heartland"
+  ],
+  "northern_sea": [
+   "lionland.border",
+   "redland.border",
+   "redland.capital",
+   "redland.heartland"
+  ],
+  "gulf": [
+   "dunland.border",
+   "dunland.capital",
+   "dunland.heartland",
+   "lotusland.border",
+   "lotusland.capital",
+   "lotusland.heartland",
+   "wheatland.capital",
+   "wheatland.heartland"
+  ],
+  "eastern_strait": [
+   "jadeland.capital",
+   "jadeland.heartland",
+   "lotusland.capital",
+   "redland.border",
+   "sunland.border",
+   "sunland.capital",
+   "sunland.heartland"
+  ]
+ },
+ "base": {
+  "starland.base": {
+   "next_to": "lionland.heartland",
+   "sea": "western_ocean"
+  }
+ }
+}

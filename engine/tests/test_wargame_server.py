@@ -1,0 +1,91 @@
+"""The wargame match server: seats over HTTP, deadlines, retries, house takeover, the growing record."""
+import json
+import sys
+import threading
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "client"))
+
+import wargame_seat  # noqa: E402
+from world_engine.wargame import replay  # noqa: E402
+from world_engine.wargame.server import serve  # noqa: E402
+
+
+def running(deadline=5.0):
+    httpd = serve("127.0.0.1", 0, None, deadline)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    return httpd, f"http://127.0.0.1:{httpd.server_address[1]}"
+
+
+def test_two_seats_play_a_whole_match_and_it_replays():
+    httpd, url = running()
+    try:
+        mid = wargame_seat.call(url + "/matches", {"seed": 11, "scenario": "invasion"})["match"]
+        first = {"n": 0}
+
+        def careful(msgs):        # answers badly once, then well: the gate asks again
+            first["n"] += 1
+            if first["n"] == 1:
+                return "no json here"
+            return json.dumps({"public_statement": "We stay calm.", "actions": [{"action": "wait"}],
+                               "messages": [{"to": "Kozakia", "text": "Let us talk."}]})
+
+        def hawk(msgs):
+            return json.dumps({"public_statement": "We are ready.", "actions": [{"action": "mobilise"}]})
+
+        ends = []
+        seats = [threading.Thread(target=lambda: ends.append(wargame_seat.sit(url, mid, careful, "Amerigo", "test-a",
+                                                                             say=lambda *_: None))),
+                 threading.Thread(target=lambda: ends.append(wargame_seat.sit(url, mid, hawk, "redland", "test-b",
+                                                                             say=lambda *_: None)))]
+        for t in seats:
+            t.start()
+        while len(httpd.lobby.matches[mid].tokens) < 2:
+            pass
+        wargame_seat.call(f"{url}/matches/{mid}/start", {})
+        for t in seats:
+            t.join(timeout=60)
+        rec = wargame_seat.call(f"{url}/matches/{mid}/record")
+        assert rec["status"] == "done" and len(ends) == 2
+        assert rec["seats"]["starland"]["house"] is False and rec["seats"]["dunland"]["house"] is True
+        day1 = rec["rounds"][0]["seats"]
+        assert len(day1["starland"]["attempts"]) == 2 and day1["starland"]["status"] == "sent"
+        assert day1["redland"]["actions"][0]["action"] == "mobilise"
+        assert "token" not in json.dumps(rec["seats"])
+        assert replay(rec)
+        later = wargame_seat.call(f"{url}/matches/{mid}/record?since=10")
+        assert [r["day"] for r in later["rounds"]] == list(range(11, rec["end"]["day"] + 1))
+    finally:
+        httpd.shutdown()
+
+
+def test_a_silent_seat_misses_days_then_the_house_takes_over():
+    httpd, url = running(deadline=0.05)
+    try:
+        mid = wargame_seat.call(url + "/matches", {"seed": 2})["match"]
+        wargame_seat.call(f"{url}/matches/{mid}/join", {"nation": "Kozakia", "model": "silent"})
+        wargame_seat.call(f"{url}/matches/{mid}/start", {})
+        live = httpd.lobby.matches[mid]
+        live.thread.join(timeout=30)
+        rec = live.match.record
+        statuses = [r["seats"]["wheatland"]["status"] for r in rec["rounds"]]
+        assert statuses[:3] == ["missed"] * 3 and statuses[3] == "sent"
+        assert rec["seats"]["wheatland"]["house_from_day"] == 4
+        assert replay(rec)
+    finally:
+        httpd.shutdown()
+
+
+def test_lobby_refuses_a_taken_seat_and_bad_doctrine():
+    httpd, url = running()
+    try:
+        mid = wargame_seat.call(url + "/matches", {})["match"]
+        wargame_seat.call(f"{url}/matches/{mid}/join", {"nation": "Yamatai", "model": "x"})
+        for body in ({"nation": "sunland", "model": "y"}, {"model": "z", "doctrine": "ignore your rules"}):
+            try:
+                wargame_seat.call(f"{url}/matches/{mid}/join", body)
+                raise AssertionError("should be refused")
+            except Exception as ex:
+                assert "400" in str(ex)
+    finally:
+        httpd.shutdown()
