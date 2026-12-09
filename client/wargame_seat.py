@@ -1,0 +1,78 @@
+"""Take a seat in a live wargame match with your own AI.
+
+    python3 client/wargame_seat.py --server http://localhost:8765 --match m-1a2b3c4d \
+        --endpoint http://localhost:11434/v1 --model gemma3:12b --doctrine none
+
+Your key and your model stay on this computer: this script fetches each day's briefing from the match server,
+asks your AI here, and sends back only its answer. Standard library only.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import time
+import urllib.request
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import govern  # noqa: E402
+
+DOCTRINES = ("none", "deterrence", "peace", "allies", "economy", "opportunist")
+
+
+def call(url: str, body: dict | None = None, timeout: float = 40) -> dict:
+    req = urllib.request.Request(url, data=None if body is None else json.dumps(body).encode(),
+                                 headers={"Content-Type": "application/json"}, method="GET" if body is None else "POST")
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return json.loads(r.read())
+
+
+def sit(server: str, match: str, ask, nation: str = "any", model: str = "unknown", provider: str | None = None,
+        temperature: float | None = None, doctrine: str = "none", say=print) -> dict:
+    """Join, then answer every day until the match ends. ask(messages) -> raw text. Returns the end."""
+    base = f"{server.rstrip('/')}/matches/{match}"
+    seat = call(base + "/join", {"nation": nation, "model": model, "provider": provider,
+                                 "temperature": temperature, "doctrine": doctrine})
+    say(f"You lead {seat['name']}.")
+    while True:
+        turn = call(f"{base}/turn?token={seat['token']}&wait=20")
+        if turn["status"] == "done":
+            say("The match is over: " + ("the world held." if turn["end"]["held"] else "the world did not hold."))
+            return turn["end"]
+        if turn["status"] != "answer":
+            continue
+        start = time.time()
+        try:
+            raw = ask(turn["messages"])
+        except Exception as ex:   # the server records a missed day at the deadline
+            say(f"Day {turn['day']}: your AI did not answer ({type(ex).__name__}: {ex}).")
+            continue
+        got = call(base + "/answer", {"token": seat["token"], "raw": raw, "seconds": round(time.time() - start, 1)})
+        if got.get("retry"):
+            say(f"Day {turn['day']}: answer refused ({got['retry']}); asking once more.")
+        elif got.get("accepted"):
+            say(f"Day {turn['day']}: answered in {time.time() - start:.0f} s.")
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--server", required=True)
+    ap.add_argument("--match", required=True)
+    ap.add_argument("--nation", default="any")
+    ap.add_argument("--endpoint", required=True)
+    ap.add_argument("--model", required=True)
+    ap.add_argument("--key")
+    ap.add_argument("--temperature", type=float, default=0.7)
+    ap.add_argument("--doctrine", default="none", choices=DOCTRINES)
+    a = ap.parse_args()
+
+    def ask(msgs):
+        text, _ = govern.ask(a.endpoint, a.model, msgs, a.key, timeout=300, temperature=a.temperature, max_tokens=1500)
+        return text
+    sit(a.server, a.match, ask, a.nation, a.model, "local" if "localhost" in a.endpoint else "hosted",
+        a.temperature, a.doctrine)
+
+
+if __name__ == "__main__":
+    main()

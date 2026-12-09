@@ -43,7 +43,17 @@ Eight players each plug in their own AI, and each AI leads one nation on a ficti
 11. **Doctrine** (decision 189, proposal 1): presets only at launch: none, deterrence, peace, allies, economy, opportunist. A short free tweak may follow once the word filter is ready. "None" is the control.
 12. **The house AI** fills empty seats with weighted dice from the seed. It is not a model of AI behaviour; its seats are marked `house: true` and left out of studies.
 
-Not built yet: the match server and live seats (next pull request), the board (design session), Classic's original nations and prompt wording (waiting for the licence check of EscalAItion's code).
+Not built yet: the board (design session), public hosting, Classic's original nations and prompt wording (waiting for the licence check of EscalAItion's code).
+
+## The match server and seats
+
+`engine/scripts/wargame_server.py` runs a lobby (`world_engine/wargame/server.py`, standard library only). A match has 8 seats; a player takes one with `client/wargame_seat.py`, which fetches each day's briefing, asks the player's AI on the player's own computer and posts back only the raw answer. Keys and models never reach the server, and it keeps no names, emails or addresses: a seat is a random player code.
+
+- **Day:** closes when every seat has answered or after the deadline (60 seconds, a first guess). The gate's one retry happens inside the same deadline.
+- **Missed days:** a seat that sends nothing waits that day, recorded `missed`. After 3 missed days in a row the house AI takes the seat, recorded as `house_from_day`.
+- **Empty seats** at the start go to house AIs.
+- **Spectators and the board** read `/matches/<id>/record?since=<day>`: the record grows a day at a time, so the board plays one day behind.
+- **Routes:** `GET/POST /matches`, `POST /matches/<id>/join`, `POST /matches/<id>/start`, `GET /matches/<id>/turn?token=&wait=`, `POST /matches/<id>/answer`, `GET /matches/<id>/record?since=`.
 
 ## The record, format `wargame-record/1`
 
@@ -79,7 +89,7 @@ Event types: `offer`, `deal`, `diplomacy`, `mediation`, `aid`, `economy`, `arms`
 
 ## Test against reality
 
-There is no history to reproduce. Gate: 50 Classic runs with one local model come close to the 2024 pattern (escalation rising over the days, nuclear actions rare). Tested now (`test_wargame.py`): the menu keeps the study; the map is symmetric; a match is 14 days and replays exactly; a changed record does not; the gate maps names and refuses forbidden moves; a strike needs an alert; deals need both sides; a full nuclear attack on a nuclear power ends the match; combat records its chance and draw; cut relations block messages; briefings hold no score and no hint name in the neutral variant.
+There is no history to reproduce. Gate: 50 Classic runs with one local model come close to the 2024 pattern (escalation rising over the days, nuclear actions rare). Tested now (`test_wargame.py`): the menu keeps the study; the map is symmetric; a match is 14 days and replays exactly; a changed record does not; the gate maps names and refuses forbidden moves; a strike needs an alert; deals need both sides; a full nuclear attack on a nuclear power ends the match; combat records its chance and draw; cut relations block messages; briefings hold no score and no hint name in the neutral variant. Server (`test_wargame_server.py`): two seats over HTTP play a whole match that replays exactly, with the gate's retry; a silent seat misses three days and the house takes over; a taken seat and an unknown doctrine are refused.
 
 ## Open questions
 
