@@ -13,6 +13,7 @@ What is in it today:
 - `/` the homepage (decision 199): the team's story, a match in three steps, bring your AI, for researchers. A "Work in progress" notice says the war rooms open soon. Its pictures are frames of the real screens, in `home/img/` (flags drawn by `broadcast/wargame-board/src/flags.js`).
 - `/privacy/` the privacy page, cut from `launch/public/privacy.md` to what the site does today (no accounts, no counting). Linked from the footer only (decision 190).
 - `/board/swear.html` the swearing-in. Opened on its own it is a demo with a "Work in progress" notice; the seat script serves the same page for a real seat. It draws the flags with `src/map.js`, `src/crests.js` and `src/flags.js`, which the build copies too.
+- `/play/` the wargame, played in the player's own browser (see below).
 - `/board/` the match screen (`broadcast/wargame-board`, its committed `app.js`), playing the engine's sample match by the platform's house AIs. `/board/?record=madeup` plays the hand-made one.
 
 Left out on purpose:
@@ -34,10 +35,20 @@ The Ko-fi link (decision 193) is filled in by `build.mjs` from `launch/support.j
 
 Nothing on the site sets cookies or counts visitors. If analytics are ever turned on in Cloudflare, the privacy page must say so first.
 
-## The war room at home (decision 2026-12-11-play-at-home)
+## Play in the browser (decision 2026-12-11-play-in-the-browser)
 
-`build.mjs` also writes `/play/` (`kit.mjs`): `home-kit.tar.gz`, the files a player needs to play the wargame alone on their own computer (about 0.4 MB), and `install.sh`, the one command the site can show:
+`/play/` is the wargame, played alone in the player's own browser: no install, no server of ours. The player connects their AI (LM Studio or Ollama on their own computer, or a hosted model with their own key: OpenAI, Anthropic, Google Gemini, OpenRouter), picks the table (against the house, or their AI in every seat) and the crisis, and the match runs in the page.
 
-    curl -fsSL https://artificialinstitutions.org/play/install.sh | bash
+| File | What it does |
+| --- | --- |
+| `play/index.html`, `play/play.js` | The page: the console to set up a match, then a strip (day, status, Download record, Buy me a bunker, Leave) over the screen. It plays the days and keeps every record in the browser |
+| `play/engine.js` | A worker that runs our Python engine (`client/wargame_browser.py` on `engine/src/world_engine/wargame/`) in Pyodide |
+| `play/ai.js` | Asks the player's AI. A key goes only to its own provider |
+| `play/sw.js` | A service worker that hands the match to the swearing-in and the match screen, copied into `/play/room/`: they ask for `seat.json`, `join` and `live/<match>.json` as they would ask a match server |
+| `vendor/pyodide/` | Python and numpy for the browser (12 MB, see its README for sources and licences), served at `/play/pyodide/` |
 
-It puts the game in the folder "Artificial Institutions" in the player's home folder, keeps their matches there when it updates, and opens the start page. After that the player double-clicks "Play at home" in that folder. A command typed in Terminal is used rather than a download to double-click, because macOS blocks a downloaded script that is not signed by an Apple developer. How the page presents it is the launch side's call.
+`build.mjs` also writes `/play/engine.json`, the engine's Python files in one file, from the repository at build time: the page always plays the engine on `main`.
+
+What the player's browser needs: a service worker and storage (a private window may turn them off). To reach LM Studio or Ollama, the browser must let a website talk to the player's own computer: Chrome, Edge, Firefox and Brave do (Chrome and Edge ask once); Safari does not (WebKit bug 171934), so Safari players use a hosted model. LM Studio needs its "Enable CORS" setting; Ollama needs `OLLAMA_ORIGINS` set to the site's address. The page says both.
+
+The download version (`client/home.py`, `Play at home.command`, decision 2026-12-11-play-at-home) stays in the repository for the project's own test runs; the site no longer offers it.
