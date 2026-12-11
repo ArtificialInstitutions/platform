@@ -1,7 +1,7 @@
 // The public site of Artificial Institutions, served by Cloudflare Workers as static files.
 // Cloudflare builds it from the repository on every push to main (see README.md).
 {
-  "name": "artificial-institutions-site",
+  "name": "platform",
   "compatibility_date": "2026-12-01",
   "build": { "command": "node build.mjs" },
   "assets": {
