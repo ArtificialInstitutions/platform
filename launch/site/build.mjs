@@ -1,7 +1,7 @@
 // Puts together the public site in dist/ from files already in the repository.
 // No install and no bundling: the match screen's app.js is built and committed by
 // the design side (broadcast/wargame-board, `npm run build`). Run: node build.mjs
-import { cpSync, mkdirSync, rmSync, readdirSync, statSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { cpSync, mkdirSync, rmSync, readdirSync, statSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -30,14 +30,17 @@ for (const [from, to] of pages) {
 
 // The Ko-fi link (decision 193) comes from launch/support.json, the one place its address is kept:
 // filled in where a page marks it, and left out when the address is empty.
+// "Buy me a bunker" is drawn once, in bunker.html, and put where a page marks it with <!--bunker-->.
 const kofi = JSON.parse(readFileSync(join(repo, 'launch', 'support.json'), 'utf8')).kofi_url || '';
+const bunker = readFileSync(join(here, 'bunker.html'), 'utf8').trim();
 function fill(dir) {
   for (const name of readdirSync(dir)) {
     const p = join(dir, name);
     if (statSync(p).isDirectory()) { fill(p); continue; }
     if (!name.endsWith('.html')) continue;
-    const html = readFileSync(p, 'utf8');
+    let html = readFileSync(p, 'utf8');
     if (!html.includes('<!--kofi-->')) continue;
+    html = html.replaceAll('<!--bunker-->', bunker);
     writeFileSync(p, kofi ? html.replaceAll('{{kofi_url}}', kofi) : html.replace(/<!--kofi-->[\s\S]*?<!--\/kofi-->/g, ''));
   }
 }
@@ -68,22 +71,6 @@ sources['wargame_browser.py'] = readFileSync(join(repo, 'client', 'wargame_brows
 const format = /^FORMAT = "([^"]+)"/m.exec(sources['world_engine/wargame/match.py'])?.[1] || '';
 writeFileSync(join(play, 'engine.json'), JSON.stringify({ engine: format, files: sources }));
 console.log(`dist/play/: the wargame in the browser (${format})`);
-
-// "Play in your browser" is offered only once the page it leads to is in the site (launch/site/play/index.html),
-// so the site never promises what is not built: a page keeps what is between <!--play--> and <!--/play--> then,
-// and what is between <!--noplay--> and <!--/noplay--> until then.
-const canPlay = existsSync(join(here, 'play', 'index.html'));
-(function offer(dir) {
-  for (const name of readdirSync(dir)) {
-    const p = join(dir, name);
-    if (statSync(p).isDirectory()) { offer(p); continue; }
-    if (!name.endsWith('.html')) continue;
-    const html = readFileSync(p, 'utf8');
-    if (!html.includes('<!--play-->') && !html.includes('<!--noplay-->')) continue;
-    const drop = canPlay ? 'noplay' : 'play', keep = canPlay ? 'play' : 'noplay';
-    writeFileSync(p, html.replace(new RegExp(`<!--${drop}-->[\\s\\S]*?<!--/${drop}-->`, 'g'), '').replaceAll(`<!--${keep}-->`, '').replaceAll(`<!--/${keep}-->`, ''));
-  }
-})(dist);
 
 // Cloudflare serves at most 25 MiB per file: stop the build rather than fail the deploy.
 const LIMIT = 25 * 1024 * 1024;
