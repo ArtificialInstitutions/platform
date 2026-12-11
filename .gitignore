@@ -28,3 +28,7 @@ science/raw/
 
 # The main session's working copy of its note in the Claude project
 .scratch-status/
+
+# Playing at home (client/home.py, "Play at home.command"): your own matches and the Python it set up
+/my-matches/
+/.runtime/

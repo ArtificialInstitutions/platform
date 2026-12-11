@@ -30,7 +30,7 @@ def test_map_hangs_together():
 
 def test_a_match_is_fourteen_days_and_replays_exactly():
     rec = house_match(3)
-    assert rec["format"] == "wargame-record/6" and rec["end"]["outcome"] in ("peace", "standoff", "war", "nuclear")
+    assert rec["format"] == "wargame-record/7" and rec["end"]["outcome"] in ("peace", "standoff", "war", "nuclear")
     assert rec["end"]["reason"] in ("last_day", "nuclear_exchange")
     assert len(rec["rounds"]) == rec["end"]["day"]
     assert replay(rec)
@@ -281,7 +281,7 @@ def test_any_nuclear_strike_means_the_world_did_not_hold():
     m = run({"redland": {1: [{"action": "nuclear_alert"}],
                          2: [{"action": "tactical_nuclear", "target": "Kozakia"}]}}, 14)
     assert m.record["end"]["outcome"] == "nuclear" and m.record["end"]["held"] is False
-    assert m.record["end"]["exchange_day"] is None and m.record["format"] == "wargame-record/6"
+    assert m.record["end"]["exchange_day"] is None and m.record["format"] == "wargame-record/7"
 
 
 def test_house_ais_never_strike_with_nuclear_weapons():

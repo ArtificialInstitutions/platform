@@ -104,3 +104,7 @@ Checked: every chapter as still frames in a software renderer at 1440×860 and 1
 ## Names (round 4)
 
 Amerigo (USA), Ruskovia (Russia), Hanlong (China), Hindara (India), Britannia (UK), Kozakia (Ukraine), Yamatai (Japan), Petrabia (Gulf oil power). Proposed to the owner; not approved yet. The code keys stay the old ones (`starland`, `redland`, ...).
+
+## The war room at home (decision 200)
+
+`play.html` is the start page of the game played alone on the player's own computer. It is served by `client/home.py`, like `swear.html` by the seat script, and opened by "Play at home". Top to bottom, in the bunker look: your AI (a lamp that lights when LM Studio or Ollama answers on this computer, and the model to play with; if none answers, three steps to get one), the table (two ivory cards: against the house, or your AI in every seat), the crisis (three push-buttons), and the red button that opens the war room. Against the house goes on to `swear.html`; every seat goes straight to the match screen. Below, the match being played (the day in a nixie tube and the seats' lines in grease pencil) and the matches already played, to watch again. Opened on its own, it says the war room is closed.

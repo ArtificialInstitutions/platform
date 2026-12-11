@@ -253,6 +253,10 @@ Goal: every part has a spec, and the tools and data are ready.
 - [x] Wargame swearing-in, engine side (#197): join takes an oath and the cards dealt; the AI reads its oath; record `/6`. (1)
 - [ ] Wargame swearing-in, for the design session: the card deal and the oath box on the join screen, sending `doctrine`, `oath` and `cards_offered` to join. (1)
 - [ ] Wargame, for the design session: the swearing-in page (`broadcast/wargame-board/swear.html`) shows the seat's flag and the atlas inks of decision 198; today it keeps a console lamp in the old tint. (1)
+- [x] Wargame at home (#200): play alone on your own computer, against seven house AIs (versus, after the swearing-in) or with your AI in all eight seats (solo). `client/home.py`, `Play at home.command`, the start page `broadcast/wargame-board/play.html`, the kit and the one-line installer built with the site into `/play/`. Record `/7` (mode `versus`, `venue`), dataset `/4`. (1)
+- [ ] Wargame at home, for the launch side: the site says how to play at home (the one command, `curl -fsSL https://artificialinstitutions.org/play/install.sh | bash`, then "Play at home" in the folder "Artificial Institutions"), beside the work-in-progress note for live matches. (1)
+- [ ] Wargame at home: a way for players to give a finished home record to the open data, once the public server exists (see the Open list, decision log). (4)
+- [ ] Wargame at home, for the owner: one try on a Mac from the site's command, from a Mac without Python, to check the setup step (uv) that the cloud could not test. (1)
 
 ## Phase 1: vertical slice
 

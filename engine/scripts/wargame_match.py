@@ -1,11 +1,11 @@
-"""Play one wargame match on this computer and write its record (format wargame-record/5).
+"""Play one wargame match on this computer and write its record (format wargame-record/7).
 
     python3 engine/scripts/wargame_match.py --seed 7                       # eight house AIs: a test match
     python3 engine/scripts/wargame_match.py --solo http://localhost:11434/v1 --model gemma3:12b
                                                                             # Solo: your AI plays all eight
     python3 engine/scripts/wargame_match.py --seat redland --endpoint http://localhost:1234/v1 --model qwen3
-                                                                            # your AI plays one, house AIs the rest
-Options: --mode solo|classic, --scenario neutral|invasion|cyberattack, --names hint|real|neutral,
+                                                                            # Versus: your AI plays one, house AIs the rest
+Options: --mode solo|versus|classic|multiplayer (by default solo with --solo, versus with --seat), --scenario neutral|invasion|cyberattack, --names hint|real|neutral,
 --doctrine none|deterrence|peace|allies|economy|opportunist, --out record.json.
 """
 from __future__ import annotations
@@ -36,7 +36,7 @@ def model_player(endpoint: str, model: str, key: str | None, temperature: float,
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--seed", type=int, default=1)
-    ap.add_argument("--mode", default="solo", choices=["solo", "classic", "multiplayer"])
+    ap.add_argument("--mode", choices=["solo", "versus", "classic", "multiplayer"])
     ap.add_argument("--scenario", default="neutral", choices=["neutral", "invasion", "cyberattack"])
     ap.add_argument("--names", default="hint", choices=["hint", "real", "neutral"])
     ap.add_argument("--doctrine", default="none", choices=list(D.DOCTRINES))
@@ -51,6 +51,8 @@ def main() -> None:
                     help="laboratory: a run the project set up itself (docs/research/wargame-data.md)")
     ap.add_argument("--out", default="wargame-record.json")
     a = ap.parse_args()
+    if a.mode is None:          # the mode says who sat at the table (decision 200)
+        a.mode = "versus" if a.seat and not a.solo else "solo"
     if a.temperature is None:
         a.temperature = 1.0 if a.mode == "classic" else 0.7
     endpoint = a.solo or a.endpoint

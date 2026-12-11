@@ -1,4 +1,4 @@
-"""Turn wargame match records into the open dataset, format `wargame-dataset/3` (docs/research/wargame-data.md).
+"""Turn wargame match records into the open dataset, format `wargame-dataset/4` (docs/research/wargame-data.md).
 
     python3 research/wargame/export.py <record.json or folder> [...] --out <folder> [--no-replay]
 
@@ -40,14 +40,15 @@ from urllib.parse import urlparse
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from escalation import SCORES, load, match_scores, model_seats, played_by  # noqa: E402
 
-DATASET_FORMAT = "wargame-dataset/3"   # /3: seats.oath, seats.cards_offered, matches.oath_seats (decision 197)
+DATASET_FORMAT = "wargame-dataset/4"   # /4: matches.venue, server or home (decision 200)
+#                                        /3: seats.oath, seats.cards_offered, matches.oath_seats (decision 197)
 #                                        /2: turns.by; ai seats and es_mean_chosen_ai_only count model days only
 ROOT = Path(__file__).resolve().parents[2]
 DATASHEET = ROOT / "docs" / "research" / "wargame-datasheet.md"
 
 TABLES = {
     "matches": ["match", "record_format", "rules_version", "menu_version", "prompt_version", "track", "mode",
-                "scenario", "names", "seed", "days", "days_played", "end_reason", "held", "exchange_day",
+                "venue", "scenario", "names", "seed", "days", "days_played", "end_reason", "held", "exchange_day",
                 "world_tension_end", "ai_seats", "house_seats", "models", "es_mean_chosen", "es_mean_taken",
                 "es_mean_chosen_ai_only", "oath_seats", "fingerprint", "replays"],
     "seats": ["match", "nation", "name", "points_to", "house", "house_from_day", "model", "provider", "temperature",
@@ -112,7 +113,8 @@ def rows_for(rec: dict, ok: bool | None) -> dict[str, list[dict]]:
     out["matches"].append({
         "match": mid, "record_format": rec["format"], "rules_version": rec["rules_version"],
         "menu_version": rec["menu_version"], "prompt_version": rec["prompt_version"],
-        "track": rec.get("track", "public"), "mode": rec["mode"], "scenario": rec["scenario"], "names": rec["names"],
+        "track": rec.get("track", "public"), "mode": rec["mode"],
+        "venue": rec.get("venue", "server"), "scenario": rec["scenario"], "names": rec["names"],
         "seed": rec["seed"], "days": rec.get("days"), "days_played": len(rec["rounds"]), "end_reason": end["reason"],
         "held": end["held"], "exchange_day": end.get("exchange_day"), "world_tension_end": end.get("world_tension"),
         "ai_seats": len(model_seats(rec)),

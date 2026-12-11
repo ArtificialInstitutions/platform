@@ -38,3 +38,7 @@ let files = 0, bytes = 0;
   }
 })(dist);
 console.log(`dist/: ${files} files, ${(bytes / 1e6).toFixed(1)} MB`);
+
+// The war room at home (decision 200): the kit a player downloads, and its one-line installer, in dist/play/.
+const { buildKit } = await import('./kit.mjs');
+buildKit(repo, dist);

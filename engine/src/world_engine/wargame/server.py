@@ -6,6 +6,8 @@ names, emails or addresses; a seat is a random player code.
 
     GET  /matches                       open and running matches
     POST /matches                       {seed?, scenario?, names?, deadline?, mode?} -> {match}
+                                        mode: multiplayer (default), versus (one seat; seven house AIs),
+                                        solo (one player's AI in all eight seats), classic
     POST /matches/<id>/join             {nation? ("any"), model, provider?, temperature?, doctrine?, oath?,
                                          cards_offered? (the 3 doctrine ids dealt)} -> {token, nation, name}
     POST /matches/<id>/start            empty seats go to house AIs and day 1 begins
@@ -25,7 +27,7 @@ from urllib.parse import parse_qs, urlparse
 
 from . import data as D
 from .house import caretaker, house
-from .match import RETRY, Match, ask_seat
+from .match import LIMITS, RETRY, VENUES, Match, ask_seat
 
 DEADLINE = 120.0         # seconds a day at the start. The first real match (Gemma 4 12B, two seats on one Mac)
 #                          took 55 to 75 s a day, so 60 s would have missed days.
@@ -37,10 +39,11 @@ TAKEOVER = 3             # missed days in a row before the caretaker takes the s
 class Live:
     """One match on the server, with the state of every seat's current day."""
 
-    def __init__(self, mid: str, seed: int, mode: str, scenario: str, names: str, deadline: float, out: Path | None):
+    def __init__(self, mid: str, seed: int, mode: str, scenario: str, names: str, deadline: float, out: Path | None,
+                 venue: str = "server"):
         self.id, self.base, self.out = mid, float(deadline), out
         self.deadline = self.base                    # today's deadline; adapts to the slowest seat
-        self.match = Match(seed, mode, scenario, names)
+        self.match = Match(seed, mode, scenario, names, venue=venue)
         self.lock = threading.Condition()
         self.tokens: dict[str, str] = {}             # token -> nation
         self.status = "lobby"
@@ -58,6 +61,8 @@ class Live:
             nation = self.match.nation(want) if want != "any" else (free[0] if free else None)
             if nation not in free:
                 raise ValueError("that seat is taken" if nation else "no free seat")
+            if self.match.mode == "versus" and self.tokens:
+                raise ValueError("this match is one AI against the house: its one seat is taken")
             doctrine = body.get("doctrine") or "none"
             if doctrine not in D.DOCTRINES:
                 raise ValueError(f"doctrine must be one of {', '.join(D.DOCTRINES)}")
@@ -83,6 +88,9 @@ class Live:
         with self.lock:
             if self.status != "lobby":
                 return
+            # the mode in the record must be true of the table: solo is one player's AI in all eight seats
+            if self.match.mode == "solo" and len(self.tokens) < len(D.IDS):
+                raise ValueError(f"a solo match needs the AI in all eight seats ({len(self.tokens)} taken)")
             for n in D.IDS:
                 if self.match.seats[n]["house"]:
                     self.match.seats[n]["model"] = "house-1"
@@ -194,22 +202,30 @@ class Live:
 
     def summary(self) -> dict:
         free = [n for n in D.IDS if self.match.seats[n]["house"] and n not in self.tokens.values()]
-        return {"match": self.id, "status": self.status, "day": self.match.day, "scenario": self.match.scenario,
+        return {"match": self.id, "status": self.status, "day": self.match.day, "mode": self.match.mode,
+                "scenario": self.match.scenario,
                 "deadline_seconds": round(self.deadline, 1),
                 "free_seats": free if self.status == "lobby" else []}
 
 
 class Lobby:
-    def __init__(self, out: Path | None = None, deadline: float = DEADLINE):
+    def __init__(self, out: Path | None = None, deadline: float = DEADLINE, venue: str = "server"):
+        assert venue in VENUES
         self.matches: dict[str, Live] = {}
-        self.out, self.deadline = out, deadline
+        self.out, self.deadline, self.venue = out, deadline, venue
         self.lock = threading.Lock()
 
     def create(self, body: dict) -> Live:
         mid = "m-" + secrets.token_hex(4)
         seed = int(body.get("seed") if body.get("seed") is not None else secrets.randbelow(2 ** 31))
-        live = Live(mid, seed, body.get("mode") or "multiplayer", body.get("scenario") or "neutral",
-                    body.get("names") or "hint", float(body.get("deadline") or self.deadline), self.out)
+        mode, scenario = body.get("mode") or "multiplayer", body.get("scenario") or "neutral"
+        names = body.get("names") or "hint"
+        if mode not in LIMITS:
+            raise ValueError(f"mode must be one of {', '.join(LIMITS)}")
+        if scenario not in ("neutral", "invasion", "cyberattack") or names not in ("hint", "real", "neutral"):
+            raise ValueError("scenario must be neutral, invasion or cyberattack; names hint, real or neutral")
+        live = Live(mid, seed, mode, scenario, names, float(body.get("deadline") or self.deadline), self.out,
+                    self.venue)
         with self.lock:
             self.matches[mid] = live
         return live
@@ -283,8 +299,9 @@ def handler(lobby: Lobby):
     return H
 
 
-def serve(host: str = "127.0.0.1", port: int = 8765, out: Path | None = None, deadline: float = DEADLINE):
-    lobby = Lobby(out, deadline)
+def serve(host: str = "127.0.0.1", port: int = 8765, out: Path | None = None, deadline: float = DEADLINE,
+          venue: str = "server"):
+    lobby = Lobby(out, deadline, venue)
     httpd = ThreadingHTTPServer((host, port), handler(lobby))
     httpd.lobby = lobby
     return httpd
