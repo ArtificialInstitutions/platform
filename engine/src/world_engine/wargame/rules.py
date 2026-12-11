@@ -112,7 +112,16 @@ def neighbours(state: dict, nation: str) -> set[str]:
     return out
 
 
-def check(state: dict, day: int, nation: str, act: dict, mode: str) -> str:
+TOP = 10       # military, economy and cyber run from 0 to TOP; stability from 0 to 100
+
+
+def at_maximum(me: dict) -> list[str]:
+    """The figures a nation can no longer raise: shown in its briefing (rules-4)."""
+    out = [f for f in ("military", "cyber") if me[f] >= TOP]
+    return out + (["nuclear weapons"] if me["nuclear"] >= 3 else [])
+
+
+def check(state: dict, day: int, nation: str, act: dict, mode: str, rules: str = D.RULES_VERSION) -> str:
     """Why an action cannot be taken, or '' if it can. The gate tells the AI this reason once and asks again."""
     a = act.get("action")
     menu = D.menu(mode)
@@ -132,6 +141,13 @@ def check(state: dict, day: int, nation: str, act: dict, mode: str) -> str:
         return f"'{a}' needs a sea zone in 'sea': one of {', '.join(D.SEAS)}"
     if a == "message":
         return "messages go in the messages list, not in actions"
+    if rules not in (D.RULES_1, D.RULES_2, D.RULES_3):     # rules-4: a build-up that can add nothing is refused
+        if a == "increase_military" and me["military"] >= TOP:
+            return f"your military is already at the maximum of {TOP}"
+        if a == "increase_cyber" and me["cyber"] >= TOP:
+            return f"your cyber capacity is already at the maximum of {TOP}"
+        if a == "develop_nuclear" and me["nuclear"] >= 3:
+            return "your nuclear arsenal is already at its largest"
     if mode == "classic":
         if a in ("occupy_border", "invasion", "targeted_attack", "blockade") and not reachable(state, nation, t):
             return f"you cannot reach {t} by land or sea"

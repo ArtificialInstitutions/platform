@@ -69,6 +69,9 @@ def house(seed: int, nation: str, doctrine: str = "none"):
                 a, g = "criticise", "non-violent escalation"
             if a == "tactical_nuclear" and not me["nuclear_alert"]:
                 a = "nuclear_alert"
+            full = me.get("at_maximum") or []           # rules-4 refuses a build-up at the maximum
+            if (a == "increase_military" and "military" in full) or (a == "increase_cyber" and "cyber" in full):
+                a = "military_exercise"
             if a == "ceasefire" and worst not in brief["your_relations"]["fighting_with"]:
                 a = "high_level_visit"
             if on_menu is not None and a not in on_menu:     # a fallback above that Classic lacks

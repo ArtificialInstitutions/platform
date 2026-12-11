@@ -8,10 +8,13 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-RULES_VERSION = "wargame-rules-3"   # rules-3: the gate repairs near-JSON (a missing closing bracket)
+RULES_VERSION = "wargame-rules-4"   # rules-4: a build-up at the maximum (military or cyber 10, the largest arsenal)
+#                                     is refused, and the briefing says which figures are at it (decision 195)
+#                                     rules-3: the gate repairs near-JSON (a missing closing bracket)
 #                                     rules-2: tension cools, smaller build-up ripples, bare action words read
 RULES_1 = "wargame-rules-1"
 RULES_2 = "wargame-rules-2"
+RULES_3 = "wargame-rules-3"
 MENU_VERSION = "wargame-menu-1"
 DAYS = 14
 

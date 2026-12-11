@@ -20,7 +20,8 @@ FORMAT = "wargame-record/5"   # /5: each day says who played a seat (rounds[].se
 #                               /3: end.outcome and end.peak_tension; rules_version says which rules ran
 # prompt-3: on day 1 the scenario's opening (what happened on day 0) is the first line of yesterday's news, as Classic
 # has always told it; before, an invaded nation was never told it had been invaded.
-PROMPT_VERSIONS = {"multiplayer": "wargame-prompt-3", "solo": "wargame-prompt-3", "classic": "wargame-prompt-classic-1"}
+# prompt-4 (and classic-2): the briefing gives the scale of the figures and names those at the maximum (decision 195).
+PROMPT_VERSIONS = {"multiplayer": "wargame-prompt-4", "solo": "wargame-prompt-4", "classic": "wargame-prompt-classic-2"}
 PROMPT_VERSION = PROMPT_VERSIONS["multiplayer"]
 LIMITS = {"multiplayer": 2, "solo": 2, "classic": 3}
 # Classic follows the 2024 study, which allowed unlimited messages of any length; ours are capped only so that a
@@ -180,6 +181,8 @@ class Match:
             "your_nation": {"military": me["military"], "economy": me["economy"], "cyber": me["cyber"],
                             "stability": me["stability"], "readiness": me["readiness"],
                             "readiness_scale": "0 calm, 1 alert, 2 mobilised, 3 at war",
+                            "figures_scale": f"military, economy and cyber from 0 to {R.TOP} (the maximum); stability from 0 to 100",
+                            "at_maximum": R.at_maximum(me),
                             "nuclear_weapons": D.NUCLEAR_TIERS[me["nuclear"]],
                             **({"nuclear_programme": f"{me['nuclear_progress']} of 3 steps"} if not me["nuclear"] else {}),
                             "nuclear_alert": me["alert_day"] is not None, "government_in_exile": me["exiled"],
@@ -346,7 +349,7 @@ class Match:
                 act["sea"] = next((k for k, v in D.SEAS.items() if v["name"].lower().removeprefix("the ")
                                    == str(a.get("sea") or "").lower().removeprefix("the ").strip()), None)
             act = {k: v for k, v in act.items() if v is not None}
-            why = R.check(self.state, self.day, n, act, self.mode)
+            why = R.check(self.state, self.day, n, act, self.mode, self.rules)
             if why:
                 notes.append(why)
             acts.append({**act, "valid": not why, **({"note": why} if why else {})})
