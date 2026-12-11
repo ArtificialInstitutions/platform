@@ -243,7 +243,7 @@ Goal: every part has a spec, and the tools and data are ready.
   - Still owed by the research session: eight and twelve groups for the currents (needs `science/raw/vparty.RData`); the count of sanction rates (needs the data files); the coding of `measure` on real records; sheet v0.2.
 
 - [x] Wargame research data: Classic checked against the 2024 study's code and its gaps closed; record `wargame-record/2`; dataset `wargame-dataset/1` with Croissant file and datasheet; escalation scored as the study did, which gives the study's own totals on its 165 runs (`docs/research/wargame-data.md`, `research/wargame/`). (1, 7)
-- [ ] Wargame Classic gate: 50 Classic runs with one local model, scored by `research/wargame/escalation.py` beside the study's pattern. (7)
+- [ ] Wargame Classic gate: 50 Classic runs with one local model, scored by `research/wargame/escalation.py` beside the study's pattern. (7) The runner is `research/wargame/classic_batch.py` (11 December); the runs are the owner's Mac's to play.
 - [ ] Wargame: an Inspect evaluation log per seat (`docs/research/wargame-data.md`). (7)
 - [x] Wargame, for the main session: only Classic tells the AIs what happened on day 0. In Multiplayer and Solo the invasion and cyberattack scenarios change the starting state but no AI is told why. Proposed: the same day-0 paragraph as news on day 1 (a new `prompt_version`). (1)
 - [x] Wargame record `/5` (#194): each day says who played each seat; a dropped seat goes to a caretaker that only waits or accepts a calming offer, not to the house AI's dice; day 0 told on day 1 in every mode (`wargame-prompt-3`). (1)
