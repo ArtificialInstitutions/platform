@@ -47,13 +47,14 @@ float cloudCover(vec2 P, float t){
 }
 `;
 
-export const SEVERITY = { calm: '#5b8cff', posture: '#f0a43a', violent: '#ff4d5e', nuclear: '#f4f1ea' };
+// Deep enough to read as ink on the light map, bright enough for the dark console.
+export const SEVERITY = { calm: '#2f6fd0', posture: '#e58a12', violent: '#e02438', nuclear: '#ffffff' };
 
 export function buildWorld(renderer, quality) {
   const scene = new THREE.Scene();
-  // No table, no room: the continent sits in open ocean under a hazy sky,
-  // seen from very high up, the way a weather satellite sees a real one.
-  const HAZE = 0x33495a;
+  // The board is a printed raised-relief wall map under a lamp: paper land
+  // inked by nation, water in flat depth steps, the relief real.
+  const HAZE = 0x5f7a80;
   scene.background = new THREE.Color(HAZE);
   scene.fog = new THREE.Fog(HAZE, 600, 1900);
   const pm = new THREE.PMREMGenerator(renderer);
@@ -65,14 +66,14 @@ export function buildWorld(renderer, quality) {
   // ---------------- light ----------------
   // One sun, far away, so every mountain throws the same long shadow.
   const SUN = new THREE.Vector3(-120, 150, -70).normalize();
-  const key = new THREE.DirectionalLight(0xfff0dc, 2.2);
+  const key = new THREE.DirectionalLight(0xfff2dd, 1.9);
   key.position.copy(SUN).multiplyScalar(220); key.target.position.set(0, 0, 0);
   key.castShadow = true; key.shadow.mapSize.set(quality === 'high' ? 2048 : 1024, quality === 'high' ? 2048 : 1024);
   const sc = key.shadow.camera; sc.left = -125; sc.right = 125; sc.top = 90; sc.bottom = -90; sc.near = 60; sc.far = 420;
   key.shadow.bias = -0.0004; key.shadow.normalBias = 0.04; key.shadow.radius = 3;
   scene.add(key, key.target);
-  const hemi = new THREE.HemisphereLight(0xbcd2e6, 0x2c2a24, 0.5); scene.add(hemi);
-  const rim = new THREE.DirectionalLight(0x8fb0ff, 0.25); rim.position.set(80, 40, -120); scene.add(rim);
+  const hemi = new THREE.HemisphereLight(0xf0e9d8, 0x5a5348, 0.75); scene.add(hemi);
+  const rim = new THREE.DirectionalLight(0xfff3df, 0.15); rim.position.set(80, 40, -120); scene.add(rim);
 
   // ---------------- terrain ----------------
   const seg = quality === 'high' ? [560, 336] : [360, 216];
@@ -132,7 +133,7 @@ export function buildWorld(renderer, quality) {
     s.vertexShader = 'varying vec3 vW;\n' + s.vertexShader.replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n vW = (modelMatrix*vec4(transformed,1.0)).xyz;');
     s.fragmentShader = `varying vec3 vW;
       uniform vec4 uReg[${NR}]; uniform float uOwner[${NR}]; uniform float uScorch[${NR}]; uniform vec2 uFence; uniform vec3 uNatCol[8];
-      int gReg; int gR2; float gB12; uniform float uBakeMode;
+      int gReg; int gR2; float gB12; float gNg; uniform float uBakeMode;
       uniform float uHi, uHiAmt, uHeat[8], uTime; uniform vec4 uTense; uniform vec3 uTenseCol;
       uniform sampler2D uLabels; uniform float uLabelAmt;
       uniform vec4 uCity[${NC}]; uniform float uCityGlow, uCloudT, uCloudAmt; uniform vec3 uSun;
@@ -163,7 +164,7 @@ export function buildWorld(renderer, quality) {
         float bo=-1e4; n2=n1;
         for(int i=0;i<${NR};i++){ int n=int(uOwner[i]+0.5); if(n!=n1 && sc[i]>bo){ bo=sc[i]; n2=n; } }
         ngap = b1-bo;
-        rgap = (int(uOwner[r2]+0.5)==n1) ? b1-b2 : 1e3;
+        rgap = (int(uOwner[r2]+0.5)==n1) ? b1-b2 : 1e3; gNg = ngap;
       }
       float fieldSize(int n){ return 0.42*(n==0 ? 2.0 : n==5 ? 1.7 : n==1 ? 1.4 : n==4 ? 0.55 : n==2 ? 0.42 : n==6 ? 0.42 : 0.7); }
       vec3 fields(vec2 P, int n){
@@ -193,7 +194,7 @@ export function buildWorld(renderer, quality) {
         vec3 col;
         if (h < 0.0) {
           float dep = clamp(-h/2.8, 0.0, 1.0);
-          col = mix(vec3(0.42,0.55,0.50), vec3(0.03,0.08,0.12), pow(dep,0.6));
+          col = mix(vec3(0.42,0.56,0.56), vec3(0.17,0.30,0.37), pow(dep,0.6));
           col *= 0.9 + 0.2*var; baseCol = col;
         } else {
           vec3 lowA = vec3(0.34,0.40,0.24), lowB = vec3(0.46,0.47,0.30);
@@ -283,7 +284,8 @@ export function buildWorld(renderer, quality) {
         }
       `)
       .replace('#include <dithering_fragment>', `#include <dithering_fragment>
-        if (uBakeMode > 1.5) gl_FragColor = vec4(float(gReg)/23.0, float(gR2)/23.0, clamp(cGlowB, 0.0, 1.0), clamp(h*0.1+0.5, 0.0, 1.0));
+        if (uBakeMode > 2.5) gl_FragColor = vec4(clamp(gNg/8.0, 0.0, 1.0), 0.0, 0.0, 1.0);
+        else if (uBakeMode > 1.5) gl_FragColor = vec4(float(gReg)/23.0, float(gR2)/23.0, clamp(cGlowB, 0.0, 1.0), clamp(h*0.1+0.5, 0.0, 1.0));
         else if (uBakeMode > 0.5) gl_FragColor = vec4(sqrt(clamp(baseCol, 0.0, 1.0)), clamp(gB12/4.0, 0.0, 1.0));
       `);
   };
@@ -293,7 +295,8 @@ export function buildWorld(renderer, quality) {
   // ---------------- bake ----------------
   // Everything about the land that never changes (biomes, fields, forests,
   // cities, which region is where) is drawn once, from straight above, into
-  // two textures. Each frame then only reads them and adds what does change:
+  // three textures (colour, ids, distance to the national border as the map
+  // was printed). Each frame then only reads them and adds what does change:
   // who holds each region, borders, highlights, damage, names. This is what
   // keeps the board smooth on a laptop.
   const BW = quality === 'high' ? 4096 : 2048, BH = Math.round(BW * MAP.h / MAP.w);
@@ -301,10 +304,11 @@ export function buildWorld(renderer, quality) {
   bakeCam.position.set(0, 200, 0); bakeCam.up.set(0, 0, -1); bakeCam.lookAt(0, 0, 0);
   const albRT = new THREE.WebGLRenderTarget(BW, BH, { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, depthBuffer: true });
   const idRT = new THREE.WebGLRenderTarget(BW, BH, { generateMipmaps: false, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: true });
+  const ngRT = new THREE.WebGLRenderTarget(BW / 2, BH / 2, { generateMipmaps: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: true });
   albRT.texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
   const bakeScene = new THREE.Scene(); bakeScene.add(terrain);
   const oldTM = renderer.toneMapping; renderer.toneMapping = THREE.NoToneMapping;
-  for (const [mode, rt] of [[1, albRT], [2, idRT]]) {
+  for (const [mode, rt] of [[1, albRT], [2, idRT], [3, ngRT]]) {
     tUniforms.uBakeMode.value = mode; renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(bakeScene, bakeCam);
   }
   renderer.setRenderTarget(null); renderer.toneMapping = oldTM; tUniforms.uBakeMode.value = 0;
@@ -326,13 +330,13 @@ export function buildWorld(renderer, quality) {
   dg.putImageData(dimg, 0, 0);
   const detTex = new THREE.CanvasTexture(dc); detTex.wrapS = detTex.wrapT = THREE.RepeatWrapping; detTex.anisotropy = 8;
   const rmat = new THREE.MeshStandardMaterial({ roughness: 0.86, metalness: 0.0 });
-  Object.assign(tUniforms, { uAlb: { value: albRT.texture }, uIds: { value: idRT.texture }, uDet: { value: detTex },
+  Object.assign(tUniforms, { uAlb: { value: albRT.texture }, uIds: { value: idRT.texture }, uNg: { value: ngRT.texture }, uDet: { value: detTex },
     uWar: { value: Array.from({ length: 8 }, () => new THREE.Vector4(-1, -1, 0, 0)) } });
   rmat.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, tUniforms);
     s.vertexShader = 'varying vec3 vW;\n' + s.vertexShader.replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n vW = (modelMatrix*vec4(transformed,1.0)).xyz;');
     s.fragmentShader = `varying vec3 vW;
-      uniform sampler2D uAlb, uIds, uLabels, uDet; uniform vec4 uWar[8]; float gDet; uniform float uOwner[${NR}]; uniform float uScorch[${NR}]; uniform vec3 uNatCol[8];
+      uniform sampler2D uAlb, uIds, uNg, uLabels, uDet; uniform vec4 uWar[8]; float gDet; uniform float uOwner[${NR}]; uniform float uScorch[${NR}]; uniform vec3 uNatCol[8];
       uniform float uHi, uHiAmt, uHeat[8], uTime, uLabelAmt, uCityGlow; uniform vec4 uTense; uniform vec3 uTenseCol;
       float hsh(vec2 p){ return fract(sin(p.x*127.1 + p.y*311.7)*43758.5453); }
       ` + s.fragmentShader
@@ -351,11 +355,19 @@ export function buildWorld(renderer, quality) {
         int n1 = int(uOwner[r1]+0.5), n2 = int(uOwner[r2]+0.5);
         vec3 cityLight = vec3(0.0);
         if (h >= 0.0) {
+          // paper: the ground keeps its relief and a trace of its own colour
+          float L0 = dot(col, vec3(0.299,0.587,0.114));
+          col = mix(vec3(0.62,0.56,0.43)*(0.35 + 1.5*L0), col, 0.15);
+          // the nation's ink over all its land, deepest in a band along the
+          // frontier as it was printed, the way an atlas does it
+          float band = 1.0 - smoothstep(0.0, 3.4, texture2D(uNg, buv).r*8.0);
           vec3 tint = uNatCol[n1];
-          col = mix(col, col*0.6 + tint*0.45, 0.16);
-          if (float(n1) == uHi) col = mix(col, col*1.25 + tint*0.15, uHiAmt);
+          col = mix(col, mix(col*1.2, tint*(0.26 + 1.3*L0), 0.8), 0.66 + 0.34*band); col *= 1.0 - 0.25*band;
+          if (float(n1) == uHi) col = mix(col, col*1.12 + tint*0.10, uHiAmt);
           col = mix(col, col*vec3(0.75,0.45,0.40), uHeat[n1]*0.5);
-          cityLight = vec3(1.0,0.72,0.42) * I.b * uCityGlow;
+          // towns are printed dark; their lights only show faintly
+          col = mix(col, vec3(0.22,0.16,0.14), I.b*0.45);
+          cityLight = vec3(1.0,0.72,0.42) * I.b * uCityGlow * 0.25;
           float sc = uScorch[r1];
           if (sc > 0.0) {
             vec2 cell = floor(P*5.0); float burnt = smoothstep(0.2, 0.7, hsh(floor(P*0.6)) + sc*0.5);
@@ -367,8 +379,8 @@ export function buildWorld(renderer, quality) {
         vec2 luv = vec2((P.x+100.0)/200.0, (P.y+60.0)/120.0);
         float la = texture2D(uLabels, luv).a * uLabelAmt;
         float lb = texture2D(uLabels, luv + vec2(-0.0006, -0.0010)).a * uLabelAmt;
-        if (h >= 0.0) { col *= 1.0 - 0.6*la; col += vec3(0.9,0.85,0.7)*max(0.0, lb-la)*0.22; }
-        else col = mix(col, vec3(0.62,0.72,0.76), la*0.55);
+        if (h >= 0.0) col = mix(col, vec3(0.13,0.10,0.09), la*0.78);
+        else col = mix(col, vec3(0.16,0.25,0.30), la*0.55);
         diffuseColor.rgb = col;
       `)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
@@ -388,12 +400,15 @@ export function buildWorld(renderer, quality) {
           if (n1 != n2) {
             float line = 1.0 - smoothstep(0.22, 0.22 + fw*1.5, gap);
             float halo = 1.0 - smoothstep(0.0, 1.6, gap);
-            diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.06,0.06,0.07), line*0.88);
+            diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.16,0.09,0.08), line*0.88);
             diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb*0.82, halo*0.35);
-            float silver = 1.0 - smoothstep(0.06, 0.06 + fw*1.5, abs(gap-0.32));
-            totalEmissiveRadiance += vec3(0.55,0.58,0.6)*silver*0.10;
+            // on a light map a border under pressure is inked, not lit
             bool tense = (float(n1)==uTense.x && float(n2)==uTense.y) || (float(n1)==uTense.y && float(n2)==uTense.x);
-            if (tense) totalEmissiveRadiance += uTenseCol * (line*2.4 + halo*0.5) * uTense.z * (0.6 + 0.4*sin(uTime*4.0 - length(P)*0.3));
+            if (tense) {
+              float tk = clamp(line + halo*0.55, 0.0, 1.0) * uTense.z * (0.6 + 0.4*sin(uTime*4.0 - length(P)*0.3));
+              diffuseColor.rgb = mix(diffuseColor.rgb, uTenseCol, tk);
+              totalEmissiveRadiance += uTenseCol * line * 0.5 * uTense.z;
+            }
             // a front line: two nations at war, a red border with marching fire
             float war = 0.0;
             for (int i=0;i<8;i++){ vec4 w = uWar[i]; if ((float(n1)==w.x && float(n2)==w.y) || (float(n1)==w.y && float(n2)==w.x)) war = max(war, w.z); }
@@ -401,7 +416,8 @@ export function buildWorld(renderer, quality) {
               float march = smoothstep(0.35, 0.5, fract((P.x*0.9 - P.y*0.6)*0.45 - uTime*0.35)) * smoothstep(0.95, 0.8, fract((P.x*0.9 - P.y*0.6)*0.45 - uTime*0.35));
               float wide = 1.0 - smoothstep(0.0, 0.7, gap);
               diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb*vec3(0.55,0.42,0.38), (1.0 - smoothstep(0.0, 2.2, gap))*0.6*war);
-              totalEmissiveRadiance += vec3(1.0,0.22,0.12) * (line*1.6 + wide*march*1.4 + halo*0.25) * war * (0.85 + 0.15*sin(uTime*7.0 + P.x));
+              diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.78,0.06,0.07), clamp(line + wide*march*0.9 + halo*0.25, 0.0, 1.0) * war);
+              totalEmissiveRadiance += vec3(1.0,0.22,0.12) * (line*0.5 + wide*march*0.7) * war * (0.85 + 0.15*sin(uTime*7.0 + P.x));
             }
             if (float(n1) == uHi) totalEmissiveRadiance += uNatCol[n1]*halo*0.35*uHiAmt;
           } else {
@@ -429,11 +445,11 @@ export function buildWorld(renderer, quality) {
   const waterN = new THREE.CanvasTexture(nc); waterN.wrapS = waterN.wrapT = THREE.RepeatWrapping; waterN.repeat.set(16, 10);
   const SEA = 2600; waterN.repeat.set(16 * SEA / MAP.w, 16 * SEA / MAP.w);
   const seaMat = new THREE.MeshPhysicalMaterial({
-    color: 0x0d3346, roughness: 0.22, metalness: 0.0, transparent: true, opacity: 1, normalMap: waterN, normalScale: new THREE.Vector2(0.14, 0.14),
-    clearcoat: 0.4, clearcoatRoughness: 0.12, specularIntensity: 0.7, envMapIntensity: 1.0,
+    color: 0x5f8088, roughness: 0.8, metalness: 0.0, transparent: true, opacity: 1, normalMap: waterN, normalScale: new THREE.Vector2(0.03, 0.03),
+    clearcoat: 0.0, clearcoatRoughness: 0.12, specularIntensity: 0.7, envMapIntensity: 0.25,
   });
-  // Water by depth: clear turquoise over the shelf, deep navy offshore, a
-  // band of surf on every coast with slow waves rolling in.
+  // Water as a chart prints it: flat tints that step darker with depth, a fine
+  // line at each step, and a pale edge along every coast.
   seaMat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, { uIds: tUniforms.uIds, uTime: tUniforms.uTime, uDet: tUniforms.uDet });
     sh.vertexShader = 'varying vec3 vW;\n' + sh.vertexShader.replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n vW = (modelMatrix*vec4(transformed,1.0)).xyz;');
@@ -448,16 +464,17 @@ export function buildWorld(renderer, quality) {
         float hs = (texture2D(uIds, buv + vec2(0.0015, 0.0)).a + texture2D(uIds, buv - vec2(0.0015, 0.0)).a + texture2D(uIds, buv + vec2(0.0, 0.0025)).a + texture2D(uIds, buv - vec2(0.0, 0.0025)).a - 2.0)*2.5;
         float d = mix(6.0, max(0.0, -mix(hb, hs, 0.6)), inMap);
         float big = fbm3(P*0.012 + vec2(uTime*0.004, 0.0));
-        vec3 deep = mix(vec3(0.010,0.040,0.075), vec3(0.020,0.070,0.105), big*0.5+0.5);
-        vec3 mid = vec3(0.025,0.150,0.200), shal = vec3(0.110,0.390,0.400);
-        vec3 wc = mix(shal, mid, smoothstep(0.0, 0.9, d));
-        wc = mix(wc, deep, smoothstep(0.7, 3.2, d));
-        // surf: a white band on the beach and waves rolling in
+        float stp = min(floor(d/0.75), 3.0)/3.0;
+        vec3 wc = mix(vec3(0.36,0.54,0.58), vec3(0.12,0.27,0.36), stp);
+        wc *= 0.97 + 0.03*big;
+        float iso = 1.0 - smoothstep(0.0, 0.05, abs(fract(d/0.75 + 0.5) - 0.5));
+        wc = mix(wc, wc*0.86, iso*step(d, 2.4)*inMap);
+        // the coast: a pale band (the waves themselves are not printed)
         vec3 dn = texture2D(uDet, P*0.35 + vec2(uTime*0.02, 0.0)).rgb;
         float surf = (1.0 - smoothstep(0.0, 0.16 + 0.1*dn.r, d)) * inMap;
         float waves = smoothstep(0.82, 0.98, sin(d*26.0 - uTime*1.3 + dn.g*4.0)*0.5+0.5) * (1.0 - smoothstep(0.1, 0.75, d)) * smoothstep(0.35, 0.6, dn.b) * inMap;
-        gFoam = clamp(surf*0.9 + waves*0.55, 0.0, 1.0);
-        diffuseColor.rgb = mix(wc, vec3(0.86,0.90,0.90), gFoam);
+        gFoam = clamp(surf*0.9 + waves*0.0, 0.0, 1.0);
+        diffuseColor.rgb = mix(wc, vec3(0.90,0.90,0.84), gFoam);
         diffuseColor.a = mix(0.62, 0.97, smoothstep(0.0, 1.6, d)) + gFoam*0.3;
       `)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = mix(roughnessFactor, 0.9, gFoam);');
@@ -465,7 +482,7 @@ export function buildWorld(renderer, quality) {
   const sea = new THREE.Mesh(new THREE.PlaneGeometry(SEA, SEA), seaMat);
   sea.rotation.x = -Math.PI / 2; sea.position.y = 0.0; sea.receiveShadow = true; scene.add(sea);
   // the open ocean floor beyond the mapped seabed
-  const deep = new THREE.Mesh(new THREE.PlaneGeometry(SEA, SEA), new THREE.MeshStandardMaterial({ color: new THREE.Color().setRGB(0.03, 0.08, 0.12), roughness: 1 }));
+  const deep = new THREE.Mesh(new THREE.PlaneGeometry(SEA, SEA), new THREE.MeshStandardMaterial({ color: new THREE.Color().setRGB(0.17, 0.30, 0.37), roughness: 1 }));
   deep.rotation.x = -Math.PI / 2; deep.position.y = -2.95; scene.add(deep);
 
   // ---------------- clouds ----------------
@@ -500,7 +517,7 @@ export function buildWorld(renderer, quality) {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
     const m = new THREE.Mesh(g, mat); m.receiveShadow = true; return m;
   };
-  const riverM = new THREE.MeshPhysicalMaterial({ color: 0x2c5f7a, roughness: 0.15, metalness: 0, clearcoat: 0.6, polygonOffset: true, polygonOffsetFactor: -2 });
+  const riverM = new THREE.MeshPhysicalMaterial({ color: 0x4f8697, roughness: 0.15, metalness: 0, clearcoat: 0.6, polygonOffset: true, polygonOffsetFactor: -2 });
   for (const r of RIVERS) {
     const c = new THREE.CatmullRomCurve3(r.map(([x, z]) => new THREE.Vector3(x, 0, z)));
     let pts = c.getSpacedPoints(Math.ceil(c.getLength() * 3)).map((p, i) => { p.x += vnoiseLike(p.z * 0.4) * 0.5; p.z += vnoiseLike(p.x * 0.4 + 7) * 0.5; return p; });
@@ -528,13 +545,12 @@ export function buildWorld(renderer, quality) {
     fragmentShader: `uniform sampler2D tDiffuse; uniform float uCrisis, uFlash, uGrainT; varying vec2 vUv;
       float hh(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233)))*43758.5453); }
       void main(){ vec4 c = texture2D(tDiffuse, vUv);
-        float v = smoothstep(0.95, 0.25, length((vUv-0.5)*vec2(1.0,0.85))); c.rgb *= mix(0.5, 1.0, v);
-        // film look: cool shadows, warm highlights, a little grain
-        float l = dot(c.rgb, vec3(0.2126,0.7152,0.0722));
-        c.rgb += (vec3(-0.012,0.0,0.022)*(1.0-smoothstep(0.0,0.35,l)) + vec3(0.02,0.008,-0.014)*smoothstep(0.45,1.0,l));
-        // a touch more contrast and colour, so the land does not look washed out
-        c.rgb = 0.18*pow(max(c.rgb, vec3(0.0))/0.18, vec3(1.08));
-        float l2 = dot(c.rgb, vec3(0.2126,0.7152,0.0722)); c.rgb = mix(vec3(l2), c.rgb, 1.12);
+        // the lamp over the map: light falls off toward the corners
+        float v = smoothstep(0.95, 0.25, length((vUv-0.5)*vec2(1.0,0.85))); c.rgb *= mix(0.42, 1.0, v);
+        // warm paper, a touch of contrast, a little grain
+        c.rgb *= vec3(1.03,1.0,0.93);
+        c.rgb = 0.18*pow(max(c.rgb, vec3(0.0))/0.18, vec3(1.05));
+        float l2 = dot(c.rgb, vec3(0.2126,0.7152,0.0722)); c.rgb = mix(vec3(l2), c.rgb, 0.98);
         c.rgb += (hh(vUv*1000.0 + uGrainT) - 0.5)*0.025;
         c.rgb = mix(c.rgb, c.rgb*vec3(1.12,0.86,0.78), uCrisis*0.6);
         c.rgb = mix(c.rgb, vec3(1.6,1.5,1.35), uFlash*0.85);

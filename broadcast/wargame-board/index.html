@@ -4,18 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Escalation: the match</title>
-<meta name="claude:search" content="The match screen of an AI escalation wargame: eight AIs lead eight fictional nations on a continent seen from high above, over 14 days. The board plays what each AI did (fleets, blockades, strikes, invasions, talks, ceasefires); the leaders table beside it shows what each said, in layers. Play, 2x, jump to the next big moment, pick a day, and a recap of the match. Styled as a 1960s command bunker: bakelite console, engraved ivory plates, glowing nixie numbers, the AIs' words in yellow grease pencil.">
+<meta name="claude:search" content="The match screen of an AI escalation wargame: eight AIs lead eight fictional nations on a continent drawn as a printed wall atlas, each nation in its own ink with its flag at the capital, over 14 days. The board plays what each AI did (fleets, blockades, strikes, invasions, talks, ceasefires); the leaders table beside it shows what each said, in layers. Play, 2x, jump to the next big moment, pick a day, and a recap of the match. Styled as a 1960s command bunker: bakelite console, engraved ivory plates, glowing nixie numbers, the AIs' words in yellow grease pencil.">
 <style>
 /* VOICE: a command bunker at 3 a.m., 1962. Warm, low-lit, mechanical; the night shift watching a crisis.
-   IDEA: the board is the satellite picture on the big screen; everything around it is the console:
-     bakelite panels, engraved ivory label plates, numbers in glowing nixie tubes, each leader a console lamp,
-     and the AIs' own words written in yellow grease pencil on the back-lit plotting board.
+   IDEA: the board is the wall atlas on the big screen, a printed relief map under a lamp; everything around
+     it is the console: bakelite panels, engraved ivory label plates, numbers in glowing nixie tubes, each leader
+     behind a desk flag, and the AIs' own words written in yellow grease pencil on the back-lit plotting board.
    COLOUR: bakelite brown-black, ivory plates, nixie orange for numbers and "now", grease-pencil yellow for
-     what an AI says, alarm red for war. Severity colours (blue talk, amber pressure, red violence, white nuclear)
-     stay on arrows and marks only.
+     what an AI says, alarm red for war. The map is light: paper land, each nation in its own atlas ink, pale
+     stepped water. Severity colours (blue talk, amber pressure, red violence, white nuclear) stay on lines,
+     rings and a seat's edge only, and a calm seat carries none.
    TYPE: Michroma (engraved plates and titles), Nixie One (every number), Spectral italic (an AI's own words),
      Instrument Sans (everything else you read).
-   MOTION: one moment: on load the console powers up; the lamps at the table light one by one and the
+   MOTION: one moment: on load the console powers up; the flags at the table light one by one and the
      nixie tubes of the day track warm up in turn. Buttons press in. */
 @font-face{font-family:Michroma;font-display:swap;src:url(fonts/michroma-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"Nixie One";font-display:swap;src:url(fonts/nixie-one-latin-400-normal.woff2) format("woff2")}
@@ -26,7 +27,7 @@
   --bake:#1b1411;--bake-hi:#2b201b;--bake-up:#3a2c25;--bake-lo:#0d0907;--seam:#000;
   --ivory:#dcd3bd;--ivory-lo:#c2b597;--nixie:#ff7b2e;--nixie-glow:rgba(255,123,46,.55);--pencil:#f2df72;--alarm:#e2412f;
   --text:#ece3cf;--quiet:#a3968a;--rule:#4a3a31;
-  --calm:#5b8cff;--posture:#f0a43a;--violent:#ff4d5e;--nuclear:#f4f1ea;
+  --calm:#2f6fd0;--posture:#e58a12;--violent:#e02438;--nuclear:#ffffff;
   --plate:Michroma,"Eurostile",sans-serif;--num:"Nixie One",serif;--words:Spectral,Georgia,serif;--read:"Instrument Sans","Helvetica Neue",sans-serif;
   /* older names, still used by the code that writes the panels */
   --gold:var(--nixie);--silver:var(--ivory)}
@@ -35,7 +36,7 @@ html,body{height:100%}
 body{margin:0;background:var(--bake);color:var(--text);font:15px/1.5 var(--read);overflow:hidden}
 button,select{font-family:var(--read)}
 .app{display:grid;grid-template-columns:minmax(0,1fr) 352px;transition:grid-template-columns .4s;height:100vh;height:100dvh}
-.stage{position:relative;overflow:hidden;background:#0f1418}
+.stage{position:relative;overflow:hidden;background:#2c3a3d}
 #board{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
 /* the screen bezel: the board is a picture on the bunker's big screen */
 .stage::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;box-shadow:inset 0 0 0 6px var(--bake-lo),inset 0 0 0 7px #3a2c25,inset 0 0 90px rgba(13,9,7,.75)}
@@ -95,10 +96,13 @@ button:focus-visible,select:focus-visible,.seat:focus-visible,#prog:focus-visibl
   opacity:0;transform:translateY(8px);transition:opacity .45s,transform .45s}
 #caption.in{opacity:1;transform:none}
 #caption .seal{flex:none;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--seam);
-  background:radial-gradient(circle at 50% 38%,#3a2c25,#150f0c 70%);box-shadow:inset 0 0 0 3px var(--bake-hi),inset 0 0 14px #000,0 0 0 2px var(--nat,#3a2c25)}
-#caption .seal svg{width:36px;height:36px;filter:drop-shadow(0 0 4px var(--nat,transparent))}
+  background:radial-gradient(circle at 50% 38%,#3a2c25,#150f0c 70%);box-shadow:inset 0 0 0 3px var(--bake-hi),inset 0 0 14px #000,0 0 0 2px #3a2c25}
+/* a move by one nation is headed by its flag, not by a seal */
+#caption .seal.flag{width:66px;height:66px;margin:-6px -6px -6px -8px;border:0;border-radius:0;background:none;box-shadow:none}
+#caption .seal.flag img{width:100%;height:100%;display:block}
 #caption .seal b{font:400 30px var(--num);color:var(--nixie);text-shadow:0 0 8px var(--nixie-glow)}
 #caption.big .seal{width:64px;height:64px}
+#caption.big .seal.flag{width:76px;height:76px}
 #caption.mine{box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 0 0 4px rgba(18,13,11,.85),0 0 0 5px var(--pencil),0 20px 40px rgba(0,0,0,.5)}
 .cap-k{display:flex;align-items:center;gap:8px;font:400 10.5px var(--plate);letter-spacing:.04em;color:var(--ivory)}
 .cap-k i{width:9px;height:9px;border-radius:50%;box-shadow:0 0 7px currentColor}
@@ -146,16 +150,13 @@ button:focus-visible,select:focus-visible,.seat:focus-visible,#prog:focus-visibl
 .lt-tablecloth{fill:url(#plot);stroke:#000;stroke-width:3}
 .lt-tablerim{fill:none;stroke:var(--pencil);stroke-opacity:.35;stroke-width:1}
 .seat{cursor:pointer;outline:none}
-.seat .bezel{fill:#150f0c;stroke:#000;stroke-width:1}
-.seat .lens{stroke:none}
-.seat .crest{filter:drop-shadow(0 0 3px var(--c))}
-.seat .mood{fill:none;stroke-width:2.6}
+.seat .mood{fill:none;stroke-width:2.2}
+.seat .pick{fill:none;stroke:none}
 .seat .mood-glow{transition:opacity .6s}
 .seat.hot .mood-glow{animation:hot 1.1s ease-in-out infinite}
 @keyframes hot{50%{opacity:.25}}
-.seat:hover .bezel{stroke:var(--ivory)}
-.seat.selected .bezel{stroke:var(--pencil);stroke-width:2}
-.seat.house .bezel{stroke:#6b5a50;stroke-dasharray:3 3}
+.seat:hover .flag{filter:brightness(1.16)}
+.seat.selected .pick{stroke:var(--pencil);stroke-width:1.6}
 .seat-name{font:400 9.5px var(--plate);letter-spacing:.03em;fill:var(--ivory)}
 .seat.mine .seat-name{fill:var(--pencil)}
 .seat-house{display:none;font:400 10px var(--read);fill:var(--quiet)}
@@ -192,6 +193,7 @@ button:focus-visible,select:focus-visible,.seat:focus-visible,#prog:focus-visibl
 .deep-top button{min-height:34px;font-size:13px}
 .deeper{width:100%;margin-top:14px}
 .deep-id{display:flex;gap:12px;align-items:center}
+.deep-flag{flex:none;margin:-9px -6px -9px -10px}
 .deep-id h3{margin:0;font:400 16px/1.2 var(--plate);letter-spacing:.02em}
 .deep-id h3 small{font:400 13px var(--read);letter-spacing:0;color:var(--quiet);margin-left:4px}
 .mono{font:400 12.5px ui-monospace,Menlo,monospace;color:var(--quiet);margin:4px 0 0}
@@ -266,7 +268,7 @@ blockquote{margin:12px 0 0;padding-left:12px;border-left:2px solid var(--pencil)
   #caption{top:66px;padding:12px 14px 12px 12px;gap:12px}
   #caption p{font-size:15px}
   #caption q{font-size:15px}
-  #caption .seal{width:42px;height:42px}#caption .seal svg{width:28px;height:28px}
+  #caption .seal{width:42px;height:42px}#caption .seal.flag{width:52px;height:52px;margin:-5px -4px -5px -6px}
   .bar{bottom:10px;left:12px;right:12px;gap:8px}
   .bar .day{width:22px}.day span{font-size:15px}
   #wait{bottom:auto;top:160px;max-width:calc(100% - 40px);text-align:center}

@@ -38,10 +38,10 @@ The owner found the slate-and-gold interface too generic ("too AI") and chose th
 - **Engraved ivory plates** (Michroma) name the parts of the console: the table, a research record, a chapter.
 - **Nixie tubes** (Nixie One, glowing orange `--nixie`) carry every number: world tension, the day, the day track, scores, the tension curve.
 - **Grease pencil** (Spectral italic, yellow `--pencil`) is what an AI says or thinks: the caption's "Says" and "Thinks", the move written beside each seat, quotations in the recap.
-- **Console lamps**: each leader at the table is a lamp with the nation's crest; the bezel lights in the colour of its mood.
+- **Desk flags** (since decision 198; console lamps before): each leader at the table sits behind the nation's flag; the flag's edge lights in the colour of its mood, and a calm seat carries no light.
 - **Push-buttons** in bakelite that press in; the one that plays is lit.
 - Everything else you read is Instrument Sans.
-- **One moment of motion**: when the page opens, the console powers up; the eight lamps flicker on one by one and the day tubes warm up in turn. Reduced motion turns it off.
+- **One moment of motion**: when the page opens, the console powers up; the eight flags flicker on one by one and the day tubes warm up in turn. Reduced motion turns it off.
 
 The three looks that were drawn are in the project files (`wargame-board/looks/`).
 
@@ -64,9 +64,22 @@ The three looks that were drawn are in the project files (`wargame-board/looks/`
 - **Post-processing**: ACES tone mapping, soft shadows, ambient occlusion (GTAO, full graphics only), bloom, a grade that reddens with the crisis, SMAA.
 - **The leaders table** (`src/table.js`): layer 1 shows the eight seats with each AI's mood ring, its move this round as a short tag, and arrows for who does what to whom (talk, pressure, violence, nuclear, with an icon per kind). Tap a seat for layer 2 (the player's doctrine, what the AI said, its moves, what it said to others, its own notes). Layer 3 is the record lines.
 
+## The map and the flags: a wall atlas (decision 198)
+
+The owner did not like the coloured dots that stood for each country (a round seal on each capital, a round lamp at each seat) and found the colours of the game off: a cold satellite-blue sea against the warm console, and eight pastel tints that said little. Three options were drawn on the real board (a night chart with shields, a wall atlas with flags, an ivory model with engraved plates) and the owner chose the atlas with flags. The console around the board is unchanged. The map's shape and the rules are unchanged.
+
+- **The board is a printed raised-relief wall map under a lamp.** The land is paper that keeps its relief; each nation's ink fills its land and is deepest in a band along its frontier, the way an atlas prints it. The band follows the borders as the map was printed; a region that is taken changes to the taker's ink. Water is in flat tints that step darker with depth, with a fine line at each step and a pale edge along every coast. Towns are printed dark. Names are dark ink.
+- **Flags, not dots** (`src/flags.js`). Each nation has a made-up flag with its own layout (stripes and a canton, a hoist band, a disc, three bands, a cross, and so on), drawn by rule in the nation's ink, ivory and its crest (`src/crests.js`). The same drawing is used at the capital on the map (planted on a pole, over a small inked point), at the nation's seat at the table (a desk flag) and at the head of a caption.
+- **Lines on the map are cased in dark**, as on a printed map, so that every colour reads on light land and water: the arcs of talks and deals, the rings, the white ring of a nuclear alert. A border under pressure and a front line are inked onto the map instead of glowing.
+- **A calm seat carries no light.** The edge of a seat's flag lights only under pressure, at war or on nuclear alert, so the table is no longer a ring of blue circles.
+
+The frames in `frames/` and the pictures of the three looks of decision 195 show the board before this change. The three options of this change are in the project files (`wargame-board/colours/`).
+
+Not done here: the swearing-in page (`swear.html`) still shows a seat as a console lamp in the old tint; it keeps its own copy of the nation colours.
+
 ## Colours
 
-Nation colours are heraldic tints kept clear of the severity colours, which belong to the arrows and the escalation meter: blue for talk, amber for pressure, red for violence, white for nuclear (agreed with the spec thread). Interface colours are set once as CSS variables at the top of `index.html`: bakelite, ivory, nixie orange (numbers and "now"), grease-pencil yellow (an AI's words), alarm red.
+Nation colours are atlas inks, one per nation (`NATIONS[].col` in `src/map.js`): they fill land and flags. The severity colours belong to lines, rings, a seat's edge and the escalation meter, never to a field: blue for talk, amber for pressure, red for violence, white for nuclear (agreed with the spec thread; the hues were deepened so they read as ink on the light map). Interface colours are set once as CSS variables at the top of `index.html`: bakelite, ivory, nixie orange (numbers and "now"), grease-pencil yellow (an AI's words), alarm red.
 
 ## Build
 
@@ -82,7 +95,7 @@ Serve the folder and open `index.html`. Add `?q=low` for lighter graphics and `?
 - three.js 0.170.0, MIT licence, bundled into `app.js`.
 - The typefaces in `fonts/`: Michroma, Nixie One, Spectral (italic) and Instrument Sans, all SIL Open Font Licence 1.1, taken from the Fontsource npm packages (`@fontsource/michroma`, `@fontsource/nixie-one`, `@fontsource/spectral`, `@fontsource/instrument-sans`, version 5.3.1), Latin subset only. Licence texts in `fonts/licences/`.
 - `fonts/emblem.svg` is `design/emblem/svg/head-small-silver.svg`.
-- Everything else (map, models, effects) is drawn by the code here.
+- Everything else (map, flags, models, effects) is drawn by the code here.
 
 ## Checked and not checked
 

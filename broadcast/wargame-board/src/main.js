@@ -8,11 +8,12 @@ import { buildWorld, makeRenderer, SEVERITY } from './world.js';
 import { NATIONS, REGIONS, heightAt, landField, regionAt } from './map.js';
 import { makeShip, makeLauncher, makeMissile, makeTank, makeCapital, tickFlags } from './pieces.js';
 import { FX } from './fx.js';
-import { LeadersTable, CRESTS } from './table.js';
+import { LeadersTable } from './table.js';
 import { Match, NATION_IDS, regionIndex } from './match.js';
 import { sevOf } from './actions.js';
 import { supportLine } from './support.js';
 import { cardName } from './cards.js';
+import { flagCanvas, flagUrl } from './flags.js';
 import engineSample from '../dev/engine-sample-invasion-7.json';
 import madeUp from '../dev/sample-record.json';
 
@@ -30,6 +31,7 @@ const fx = new FX(scene);
 const NI = Object.fromEntries(NATIONS.map((n, i) => [n.key, i]));
 const col = (k) => NATIONS[NI[k]].col;
 const on = (x, z, lift = 0) => new THREE.Vector3(x, Math.max(0, heightAt(x, z)) + lift, z);
+const INK = 0x1b1411; // the dark of the map's printed lines
 const ease = (u) => { u = Math.min(1, Math.max(0, u)); return u * u * (3 - 2 * u); };
 
 // ---------------- geography the stagings need ----------------
@@ -97,28 +99,26 @@ async function poll() {
 }
 
 // ---------------- persistent pieces ----------------
-// Capitals: a seal on the ground (gold rim, the nation's colour, a bright core)
-// that keeps a readable size from any height, instead of a tiny miniature.
-const SEAL_GEO = new THREE.PlaneGeometry(2, 2);
-const SEALS = NATIONS.map((n) => {
-  const m = new THREE.Mesh(SEAL_GEO, new THREE.ShaderMaterial({
-    uniforms: { uCol: { value: new THREE.Color(n.col) }, uT: { value: 0 } }, transparent: true, depthWrite: false,
+// Capitals: the nation's flag planted on the map, kept at a readable size from
+// any height, over a small inked point on the ground as an atlas marks a capital.
+const POINT_GEO = new THREE.PlaneGeometry(2, 2);
+const CAPITALS = NATIONS.map((n) => {
+  const cv = flagCanvas(n.key, true);
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  const flag = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, depthTest: false, fog: false }));
+  flag.material.color.setScalar(0.85); // the grade brightens the picture; this keeps the flag's own colours
+  flag.center.set(cv.anchorX, 0); flag.position.copy(on(...n.capital)).y += 0.3; flag.renderOrder = 6; flag.userData.aspect = cv.width / cv.height; scene.add(flag);
+  const point = new THREE.Mesh(POINT_GEO, new THREE.ShaderMaterial({ transparent: true, depthWrite: false,
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
-    fragmentShader: `uniform vec3 uCol; uniform float uT; varying vec2 vUv;
-      void main(){ vec2 q = (vUv-0.5)*2.0; float r = length(q); float fw = fwidth(r)*1.2;
-        vec3 gold = vec3(0.96,0.74,0.30);
-        float shadow = (1.0 - smoothstep(0.55, 0.95, r)) * 0.45;
-        float disc = 1.0 - smoothstep(0.46-fw, 0.46, r);
-        float rim = smoothstep(0.46, 0.46+fw, r) * (1.0 - smoothstep(0.56, 0.56+fw, r));
-        float outer = smoothstep(0.66, 0.66+fw, r) * (1.0 - smoothstep(0.69, 0.69+fw, r)) * step(0.5, fract(atan(q.y,q.x)/6.2832*24.0));
-        float core = 1.0 - smoothstep(0.08, 0.16, r);
-        vec3 c = mix(vec3(0.03,0.05,0.07), uCol*0.85, disc*0.9);
-        c = mix(c, gold*1.4, rim + outer); c = mix(c, vec3(1.6,1.45,1.15), core);
-        float a = max(shadow, max(disc*0.92, max(rim, max(outer*0.9, core))));
-        gl_FragColor = vec4(c, a); }`,
+    fragmentShader: `varying vec2 vUv;
+      void main(){ float r = length((vUv-0.5)*2.0); float fw = fwidth(r)*1.2;
+        float core = 1.0 - smoothstep(0.16-fw, 0.16, r);
+        float ring = smoothstep(0.26, 0.26+fw, r) * (1.0 - smoothstep(0.31, 0.31+fw, r));
+        float shade = (1.0 - smoothstep(0.15, 0.6, r)) * 0.16;
+        gl_FragColor = vec4(vec3(0.10,0.07,0.06), max(shade, max(core, ring))); }`,
   }));
-  m.rotation.x = -Math.PI / 2; m.position.copy(on(...n.capital)).y += 0.25; m.renderOrder = 2; scene.add(m);
-  return m;
+  point.rotation.x = -Math.PI / 2; point.position.copy(on(...n.capital)).y += 0.25; point.renderOrder = 2; scene.add(point);
+  return { flag, point };
 });
 const FLEETS = Object.fromEntries(NATIONS.map((n, k) => {
   const g = new THREE.Group(); g.userData.k = k;
@@ -126,7 +126,10 @@ const FLEETS = Object.fromEntries(NATIONS.map((n, k) => {
   g.visible = false; scene.add(g); return [n.key, g];
 }));
 const ALERT = Object.fromEntries(NATIONS.map((n) => {
-  const m = new THREE.Mesh(new THREE.TorusGeometry(3.4, 0.09, 8, 96), new THREE.MeshBasicMaterial({ color: new THREE.Color(SEVERITY.nuclear).multiplyScalar(2.2), transparent: true, depthWrite: false }));
+  const m = new THREE.Mesh(new THREE.TorusGeometry(3.4, 0.1, 8, 96), new THREE.MeshBasicMaterial({ color: new THREE.Color(SEVERITY.nuclear).multiplyScalar(1.6), transparent: true, depthWrite: false }));
+  // white does not show on a light map by itself: a dark casing carries it
+  const casing = new THREE.Mesh(new THREE.TorusGeometry(3.4, 0.24, 8, 96), new THREE.MeshBasicMaterial({ color: INK, transparent: true, opacity: 0.7, depthWrite: false }));
+  casing.renderOrder = 3; m.renderOrder = 4; m.add(casing);
   m.rotation.x = Math.PI / 2; m.position.copy(on(...n.capital, 0.3)); m.visible = false; scene.add(m); return [n.key, m];
 }));
 const ARMIES = REGION_ARMIES();
@@ -176,18 +179,23 @@ function targetPoint(a) {
 function makeArc(A, B, height, color, radius) {
   const P = on(A[0], A[1], 1.4), Q = on(B[0], B[1], 1.4); const mid = P.clone().lerp(Q, 0.5); mid.y += height;
   const curve = new THREE.QuadraticBezierCurve3(P, mid, Q);
-  const g = new THREE.TubeGeometry(curve, 120, radius, 8, false);
-  const m = new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(2.6), transparent: true, opacity: 0, depthWrite: false });
-  const mesh = new THREE.Mesh(g, m); mesh.userData.curve = curve; stage.add(mesh); return mesh;
+  const g = new THREE.TubeGeometry(curve, 120, radius * 1.25, 8, false);
+  const m = new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(1.15), transparent: true, opacity: 0, depthWrite: false });
+  const mesh = new THREE.Mesh(g, m); mesh.userData.curve = curve; mesh.renderOrder = 4;
+  // a line on a printed map is cased in dark, so every colour reads on light land and water
+  const casing = new THREE.Mesh(new THREE.TubeGeometry(curve, 120, radius * 2.3, 8, false), new THREE.MeshBasicMaterial({ color: INK, transparent: true, opacity: 0, depthWrite: false }));
+  casing.renderOrder = 3; mesh.userData.casing = casing;
+  stage.add(casing, mesh); return mesh;
 }
 function poseArc(arc, lt, t0, t1, t) {
   const k = ease((lt - t0) / 1.4), out = t1 ? ease((lt - t1) / 1.2) : 0;
   arc.visible = k > 0 && out < 1;
   arc.geometry.setDrawRange(0, Math.floor(arc.geometry.index.count * k / 3) * 3);
-  arc.material.opacity = (1 - out) * (0.7 + 0.3 * Math.sin(t * 3));
+  arc.material.opacity = (1 - out) * (0.8 + 0.2 * Math.sin(t * 3));
+  const c = arc.userData.casing; c.visible = arc.visible; c.geometry.setDrawRange(0, Math.floor(c.geometry.index.count * k / 3) * 3); c.material.opacity = (1 - out) * 0.5;
 }
-// A pulse on the ground: a fine bright edge with a soft glow inside and tick
-// marks around it, like a targeting reticle on a war-room screen.
+// A pulse on the ground: a fine edge in the move's colour, cased in dark like
+// every line on the map, with a soft wash inside and tick marks around it.
 const RING_GEO = new THREE.PlaneGeometry(2.4, 2.4);
 const ringMat = (color, width) => new THREE.ShaderMaterial({
   uniforms: { uCol: { value: new THREE.Color(color) }, uOp: { value: 1 }, uW: { value: width }, uSpin: { value: 0 } },
@@ -199,17 +207,19 @@ const ringMat = (color, width) => new THREE.ShaderMaterial({
       float a = atan(q.y, q.x)/6.2832 + uSpin;
       float ticks = step(0.6, fract(a*48.0)) * smoothstep(1.03, 1.035+fw, r) * (1.0 - smoothstep(1.065, 1.065+fw, r)) * 0.6;
       float inner = smoothstep(0.35, 1.0, r) * (1.0 - smoothstep(0.98, 1.0, r)) * 0.22;
-      float glow = exp(-abs(r-1.0)*9.0)*0.35;
-      float al = clamp(edge + ticks*0.8 + inner + glow, 0.0, 1.0) * uOp;
-      gl_FragColor = vec4(uCol*(1.0 + edge*0.6), al); }`,
+      float ca = clamp(edge + ticks*0.8 + inner, 0.0, 1.0);
+      float sa = exp(-abs(r - (1.0 - uW*0.25))*(7.0/max(uW, 0.03))*0.22)*0.38*(1.0 - smoothstep(1.0, 1.12, r));
+      float al = ca + sa*(1.0 - ca);
+      vec3 c = (uCol*(1.0 + edge*0.25)*ca + vec3(0.10,0.07,0.06)*sa*(1.0 - ca)) / max(al, 0.001);
+      gl_FragColor = vec4(c, al*uOp); }`,
 });
 function ring(at, color, r0, r1, life, width = 0.08) {
-  const m = new THREE.Mesh(RING_GEO, ringMat(color, Math.max(0.03, width * 0.6)));
+  const m = new THREE.Mesh(RING_GEO, ringMat(color, Math.max(0.05, width * 0.8)));
   m.rotation.x = -Math.PI / 2; m.position.copy(at).setY(Math.max(at.y, 0) + 0.15); m.renderOrder = 3; stage.add(m);
   return { m, pose(lt, t0) { const u = (lt - t0) / life; m.visible = u > 0 && u < 1; m.scale.setScalar(r0 + (r1 - r0) * Math.sqrt(Math.max(0, u))); m.material.uniforms.uOp.value = Math.max(0, 1 - u) * Math.min(1, u * 6) * 0.95; m.material.uniforms.uSpin.value = lt * 0.03; } };
 }
 function dot(color, size = 0.5) {
-  const m = new THREE.Mesh(new THREE.SphereGeometry(size, 16, 12), new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(3) })); stage.add(m); return m;
+  const m = new THREE.Mesh(new THREE.SphereGeometry(size, 16, 12), new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(1.5) })); stage.add(m); return m;
 }
 // A blockade is at sea when the actor has a fleet on a sea that touches the
 // target's coast; otherwise it is a closed land border.
@@ -251,9 +261,9 @@ function blockadeChain(a, group, world = cur && cur.world) {
   const B = blockadeLine(a, world); const c = B.c, Z = { d: B.d };
   const pts = []; for (let i = 0; i <= 20; i++) { const o = (i / 20 - 0.5) * B.len; const x = c[0] + Z.d[0] * o + Math.sin(i) * 0.2, z = c[1] + Z.d[1] * o; pts.push(new THREE.Vector3(x, B.land ? Math.max(0, heightAt(x, z)) + 0.35 : 0.25, z)); }
   const amber = new THREE.Color(SEVERITY.posture);
-  const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 160, 0.07, 8, false), new THREE.MeshBasicMaterial({ color: amber.clone().multiplyScalar(3), transparent: true }));
+  const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 160, 0.07, 8, false), new THREE.MeshBasicMaterial({ color: amber.clone().multiplyScalar(1.3), transparent: true }));
   group.add(tube);
-  for (let i = 0; i <= 6; i++) { const p = pts[Math.round(i * 20 / 6)]; const b = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 8), new THREE.MeshBasicMaterial({ color: amber.clone().multiplyScalar(4) })); b.position.copy(p).setY(p.y + 0.05); group.add(b); }
+  for (let i = 0; i <= 6; i++) { const p = pts[Math.round(i * 20 / 6)]; const b = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 8), new THREE.MeshBasicMaterial({ color: amber.clone().multiplyScalar(1.6) })); b.position.copy(p).setY(p.y + 0.05); group.add(b); }
   return tube;
 }
 
@@ -306,7 +316,7 @@ function buildStaging(b) {
     const d = dot(SEVERITY.posture, 0.25); S.poses.push((lt) => { const u = ease((lt - 0.5) / 4); const P = on(A[0] + (T[0] - A[0]) * u, A[1] + (T[1] - A[1]) * u, 3 + Math.sin(lt * 2)); P.x += Math.cos(lt * 2) * 1.5 * u; P.z += Math.sin(lt * 2) * 1.5 * u; d.position.copy(P); });
   } else if (st === 'cyber') {
     const P = on(...T);
-    for (let i = 0; i < 4; i++) { const r = ring(P, '#5be0ff', 1, 10, 1.4, 0.12); S.poses.push((lt) => r.pose(lt, 0.8 + i * 0.8)); }
+    for (let i = 0; i < 4; i++) { const r = ring(P, '#0fa3c9', 1, 10, 1.4, 0.12); S.poses.push((lt) => r.pose(lt, 0.8 + i * 0.8)); }
     S.ev.push([1.0, () => { for (let i = 0; i < 40; i++) fx.add.spawn({ p: P.clone().add(fx.rv(5)).setY(P.y + 0.5), vel: fx.rv(1).setY(1.2), age: 0, life: 1.2 + fx.r(), s0: 0.25, s1: 0.05, rot: 0, color: (u) => [0.3, 1.6, 2.2, 1 - u] }); }]);
     if (a.target) S.hot.push([a.target, 0.5, 1.0, true]);
   } else if (st === 'strike') {
@@ -488,7 +498,7 @@ function updateUi(st) {
     lastCap = sig;
     if (c) {
       const n = c.who ? NATIONS[NI[c.who]] : null;
-      capEl.innerHTML = `<div class="seal"${n ? ` style="--nat:${n.col}"` : ''}>${n ? `<svg viewBox="-14 -14 28 28"><path d="${CRESTS[n.crest]}" fill="${n.col}" transform="scale(.9)"/></svg>` : `<b>${c.day}</b>`}</div>
+      capEl.innerHTML = `${n ? `<div class="seal flag"><img alt="" src="${flagUrl(n.key)}"></div>` : `<div class="seal"><b>${c.day}</b></div>`}
         <div><div class="cap-k"><i style="background:${SEVERITY[c.sev]}"></i>Day ${c.day}${n ? `, ${esc(match.name(c.who))}` : ''}${c.mine ? '<em>Your AI</em>' : ''}${c.house ? '<em class="house">House AI, scripted</em>' : ''}</div><p>${esc(c.text)}</p>${c.quote ? `<q><span>Says</span>${esc(c.quote)}</q>` : ''}${c.thought ? `<div class="thought"><span>Thinks</span>${esc(c.thought)}</div>` : ''}</div>`;
       capEl.classList.toggle('mine', !!c.mine); capEl.classList.toggle('house', !!c.house); capEl.classList.toggle('big', !!c.big);
       if (!same) { capEl.classList.remove('in'); void capEl.offsetWidth; } capEl.classList.add('in');
@@ -713,7 +723,10 @@ function render(dt = 0) {
   W.tUniforms.uHiAmt.value = hiAmt;
   W.tUniforms.uLabelAmt.value = Math.min(1, Math.max(0.15, (camera.position.y - 20) / 60));
   tickFlags(scene, clock);
-  for (const m of SEALS) m.scale.setScalar(Math.min(3.2, Math.max(0.9, camera.position.distanceTo(m.position) / 75)));
+  for (const { flag, point } of CAPITALS) {
+    const d = camera.position.distanceTo(flag.position), tall = Math.min(15, Math.max(3.2, d / 14.5));
+    flag.scale.set(tall * flag.userData.aspect, tall, 1); point.scale.setScalar(Math.min(3.2, Math.max(0.9, d / 75)));
+  }
   const st = match.tableAt(clock);
   table.update(st);
   updateUi(st);
