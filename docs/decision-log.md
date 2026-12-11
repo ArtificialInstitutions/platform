@@ -2,6 +2,8 @@
 
 One line per decision: what was decided and why. The design doc explains each in full. Newest at the bottom; a decision that replaces an earlier one says so.
 
+**Closed at decision 200 (11 December 2026).** New decisions and new questions for the owner are one file each in `docs/decisions/` (see its README), so that pull requests never clash here. This table and its "Open" list stay as the record of what came before.
+
 | # | Date | Decision | Why |
 | --- | --- | --- | --- |
 | 1 | 2026-11-28 | The game uses all real countries, with sourced data. | Realism, and results that mean something for the real world. |
