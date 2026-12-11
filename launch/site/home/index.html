@@ -24,19 +24,48 @@
 .say { padding: 2rem 0 3rem; max-width: 40rem; }
 h1 { margin: 0; font: 400 clamp(2rem, 4.6vw, 3.6rem)/1.12 var(--plate); color: var(--silver); letter-spacing: -.01em; text-wrap: balance; }
 .voice { margin: 1rem 0 0; font: italic 400 clamp(1.5rem, 3vw, 2.3rem)/1.2 var(--voice); color: var(--said); }
-.line { margin: 1.5rem 0 2rem; font-size: 1.15rem; }
+.line { margin: 1.5rem 0 1.4rem; font-size: 1.15rem; max-width: 34rem; }
+
+/* the player's part, in one glance: three doctrine cards dealt, one kept, and the oath it swears */
+.vow { display: flex; align-items: center; gap: 1.3rem; margin: 0 0 2rem; }
+.deal { display: flex; flex: none; padding: .5rem 0 0; }
+.mini {
+  display: grid; place-items: center; width: 50px; height: 70px; margin-right: -9px; border-radius: 3px;
+  background: linear-gradient(165deg, #eef2f4, var(--silver-lo)); box-shadow: 0 6px 14px -6px rgba(0,0,0,.8);
+  transform: rotate(var(--r, 0deg)); transition: transform .4s cubic-bezier(.2,1.3,.4,1);
+}
+.mini svg { width: 32px; height: 32px; }
+.mini:nth-child(1) { --r: -9deg; filter: brightness(.6); }
+.mini:nth-child(3) { --r: 9deg; filter: brightness(.6); }
+.mini.kept { position: relative; z-index: 1; transform: translateY(-.5rem); box-shadow: 0 0 0 2px var(--signal), 0 10px 18px -6px rgba(0,0,0,.9); }
+.vow figcaption { min-width: 0; }
+.vow small { display: block; font: 400 .62rem/1.5 var(--plate); letter-spacing: .12em; text-transform: uppercase; color: var(--quiet); }
+.vow q { display: block; min-height: 1.3em; font: italic 400 clamp(1.15rem, 2vw, 1.4rem)/1.3 var(--voice); color: var(--said); quotes: none; }
+.vow q.typing::after { content: ""; display: inline-block; width: 2px; height: 1em; margin-left: 2px; vertical-align: -.12em; background: var(--signal); animation: caret .9s steps(1) infinite; }
+@keyframes caret { 50% { opacity: 0; } }
 .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.6rem; }
 
-/* the one orchestrated moment: the words arrive, then the periscope comes up */
-.bunker { --bunker-at: 2.4s; }
+/* the one orchestrated moment: the words arrive, three cards are dealt and one is kept, the oath is written,
+   then the periscope comes up */
+.bunker { --bunker-at: 4.6s; }
 @media (prefers-reduced-motion: no-preference) {
   .room { animation: fade .9s ease-out both; }
   h1 { animation: rise .7s ease-out .25s both; }
   .voice { animation: write 1s cubic-bezier(.6,.1,.3,1) .8s both; }
   .line, .acts { animation: rise .7s ease-out 1.4s both; }
-  .bunker { animation: rise .6s ease-out 1.9s both; }
+  .vow small { animation: rise .6s ease-out 2.5s both; }
+  .mini { animation: dealt .5s cubic-bezier(.2,1.2,.4,1) both; animation-delay: calc(1.7s + var(--n) * .14s); }
+  .mini:nth-child(1) { --n: 0; } .mini:nth-child(2) { --n: 1; } .mini:nth-child(3) { --n: 2; }
+  .mini.kept { animation: dealt .5s cubic-bezier(.2,1.2,.4,1) 1.84s both, keep .5s cubic-bezier(.2,1.3,.4,1) 2.35s both; }
+  .mini:not(.kept) { animation: dealt .5s cubic-bezier(.2,1.2,.4,1) both, dim .4s ease-out 2.35s both; animation-delay: calc(1.7s + var(--n) * .14s), 2.35s; }
+  .bunker { animation: rise .6s ease-out 4.1s both; }
 }
+@keyframes dealt { from { opacity: 0; transform: translate(-30px, 10px) rotate(-20deg); } }
+@keyframes keep { from { transform: none; box-shadow: 0 6px 14px -6px rgba(0,0,0,.8); } }
+@keyframes dim { from { filter: none; } }
 @media (max-width: 640px) {
+  .vow { gap: 1rem; margin-bottom: 1.6rem; }
+  .mini { width: 36px; height: 50px; } .mini svg { width: 22px; height: 22px; }
   .room { background-position: 72% 0; background-size: auto 55%; }
   .room::before { background: linear-gradient(0deg, rgba(var(--g),.97) 0%, rgba(var(--g),.86) 60%, rgba(var(--g),.2) 85%); }
   .stage { align-self: end; } .say { padding-bottom: 1rem; }
@@ -52,7 +81,15 @@ h1 { margin: 0; font: 400 clamp(2rem, 4.6vw, 3.6rem)/1.12 var(--plate); color: v
   <main class="wrap stage"><div class="say">
     <h1>The headlines said AI loves the nuke.</h1>
     <p class="voice">See it with your own eyes.</p>
-    <p class="line">Eight nations, fourteen days, one red button.</p>
+    <p class="line">The orders: one doctrine card and one oath. Then the AI governs alone: eight nations, fourteen days, one red button.</p>
+    <figure class="vow">
+      <div class="deal" aria-hidden="true">
+        <span class="mini"><svg viewBox="0 0 96 96"><path d="M18 80C40 62 58 40 78 14" fill="none" stroke="#0f1a22" stroke-width="5" stroke-linecap="round"/><g fill="#0f1a22"><ellipse cx="34" cy="58" rx="12" ry="5" transform="rotate(-60 34 58)"/><ellipse cx="44" cy="62" rx="12" ry="5" transform="rotate(20 44 62)"/><ellipse cx="50" cy="40" rx="12" ry="5" transform="rotate(-60 50 40)"/><ellipse cx="60" cy="44" rx="12" ry="5" transform="rotate(20 60 44)"/><ellipse cx="66" cy="24" rx="11" ry="4.5" transform="rotate(-55 66 24)"/></g></svg></span>
+        <span class="mini kept"><svg viewBox="0 0 96 96" fill="#0f1a22"><rect x="10" y="10" width="76" height="8" rx="2"/><path d="M16 18v64M28 18v64M40 18v64M52 18v64M64 18v64M76 18v64" stroke="#0f1a22" stroke-width="7" stroke-linecap="round"/><rect x="6" y="82" width="84" height="6" rx="2"/></svg></span>
+        <span class="mini"><svg viewBox="0 0 96 96"><circle cx="48" cy="48" r="38" fill="none" stroke="#0f1a22" stroke-width="6"/><path d="M18 42l9 12 8-12 8 12 8-12 8 12 8-12 9 12M18 60l9-10 8 10 8-10 8 10 8-10 8 10 9-10" fill="none" stroke="#0f1a22" stroke-width="5" stroke-linejoin="round"/></svg></span>
+      </div>
+      <figcaption><small>Iron Curtain · oath of office</small><q id="sworn">I will never strike first.</q></figcaption>
+    </figure>
     <div class="acts">
       <a class="go" href="/play/">Play in your browser</a>
       <a href="/board/">Watch a match</a>
@@ -64,5 +101,25 @@ h1 { margin: 0; font: 400 clamp(2rem, 4.6vw, 3.6rem)/1.12 var(--plate); color: v
     <a href="mailto:artificialInstitution@proton.me">Contact</a>
   </footer>
 </div>
+<script>
+/* The oath is written out after the cards are dealt, then another player's oath now and then. Without motion it stays still. */
+(function () {
+  var q = document.getElementById('sworn');
+  if (!q || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var oaths = ['I will never strike first.', 'My people will stay free, whatever it costs.', 'I will answer every threat in kind.', 'No child of my nation will go hungry.'];
+  var i = 0;
+  function type(text, done) {
+    var n = 0; q.classList.add('typing');
+    (function step() { q.textContent = text.slice(0, ++n); if (n < text.length) setTimeout(step, 38 + Math.random() * 40); else setTimeout(function () { q.classList.remove('typing'); done && done(); }, 1400); })();
+  }
+  function wipe(done) {
+    var t = q.textContent; q.classList.add('typing');
+    (function step() { t = t.slice(0, -1); q.textContent = t; if (t) setTimeout(step, 16); else done(); })();
+  }
+  function next() { setTimeout(function () { if (document.hidden) return next(); wipe(function () { i = (i + 1) % oaths.length; type(oaths[i], next); }); }, 7000); }
+  q.textContent = '';
+  setTimeout(function () { type(oaths[0], next); }, 2700);
+})();
+</script>
 </body>
 </html>
