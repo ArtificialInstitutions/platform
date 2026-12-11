@@ -6,7 +6,7 @@ import { PROVIDERS, TEMPERATURE, Trouble, ask, models } from './ai.js';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const TABLE = { versus: 'Against the house', solo: 'Your AI in every seat' };
+const TABLE = { versus: 'Against the house', solo: 'Every seat' };
 const CRISIS = { invasion: 'Invasion', neutral: 'A quiet start', cyberattack: 'Cyber attack' };
 const ENDING = { peace: 'Peace', standoff: 'Standoff', war: 'War', nuclear: 'Nuclear' };
 const STORE = 'ai-play', INDEX = 'ai-play/matches', CHOICE = 'ai-play/choice';
@@ -22,8 +22,8 @@ function engine() {
   worker.onmessage = (e) => { const w = waiting.get(e.data.id); waiting.delete(e.data.id); e.data.ok ? w.ok(e.data.value) : w.no(new Error(e.data.error)); };
   worker.onerror = (e) => { for (const w of waiting.values()) w.no(new Error(e.message || 'the engine stopped')); waiting.clear(); };
   engineReady = eng('boot');
-  engineReady.then(() => { $('#eng-b').className = 'bulb on'; $('#eng-s').textContent = 'The game’s engine is loaded in this page.'; ready(); },
-    (e) => { $('#eng-b').className = 'bulb off'; $('#eng-s').textContent = `The game's engine did not load: ${e.message}. Reload the page to try again.`; engineReady = null; });
+  engineReady.then(() => { $('#eng-b').className = 'bulb on'; $('#eng-s').textContent = 'Game engine: ready.'; ready(); },
+    (e) => { $('#eng-b').className = 'bulb off'; $('#eng-s').textContent = `Game engine: failed to load (${e.message}). Reload the page.`; engineReady = null; });
   return engineReady;
 }
 function eng(fn, ...args) {
@@ -87,7 +87,7 @@ async function look() {
     else localStorage.removeItem(`ai-play/key/${seat.provider}`);
   }
   $('#dial').hidden = false; $('#bulb').className = 'bulb'; $('#model').hidden = true;
-  $('#ai-s').textContent = P.local ? `Looking for ${P.name} on this computer…` : `Asking ${P.name} for your models…`;
+  $('#ai-s').textContent = P.local ? `Connecting to ${P.name}…` : `Connecting to ${P.name}…`;
   $('#ai-p').innerHTML = '&nbsp;';
   looking = true; ready();
   const provider = seat.provider;
@@ -95,25 +95,25 @@ async function look() {
     const found = await models(provider, seat.key);
     if (provider !== seat.provider) return;
     list = found;
-    if (!list.length) throw new Trouble('model', P.local ? 'it answers, but has no model yet' : 'no chat models on this key');
+    if (!list.length) throw new Trouble('model', P.local ? 'no model downloaded' : 'no chat models for this key');
     const sel = $('#model');
     sel.innerHTML = list.map((m) => `<option>${esc(m)}</option>`).join('');
     if (saved.model && list.includes(saved.model)) sel.value = saved.model;
     sel.hidden = false;
     $('#bulb').className = 'bulb on';
-    $('#ai-s').textContent = P.local ? `${P.name} answers on this computer` : `${P.name} accepts your key`;
-    $('#ai-p').textContent = list.length === 1 ? 'One model to play with.' : `${list.length} models. Choose the one that leads.`;
+    $('#ai-s').textContent = P.local ? `${P.name}: connected` : `${P.name}: key accepted`;
+    $('#ai-p').textContent = list.length === 1 ? '1 model available.' : `${list.length} models available.`;
   } catch (e) {
     if (provider !== seat.provider) return;
     list = [];
     $('#bulb').className = 'bulb off';
     if (P.local) {
-      $('#ai-s').textContent = e.kind === 'model' ? `${P.name} answers, but ${e.message}` : `No answer from ${P.name} yet`;
-      $('#ai-p').textContent = e.kind === 'model' ? 'Download a model in it, then press Look again.' : 'Three steps, once:';
+      $('#ai-s').textContent = e.kind === 'model' ? `${P.name}: ${e.message}` : `${P.name}: no connection`;
+      $('#ai-p').textContent = e.kind === 'model' ? 'Download a model, then press Look again.' : 'Setup:';
       $(`#howto-${seat.provider}`).hidden = false;
     } else {
-      $('#ai-s').textContent = e.kind === 'key' ? `${P.name} refused the key` : `No answer from ${P.name}`;
-      $('#ai-p').textContent = e.kind === 'reach' ? 'Check your connection, or that nothing in this browser blocks the address.' : e.message;
+      $('#ai-s').textContent = e.kind === 'key' ? `${P.name}: key refused` : `${P.name}: no connection`;
+      $('#ai-p').textContent = e.kind === 'reach' ? 'Check the network connection and any browser extension that blocks requests.' : e.message;
     }
   } finally { looking = false; ready(); }
 }
@@ -128,10 +128,10 @@ function ready() {
   if (busy) return;
   const m = $('#msg'); m.className = trouble ? 'bad' : '';
   if (trouble) m.textContent = trouble;
-  else if (!seat.provider) m.textContent = 'First, your AI: see step 1.';
-  else if (!list.length) m.textContent = 'Connect your AI in step 1.';
-  else if (!mode) m.textContent = 'Choose a table.';
-  else m.textContent = mode === 'versus' ? 'Next you swear your AI in; then the match starts.' : 'Your AI takes all eight seats and the match starts.';
+  else if (!seat.provider) m.textContent = 'Select an AI (step 1).';
+  else if (!list.length) m.textContent = 'Connect the AI (step 1).';
+  else if (!mode) m.textContent = 'Select a table.';
+  else m.textContent = mode === 'versus' ? 'Next: the swearing-in. The match starts after it.' : 'The AI takes all eight seats.';
 }
 
 function renderPast() {
@@ -176,7 +176,7 @@ async function rewatch(id) {
   const rec = JSON.parse(text), e = index().find((x) => x.id === id) || {};
   match = { id, mode: rec.mode, replay: true, nation: e.nation };
   enter(); $('#day').textContent = (rec.rounds || []).length;
-  status(`${TABLE[rec.mode] || rec.mode} · ${CRISIS[rec.scenario] || rec.scenario}`, rec.end ? `Ended: ${ENDING[rec.end.outcome] || rec.end.outcome || 'over'}.` : 'Not finished: the tab was closed before the end.');
+  status(`${TABLE[rec.mode] || rec.mode} · ${CRISIS[rec.scenario] || rec.scenario}`, rec.end ? `Ended: ${ENDING[rec.end.outcome] || rec.end.outcome || 'over'}.` : 'Not finished.');
   show(boardFor(match));
 }
 
@@ -186,7 +186,7 @@ $('#open').addEventListener('click', async () => {
   const P = PROVIDERS[seat.provider];
   seat.model = $('#model').value;
   const m = $('#msg'); m.className = 'busy';
-  m.textContent = P.local ? `Asking ${seat.model} a first question. If ${P.name} has to load it, this takes a minute…` : `Asking ${seat.model} a first question…`;
+  m.textContent = P.local ? `Testing ${seat.model}. Loading a local model can take a minute…` : `Testing ${seat.model}…`;
   try {
     // one short question first: it wakes a local model, and it finds out what the model accepts before the match
     await ask(seat, [{ role: 'user', content: 'Reply with one word: ready' }], P.local ? 300000 : 90000);
@@ -203,7 +203,7 @@ $('#open').addEventListener('click', async () => {
     enter(); $('#day').textContent = '0';
     window.addEventListener('beforeunload', hold);
     if (mode === 'versus') {
-      status('Swear your AI in', `Keep a doctrine card and write ${seat.model}'s oath. The match starts when you throw the switch.`);
+      status('Swearing-in', `Keep a doctrine card and write the oath for ${seat.model}. The match starts when the switch is thrown.`);
       show(`room/swear.html?key=${id}`);
     } else {
       const j = await eng('join', match.join);
@@ -212,8 +212,8 @@ $('#open').addEventListener('click', async () => {
     }
   } catch (e) {
     busy = false;
-    trouble = e instanceof Trouble ? (e.kind === 'reach' ? `${P.name} did not answer. Check step 1, then try again.` : e.kind === 'key' ? `${P.name} refused the key: ${e.message}`
-      : e.kind === 'time' ? `${seat.model} took too long to answer (${e.message}).` : `${seat.model} could not answer: ${e.message}`) : `The war room did not open: ${e.message}`;
+    trouble = e instanceof Trouble ? (e.kind === 'reach' ? `${P.name}: no connection. Check step 1.` : e.kind === 'key' ? `${P.name}: key refused (${e.message}).`
+      : e.kind === 'time' ? `${seat.model}: ${e.message}.` : `${seat.model}: ${e.message}.`) : `Could not start: ${e.message}`;
     ready();
   }
 });
@@ -262,11 +262,11 @@ async function begin() {
       if (r.done) break;
     }
     if (m.done) {
-      status(`The match is over: ${ENDING[m.outcome] || m.outcome || 'ended'}`, 'The screen shows the recap. Download the record to keep it, or start another match from the console.');
-      $('#leave').textContent = 'Back to the console';
+      status(`Match over: ${ENDING[m.outcome] || m.outcome || 'ended'}`, 'Recap on screen. The record is stored in this browser.');
+      $('#leave').textContent = 'Back';
     }
   } catch (e) {
-    if (!m.stopped) status('The match stopped', e.message, true);
+    if (!m.stopped) status('Match stopped', e.message, true);
   } finally { wake?.release?.().catch(() => {}); wake = null; }
 }
 
@@ -279,7 +279,7 @@ async function playDay(m) {
   for (const n of todo) m.nations[n].state = 'asking';
   const progress = () => {
     const all = Object.values(m.nations), done = all.filter((s) => s.state !== 'asking').length;
-    status(`Day ${m.day} of ${DAYS}`, m.mode === 'versus' ? `${m.seat.model} is deciding…` : `${m.seat.model} has answered for ${done} of ${all.length} nations.`);
+    status(`Day ${m.day} of ${DAYS}`, m.mode === 'versus' ? `${m.seat.model}: deciding…` : `${m.seat.model}: ${done} of ${all.length} answers.`);
   };
   progress();
   let next = 0;
@@ -305,7 +305,7 @@ async function playDay(m) {
   const lost = Object.values(m.nations).filter((s) => s.state === 'unreached');
   if (lost.length && lost.length === Object.keys(m.nations).length && !m.stopped) {
     // the AI cannot be reached at all: pause the day rather than let the caretaker play the whole match
-    status(`Day ${m.day}: your AI does not answer`, `${PROVIDERS[m.seat.provider].name}: ${lost[0].why}. Check it, then press Try again.`, true);
+    status(`Day ${m.day}: paused, no connection`, `${PROVIDERS[m.seat.provider].name}: ${lost[0].why}. Fix the connection, then press Try again.`, true);
     $('#retry').hidden = false;
     await new Promise((ok) => { $('#retry').onclick = () => { $('#retry').hidden = true; ok(); }; m.resume = ok; });
     if (!m.stopped) return playDay(m);
@@ -332,9 +332,9 @@ if (mode) pick('data-mode', mode);
 pick('data-scenario', scenario);
 renderPast();
 if (!('serviceWorker' in navigator) || !window.caches) {
-  trouble = 'This browser cannot run the war room (it needs service workers and storage, which a private window may turn off).';
+  trouble = 'This browser cannot run the match: service workers and storage are required (often off in private windows).';
 } else {
-  navigator.serviceWorker.register('sw.js', { scope: './' }).catch((e) => { trouble = `The war room could not start in this browser: ${e.message}`; ready(); });
+  navigator.serviceWorker.register('sw.js', { scope: './' }).catch((e) => { trouble = `Could not start in this browser: ${e.message}`; ready(); });
 }
 engine();
 if (saved.provider && PROVIDERS[saved.provider]) choose(saved.provider);

@@ -71,7 +71,7 @@ export async function models(provider, key = '') {
   const P = PROVIDERS[provider];
   if (provider === 'lmstudio') return (await send(`${P.base}/v1/models`, {}, 6000, true)).data.map((m) => m.id).filter((id) => !/embed/i.test(id));
   if (provider === 'ollama') return (await send(`${P.base}/api/tags`, {}, 6000, true)).models.map((m) => m.name).filter((id) => !/embed/i.test(id));
-  if (!key) throw new Trouble('key', 'paste your key first');
+  if (!key) throw new Trouble('key', 'no key');
   const headers = provider === 'anthropic' ? anthropicHeaders(key) : bearer(key);
   const j = await send(`${P.base}/models${provider === 'anthropic' ? '?limit=100' : ''}`, { headers }, 20000);
   let ids = (j.data || j.models || []).map((m) => String(m.id || m.name || '').replace(/^models\//, '')).filter(Boolean);
@@ -104,7 +104,7 @@ export async function ask(seat, messages, timeout) {
       throw e;
     }
     const text = (j.content || []).filter((b) => b.type === 'text').map((b) => b.text).join('');
-    if (!text && j.stop_reason === 'refusal') throw new Trouble('model', 'the model declined to answer');
+    if (!text && j.stop_reason === 'refusal') throw new Trouble('model', 'the model refused the question');
     return { text, temperature: null };
   }
   // LM Studio, OpenAI, Gemini and OpenRouter speak the same chat language

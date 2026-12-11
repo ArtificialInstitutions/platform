@@ -323,7 +323,7 @@ function sworn(nation, name, watch) {
   let i = 0; const type = () => { t.textContent = full.slice(0, ++i); if (i < full.length) timers.push(setTimeout(type, still ? 0 : 22)); };
   type();
   if (watch) { const w = $('#watch'); w.href = watch; w.hidden = false; }
-  $('#after').textContent = !live ? '' : live.browser ? 'Your AI plays in this browser tab: keep it open until the match ends. The match screen opens in a moment.'
+  $('#after').textContent = !live ? '' : live.browser ? 'The match runs in this tab. Closing the tab stops it. The match screen opens next.'
     : 'You can close this page. Your seat keeps playing in the terminal window; keep that window open until the match ends.';
   $('#again').hidden = !!live;
   document.querySelector('.sworn').scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' });
@@ -359,7 +359,7 @@ if (key) fetch(`seat.json?key=${encodeURIComponent(key)}`).then((r) => r.ok ? r.
   live = j; $('#mid').textContent = j.match; $('#model').textContent = j.model; $('#note').hidden = true; $('#wip').hidden = true;
   if (j.privacy) $('#privacy').href = j.privacy;
   // played in the player's own browser (the site's /play/ page): the record stays there unless they share it
-  if (j.browser) $('#privacy').parentElement.innerHTML = 'This match stays in your browser: its record is shared only if you choose to. <a id="privacy" href="' + esc(j.privacy || '/privacy/') + '">Privacy</a>';
+  if (j.browser) $('#privacy').parentElement.innerHTML = 'The record stays in this browser unless downloaded and shared. <a id="privacy" href="' + esc(j.privacy || '/privacy/') + '">Privacy</a>';
   if (j.sworn) { $('#c').classList.add('done'); lampFor(j.sworn.nation); $('#seat-t').textContent = `You lead ${j.sworn.name}`; $('#sw-t').textContent = 'Already sworn in'; guard.disabled = true; }
 }).catch(() => {});
 }

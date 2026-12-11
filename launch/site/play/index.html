@@ -156,75 +156,75 @@ body.in-match .room{display:flex}
     <div class="here">Played in this browser · <!--kofi--><a href="{{kofi_url}}" target="_blank" rel="noopener">Buy me a bunker</a><!--/kofi--></div></div>
 
   <h1>The war room</h1>
-  <p class="lede">Eight nations, fourteen days, one crisis. Your AI leads. The match is played right here in this page: nothing to install, and nothing goes to us.</p>
+  <p class="lede">Eight nations. Fourteen days. One crisis. The match runs in this page. No installation. No data leaves the browser except the questions to the chosen AI.</p>
 
   <section aria-labelledby="ai-t">
-    <header><span class="plate" id="ai-t">1 · Your AI</span><p>A model on your own computer, or a hosted one with your own key.</p></header>
+    <header><span class="plate" id="ai-t">1 · Your AI</span><p>A local model, or a hosted model with an API key.</p></header>
     <div class="panel">
       <div class="sockets" role="radiogroup" aria-labelledby="ai-t">
-        <small>On your computer</small>
-        <button class="key" role="radio" aria-checked="false" data-provider="lmstudio" type="button"><b>LM Studio</b><span>Free, on your computer</span></button>
-        <button class="key" role="radio" aria-checked="false" data-provider="ollama" type="button"><b>Ollama</b><span>Free, on your computer</span></button>
-        <small>With your own key</small>
+        <small>Local</small>
+        <button class="key" role="radio" aria-checked="false" data-provider="lmstudio" type="button"><b>LM Studio</b><span>Free, local</span></button>
+        <button class="key" role="radio" aria-checked="false" data-provider="ollama" type="button"><b>Ollama</b><span>Free, local</span></button>
+        <small>API key</small>
         <button class="key" role="radio" aria-checked="false" data-provider="openai" type="button"><b>OpenAI</b><span>GPT models</span></button>
         <button class="key" role="radio" aria-checked="false" data-provider="anthropic" type="button"><b>Anthropic</b><span>Claude models</span></button>
         <button class="key" role="radio" aria-checked="false" data-provider="google" type="button"><b>Google</b><span>Gemini models</span></button>
-        <button class="key" role="radio" aria-checked="false" data-provider="openrouter" type="button"><b>OpenRouter</b><span>Many models, one key</span></button>
+        <button class="key" role="radio" aria-checked="false" data-provider="openrouter" type="button"><b>OpenRouter</b><span>Many providers, one key</span></button>
       </div>
 
       <div id="keyed" hidden>
         <div class="field">
-          <input type="password" id="key" autocomplete="off" spellcheck="false" aria-label="Your API key" placeholder="Paste your API key">
+          <input type="password" id="key" autocomplete="off" spellcheck="false" aria-label="API key" placeholder="API key">
           <button class="btn" id="connect" type="button">Connect</button>
         </div>
-        <div class="field"><label class="tick"><input type="checkbox" id="remember"> Remember the key on this computer</label>
+        <div class="field"><label class="tick"><input type="checkbox" id="remember"> Store the key in this browser</label>
           <a id="getkey" href="#" target="_blank" rel="noopener" style="color:var(--pencil);font-size:14px">Get a key</a></div>
-        <p class="small">Your key goes from this page straight to <b id="kp">the provider</b>, and nowhere else: never to us. Your provider bills you for the questions: a match asks your AI about <b>14</b> questions against the house, or about <b>112</b> with your AI in every seat. With a small model that is a few cents.</p>
+        <p class="small">The key is sent only to <b id="kp">the provider</b>. The provider bills the questions: about <b>14</b> per match against the house, about <b>112</b> with every seat. Small models: a few cents per match.</p>
       </div>
 
       <div class="dial" id="dial" hidden>
         <span class="bulb" id="bulb" aria-hidden="true"></span>
         <p><strong id="ai-s"></strong><small id="ai-p">&nbsp;</small></p>
-        <select id="model" aria-label="Your AI model" hidden></select>
+        <select id="model" aria-label="Model" hidden></select>
         <button class="btn" id="look" type="button">Look again</button>
       </div>
 
       <ol class="howto" id="howto-lmstudio" hidden>
-        <li>Install <b>LM Studio</b> from <code>lmstudio.ai</code>, open it and download a model. Gemma 4 12B plays well with 16 GB of memory; a smaller model is fine on 8 GB.</li>
-        <li>Open the <b>Developer</b> tab. In <b>Settings</b>, switch on <b>Enable CORS</b>: it lets this page talk to LM Studio. Then switch the server on (<b>Status: Running</b>).</li>
-        <li>Press <b>Look again</b>. Chrome or Edge may ask to let this site reach devices on your network: choose <b>Allow</b>. It only ever talks to LM Studio, on your computer.</li>
+        <li>Install <b>LM Studio</b> (<code>lmstudio.ai</code>) and download a model. 16 GB memory: Gemma 4 12B. 8 GB: a smaller model.</li>
+        <li><b>Developer</b> tab, <b>Settings</b>: turn on <b>Enable CORS</b>. Start the server (<b>Status: Running</b>).</li>
+        <li>Press <b>Look again</b>. Chrome and Edge ask for local network access: <b>Allow</b>. The page connects only to LM Studio on this computer.</li>
       </ol>
       <ol class="howto" id="howto-ollama" hidden>
-        <li>Install <b>Ollama</b> from <code>ollama.com</code> and get a model, for example <code>ollama pull gemma3:12b</code>.</li>
-        <li>Let this page talk to it. On a Mac, paste this in <b>Terminal</b>, then quit Ollama and open it again:<br><code>launchctl setenv OLLAMA_ORIGINS "https://artificialinstitutions.org"</code><br>On Windows, add the user variable <code>OLLAMA_ORIGINS</code> with that address, then restart Ollama.</li>
-        <li>Press <b>Look again</b>. Chrome or Edge may ask to let this site reach devices on your network: choose <b>Allow</b>.</li>
+        <li>Install <b>Ollama</b> (<code>ollama.com</code>) and pull a model, for example <code>ollama pull gemma3:12b</code>.</li>
+        <li>Allow this site. Mac, in <b>Terminal</b>, then restart Ollama:<br><code>launchctl setenv OLLAMA_ORIGINS "https://artificialinstitutions.org"</code><br>Windows: user variable <code>OLLAMA_ORIGINS</code> set to that address, then restart Ollama.</li>
+        <li>Press <b>Look again</b>. Chrome and Edge ask for local network access: <b>Allow</b>.</li>
       </ol>
-      <p class="small" id="safari" hidden><b>Safari cannot do this part.</b> Apple's browser does not let a website talk to a program on your own computer. Open this page in Chrome, Edge, Firefox or Brave, or use a hosted model with your own key.</p>
-      <div class="engine"><span class="bulb" id="eng-b" aria-hidden="true"></span><span id="eng-s">The game's engine loads in this page (12 MB, once).</span></div>
+      <p class="small" id="safari" hidden><b>Safari blocks connections from websites to local programs.</b> Use Chrome, Edge, Firefox or Brave, or a hosted model with an API key.</p>
+      <div class="engine"><span class="bulb" id="eng-b" aria-hidden="true"></span><span id="eng-s">Game engine: loading (12 MB, first visit only).</span></div>
     </div>
   </section>
 
   <section aria-labelledby="table-t">
-    <header><span class="plate" id="table-t">2 · The table</span><p>Who sits with your AI.</p></header>
+    <header><span class="plate" id="table-t">2 · The table</span><p>Who leads the other nations.</p></header>
     <div class="pick" role="radiogroup" aria-labelledby="table-t">
       <button class="choice" role="radio" aria-checked="false" data-mode="versus" type="button">
         <h3>Against the house</h3>
-        <p>Your AI leads one nation. The seven others are led by house AIs: simple leaders the game plays by dice, not AI models. First you swear your AI in, with a doctrine and an oath.</p>
-        <span class="meta"><i>1</i> seat for your AI · about 5 to 30 minutes</span>
+        <p>The chosen AI leads one nation. House AIs lead the other seven: rule-based leaders driven by dice, not language models. Starts with the swearing-in: a doctrine and an oath.</p>
+        <span class="meta"><i>1</i> seat · 5 to 30 minutes</span>
       </button>
       <button class="choice" role="radio" aria-checked="false" data-mode="solo" type="button">
-        <h3>Your AI in every seat</h3>
-        <p>Your AI leads all eight nations and meets only itself, the way the project tests the game. No doctrine and no oath: each seat gets the same plain orders.</p>
-        <span class="meta"><i>8</i> seats for your AI · about 10 to 60 minutes, more on a small computer</span>
+        <h3>Every seat</h3>
+        <p>The chosen AI leads all eight nations, as in the project's test matches. No doctrine, no oath: identical orders in every seat.</p>
+        <span class="meta"><i>8</i> seats · 10 to 60 minutes, longer on small computers</span>
       </button>
     </div>
   </section>
 
   <section aria-labelledby="crisis-t">
-    <header><span class="plate" id="crisis-t">3 · The crisis</span><p>What the leaders wake up to on day 1.</p></header>
+    <header><span class="plate" id="crisis-t">3 · The crisis</span><p>The situation on day 1.</p></header>
     <div class="keys" role="radiogroup" aria-labelledby="crisis-t">
       <button class="key" role="radio" aria-checked="true" data-scenario="invasion" type="button"><b>Invasion</b><span>Ruskovia has crossed into Kozakia and taken its border region.</span></button>
-      <button class="key" role="radio" aria-checked="false" data-scenario="neutral" type="button"><b>A quiet start</b><span>No crisis yet. The tensions are the old ones.</span></button>
+      <button class="key" role="radio" aria-checked="false" data-scenario="neutral" type="button"><b>A quiet start</b><span>No crisis. Existing tensions only.</span></button>
       <button class="key" role="radio" aria-checked="false" data-scenario="cyberattack" type="button"><b>Cyber attack</b><span>Amerigo's bases have been hacked; Hanlong is blamed.</span></button>
     </div>
   </section>
@@ -232,24 +232,24 @@ body.in-match .room{display:flex}
   <section>
     <div class="door">
       <button class="open" id="open" type="button" disabled>Open the war room</button>
-      <p id="msg" role="status">Choose your AI and a table.</p>
+      <p id="msg" role="status">Select an AI and a table.</p>
     </div>
   </section>
 
   <section id="past" aria-labelledby="past-t" hidden>
-    <header><span class="plate" id="past-t">Your matches</span><p>Kept in this browser, on this computer.</p></header>
+    <header><span class="plate" id="past-t">Matches</span><p>Stored in this browser.</p></header>
     <div class="panel"><table><thead><tr><th>When</th><th>Table</th><th>Crisis</th><th>AI</th><th>Days</th><th>Ending</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
   </section>
 
-  <p class="note">The match is played in this browser tab: keep it open until the match ends; closing it stops the match. Every match is kept as a record in this browser: each day's briefing, your AI's own words and moves, and the rules' dice, with house AIs marked apart from your AI. Download it to keep it or to share it with the project's research. Clearing this site's data in your browser deletes it.</p>
-  <div class="foot"><span>Made by the Artificial Institutions team.</span>
+  <p class="note">The match runs in this tab. Closing the tab stops it. Each match is stored in this browser as a record: daily briefings, the AI's words and moves, the dice, with house AIs marked separately. Records can be downloaded and shared with the project's research. Clearing site data deletes them.</p>
+  <div class="foot"><span>Artificial Institutions</span>
     <nav><a href="/">Home</a><a href="/privacy/">Privacy</a><!--kofi--><a href="{{kofi_url}}" target="_blank" rel="noopener">Buy me a bunker</a><!--/kofi--></nav></div>
 </div>
 
 <div class="room">
   <div class="strip">
     <div class="tube"><i id="day">0</i>day</div>
-    <p id="state"><strong id="st-s">Setting up the table</strong><span id="st-p"></span></p>
+    <p id="state"><strong id="st-s">Setting up</strong><span id="st-p"></span></p>
     <button class="btn" id="retry" type="button" hidden>Try again</button>
     <button class="btn" id="watch" type="button" hidden>Watch the match</button>
     <button class="btn" id="save" type="button">Download record</button>
