@@ -99,7 +99,7 @@ def study_table(study: Path | None, out: Path) -> str:
 
 
 def summary(out: Path, study: Path | None, total: int) -> str:
-    recs = E.load([str(out)])
+    recs = E.load([str(p) for p in sorted(out.glob("classic-*.json"))])     # not the study's clone beside them
     recs = [r for r in recs if r.get("mode") == "classic"]
     rows = [r for r in (E.match_scores(x, "chosen", True) for x in recs) if r]
     lines = [f"Classic gate: {len(rows)} of {total} runs done. Escalation score per nation per day, scored as the "
