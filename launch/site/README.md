@@ -5,7 +5,7 @@ What is served at the project's web address, put together from files already in 
 | File | What it does |
 | --- | --- |
 | `build.mjs` | Copies what goes public into `dist/` (Node only, nothing to install). Run `node build.mjs`, then serve `dist/` to look at it |
-| `wrangler.jsonc` | Tells Cloudflare to serve `dist/` as the Worker `artificial-institutions-site` |
+| `wrangler.jsonc` | Tells Cloudflare to build, then serve `dist/` as the Worker `platform`. A twin at the top of the repository does the same from there |
 | `home/` | The front page and the 404 page. The front page is a holding page until the owner approves the homepage |
 
 What is in it today:
@@ -24,8 +24,8 @@ Left out on purpose:
 Done once, by the owner, in the Cloudflare dashboard of the Artificial Institutions account:
 
 1. Workers & Pages, Create, Import a repository, GitHub, `ArtificialInstitutions/platform`.
-2. Project name `artificial-institutions-site` (it must match `wrangler.jsonc`).
-3. Build command `node build.mjs`; deploy command `npx wrangler deploy`; under advanced settings, path (root directory) `launch/site`. Production branch `main`.
+2. Worker name `platform` (it must match `wrangler.jsonc`; Cloudflare names it after the repository).
+3. Deploy command `npx wrangler deploy`, production branch `main`. Nothing else is needed: `wrangler.jsonc` at the top of the repository runs `launch/site/build.mjs` itself and serves `launch/site/dist`. (Setting the root directory to `launch/site` also works: the `wrangler.jsonc` here does the same from this folder.)
 4. When the site may be on the domain: the Worker's Settings, Domains & Routes, add the custom domains `artificialinstitutions.org` and `www.artificialinstitutions.org`.
 
 Until step 4 the site is only at the Worker's `workers.dev` address, which anyone with the address can open.
