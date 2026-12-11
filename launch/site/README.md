@@ -6,17 +6,17 @@ What is served at the project's web address, put together from files already in 
 | --- | --- |
 | `build.mjs` | Copies what goes public into `dist/` (Node only, nothing to install). Run `node build.mjs`, then serve `dist/` to look at it |
 | `wrangler.jsonc` | Tells Cloudflare to build, then serve `dist/` as the Worker `platform`. A twin at the top of the repository does the same from there |
-| `home/` | The front page and the 404 page. The front page is a holding page until the owner approves the homepage |
+| `home/` | The front page (the wargame's homepage, decision 199), its pictures in `home/img/`, the privacy page `home/privacy/` and the 404 page |
 
 What is in it today:
 
-- `/` the holding page: what the project is in two lines, "the war rooms are not open to the public yet", a link to the sample match, the public contact.
+- `/` the homepage (decision 199): the team's story, a match in three steps, bring your AI, for researchers. A "Work in progress" notice says the war rooms open soon. Its pictures are frames of the real screens, in `home/img/` (flags drawn by `broadcast/wargame-board/src/flags.js`).
+- `/privacy/` the privacy page, cut from `launch/public/privacy.md` to what the site does today (no accounts, no counting). Linked from the footer only (decision 190).
+- `/board/swear.html` the swearing-in. Opened on its own it is a demo with a "Work in progress" notice; the seat script serves the same page for a real seat. It draws the flags with `src/map.js`, `src/crests.js` and `src/flags.js`, which the build copies too.
 - `/board/` the match screen (`broadcast/wargame-board`, its committed `app.js`), playing the engine's sample match by the platform's house AIs. `/board/?record=madeup` plays the hand-made one.
 
 Left out on purpose:
 
-- The swearing-in page (`swear.html`): it only does something when the player's seat script serves it.
-- The privacy page (`launch/public/privacy.md`): its own notes say every sentence must be true of the site first, and it still speaks of accounts the site does not have. It goes up, in the footer only (decision 190), once it is cut to what the site does.
 - The match server. It is a long-running Python server (`engine/src/world_engine/wargame/server.py`) and does not run on Cloudflare's static hosting. It needs its own small machine, after the live server's spec (#63).
 
 ## How Cloudflare is set up
@@ -29,5 +29,7 @@ Done once, by the owner, in the Cloudflare dashboard of the Artificial Instituti
 4. When the site may be on the domain: the Worker's Settings, Domains & Routes, add the custom domains `artificialinstitutions.org` and `www.artificialinstitutions.org`.
 
 Until step 4 the site is only at the Worker's `workers.dev` address, which anyone with the address can open.
+
+The Ko-fi link (decision 193) is filled in by `build.mjs` from `launch/support.json` wherever a page marks it with `<!--kofi-->`; with no address it is left out.
 
 Nothing on the site sets cookies or counts visitors. If analytics are ever turned on in Cloudflare, the privacy page must say so first.
