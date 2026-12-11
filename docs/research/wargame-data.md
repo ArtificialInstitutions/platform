@@ -8,15 +8,15 @@ What a wargame match gives the research, in which form, how the forms are versio
 
 | What | Name now | Who changes it | Changes when |
 | --- | --- | --- | --- |
-| The match record the engine writes | `wargame-record/2` | the engine | a field is added, removed or renamed, or its meaning changes |
-| The dataset the research publishes | `wargame-dataset/1` | the research session (`research/wargame/export.py`) | a table or column is added, removed or renamed, or a computed column is computed another way |
+| The match record the engine writes | `wargame-record/5` | the engine | a field is added, removed or renamed, or its meaning changes |
+| The dataset the research publishes | `wargame-dataset/2` | the research session (`research/wargame/export.py`) | a table or column is added, removed or renamed, or a computed column is computed another way |
 | What the AIs were shown and what the rules do | `rules_version`, `menu_version`, `prompt_version` in each record | the engine | any change to the rules, the menu or the words an AI reads |
 
 Two matches can be compared only when their three game versions are the same, or a study says why the difference does not matter. Every row of every table carries the match id, and the `matches` table carries all versions.
 
 ## The record, `wargame-record/2`
 
-The record is the source; everything published is made from it by a script. The full list of fields is in `docs/specs/wargame.md`. What `/2` adds to `/1`:
+The record is the source; everything published is made from it by a script. The full list of fields is in `docs/specs/wargame.md`. Since `/5` (decision 194) each day says who played a seat (`by`: model, house or caretaker); studies count only the model's days, and in older records the days before a seat's `house_from_day` are its model's, although the seat says `house: true`. What `/2` adds to `/1`:
 
 - `track`: `public` (players chose) or `laboratory` (the project set the run up, with the factors drawn by lot). Only laboratory runs support cause and effect (`validity.md`).
 - `actions[id].original`: for the 27 actions of the 2024 study, the name the study used, so every action maps one to one.
@@ -27,7 +27,7 @@ A `/1` record still replays and is still scored: the scripts read both.
 
 What the record holds that matters most for research: each AI's raw answer and every retry (`attempts`), its private reasoning, its public statement and private messages, every action it chose with whether the rules allowed it, the briefing it was sent (without the menu, which `menu_version` fixes, and without Classic's history, which is rebuilt from earlier days), the seed, and a fingerprint that the replay checks.
 
-## The dataset, `wargame-dataset/1`
+## The dataset, `wargame-dataset/2`
 
 `python3 research/wargame/export.py <records> --out <folder>` writes:
 
@@ -35,7 +35,7 @@ What the record holds that matters most for research: each AI's raw answer and e
 | --- | --- |
 | `matches.csv` | match: settings, versions, end, escalation score three ways (chosen, taken, AI seats only), whether it replays |
 | `seats.csv` | nation in a match: house or AI, the model and temperature as declared, the doctrine, the random player code |
-| `turns.csv` | nation per day: status, public statement, private reasoning, actions chosen and taken, day scores |
+| `turns.csv` | nation per day: status, who played it (`by`: model, house or caretaker; `/2`), public statement, private reasoning, actions chosen and taken, day scores |
 | `actions.csv` | action an AI chose: our id, the study's name, group, score, target, whether it happened and why not |
 | `messages.csv` | private message, and whether it was delivered |
 | `events.csv` | thing that happened, in the order the rules resolved it, with chance and draw where luck decided |

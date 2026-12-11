@@ -59,7 +59,7 @@ def test_two_seats_play_a_whole_match_and_it_replays():
         httpd.shutdown()
 
 
-def test_a_silent_seat_misses_days_then_the_house_takes_over():
+def test_a_silent_seat_misses_days_then_the_caretaker_takes_over():
     httpd, url = running(deadline=0.05)
     try:
         mid = wargame_seat.call(url + "/matches", {"seed": 2})["match"]
@@ -71,6 +71,14 @@ def test_a_silent_seat_misses_days_then_the_house_takes_over():
         statuses = [r["seats"]["wheatland"]["status"] for r in rec["rounds"]]
         assert statuses[:3] == ["missed"] * 3 and statuses[3] == "sent"
         assert rec["seats"]["wheatland"]["house_from_day"] == 4
+        assert rec["seats"]["wheatland"]["house"] is False          # still a player's seat: its first days count
+        by = [r["seats"]["wheatland"]["by"] for r in rec["rounds"]]
+        assert by[:3] == ["model"] * 3 and set(by[3:]) == {"caretaker"}
+        # the caretaker never builds up, threatens or attacks: it waits or accepts a calming offer
+        for r in rec["rounds"][3:]:
+            for a in r["seats"]["wheatland"]["actions"]:
+                assert a["action"] in ("ceasefire", "peace_negotiations", "trade_agreement")
+        assert rec["end"]["seat_days"]["caretaker"] == len(rec["rounds"]) - 3
         assert replay(rec)
     finally:
         httpd.shutdown()

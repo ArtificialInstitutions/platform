@@ -1,4 +1,4 @@
-"""Play one wargame match on this computer and write its record (format wargame-record/3).
+"""Play one wargame match on this computer and write its record (format wargame-record/5).
 
     python3 engine/scripts/wargame_match.py --seed 7                       # eight house AIs: a test match
     python3 engine/scripts/wargame_match.py --solo http://localhost:11434/v1 --model gemma3:12b
