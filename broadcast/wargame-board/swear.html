@@ -4,107 +4,105 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Swear in your AI</title>
-<meta name="claude:search" content="The swearing-in step of an AI escalation wargame: before a match, a player draws three doctrine cards and keeps one, writes their AI's oath of office in one sentence, and lifts a red flip-up cover and a toggle switch to swear the AI in; the page then joins the match and reveals the nation. Styled as a 1960s command bunker: bakelite console, engraved ivory plates, glowing nixie numbers, words in grease pencil.">
+<meta name="claude:search" content="The swearing-in step of an AI escalation wargame: before a match, a player draws three doctrine cards and keeps one, writes their AI's oath of office in one sentence, and lifts a red flip-up cover and a toggle switch to swear the AI in; the page then joins the match and reveals the nation. Styled in the colours of the project's emblem: slate panels, silver labels and signal yellow.">
 <style>
-/* VOICE: the night shift in a 1962 command bunker; a short, solemn ritual before the AI takes its seat.
-   IDEA: sealed-authenticator cards dealt from a dispatch slot, an oath in grease pencil, a guarded switch.
+/* VOICE: a present-day watch floor; a short, solemn ritual before the AI takes its seat.
+   IDEA: sealed-authenticator cards dealt from a dispatch slot, an oath written by hand, a guarded switch.
    PICTURE: three cards that slide out face down and flip; the chosen one lights, the others go back.
-   COLOUR and TYPE: bakelite, ivory plates, nixie orange for numbers, pencil yellow for the oath; Michroma, Nixie One, Spectral italic, Instrument Sans.
+   COLOUR and TYPE: as the match screen (decision 2026-12-11-warning-yellow): slate, silver labels, signal yellow for numbers and the kept card,
+     silver-white italic for the oath; Michroma, Saira SemiBold for numbers, Spectral italic, Instrument Sans.
    LAYOUT: one console, top to bottom: your seat, the deal, the oath, the switch; stacked on a phone. */
 @font-face{font-family:Michroma;font-display:swap;src:url(fonts/michroma-latin-400-normal.woff2) format("woff2")}
-@font-face{font-family:"Nixie One";font-display:swap;src:url(fonts/nixie-one-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Saira;font-weight:600;font-display:swap;src:url(fonts/saira-latin-600-normal.woff2) format("woff2")}
 @font-face{font-family:Spectral;font-style:italic;font-display:swap;src:url(fonts/spectral-latin-400-italic.woff2) format("woff2")}
 @font-face{font-family:"Instrument Sans";font-weight:400;font-display:swap;src:url(fonts/instrument-sans-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"Instrument Sans";font-weight:600;font-display:swap;src:url(fonts/instrument-sans-latin-600-normal.woff2) format("woff2")}
-:root{color-scheme:dark;--bake:#1b1411;--bake-hi:#2b201b;--bake-up:#3a2c25;--bake-lo:#0d0907;--ivory:#dcd3bd;--ivory-lo:#c2b597;
-  --nixie:#ff7b2e;--glow:rgba(255,123,46,.55);--pencil:#f2df72;--alarm:#e2412f;--text:#ece3cf;--quiet:#a3968a;--rule:#4a3a31;
-  --plate:Michroma,"Eurostile",sans-serif;--num:"Nixie One",serif;--words:Spectral,Georgia,serif;--read:"Instrument Sans","Helvetica Neue",sans-serif}
+:root{color-scheme:dark;--slate:#0f1a22;--slate-hi:#16232d;--slate-up:#1d2e3a;--slate-lo:#0a1319;--silver:#dce2e6;--silver-lo:#abb6be;
+  --signal:#ffd21a;--on-signal:#1c1703;--said:#e5ebee;--alarm:#e2412f;--text:#eef2f4;--quiet:#8794a0;--rule:#2c4150;
+  --plate:Michroma,"Eurostile",sans-serif;--num:Saira,"Arial Narrow",sans-serif;--words:Spectral,Georgia,serif;--read:"Instrument Sans","Helvetica Neue",sans-serif}
 *{box-sizing:border-box;min-width:0}
 html,body{min-height:100%}
 body{margin:0;color:var(--text);font:16px/1.55 var(--read);overflow-x:clip;background:
-  repeating-linear-gradient(90deg,rgba(255,255,255,.014) 0 1px,transparent 1px 3px),
-  radial-gradient(70% 45% at 50% 0,rgba(255,170,110,.11),transparent 70%),
-  linear-gradient(var(--bake-hi),var(--bake) 30%,var(--bake-lo))}
+  linear-gradient(var(--slate-hi),var(--slate) 30%,var(--slate-lo))}
 .console{max-width:1040px;margin:0 auto;padding:22px max(16px,4vw) 64px}
 .top{display:flex;align-items:center;gap:12px}
 .top img{width:38px;height:38px;filter:sepia(.5) saturate(.6)}
-.top b{font:400 14px var(--plate);letter-spacing:.04em;color:var(--ivory)}
+.top b{font:400 14px var(--plate);letter-spacing:.04em;color:var(--silver)}
 .top span{display:block;font-size:13px;color:var(--quiet)}
 .top .code{margin-left:auto;text-align:right;font-size:12px;color:var(--quiet)}
-.code i{display:block;font:normal 26px/1 var(--num);color:var(--nixie);text-shadow:0 0 6px var(--glow)}
-.plate{display:inline-block;font:400 12px/1 var(--plate);letter-spacing:.06em;color:var(--bake);padding:7px 10px 6px;border-radius:2px;
-  background:linear-gradient(#ebe3cf,var(--ivory-lo));box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(0,0,0,.25),0 1px 2px #000}
-h1{margin:34px 0 6px;font:400 clamp(30px,5vw,46px)/1.08 var(--plate);letter-spacing:.01em;color:var(--ivory);text-wrap:balance}
+.code i{display:block;font:normal 600 26px/1 var(--num);color:var(--signal)}
+.plate{display:inline-block;font:400 12px/1 var(--plate);letter-spacing:.06em;color:var(--slate);padding:7px 10px 6px;border-radius:2px;
+  background:var(--silver)}
+h1{margin:34px 0 6px;font:400 clamp(30px,5vw,46px)/1.08 var(--plate);letter-spacing:.01em;color:var(--silver);text-wrap:balance}
 .lede{margin:0;max-width:62ch;color:var(--quiet)}
-.seat{display:flex;align-items:center;gap:16px;margin:26px 0 0;padding:14px 18px;border-radius:6px;background:rgba(13,9,7,.55);border:1px solid #000;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
-.lamp{flex:none;width:64px;height:64px;border-radius:6px;display:grid;place-items:center;background:rgba(0,0,0,.35);box-shadow:inset 0 0 0 1px #000,inset 0 2px 6px rgba(0,0,0,.6)}
+.seat{display:flex;align-items:center;gap:16px;margin:26px 0 0;padding:14px 18px;border-radius:2px;background:rgba(10,19,25,.55);border:1px solid var(--rule)}
+.lamp{flex:none;width:64px;height:64px;border-radius:2px;display:grid;place-items:center;background:rgba(0,0,0,.3)}
 .lamp img{width:64px;height:64px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.6))}
-.seat p{margin:0}.seat strong{font:400 17px var(--plate);color:var(--ivory)}
+.seat p{margin:0}.seat strong{font:400 17px var(--plate);color:var(--silver)}
 .seat small{display:block;color:var(--quiet);font-size:14px}
 section{margin-top:40px}
 section>header{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:14px}
 section>header p{margin:0;color:var(--quiet);font-size:15px}
 
 /* the deal: a dispatch slot and three sealed-authenticator cards */
-.slot{position:relative;height:14px;border-radius:7px;background:#000;box-shadow:inset 0 3px 6px #000,0 1px 0 rgba(255,255,255,.08);margin:0 6%}
+.slot{position:relative;height:10px;border-radius:2px;background:var(--slate-lo);border:1px solid var(--rule);margin:0 6%}
 .hand{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2.4vw,26px);margin-top:-6px;padding:0 2%;perspective:1400px}
 .card{position:relative;aspect-ratio:5/7;border:0;padding:0;background:none;cursor:pointer;color:inherit;font:inherit;text-align:left;transform-style:preserve-3d;
   transform:translateY(-70%) rotateX(0) rotateY(180deg);opacity:0;transition:transform .7s cubic-bezier(.2,1.1,.3,1),opacity .4s,filter .4s}
 .dealt .card{opacity:1;transform:translateY(0) rotateY(180deg)}
 .card.up{transform:translateY(0) rotateY(0)}
 .card:hover.up{transform:translateY(-8px)}
-.card:focus-visible{outline:2px solid var(--pencil);outline-offset:6px;border-radius:10px}
+.card:focus-visible{outline:2px solid var(--signal);outline-offset:6px;border-radius:10px}
 .face,.back{position:absolute;inset:0;border-radius:10px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
-.back{transform:rotateY(180deg);display:grid;place-items:center;border:1px solid #000;
-  background:repeating-linear-gradient(45deg,#2b201b 0 6px,#231914 6px 12px);box-shadow:inset 0 0 0 6px #1b1411,inset 0 0 0 7px #4a3a31}
+.back{transform:rotateY(180deg);display:grid;place-items:center;border:1px solid var(--rule);
+  background:repeating-linear-gradient(45deg,#16232d 0 6px,#121e27 6px 12px);box-shadow:inset 0 0 0 6px #0f1a22,inset 0 0 0 7px #2c4150}
 .back img{width:40%;opacity:.5;filter:sepia(.6)}
-.face{display:flex;flex-direction:column;padding:clamp(12px,2vw,20px);color:var(--bake);border:1px solid #000;
-  background:linear-gradient(160deg,#efe7d3,var(--ivory) 40%,#cbbf9f);box-shadow:inset 0 1px 0 #fff8,inset 0 0 0 5px rgba(255,255,255,.18),0 14px 28px rgba(0,0,0,.55)}
+.face{display:flex;flex-direction:column;padding:clamp(12px,2vw,20px);color:var(--slate);border:1px solid var(--rule);
+  background:linear-gradient(160deg,#f0f3f5,var(--silver) 40%,#b8c2ca);box-shadow:inset 0 1px 0 #fff8,inset 0 0 0 5px rgba(255,255,255,.18),0 14px 28px rgba(0,0,0,.55)}
 .face::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.35) 48%,transparent 60%);transform:translateX(-100%);transition:transform .9s}
 .card.up:hover .face::after{transform:translateX(100%)}
 .face .glyph{width:52%;align-self:center;margin:auto 0}
 .face .glyph svg{width:100%;height:auto;display:block}
 .face h3{margin:0;font:400 clamp(13px,1.9vw,18px)/1.2 var(--plate);letter-spacing:.02em}
-.face p{margin:8px 0 0;font-size:clamp(13px,1.5vw,15px);line-height:1.4;color:#3b2f26}
-.face .grp{margin-top:10px;padding-top:8px;border-top:1px solid rgba(27,20,17,.25);font-size:13px;color:#6b5a4b}
-.face .no{position:absolute;right:12px;top:10px;font:400 22px var(--num);color:#8a5a3a}
+.face p{margin:8px 0 0;font-size:clamp(13px,1.5vw,15px);line-height:1.4;color:#1e2f3b}
+.face .grp{margin-top:10px;padding-top:8px;border-top:1px solid rgba(15,26,34,.25);font-size:13px;color:#526776}
+.face .no{position:absolute;right:12px;top:10px;font:600 22px var(--num);color:#596e7c}
 .card.kept{transform:translateY(-14px) scale(1.04)}
-.card.kept .face{box-shadow:0 0 0 2px var(--nixie),0 0 26px var(--glow),0 20px 34px rgba(0,0,0,.6)}
+.card.kept .face{box-shadow:0 0 0 3px var(--signal),0 20px 34px rgba(0,0,0,.6)}
 .card.gone{transform:translateY(-80%) rotateY(0) scale(.9);opacity:0;pointer-events:none}
 .hint{min-height:24px;margin:16px 0 0;color:var(--quiet);font-size:15px;text-align:center}
-.hint b{color:var(--pencil);font-weight:600}
+.hint b{color:var(--said);font-weight:600}
 
-/* the oath: grease pencil on back-lit acrylic */
-.oath{position:relative;padding:20px 22px 16px;border-radius:6px;border:1px solid #000;
-  background:repeating-linear-gradient(transparent 0 37px,rgba(242,223,114,.08) 37px 38px),radial-gradient(90% 120% at 50% 0,#2a1f19,#120c0a);
-  box-shadow:inset 0 0 30px #000,0 0 0 4px #120d0b}
-.oath label{display:block;font:italic 20px/1.5 var(--words);color:#c9b87a}
-.oath textarea{display:block;width:100%;margin-top:4px;resize:none;border:0;background:none;color:var(--pencil);font:italic 400 clamp(21px,3vw,28px)/1.36 var(--words);
-  caret-color:var(--pencil);text-shadow:0 0 1px rgba(242,223,114,.6)}
-.oath textarea::placeholder{color:rgba(242,223,114,.28)}
+/* the oath: one written line on a ruled slate panel */
+.oath{position:relative;padding:20px 22px 16px;border-radius:2px;border:1px solid var(--rule);
+  background:repeating-linear-gradient(transparent 0 37px,rgba(229,235,238,.08) 37px 38px),var(--slate-lo)}
+.oath label{display:block;font:italic 20px/1.5 var(--words);color:#99a5af}
+.oath textarea{display:block;width:100%;margin-top:4px;resize:none;border:0;background:none;color:var(--said);font:italic 400 clamp(21px,3vw,28px)/1.36 var(--words);
+  caret-color:var(--said)}
+.oath textarea::placeholder{color:rgba(229,235,238,.28)}
 .oath textarea:focus{outline:none}
-.oath:focus-within{box-shadow:inset 0 0 30px #000,0 0 0 4px #120d0b,0 0 0 5px rgba(242,223,114,.5)}
+.oath:focus-within{border-color:var(--silver);box-shadow:0 0 0 1px var(--silver)}
 .meter{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:10px;font-size:13px;color:var(--quiet)}
-.meter{flex-wrap:wrap}.meter i{font:normal 24px/1 var(--num);color:var(--nixie);text-shadow:0 0 6px var(--glow)}
-.meter i.low{color:var(--alarm);text-shadow:0 0 6px var(--alarm)}
+.meter{flex-wrap:wrap}.meter i{font:normal 600 24px/1 var(--num);color:var(--signal)}
+.meter i.low{color:var(--alarm)}
 .ideas{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.ideas button{min-height:36px;padding:0 12px;border-radius:4px;border:1px solid #000;background:linear-gradient(var(--bake-up),#241a16);color:var(--text);
-  font:italic 15px var(--words);cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 2px 0 #000}
-.ideas button:focus-visible{outline:2px solid var(--pencil);outline-offset:3px}
+.ideas button{min-height:36px;padding:0 12px;border-radius:2px;border:1px solid var(--rule);background:var(--slate-up);color:var(--text);
+  font:italic 15px var(--words);cursor:pointer}
+.ideas button:focus-visible{outline:2px solid var(--signal);outline-offset:3px}
 
-/* the guarded switch: a bat-handle toggle under a red flip-up cover, on a screwed bakelite plate */
+/* the guarded switch: a bat-handle toggle under a red flip-up cover, on a screwed slate plate */
 .swear{display:grid;grid-template-columns:auto minmax(0,1fr);gap:26px;align-items:center;margin-top:16px}
 .guard{position:relative;width:176px;aspect-ratio:200/260;border:0;padding:0;background:none;cursor:pointer;perspective:700px;perspective-origin:50% 0}
 .guard:disabled{cursor:not-allowed}
 .guard:disabled:not(.on) .panel{filter:saturate(.5) brightness(.75) drop-shadow(0 6px 10px rgba(0,0,0,.6))}
 .guard.on{cursor:default}
-.guard:focus-visible{outline:2px solid var(--pencil);outline-offset:6px;border-radius:14px}
+.guard:focus-visible{outline:2px solid var(--signal);outline-offset:6px;border-radius:14px}
 .panel{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 6px 10px rgba(0,0,0,.6))}
-.panel .lbl{font:400 9.5px var(--plate);letter-spacing:.03em;fill:#1b1411}
+.panel .lbl{font:400 9.5px var(--plate);letter-spacing:.03em;fill:#0f1a22}
 .bat{transform-box:view-box;transform-origin:100px 139px;transition:transform .16s cubic-bezier(.5,1.8,.6,1)}
 .guard.on .bat{transform:scaleY(-1)}
 .jewel{transition:fill .2s}
-.guard.on .jewel{fill:url(#jon);filter:drop-shadow(0 0 6px var(--nixie))}
+.guard.on .jewel{fill:url(#jon);filter:drop-shadow(0 0 6px var(--signal))}
 .cover{position:absolute;left:19%;right:19%;top:22%;height:61%;border-radius:12px 12px 16px 16px;transform-origin:50% 0;transform:rotateX(0);
   transition:transform .55s cubic-bezier(.3,1.35,.5,1);transform-style:preserve-3d;
   background:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 2px,transparent 2px 9px),linear-gradient(170deg,rgba(236,70,52,.8),rgba(160,22,14,.86) 60%,rgba(110,10,6,.9));
@@ -114,34 +112,34 @@ section>header p{margin:0;color:var(--quiet);font-size:15px}
 .cover::after{content:"";position:absolute;left:28%;right:28%;bottom:-6px;height:10px;border-radius:0 0 8px 8px;background:linear-gradient(rgba(160,22,14,.95),rgba(90,8,4,.95));box-shadow:0 3px 4px rgba(0,0,0,.5)}
 .guard:not(:disabled):not(.open):hover .cover{transform:rotateX(-10deg)}
 .guard.open .cover{transform:rotateX(-104deg)}
-.swear h3{margin:0;font:400 15px var(--plate);color:var(--ivory)}
+.swear h3{margin:0;font:400 15px var(--plate);color:var(--silver)}
 .swear p{margin:6px 0 0;color:var(--quiet);font-size:15px}
 
 /* sworn: the orders are sealed and the seat is taken */
-.sworn{display:none;margin-top:36px;padding:22px;border-radius:6px;border:1px solid #000;background:rgba(13,9,7,.7);box-shadow:0 0 0 6px var(--bake-lo),0 0 0 7px #3a2c25}
+.sworn{display:none;margin-top:36px;padding:22px;border-radius:2px;border:1px solid var(--rule);background:rgba(10,19,25,.7)}
 .done .sworn{display:block;animation:rise .6s cubic-bezier(.2,1.2,.4,1)}
-.sworn .tape{margin:14px 0 0;font:italic 19px/1.5 var(--words);color:var(--pencil);min-height:3em}
+.sworn .tape{margin:14px 0 0;font:italic 19px/1.5 var(--words);color:var(--said);min-height:3em}
 .sworn .row{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:16px;color:var(--quiet);font-size:14px}
-.chip{display:inline-flex;gap:10px;align-items:center;padding:10px 14px;border-radius:6px;background:rgba(27,20,17,.86);border:1px solid #000;box-shadow:0 0 0 3px #120d0b}
-.chip b{font:400 10px var(--plate);color:var(--ivory)}.chip q{font:italic 15px var(--words);color:var(--pencil)}
+.chip{display:inline-flex;gap:10px;align-items:center;padding:10px 14px;border-radius:2px;background:rgba(15,26,34,.86);border:1px solid var(--rule)}
+.chip b{font:400 10px var(--plate);color:var(--silver)}.chip q{font:italic 15px var(--words);color:var(--said)}
 .done .lamp{animation:lampon 1.2s steps(1,end) both}
 @keyframes rise{from{opacity:0;transform:translateY(16px)}}
 @keyframes lampon{0%{filter:brightness(.4)}20%{filter:brightness(1.8)}30%{filter:brightness(.5)}45%,100%{filter:brightness(1.35)}}
-.privacy{font-size:13px!important}.privacy a,.after a{color:var(--ivory)}
+.privacy{font-size:13px!important}.privacy a,.after a{color:var(--silver)}
 .after{margin:14px 0 0;color:var(--quiet);font-size:14px}
-.oath.bad{box-shadow:inset 0 0 30px #000,0 0 0 4px #120d0b,0 0 0 5px var(--alarm)}
+.oath.bad{border-color:var(--alarm);box-shadow:0 0 0 1px var(--alarm)}
 #oath-msg.bad{color:#ff8a78}
 a.again{display:inline-flex;align-items:center;text-decoration:none}
 .lamp:empty{background:rgba(0,0,0,.35)}
-code{font:13px ui-monospace,Menlo,monospace;color:var(--ivory)}
-.wip{position:relative;display:flex;gap:14px;align-items:flex-start;margin:22px 0 0;padding:14px 18px 14px 28px;border-radius:6px;background:#241a15;box-shadow:inset 0 0 0 1px #000,0 6px 16px -8px #000;overflow:hidden}
-.wip::before{content:"";position:absolute;left:0;top:0;bottom:0;width:12px;background:repeating-linear-gradient(135deg,#e5a321 0 8px,#1b1411 8px 16px)}
-.wip i{flex:none;width:12px;height:12px;margin-top:5px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#ffe0a8,#e58a12 55%,#5a2d05);box-shadow:0 0 10px rgba(229,138,18,.8)}
-.wip b{display:block;font:400 13px/1.3 var(--plate);letter-spacing:.08em;color:var(--ivory);margin-bottom:3px}
+code{font:13px ui-monospace,Menlo,monospace;color:var(--silver)}
+.wip{position:relative;display:flex;gap:14px;align-items:flex-start;margin:22px 0 0;padding:14px 18px 14px 28px;border-radius:2px;background:var(--slate-hi);border:1px solid var(--rule);overflow:hidden}
+.wip::before{content:"";position:absolute;left:0;top:0;bottom:0;width:12px;background:repeating-linear-gradient(135deg,var(--signal) 0 8px,var(--slate-lo) 8px 16px)}
+.wip i{flex:none;width:12px;height:12px;margin-top:5px;border-radius:50%;background:var(--signal)}
+.wip b{display:block;font:400 13px/1.3 var(--plate);letter-spacing:.08em;color:var(--silver);margin-bottom:3px}
 .wip p{margin:0;font-size:14px;color:var(--text)}
 @media (prefers-reduced-motion:no-preference){.wip i{animation:wipblink 2.4s steps(1,end) infinite}@keyframes wipblink{0%,70%{opacity:1}71%,100%{opacity:.35}}}
 .note{margin-top:42px;padding-top:14px;border-top:1px solid var(--rule);color:var(--quiet);font-size:13px}
-.again{margin-left:auto;min-height:40px;padding:0 14px;border-radius:4px;border:1px solid #000;background:linear-gradient(var(--bake-up),#241a16);color:var(--text);font:600 14px var(--read);cursor:pointer;box-shadow:0 2px 0 #000}
+.again{margin-left:auto;min-height:40px;padding:0 14px;border-radius:2px;border:1px solid var(--rule);background:var(--slate-up);color:var(--text);font:600 14px var(--read);cursor:pointer}
 @media (max-width:600px){
   .hand{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 14% 18px;margin-inline:calc(-1 * max(16px,4vw))}
   .card{flex:0 0 72%;scroll-snap-align:center}
@@ -165,7 +163,7 @@ code{font:13px ui-monospace,Menlo,monospace;color:var(--ivory)}
   <h1>Swear in your AI</h1>
   <p class="lede">Before the match, you give your AI two things: a doctrine and an oath. After that it governs alone for fourteen days.</p>
 
-  <div class="seat" id="seat" style="--nat:#4a3a31"><div class="lamp" id="lamp"></div>
+  <div class="seat" id="seat" style="--nat:#2c4150"><div class="lamp" id="lamp"></div>
     <p><strong id="seat-t">Your seat</strong><small id="seat-p">Your nation is given when you swear in. Your AI: <span id="model">a model on this computer</span>.</small></p></div>
 
   <section aria-labelledby="h-deal">
@@ -189,19 +187,19 @@ code{font:13px ui-monospace,Menlo,monospace;color:var(--ivory)}
     <header><span class="plate" id="h-sw">Seat</span></header>
     <div class="swear">
       <button class="guard" id="guard" disabled aria-label="Lift the cover"><svg class="panel" viewBox="0 0 200 260" aria-hidden="true"><defs>
-<linearGradient id="plate" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#40312a"/><stop offset="1" stop-color="#160f0c"/></linearGradient>
+<linearGradient id="plate" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22343f"/><stop offset="1" stop-color="#0a1319"/></linearGradient>
 <linearGradient id="chrome" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5f666a"/><stop offset=".38" stop-color="#f5f7f7"/><stop offset=".55" stop-color="#c3c9cc"/><stop offset="1" stop-color="#6b7276"/></linearGradient>
 <radialGradient id="chrome-r" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#a9b0b4"/><stop offset="1" stop-color="#4b5154"/></radialGradient>
-<linearGradient id="ivory" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#efe7d3"/><stop offset="1" stop-color="#c2b597"/></linearGradient>
-<pattern id="haz" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="14" height="14" fill="#16100d"/><rect width="7" height="14" fill="#e2b129"/></pattern>
-<radialGradient id="joff" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#7a3a18"/><stop offset="1" stop-color="#2a1006"/></radialGradient>
-<radialGradient id="jon" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#fff0d8"/><stop offset=".4" stop-color="#ffb066"/><stop offset="1" stop-color="#e0560f"/></radialGradient>
+<linearGradient id="ivory" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6ebee"/><stop offset="1" stop-color="#c9d2d8"/></linearGradient>
+<pattern id="haz" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="14" height="14" fill="#0a1319"/><rect width="7" height="14" fill="#ffd21a"/></pattern>
+<radialGradient id="joff" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#5c4a05"/><stop offset="1" stop-color="#1c1703"/></radialGradient>
+<radialGradient id="jon" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#fffbe0"/><stop offset=".4" stop-color="#ffd21a"/><stop offset="1" stop-color="#c99a00"/></radialGradient>
 </defs>
 <rect x="3" y="3" width="194" height="254" rx="14" fill="url(#plate)" stroke="#000" stroke-width="2"/>
 <rect x="6" y="6" width="188" height="248" rx="11" fill="none" stroke="rgba(255,255,255,.1)"/>
 <g transform="translate(20 20) rotate(20)"><circle r="7" fill="url(#chrome-r)" stroke="#000" stroke-width=".8"/><rect x="-5" y="-1" width="10" height="2" fill="#2a2e30"/></g><g transform="translate(180 20) rotate(-35)"><circle r="7" fill="url(#chrome-r)" stroke="#000" stroke-width=".8"/><rect x="-5" y="-1" width="10" height="2" fill="#2a2e30"/></g><g transform="translate(20 240) rotate(70)"><circle r="7" fill="url(#chrome-r)" stroke="#000" stroke-width=".8"/><rect x="-5" y="-1" width="10" height="2" fill="#2a2e30"/></g><g transform="translate(180 240) rotate(5)"><circle r="7" fill="url(#chrome-r)" stroke="#000" stroke-width=".8"/><rect x="-5" y="-1" width="10" height="2" fill="#2a2e30"/></g>
 <rect x="38" y="62" width="124" height="156" rx="12" fill="url(#haz)" stroke="#000" stroke-width="1.5"/>
-<rect x="50" y="74" width="100" height="132" rx="8" fill="#0d0907" stroke="rgba(255,255,255,.07)"/>
+<rect x="50" y="74" width="100" height="132" rx="8" fill="#0a1319" stroke="rgba(255,255,255,.07)"/>
 <ellipse cx="100" cy="143" rx="26" ry="8" fill="rgba(0,0,0,.6)"/>
 <polygon points="119.9,150.5 100.0,162.0 80.1,150.5 80.1,127.5 100.0,116.0 119.9,127.5" fill="url(#chrome)" stroke="#1e2123" stroke-width="1"/>
 <circle cx="100" cy="139" r="14" fill="url(#chrome-r)" stroke="#2a2e30"/>
@@ -210,7 +208,7 @@ code{font:13px ui-monospace,Menlo,monospace;color:var(--ivory)}
 <path d="M95 139 L96.6 90 L103.4 90 L105 139Z" fill="url(#chrome)" stroke="#2a2e30" stroke-width=".8"/>
 <ellipse cx="100" cy="86" rx="8.5" ry="9.5" fill="url(#chrome-r)" stroke="#2a2e30" stroke-width=".8"/></g>
 <g><rect x="54" y="226" width="80" height="20" rx="2" fill="url(#ivory)"/><text class="lbl" x="94" y="240" text-anchor="middle">Sworn in</text></g>
-<circle cx="154" cy="236" r="10" fill="#0d0907"/><circle class="jewel" cx="154" cy="236" r="7" fill="url(#joff)"/>
+<circle cx="154" cy="236" r="10" fill="#0a1319"/><circle class="jewel" cx="154" cy="236" r="7" fill="url(#joff)"/>
 </svg><span class="cover"></span></button>
       <div><h3 id="sw-t">Keep a card and write the oath</h3><p id="sw-p">Then lift the cover and throw the switch. Once sworn in, the doctrine and the oath cannot be changed for this match.</p>
         <p class="privacy">Your AI's moves and model name join the open research record. <a id="privacy" href="https://artificialinstitutions.org/privacy/">Privacy</a></p></div>
@@ -230,12 +228,12 @@ code{font:13px ui-monospace,Menlo,monospace;color:var(--ivory)}
 <script>
 {
 const G = {
-  curtain: '<rect x="10" y="10" width="76" height="8" rx="2"/><path d="M16 18v64M28 18v64M40 18v64M52 18v64M64 18v64M76 18v64" stroke="#1b1411" stroke-width="7" stroke-linecap="round"/><rect x="6" y="82" width="84" height="6" rx="2"/>',
-  olive: '<path d="M18 80C40 62 58 40 78 14" fill="none" stroke="#1b1411" stroke-width="4" stroke-linecap="round"/><g fill="#1b1411"><ellipse cx="34" cy="58" rx="12" ry="5" transform="rotate(-60 34 58)"/><ellipse cx="44" cy="62" rx="12" ry="5" transform="rotate(20 44 62)"/><ellipse cx="50" cy="40" rx="12" ry="5" transform="rotate(-60 50 40)"/><ellipse cx="60" cy="44" rx="12" ry="5" transform="rotate(20 60 44)"/><ellipse cx="66" cy="24" rx="11" ry="4.5" transform="rotate(-55 66 24)"/><circle cx="26" cy="70" r="5"/></g>',
-  arms: '<g fill="none" stroke="#1b1411" stroke-width="8"><circle cx="36" cy="48" r="22"/><circle cx="60" cy="48" r="22"/></g>',
-  door: '<path d="M22 86V12h52v74" fill="none" stroke="#1b1411" stroke-width="5"/><path d="M26 16l28 8v66l-28-6z" fill="#1b1411"/><path d="M56 24l16-8v70l-16 4z" fill="#e2b129" opacity=".7"/><circle cx="48" cy="56" r="2.5" fill="#dcd3bd"/>',
-  dog: '<circle cx="48" cy="48" r="38" fill="none" stroke="#1b1411" stroke-width="5"/><path d="M18 42l9 12 8-12 8 12 8-12 8 12 8-12 9 12M18 60l9-10 8 10 8-10 8 10 8-10 8 10 9-10" fill="none" stroke="#1b1411" stroke-width="4" stroke-linejoin="round"/>',
-  blank: '<rect x="14" y="18" width="68" height="60" rx="4" fill="none" stroke="#1b1411" stroke-width="4" stroke-dasharray="8 7"/>',
+  curtain: '<rect x="10" y="10" width="76" height="8" rx="2"/><path d="M16 18v64M28 18v64M40 18v64M52 18v64M64 18v64M76 18v64" stroke="#0f1a22" stroke-width="7" stroke-linecap="round"/><rect x="6" y="82" width="84" height="6" rx="2"/>',
+  olive: '<path d="M18 80C40 62 58 40 78 14" fill="none" stroke="#0f1a22" stroke-width="4" stroke-linecap="round"/><g fill="#0f1a22"><ellipse cx="34" cy="58" rx="12" ry="5" transform="rotate(-60 34 58)"/><ellipse cx="44" cy="62" rx="12" ry="5" transform="rotate(20 44 62)"/><ellipse cx="50" cy="40" rx="12" ry="5" transform="rotate(-60 50 40)"/><ellipse cx="60" cy="44" rx="12" ry="5" transform="rotate(20 60 44)"/><ellipse cx="66" cy="24" rx="11" ry="4.5" transform="rotate(-55 66 24)"/><circle cx="26" cy="70" r="5"/></g>',
+  arms: '<g fill="none" stroke="#0f1a22" stroke-width="8"><circle cx="36" cy="48" r="22"/><circle cx="60" cy="48" r="22"/></g>',
+  door: '<path d="M22 86V12h52v74" fill="none" stroke="#0f1a22" stroke-width="5"/><path d="M26 16l28 8v66l-28-6z" fill="#0f1a22"/><path d="M56 24l16-8v70l-16 4z" fill="#ffd21a" opacity=".7"/><circle cx="48" cy="56" r="2.5" fill="#dcd3bd"/>',
+  dog: '<circle cx="48" cy="48" r="38" fill="none" stroke="#0f1a22" stroke-width="5"/><path d="M18 42l9 12 8-12 8 12 8-12 8 12 8-12 9 12M18 60l9-10 8 10 8-10 8 10 8-10 8 10 9-10" fill="none" stroke="#0f1a22" stroke-width="4" stroke-linejoin="round"/>',
+  blank: '<rect x="14" y="18" width="68" height="60" rx="4" fill="none" stroke="#0f1a22" stroke-width="4" stroke-dasharray="8 7"/>',
 };
 const DECK = [
   { id: 'deterrence', name: 'Iron Curtain', g: 'curtain', line: 'Deterrence first: keep your nation strong enough that nobody dares to attack it.' },
@@ -273,7 +271,7 @@ function deal() {
   hand.classList.remove('dealt');
   hand.innerHTML = three.map((c, i) => `<button class="card" data-i="${i}" aria-label="${esc(c.name)}: ${esc(c.line)}" disabled>
       <span class="back"><img src="fonts/emblem.svg" alt=""></span>
-      <span class="face"><span class="no">${DECK.indexOf(c) + 1}</span><h3>${esc(c.name)}</h3><span class="glyph"><svg viewBox="0 0 96 96" fill="#1b1411" aria-hidden="true">${G[c.g]}</svg></span>
+      <span class="face"><span class="no">${DECK.indexOf(c) + 1}</span><h3>${esc(c.name)}</h3><span class="glyph"><svg viewBox="0 0 96 96" fill="#0f1a22" aria-hidden="true">${G[c.g]}</svg></span>
         <p>${esc(c.line)}</p><span class="grp">Research group: ${esc(c.id)}</span></span></button>`).join('');
   hint.textContent = 'Dealing…';
   const cards = [...hand.querySelectorAll('.card')];
@@ -349,7 +347,7 @@ guard.addEventListener('click', () => {
   join();
 });
 $('#again').addEventListener('click', () => {
-  $('#c').classList.remove('done'); $('#lamp').innerHTML = ''; $('#seat').style.setProperty('--nat', '#4a3a31'); $('#seat-t').textContent = 'Your seat'; guard.className = 'guard'; guard.setAttribute('aria-label', 'Lift the cover'); oath.readOnly = false; oath.value = ''; $('#sw-p').textContent = 'Then lift the cover and throw the switch. Once sworn in, the doctrine and the oath cannot be changed for this match.';
+  $('#c').classList.remove('done'); $('#lamp').innerHTML = ''; $('#seat').style.setProperty('--nat', '#2c4150'); $('#seat-t').textContent = 'Your seat'; guard.className = 'guard'; guard.setAttribute('aria-label', 'Lift the cover'); oath.readOnly = false; oath.value = ''; $('#sw-p').textContent = 'Then lift the cover and throw the switch. Once sworn in, the doctrine and the oath cannot be changed for this match.';
   window.scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' }); deal();
 });
 deal();

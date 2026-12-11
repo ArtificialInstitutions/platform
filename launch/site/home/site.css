@@ -1,0 +1,83 @@
+/* The site's shared look, "Warning yellow" (decision 2026-12-11-warning-yellow).
+   Every colour comes from the Janus emblem: its slate, its silver, and its gold eye pushed to the yellow
+   of a radiation sign. Yellow is spent on the one thing to press and on numbers; everything else is
+   slate and silver. Type: Michroma for titles, Saira SemiBold (the emblem's lettering) for numbers,
+   Spectral italic for a voice, Instrument Sans for reading. Fonts are served from /board/fonts/. */
+@font-face { font-family: Michroma; src: url(/board/fonts/michroma-latin-400-normal.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: Saira; font-weight: 600; src: url(/board/fonts/saira-latin-600-normal.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: Spectral; font-style: italic; src: url(/board/fonts/spectral-latin-400-italic.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: 'Instrument Sans'; font-weight: 400; src: url(/board/fonts/instrument-sans-latin-400-normal.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: 'Instrument Sans'; font-weight: 600; src: url(/board/fonts/instrument-sans-latin-600-normal.woff2) format('woff2'); font-display: swap; }
+
+:root {
+  color-scheme: dark;
+  --slate: #0f1a22; --slate-hi: #16242e; --slate-up: #1e2f3b; --slate-lo: #0a1319; --g: 10,19,25;
+  --silver: #dbe2e6; --silver-lo: #c9d2d8; --said: #eef2f4; --text: #dfe6ea; --quiet: #8794a0;
+  --rule: #2c4150; --edge: rgba(201,210,216,.34);
+  --signal: #ffd21a; --on-signal: #1c1703; --alarm: #e2412f;
+  --plate: Michroma, 'Arial Black', sans-serif;
+  --num: Saira, 'Arial Narrow', sans-serif;
+  --voice: Spectral, Georgia, serif;
+  --read: 'Instrument Sans', 'Helvetica Neue', sans-serif;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; color: var(--text); font: 400 1.0625rem/1.6 var(--read); background: var(--slate-lo); -webkit-font-smoothing: antialiased; }
+a { color: var(--silver); text-underline-offset: 3px; text-decoration-color: var(--edge); }
+a:hover { color: #fff; text-decoration-color: currentColor; }
+:focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; border-radius: 2px; }
+.wrap { width: min(1180px, 100% - 3rem); margin-inline: auto; }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 1rem; top: 1rem; z-index: 10; background: var(--slate-up); padding: .5rem .8rem; }
+
+/* the top of every page: whose site this is, and the bunker */
+.top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.2rem 0; }
+.lockup { display: flex; align-items: center; gap: .7rem; text-decoration: none; font: 400 .9rem/1 var(--plate); letter-spacing: .14em; color: var(--silver); }
+.lockup img { width: 30px; height: 30px; }
+
+/* the one thing to press */
+.go {
+  display: inline-block; padding: 1rem 1.5rem; font: 600 1rem/1 var(--read); text-decoration: none; border-radius: 2px;
+  color: var(--on-signal); background: var(--signal); transition: transform .12s;
+}
+.go:hover { color: var(--on-signal); transform: translateY(-2px); }
+.go:active { transform: none; }
+
+/* Buy me a bunker: a small bunker whose periscope comes up, looks around, and keeps an eye on you */
+.bunker {
+  display: inline-flex; align-items: center; gap: .7rem; padding: .5rem 1rem .5rem .75rem; border-radius: 2px;
+  font: 600 .92rem/1 var(--read); color: var(--silver); text-decoration: none;
+  border: 1px solid var(--edge); background: rgba(var(--g),.55); transition: border-color .15s, background .15s;
+}
+.bunker:hover { border-color: var(--signal); background: rgba(var(--g),.9); }
+.bunker svg { width: 50px; height: 34px; overflow: visible; flex: none; }
+.bunker .shell, .bunker .ground, .bunker .tube { fill: var(--silver); }
+.bunker .slit { fill: var(--slate-lo); }
+.bunker .lens { fill: var(--signal); }
+.bunker .head, .bunker .head-in { transform-box: fill-box; transform-origin: 13% 50%; }
+@media (prefers-reduced-motion: no-preference) {
+  .bunker .scope-in { animation: surface 1s cubic-bezier(.3,1.5,.5,1) var(--bunker-at, .6s) both; }
+  .bunker .head-in { animation: look 2.2s steps(1) calc(var(--bunker-at, .6s) + 1s) both; }
+  .bunker:hover .scope { animation: duck .9s cubic-bezier(.3,1.5,.5,1); }
+  .bunker:hover .head { animation: look2 1.4s steps(1) .7s; }
+  .bunker .lens { animation: glint 5s ease-in-out 5s infinite; }
+}
+@keyframes surface { from { transform: translateY(12px); } to { transform: translateY(0); } }
+@keyframes duck { 0% { transform: translateY(0); } 35% { transform: translateY(12px); } 60% { transform: translateY(12px); } 100% { transform: translateY(0); } }
+@keyframes look { 0% { transform: scaleX(1); } 30% { transform: scaleX(-1); } 65% { transform: scaleX(1); } 100% { transform: scaleX(-1); } }
+@keyframes look2 { 0% { transform: scaleX(1); } 35% { transform: scaleX(-1); } 70% { transform: scaleX(1); } 100% { transform: scaleX(1); } }
+@keyframes glint { 0%, 88%, 100% { opacity: 1; } 94% { opacity: .25; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes write { from { clip-path: inset(-20% 100% -20% 0); } to { clip-path: inset(-20% 0 -20% 0); } }
+
+/* the foot of every page: three quiet links */
+.foot { display: flex; flex-wrap: wrap; gap: .6rem 1.8rem; padding: 1.2rem 0 1.6rem; font-size: .88rem; }
+.foot a { color: var(--quiet); }
+.foot a:hover { color: var(--silver); }
+
+@media (max-width: 640px) {
+  .lockup { letter-spacing: .08em; font-size: .8rem; }
+  .bunker { font-size: .84rem; padding-right: .75rem; gap: .5rem; }
+  .bunker svg { width: 36px; height: 25px; }
+}

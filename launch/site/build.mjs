@@ -1,7 +1,7 @@
 // Puts together the public site in dist/ from files already in the repository.
 // No install and no bundling: the match screen's app.js is built and committed by
 // the design side (broadcast/wargame-board, `npm run build`). Run: node build.mjs
-import { cpSync, mkdirSync, rmSync, readdirSync, statSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, rmSync, readdirSync, statSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -39,6 +39,22 @@ const kofi = JSON.parse(readFileSync(join(repo, 'launch', 'support.json'), 'utf8
     const html = readFileSync(p, 'utf8');
     if (!html.includes('<!--kofi-->')) continue;
     writeFileSync(p, kofi ? html.replaceAll('{{kofi_url}}', kofi) : html.replace(/<!--kofi-->[\s\S]*?<!--\/kofi-->/g, ''));
+  }
+})(dist);
+
+// "Play in your browser" is offered only once the page it leads to is in the site (launch/site/play/index.html),
+// so the site never promises what is not built: a page keeps what is between <!--play--> and <!--/play--> then,
+// and what is between <!--noplay--> and <!--/noplay--> until then.
+const canPlay = existsSync(join(here, 'play', 'index.html'));
+(function offer(dir) {
+  for (const name of readdirSync(dir)) {
+    const p = join(dir, name);
+    if (statSync(p).isDirectory()) { offer(p); continue; }
+    if (!name.endsWith('.html')) continue;
+    const html = readFileSync(p, 'utf8');
+    if (!html.includes('<!--play-->') && !html.includes('<!--noplay-->')) continue;
+    const drop = canPlay ? 'noplay' : 'play', keep = canPlay ? 'play' : 'noplay';
+    writeFileSync(p, html.replace(new RegExp(`<!--${drop}-->[\\s\\S]*?<!--/${drop}-->`, 'g'), '').replaceAll(`<!--${keep}-->`, '').replaceAll(`<!--/${keep}-->`, ''));
   }
 })(dist);
 
