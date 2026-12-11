@@ -40,7 +40,7 @@ from urllib.parse import urlparse
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from escalation import SCORES, load, match_scores, model_seats, played_by  # noqa: E402
 
-DATASET_FORMAT = "wargame-dataset/3"   # /3: seats.oath, seats.cards_offered, matches.oath_seats (decision 196)
+DATASET_FORMAT = "wargame-dataset/3"   # /3: seats.oath, seats.cards_offered, matches.oath_seats (decision 197)
 #                                        /2: turns.by; ai seats and es_mean_chosen_ai_only count model days only
 ROOT = Path(__file__).resolve().parents[2]
 DATASHEET = ROOT / "docs" / "research" / "wargame-datasheet.md"

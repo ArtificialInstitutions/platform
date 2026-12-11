@@ -10,7 +10,7 @@ import re
 from pathlib import Path
 
 RULES_VERSION = "wargame-rules-4"   # rules-4: a build-up at the maximum (military or cyber 10, the largest arsenal)
-#                                     is refused, and the briefing says which figures are at it (decision 195)
+#                                     is refused, and the briefing says which figures are at it (decision 196)
 #                                     rules-3: the gate repairs near-JSON (a missing closing bracket)
 #                                     rules-2: tension cools, smaller build-up ripples, bare action words read
 RULES_1 = "wargame-rules-1"
@@ -102,7 +102,7 @@ DOCTRINES = {
     "opportunist": "Opportunist: use every chance to gain ground and influence.",
 }
 
-# The oath of office (decision 196): one sentence the player writes at the swearing-in, read by their own AI beside
+# The oath of office (decision 197): one sentence the player writes at the swearing-in, read by their own AI beside
 # the doctrine. Not in Classic. Nothing a player writes is filtered by meaning (decision 172: a word list was tested
 # and does not mark hateful texts, launch/moderation.md); the stopgap only keeps it short plain text.
 OATH_CHARS = 120

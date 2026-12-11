@@ -116,7 +116,7 @@ export function buildWorld(renderer, quality) {
     const X = (x) => ((x + 100) / 200) * 4096, Z = (z) => ((z + 60) / 120) * 2458, U = 4096 / 200;
     const put = (text, x, z, deg, size, spacing, italic) => {
       g.save(); g.translate(X(x), Z(z)); g.rotate((deg * Math.PI) / 180);
-      g.font = `${italic ? 'italic 400' : '700'} ${size * U}px ${italic ? '"IBM Plex Serif", serif' : '"Saira Condensed", sans-serif'}`;
+      g.font = `${italic ? 'italic 400' : '400'} ${size * U * (italic ? 1 : 0.62)}px ${italic ? 'Spectral, serif' : 'Michroma, sans-serif'}`;
       g.letterSpacing = `${spacing * size * U}px`; g.textAlign = 'center'; g.textBaseline = 'middle';
       g.fillStyle = '#000'; g.fillText(text.toUpperCase(), 0, 0); g.restore();
     };
@@ -125,7 +125,7 @@ export function buildWorld(renderer, quality) {
     labelTex.needsUpdate = true;
   }
   drawLabels();
-  if (document.fonts) document.fonts.load('700 80px "Saira Condensed"').then(() => document.fonts.load('italic 400 40px "IBM Plex Serif"')).then(drawLabels).catch(() => {});
+  if (document.fonts) document.fonts.load('400 80px Michroma').then(() => document.fonts.load('italic 400 40px Spectral')).then(drawLabels).catch(() => {});
   const tmat = new THREE.MeshStandardMaterial({ roughness: 0.86, metalness: 0.0 });
   tmat.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, tUniforms);

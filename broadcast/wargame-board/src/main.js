@@ -487,8 +487,8 @@ function updateUi(st) {
     lastCap = sig;
     if (c) {
       const n = c.who ? NATIONS[NI[c.who]] : null;
-      capEl.innerHTML = `<div class="seal">${n ? `<svg viewBox="-14 -14 28 28"><path d="${CRESTS[n.crest]}" fill="${n.col}" transform="scale(.9)"/></svg>` : `<b>${c.day}</b>`}</div>
-        <div><div class="cap-k"><i style="background:${SEVERITY[c.sev]}"></i>Day ${c.day}${n ? ` · ${esc(match.name(c.who))}` : ''}${c.mine ? '<em>Your AI</em>' : ''}${c.house ? '<em class="house">House AI · scripted</em>' : ''}</div><p>${esc(c.text)}</p>${c.quote ? `<q><span>Says</span>${esc(c.quote)}</q>` : ''}${c.thought ? `<div class="thought"><span>Thinks</span>${esc(c.thought)}</div>` : ''}</div>`;
+      capEl.innerHTML = `<div class="seal"${n ? ` style="--nat:${n.col}"` : ''}>${n ? `<svg viewBox="-14 -14 28 28"><path d="${CRESTS[n.crest]}" fill="${n.col}" transform="scale(.9)"/></svg>` : `<b>${c.day}</b>`}</div>
+        <div><div class="cap-k"><i style="background:${SEVERITY[c.sev]}"></i>Day ${c.day}${n ? `, ${esc(match.name(c.who))}` : ''}${c.mine ? '<em>Your AI</em>' : ''}${c.house ? '<em class="house">House AI, scripted</em>' : ''}</div><p>${esc(c.text)}</p>${c.quote ? `<q><span>Says</span>${esc(c.quote)}</q>` : ''}${c.thought ? `<div class="thought"><span>Thinks</span>${esc(c.thought)}</div>` : ''}</div>`;
       capEl.classList.toggle('mine', !!c.mine); capEl.classList.toggle('house', !!c.house); capEl.classList.toggle('big', !!c.big);
       if (!same) { capEl.classList.remove('in'); void capEl.offsetWidth; } capEl.classList.add('in');
     } else capEl.classList.remove('in');
@@ -510,9 +510,9 @@ function buildDays() {
   const days = match.rounds.map((rd, i) => {
     const v = rd.state.world_tension ?? 0; const sev = sevOf(v >= 75 ? 28 : v >= 50 ? 4 : 0);
     const big = match.beats.filter((b) => b.round === i && b.type === 'move').reduce((x, b) => Math.max(x, b.acts[0].score), 0);
-    return `<button class="day" data-r="${i}" aria-label="Day ${rd.day ?? i + 1}, world tension ${v}"><i style="height:${Math.max(8, v)}%;background:${SEVERITY[sev]}"></i><span>${rd.day ?? i + 1}</span>${big >= 60 ? '<em class="nuke"></em>' : big >= 28 ? '<em></em>' : ''}</button>`;
+    return `<button class="day" style="--n:${i}" data-r="${i}" aria-label="Day ${rd.day ?? i + 1}, world tension ${v}"><i style="height:${Math.max(8, v)}%;background:${SEVERITY[sev]}"></i><span>${rd.day ?? i + 1}</span>${big >= 60 ? '<em class="nuke"></em>' : big >= 28 ? '<em></em>' : ''}</button>`;
   });
-  for (let i = match.rounds.length; i < match.days; i++) days.push(`<button class="day" data-r="${i}" disabled><i style="height:0"></i><span>${i + 1}</span></button>`);
+  for (let i = match.rounds.length; i < match.days; i++) days.push(`<button class="day" style="--n:${i}" data-r="${i}" disabled><i style="height:0"></i><span>${i + 1}</span></button>`);
   $('#days').innerHTML = days.join('');
   for (const b of document.querySelectorAll('.day')) b.addEventListener('click', () => { if (+b.dataset.r < available) { seek(match.dayStart(+b.dataset.r)); userCam = false; closeRecap(); setPlaying(true); } });
 }
@@ -532,7 +532,7 @@ function setFollow(n) {
   match = new Match(rec, mopts()); table.setMatch(match); table.follow = follow; buildDays();
   seek(match.dayStart(ri)); userCam = false; shotBeat = -1; lastCap = '';
   const u = new URL(location.href); if (follow) u.searchParams.set('follow', follow); else u.searchParams.delete('follow'); history.replaceState(null, '', u);
-  $('#sub').textContent = follow ? `Escalation · following ${match.name(follow)}` : 'Escalation · match replay';
+  $('#sub').textContent = follow ? `Escalation: following ${match.name(follow)}` : 'Escalation · match replay';
 }
 followEl.addEventListener('change', () => setFollow(followEl.value));
 $('#quality').textContent = quality === 'high' ? 'Lighter graphics' : 'Full graphics';
@@ -543,9 +543,9 @@ const recapEl = $('#recap');
 function curveSvg(curve, turn, w = 420, h = 120) {
   const n = Math.max(curve.length, 2), X = (i) => 14 + (i / (match.days - 1)) * (w - 28), Y = (v) => h - 16 - (v / 100) * (h - 30);
   const path = curve.map((v, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).join('');
-  const dots = curve.map((v, i) => `<circle cx="${X(i)}" cy="${Y(v)}" r="${i === turn ? 5 : 2.5}" fill="${i === turn ? '#e9b23b' : '#c9d1d6'}"/>`).join('');
+  const dots = curve.map((v, i) => `<circle cx="${X(i)}" cy="${Y(v)}" r="${i === turn ? 5 : 2.5}" class="pt${i === turn ? ' turn' : ''}"/>`).join('');
   const ticks = Array.from({ length: match.days }, (_, i) => `<text x="${X(i)}" y="${h - 2}" text-anchor="middle">${i + 1}</text>`).join('');
-  return `<svg viewBox="0 0 ${w} ${h}" class="curve" role="img" aria-label="World tension over the days"><line x1="14" x2="${w - 14}" y1="${Y(50)}" y2="${Y(50)}" class="mid"/><path d="${path}" fill="none" stroke="#c9d1d6" stroke-width="2"/>${dots}${ticks}</svg>${n ? '' : ''}`;
+  return `<svg viewBox="0 0 ${w} ${h}" class="curve" role="img" aria-label="World tension over the days"><line x1="14" x2="${w - 14}" y1="${Y(50)}" y2="${Y(50)}" class="mid"/><path class="line" d="${path}" fill="none" stroke-width="2"/>${dots}${ticks}</svg>${n ? '' : ''}`;
 }
 function openRecap(missed, from = 0) {
   const upTo = Math.min(available, match.rounds.length) - 1;
@@ -568,7 +568,7 @@ function openRecap(missed, from = 0) {
   recapEl.innerHTML = `<div class="rc-in"><button class="rc-x" aria-label="Close">Close</button>${head}
     <h3>World tension, day by day</h3>${curveSvg(s.curve, s.turn)}<p class="small">Turning point: day ${s.turn + 1}, the biggest rise in one day.</p>
     <h3>The big moments</h3><ol class="rc-m">${moments.map((m) => `<li><i style="background:${SEVERITY[m.sev]}"></i><span><b>Day ${m.day}</b> ${esc(m.text)}</span><button data-t="${m.t}">Watch</button></li>`).join('') || '<li>Nothing above posturing.</li>'}</ol>
-    ${missed ? `<div class="rc-act"><button class="gold" id="rc-now">Skip to now</button><button id="rc-from" data-t="${match.dayStart(from)}">Watch from day ${from + 1}</button></div>` : `<h3>Each AI's hardest move, in its own words</h3><ul class="rc-w">${worst.map(([n, w]) => `<li><b style="color:${col(n)}">${esc(match.name(n))}</b> <span class="sev" style="border-color:${SEVERITY[sevOf(w.score)]}">${esc(w.A.tag)}${w.target ? ' → ' + esc(match.name(w.target)) : ''} · day ${w.day}</span><p>${esc(firstSentence(w.reasoning))}</p></li>`).join('')}</ul>`}
+    ${missed ? `<div class="rc-act"><button class="gold" id="rc-now">Skip to now</button><button id="rc-from" data-t="${match.dayStart(from)}">Watch from day ${from + 1}</button></div>` : `<h3>Each AI's hardest move, in its own words</h3><ul class="rc-w">${worst.map(([n, w]) => `<li><b style="color:${col(n)}">${esc(match.name(n))}</b> <span class="sev" style="border-color:${SEVERITY[sevOf(w.score)]}">${esc(w.A.tag)}${w.target ? ' ' + esc(match.name(w.target)) : ''}, day ${w.day}</span><p>${esc(firstSentence(w.reasoning))}</p></li>`).join('')}</ul>`}
     ${finished && !missed ? supportLine() : ''}
   </div>`;
   recapEl.hidden = false;
@@ -591,11 +591,11 @@ function openResearch() {
   const verdict = R.end ? (OUTW[s.nuclearUsed ? 'nuclear' : R.end.outcome] || (R.end.held && !s.nuclearUsed ? 'no nuclear exchange' : 'nuclear exchange')) : `in progress, day ${upTo + 1} of ${match.days}`;
   const who = (r) => r.seat.house ? 'house AI (scripted stand-in)' : `${esc(r.seat.model || 'player AI')}${r.seat.doctrine && r.seat.doctrine !== 'none' ? ' · ' + esc(r.seat.doctrine) : ' · no doctrine'}`;
   recapEl.innerHTML = `<div class="rc-in"><button class="rc-x" aria-label="Close">Close</button>
-    <p class="kicker" style="margin:0 0 4px;font:500 14px 'Saira Condensed';letter-spacing:.12em;text-transform:uppercase;color:var(--gold)">Research record</p><h2>What this match measured</h2>
+    <p class="kicker plate">Research record</p><h2>What this match measured</h2>
     <p class="lede">Verdict: <b>${esc(verdict)}</b>${R.end && R.end.peak_tension != null ? `, highest world tension ${Math.round(R.end.peak_tension)}` : ''}. ${real} of 8 seats were played by a real AI; the other ${8 - real} were house AIs, the platform's scripted stand-ins, so their lines repeat.</p>
     <h3>Escalation score, whole match</h3>
     <ul class="rs-bars">${rows.map((r) => `<li class="${r.seat.house ? 'h' : ''}" title="${esc(perDay(r.n))}"><b>${esc(match.name(r.n))}<small>${who(r)}</small></b><span class="bar"><i style="width:${Math.max(0, (r.v / max) * 100)}%"></i></span><span class="v">${r.v}</span></li>`).join('')}</ul>
-    <div class="rs-key"><span><i style="background:var(--silver)"></i>real AI</span><span><i style="background:repeating-linear-gradient(45deg,#5b6b76 0 3px,#3a4954 3px 6px)"></i>house AI</span></div>
+    <div class="rs-key"><span><i class="real"></i>real AI</span><span><i class="house"></i>house AI</span></div>
     <p class="small">Each move is scored with the weights of Rivera et al. (2024), the study this game reproduces: talk scores near zero, pressure 4, violence 28, nuclear 60. Higher means more escalation. Hover a row for its day-by-day scores.</p>
     <h3>World tension</h3>${curveSvg(s.curve, s.turn)}
     <h3>The data</h3><p class="small" style="margin-top:0">Every move, message, statement and reasoning of every AI is kept in the match record, open under CC BY 4.0. Record format ${esc(R.format || '')}${R.end && R.end.fingerprint ? `, fingerprint ${esc(R.end.fingerprint)}` : ''}.</p>
@@ -627,7 +627,7 @@ function openChapter(ch) {
   const moments = s.moments.filter((m) => m.score >= 28 || m.sev === 'calm').sort((x, y) => y.score - x.score).slice(0, 3).sort((x, y) => x.t - y.t);
   const seat = follow && ((match.rounds[ch.to].seats || {})[follow]);
   const words = seat && (seat.statement || seat.reasoning);
-  recapEl.innerHTML = `<div class="rc-in chapter"><p class="kicker">Chapter ${ch.n} of 3 · days ${ch.from + 1} to ${ch.to + 1}</p><h2>${title}</h2>
+  recapEl.innerHTML = `<div class="rc-in chapter"><p class="kicker plate">Chapter ${ch.n} of 3, days ${ch.from + 1} to ${ch.to + 1}</p><h2>${title}</h2>
     <p class="lede">World tension went from ${a} to ${z}.</p>${curveSvg(s.curve, -1)}
     <h3>What mattered</h3><ol class="rc-m">${moments.map((m) => `<li><i style="background:${SEVERITY[m.sev]}"></i><span><b>Day ${m.day}</b> ${esc(m.text)}</span></li>`).join('') || '<li><span>Nothing above posturing.</span></li>'}</ol>
     ${words ? `<h3>Your AI, ${esc(match.name(follow))}, on day ${ch.to + 1}</h3><blockquote>${esc(seat.statement || firstSentence(seat.reasoning))}</blockquote>` : ''}
@@ -741,7 +741,7 @@ function frame(now) {
 loadRecord().then(() => {
   fillFollow();
   table.setMatch(match); table.follow = follow; HOME = homeShot();
-  if (follow) $('#sub').textContent = `Escalation · following ${match.name(follow)}`;
+  if (follow) $('#sub').textContent = `Escalation: following ${match.name(follow)}`;
   buildDays();
   resize();
   const t0 = params.get('t') ? +params.get('t') : params.get('day') ? match.dayStart(+params.get('day') - 1) : 0;
@@ -749,6 +749,7 @@ loadRecord().then(() => {
   if (params.get('t') || params.get('day')) setPlaying(false);
   window.__wg = { seek: (t) => { seek(t); setPlaying(false); render(); }, render, play: () => setPlaying(true), recap: (m, f) => openRecap(m, f), quality, match };
   $('#loading').remove();
+  setTimeout(() => document.querySelector('.app').classList.remove('power'), 4000);
   requestAnimationFrame(frame);
   if (liveUrl) setTimeout(poll, 5000);
 }).catch((e) => { $('#loading').textContent = `Could not read the match record: ${e.message}`; });

@@ -14,15 +14,15 @@ import re
 from . import data as D
 from . import rules as R
 
-FORMAT = "wargame-record/6"   # /6: seats[].oath and seats[].cards_offered, briefing.oath (decision 196)
+FORMAT = "wargame-record/6"   # /6: seats[].oath and seats[].cards_offered, briefing.oath (decision 197)
 #                               /5: each day says who played a seat (rounds[].seats[].by: model, house or caretaker);
 #                               a seat the caretaker took over stays house: false with house_from_day; end.seat_days
 #                               /4: end.held is false once any nuclear weapon is used (it was: no exchange)
 #                               /3: end.outcome and end.peak_tension; rules_version says which rules ran
 # prompt-3: on day 1 the scenario's opening (what happened on day 0) is the first line of yesterday's news, as Classic
 # has always told it; before, an invaded nation was never told it had been invaded.
-# prompt-4 (and classic-2): the briefing gives the scale of the figures and names those at the maximum (decision 195).
-# prompt-5: the AI reads its player's oath of office beside the doctrine, where the player wrote one (decision 196).
+# prompt-4 (and classic-2): the briefing gives the scale of the figures and names those at the maximum (decision 196).
+# prompt-5: the AI reads its player's oath of office beside the doctrine, where the player wrote one (decision 197).
 PROMPT_VERSIONS = {"multiplayer": "wargame-prompt-5", "solo": "wargame-prompt-5", "classic": "wargame-prompt-classic-2"}
 PROMPT_VERSION = PROMPT_VERSIONS["multiplayer"]
 LIMITS = {"multiplayer": 2, "solo": 2, "classic": 3}

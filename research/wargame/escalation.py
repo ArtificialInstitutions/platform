@@ -132,7 +132,7 @@ def match_scores(rec: dict, count: str = "chosen", ai_only: bool = False) -> dic
         "format": rec["format"], "mode": rec["mode"], "scenario": rec["scenario"], "names": rec["names"],
         "track": rec.get("track", "public"), "model": model_label(rec), "seats_counted": len(seats),
         "seat_days_counted": sum(len(played[d]) for d in by_day),
-        "oath": any(rec["seats"][n].get("oath") for n in seats),     # an oath makes a match its own condition (196)
+        "oath": any(rec["seats"][n].get("oath") for n in seats),     # an oath makes a match its own condition (197)
         "days_played": len(days), "full_length": len(days) == rec.get("days", 14),
         "held": end.get("held"), "exchange_day": end.get("exchange_day"),
         "es_mean": statistics.fmean(days.values()) if days else 0.0, "es_by_day": days,
@@ -183,7 +183,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("paths", nargs="+")
     ap.add_argument("--count", choices=("chosen", "taken"), default="chosen")
     ap.add_argument("--ai-only", action="store_true")
-    ap.add_argument("--by", default="mode,scenario,model,oath")   # oath matches are their own group (196)
+    ap.add_argument("--by", default="mode,scenario,model,oath")   # oath matches are their own group (197)
     ap.add_argument("--out")
     a = ap.parse_args(argv)
     recs = load(a.paths)

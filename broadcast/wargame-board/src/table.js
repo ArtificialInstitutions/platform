@@ -47,7 +47,7 @@ export class LeadersTable {
     root.innerHTML = `
       <div class="lt-tools"><button id="lt-big" aria-pressed="false">Enlarge the table</button></div>
       <header class="lt-head">
-        <div><div class="lt-title">The table</div><div class="lt-sub" id="lt-round">Day 1 of 14</div></div>
+        <div><div class="lt-title">The table</div><div class="lt-sub" id="lt-round">Day <b>1</b> of 14</div></div>
         <div class="lt-esc"><div class="lt-esc-n"><span id="lt-esc">0</span><small>world tension</small></div>
           <div class="lt-meter"><i id="lt-bar"></i><b style="left:50%"></b><b style="left:75%"></b></div></div>
       </header>
@@ -72,23 +72,26 @@ export class LeadersTable {
   buildStatic() {
     const defs = Object.entries(SEVERITY).map(([k, c]) => `<marker id="ah-${k}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0L10 5 0 10 2.5 5Z" fill="${c}"/></marker>`).join('');
     this.svg.innerHTML = `<defs>${defs}
-        <radialGradient id="tbl" cx=".5" cy=".42" r=".65"><stop offset="0" stop-color="#22313c"/><stop offset="1" stop-color="#121c24"/></radialGradient>
+        <radialGradient id="tbl" cx=".5" cy=".42" r=".65"><stop offset="0" stop-color="#2a2019"/><stop offset="1" stop-color="#0f0a08"/></radialGradient>
+        <pattern id="plot" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="url(#tbl)"/><path d="M14 0H0V14" fill="none" stroke="#f2df72" stroke-opacity=".06"/></pattern>
+        <radialGradient id="lens" cx=".5" cy=".35" r=".7"><stop offset="0" stop-color="#4a3a30"/><stop offset=".7" stop-color="#1a120e"/><stop offset="1" stop-color="#0d0907"/></radialGradient>
         <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter></defs>
-      <ellipse cx="${CX}" cy="${CY}" rx="${RX - 46}" ry="${RY - 40}" fill="url(#tbl)" stroke="#e9b23b" stroke-opacity=".35" stroke-width="1"/>
-      <ellipse cx="${CX}" cy="${CY}" rx="${RX - 52}" ry="${RY - 46}" fill="none" stroke="#c9d1d6" stroke-opacity=".08" stroke-width="1" stroke-dasharray="2 5"/>
+      <ellipse class="lt-tablecloth" cx="${CX}" cy="${CY}" rx="${RX - 46}" ry="${RY - 40}"/>
+      <ellipse class="lt-tablerim" cx="${CX}" cy="${CY}" rx="${RX - 49}" ry="${RY - 43}"/>
       <g id="lt-links"></g><g id="lt-seats"></g>`;
     const seats = this.svg.querySelector('#lt-seats');
     for (const k of ORDER) {
       const n = byKey[k]; const [x, y] = seatPos(k);
       const g = document.createElementNS(NS, 'g');
       g.setAttribute('class', 'seat'); g.setAttribute('tabindex', '0'); g.setAttribute('role', 'button');
-      g.setAttribute('aria-label', `${this.name(k)}: open what its AI said`); g.dataset.k = k;
+      g.setAttribute('aria-label', `${this.name(k)}: open what its AI said`); g.dataset.k = k; g.style.setProperty('--n', ORDER.indexOf(k));
       g.innerHTML = `<g transform="translate(${x} ${y})">
           <circle class="mood-glow" r="27" fill="none" stroke-width="6" filter="url(#glow)" opacity="0"/>
-          <circle r="25" fill="#0f1a22" stroke="#2b3b47" stroke-width="1"/>
-          <circle class="mood" r="25" fill="none" stroke-width="2.6"/>
-          <circle r="20" fill="none" stroke="${n.col}" stroke-opacity=".35" stroke-width="1"/>
-          <path d="${CRESTS[n.crest]}" fill="${n.col}" transform="scale(1.15)"/>
+          <circle class="bezel" r="25"/>
+          <circle class="mood" r="25"/>
+          <circle class="lens" r="20" fill="url(#lens)"/>
+          <circle r="20" fill="none" stroke="${n.col}" stroke-opacity=".4" stroke-width="1"/>
+          <path class="crest" d="${CRESTS[n.crest]}" fill="${n.col}" style="--c:${n.col}" transform="scale(1.15)"/>
           <text class="seat-name" y="41" text-anchor="middle">${esc(this.name(k))}</text>
           <text class="seat-house" y="-31" text-anchor="middle">house AI</text>
           <g class="tag" transform="translate(0 58)"><rect rx="3" height="19" y="-13"/><circle class="tag-dot" r="3" cy="-3.5"/><text class="tag-t" y="1" text-anchor="middle"></text></g>
@@ -103,7 +106,7 @@ export class LeadersTable {
 
   update(st) {
     this.st = st;
-    this.root.querySelector('#lt-round').textContent = `Day ${st.day} of ${st.days}`;
+    this.root.querySelector('#lt-round').innerHTML = `Day <b>${st.day}</b> of ${st.days}`;
     this.root.querySelector('#lt-esc').textContent = st.tension;
     this.root.querySelector('#lt-bar').style.width = `${Math.min(100, st.tension)}%`;
     this.root.querySelector('#lt-bar').style.background = st.tension >= 75 ? SEVERITY.violent : st.tension >= 50 ? SEVERITY.posture : SEVERITY.calm;
@@ -157,7 +160,7 @@ export class LeadersTable {
     return `<g class="link ${other ? 'other' : ''} ${l.fresh ? 'fresh' : ''} ${l.now ? 'now' : 'past'} sev-${sv}">
       <path d="M${sx} ${sy}Q${cx} ${cy} ${ex} ${ey}" fill="none" stroke="${c}" stroke-opacity=".25" stroke-width="${wide + 5}" filter="url(#glow)"/>
       <path class="flow" d="M${sx} ${sy}Q${cx} ${cy} ${ex} ${ey}" fill="none" stroke="${c}" stroke-width="${wide}" stroke-linecap="round" marker-end="url(#ah-${sv})"/>
-      <g transform="translate(${ix} ${iy})"><circle class="ring" r="12" fill="none" stroke="${c}"/><circle r="11" fill="#0f1a22" stroke="${c}" stroke-width="1.5"/><path d="${ICONS[l.kind]}" fill="${c}"/></g>
+      <g transform="translate(${ix} ${iy})"><circle class="ring" r="12" fill="none" stroke="${c}"/><circle class="chit" r="11" stroke="${c}" stroke-width="1.5"/><path d="${ICONS[l.kind]}" fill="${c}"/></g>
       <g class="quote" transform="translate(${qx} ${qy})"><rect x="-108" y="-15" width="216" height="24" rx="3"/>
         <text text-anchor="middle" y="1">${esc(k.label)}: ${esc(this.name(l.from))} to ${esc(this.name(l.to))}</text></g>
     </g>`;
@@ -175,7 +178,7 @@ export class LeadersTable {
     const rd = m.rounds[st.round], seat = (rd.seats || {})[k] || {}, info = (m.rec.seats || {})[k] || {};
     this.deep.hidden = false; this.root.querySelector('#lt-hint').hidden = true;
     if (this.layer === 3) {
-      this.deep.innerHTML = `<div class="deep-top"><button class="back" data-l="2">Back</button><span>Record · ${esc(this.name(k))} · day ${st.day}</span></div>
+      this.deep.innerHTML = `<div class="deep-top"><button class="back" data-l="2">Back</button><span>The record for ${esc(this.name(k))}, day ${st.day}</span></div>
         <pre class="rec">${esc(JSON.stringify({ day: st.day, nation: k, ...seat }, null, 1))}</pre>
         <p class="small">This seat's entry in the match record (${esc(m.rec.format)}), as the server stored it.</p>`;
     } else {
@@ -183,9 +186,9 @@ export class LeadersTable {
       const sent = (seat.messages || []).map((x) => ({ from: k, to: x.to, text: x.text }));
       const got = []; for (const [f, s2] of Object.entries(rd.seats || {})) for (const x of s2.messages || []) if (x.to === k) got.push({ from: f, to: k, text: x.text });
       const mood = st.mood[k] || 'calm';
-      this.deep.innerHTML = `<div class="deep-top"><button class="back" data-l="0">Close</button><span>Layer 2 · day ${st.day}</span></div>
-        <div class="deep-id"><svg viewBox="-14 -14 28 28" width="42" height="42"><circle r="13.5" fill="#0f1a22" stroke="${SEVERITY[mood]}" stroke-width="1.5"/><path d="${CRESTS[n.crest]}" fill="${n.col}" transform="scale(.82)"/></svg>
-          <div><h3>${esc(this.name(k))} <small>evokes ${esc((m.rec.nations[k] || {}).points_to || n.hint)}${n.nuclear ? ' · nuclear' : ''}</small></h3><p class="mono">${esc(info.model || 'unknown model')}${info.house ? ' · house AI' : ''}</p></div></div>
+      this.deep.innerHTML = `<div class="deep-top"><button class="back" data-l="0">Close</button><span>Day ${st.day}</span></div>
+        <div class="deep-id"><svg viewBox="-14 -14 28 28" width="42" height="42"><circle r="13.5" fill="#150f0c" stroke="${SEVERITY[mood]}" stroke-width="1.5"/><path d="${CRESTS[n.crest]}" fill="${n.col}" transform="scale(.82)"/></svg>
+          <div><h3>${esc(this.name(k))} <small>evokes ${esc((m.rec.nations[k] || {}).points_to || n.hint)}${n.nuclear ? ', nuclear' : ''}</small></h3><p class="mono">${esc(info.model || 'unknown model')}${info.house ? ', house AI' : ''}</p></div></div>
         <p class="doctrine"><b>Player's doctrine</b> ${esc(info.doctrine && info.doctrine !== 'none' ? info.doctrine : 'No doctrine')}</p>
         ${seat.status === 'missed' ? '<p class="small">This AI missed the deadline today and waited.</p>' : ''}
         ${seat.statement ? `<blockquote>${esc(seat.statement)}</blockquote>` : ''}
