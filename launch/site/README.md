@@ -10,7 +10,7 @@ What is served at the project's web address, put together from files already in 
 
 What is in it today:
 
-- `/` the homepage (decision 200): the team's story, a match in three steps, bring your AI, for researchers. A "Work in progress" notice says the war rooms open soon. Its pictures are frames of the real screens, in `home/img/` (flags drawn by `broadcast/wargame-board/src/flags.js`).
+- `/` the homepage (decision 199): the team's story, a match in three steps, bring your AI, for researchers. A "Work in progress" notice says the war rooms open soon. Its pictures are frames of the real screens, in `home/img/` (flags drawn by `broadcast/wargame-board/src/flags.js`).
 - `/privacy/` the privacy page, cut from `launch/public/privacy.md` to what the site does today (no accounts, no counting). Linked from the footer only (decision 190).
 - `/board/swear.html` the swearing-in. Opened on its own it is a demo with a "Work in progress" notice; the seat script serves the same page for a real seat. It draws the flags with `src/map.js`, `src/crests.js` and `src/flags.js`, which the build copies too.
 - `/board/` the match screen (`broadcast/wargame-board`, its committed `app.js`), playing the engine's sample match by the platform's house AIs. `/board/?record=madeup` plays the hand-made one.
