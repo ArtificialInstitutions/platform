@@ -9,6 +9,7 @@ Kept by the launch session: who the project is for, what is said in public, how 
 | `legal.md` | The disclaimer, and what Dutch law asks beside it (not legal advice) |
 | `public/privacy.md` | The privacy page: short, linked from the footer only (decision 190) |
 | `public/support.md` | The donate link's words: footer and wargame recap, and the Ko-fi page text (decision 193) |
+| `site/` | The public site: what is served, how it is built and how Cloudflare deploys it from `main` |
 | `support.json` | The one place the Ko-fi address is kept; empty means no donate link anywhere (decision 193) |
 | `post-facts.md` | Facts for the forum posts of the official account |
 | `filter_test.py` | Test of a word list against real constitutions and a public hate-speech suite |
