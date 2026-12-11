@@ -26,8 +26,8 @@ Done once, by the owner, in the Cloudflare dashboard of the Artificial Instituti
 1. Workers & Pages, Create, Import a repository, GitHub, `ArtificialInstitutions/platform`.
 2. Worker name `platform` (it must match `wrangler.jsonc`; Cloudflare names it after the repository).
 3. Deploy command `npx wrangler deploy`, production branch `main`. Nothing else is needed: `wrangler.jsonc` at the top of the repository runs `launch/site/build.mjs` itself and serves `launch/site/dist`. (Setting the root directory to `launch/site` also works: the `wrangler.jsonc` here does the same from this folder.)
-4. When the site may be on the domain: the Worker's Settings, Domains & Routes, add the custom domains `artificialinstitutions.org` and `www.artificialinstitutions.org`.
+4. The domain is set in `wrangler.jsonc` (`routes`, decision of the owner, 11 December: homepage first, then the domain): each deploy attaches `artificialinstitutions.org` and `www.artificialinstitutions.org` to the Worker. If a deploy cannot (an old DNS record on those names, or a token without the right), add them by hand: the Worker's Settings, Domains & Routes, Add, Custom Domain.
 
-Until step 4 the site is only at the Worker's `workers.dev` address, which anyone with the address can open.
+The site also stays at https://platform.artificialinstitutions.workers.dev.
 
 Nothing on the site sets cookies or counts visitors. If analytics are ever turned on in Cloudflare, the privacy page must say so first.
