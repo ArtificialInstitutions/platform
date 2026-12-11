@@ -147,7 +147,11 @@ class Live:
     def save(self) -> None:
         if self.out:
             self.out.mkdir(parents=True, exist_ok=True)
-            (self.out / f"{self.id}.json").write_text(json.dumps(self.match.record, ensure_ascii=False))
+            # written beside it, then swapped in: a reader (the home page, a test) never sees a half-written record
+            f = self.out / f"{self.id}.json"
+            part = f.with_suffix(".json.part")
+            part.write_text(json.dumps(self.match.record, ensure_ascii=False))
+            part.replace(f)
 
     # a seat
     def seat_turn(self, token: str, wait: float = 0) -> dict:
