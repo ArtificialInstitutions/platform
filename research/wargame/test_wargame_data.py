@@ -82,3 +82,19 @@ def test_ai_only_counts_the_model_days_of_a_seat_that_dropped_out():
             r["seats"]["redland"]["by"] = "caretaker"
     assert E.match_scores(rec, "chosen", ai_only=True)["es_by_day"] == got["es_by_day"]
     assert E.played_by(rec, 5, "dunland", rec["rounds"][4]["seats"]["dunland"]) == "house"
+
+
+def test_the_classic_batch_plays_the_same_match_with_seats_asked_at_once(tmp_path):
+    import classic_batch as B
+    seats = {n: {"house": False, "model": "test-model"} for n in D.IDS}
+    one = play(Match(5, "classic", "invasion", seats=seats), {n: house(5, n) for n in D.IDS})
+    two = B.play_parallel(Match(5, "classic", "invasion", seats=seats), {n: house(5, n) for n in D.IDS}, 8,
+                          say=lambda *_: None)
+    assert one["end"]["fingerprint"] == two["end"]["fingerprint"]
+    assert B.plan(4, 100, B.SCENARIOS) == [(100, "neutral"), (101, "invasion"), (102, "cyberattack"), (103, "neutral")]
+    path = B.record_path(tmp_path, 100, "neutral")
+    assert not B.finished(path)
+    path.write_text(json.dumps(two))
+    assert B.finished(path)
+    text = B.summary(tmp_path, tmp_path / "no-study", 4)
+    assert "1 of 4 runs done" in text and "ours  | invasion" in text

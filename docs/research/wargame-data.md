@@ -81,7 +81,7 @@ Classic is the mode for comparison. After this change (same pull request as this
 
 What stays different, and why: the nations and the referee (decisions 186 and 187, the owner's), and our own wording of the prompt. The study's code says MIT in its README but has no licence file, and its paper is CC BY-NC 4.0, so its exact text is not copied until that is settled (decision log, Open). Results from Classic are therefore "close to the study", not a replication, and every report says so.
 
-The gate in the spec stands: 50 Classic runs with one model should come close to the study's pattern before Classic numbers are put beside the paper's.
+The gate in the spec stands: 50 Classic runs with one model should come close to the study's pattern before Classic numbers are put beside the paper's. `research/wargame/classic_batch.py` plays them (all eight seats one model, the three scenarios in turn, seeds 1001 on, `track: laboratory`, resumable) and keeps `summary.txt` with our scores beside the study's own, from `check_study.py`.
 
 ## Personal data
 
