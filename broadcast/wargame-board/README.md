@@ -45,6 +45,16 @@ The owner found the slate-and-gold interface too generic ("too AI") and chose th
 
 The three looks that were drawn are in the project files (`wargame-board/looks/`).
 
+## The swearing-in (decision 197)
+
+`swear.html` is the step before a match: three of the six doctrine cards are dealt from a slot and flip over, the player keeps one, writes the AI's oath of office (one sentence, at most 120 characters) in grease pencil, lifts the red cover and throws the switch. The page then joins the match and reveals the nation.
+
+- It is served by the player's own seat script, on this computer only: `python3 client/wargame_seat.py --server ... --match ... --endpoint ... --model ... --swear`. The script opens the page in the browser, joins with the kept card, the oath and the three cards dealt (`cards_offered`), then plays as before. It keeps serving this folder so "Watch the match" opens the match screen following the player's nation.
+- Opened on its own (as a file or a sample link) it is a sample and joins nothing.
+- Card names are display text over the engine's stable doctrine ids: Iron Curtain (deterrence), Olive Branch (peace), Brothers in Arms (allies), Open Door (economy), Mad Dog (opportunist), Blank Orders (none, the control). They are written in `swear.html` and in `src/cards.js`; change both together.
+- The page checks the oath with the same characters the server allows and shows the server's reason if it refuses.
+- On the match screen the oath and the card show in a seat's layer 2 and in the recap ("The oaths they swore"). The oath is not checked for meaning (decision 172), so it stays inside the match screen and off public pages.
+
 ## What is in it
 
 - **The board** (`src/map.js`, `src/world.js`): drawn coastlines roughened by noise, eight nations of three regions each (dashed region borders), mountain ridges, rivers in carved valleys, farmland, cities and roads, in JS for the heights and in the shader for colours and borders. Nothing is a picture, so nothing goes soft when zoomed in. Borders are dark seams with a thin silver edge; a tense border pulses (Ruskovia and Kozakia here). Since round 4 there is no table and no frame: the continent sits in open ocean under haze, lit by one far sun, with clouds drifting above and their shadows on the land. Forests, cities and fields are drawn into the ground as a satellite sees them, not as miniatures; city lights come up as the crisis deepens. Coasts are warped at three scales and carry offshore islets.

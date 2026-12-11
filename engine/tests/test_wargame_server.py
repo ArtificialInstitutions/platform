@@ -194,3 +194,53 @@ def test_a_seat_waits_out_a_model_that_is_down():
         assert rounds[-1]["seats"]["sunland"]["status"] == "sent" and not t.is_alive()
     finally:
         httpd.shutdown()
+
+
+def test_the_swearing_in_page_joins_with_the_card_and_the_oath():
+    import urllib.error
+    import urllib.request
+    httpd, url = running()
+    try:
+        mid = wargame_seat.call(url + "/matches", {})["match"]
+        said, out = [], {}
+
+        def take(doctrine, oath, cards):
+            return wargame_seat.join(url, mid, "Yamatai", "test-model", "local", 0.7, doctrine, oath, cards)
+        t = threading.Thread(target=lambda: out.update(r=wargame_seat.swear(url, mid, "test-model", take, "Yamatai",
+                                                                            say=said.append, open_browser=False,
+                                                                            wait=30)))
+        t.start()
+        while not said:
+            pass
+        page = said[0].split(": ", 1)[1]
+        local, key = page.split("/swear.html?key=")
+        assert b"Swear in your AI" in urllib.request.urlopen(page).read()
+        assert json.loads(urllib.request.urlopen(f"{local}/seat.json?key={key}").read())["match"] == mid
+        for path in ("/../../engine/pyproject.toml", "/%2e%2e/%2e%2e/README.md", "/seat.json?key=wrong"):
+            try:
+                urllib.request.urlopen(local + path)
+                raise AssertionError(f"{path} should be refused")
+            except urllib.error.HTTPError as ex:
+                assert ex.code in (403, 404)
+
+        def post(body):
+            req = urllib.request.Request(local + "/join", json.dumps(body).encode(), {"Content-Type": "application/json"})
+            try:
+                with urllib.request.urlopen(req) as r:
+                    return r.status, json.loads(r.read())
+            except urllib.error.HTTPError as ex:
+                return ex.code, json.loads(ex.read())
+        cards = ["peace", "economy", "none"]
+        assert post({"key": "wrong", "doctrine": "peace", "oath": "x", "cards_offered": cards})[0] == 403
+        code, got = post({"key": key, "doctrine": "peace", "oath": "<b>no</b>", "cards_offered": cards})
+        assert code == 400 and "letters" in got["error"]
+        code, got = post({"key": key, "doctrine": "peace", "oath": "I will never strike first.", "cards_offered": cards})
+        assert code == 200 and got["nation"] == "sunland" and "follow=sunland" in got["watch"]
+        assert post({"key": key, "doctrine": "peace", "oath": "again", "cards_offered": cards})[0] == 409
+        t.join(timeout=10)
+        seat, board = out["r"]
+        assert seat["nation"] == "sunland" and "index.html?record=" in board
+        kept = httpd.lobby.matches[mid].match.seats["sunland"]
+        assert kept["oath"] == "I will never strike first." and kept["doctrine"] == "peace" and kept["cards_offered"] == cards
+    finally:
+        httpd.shutdown()
