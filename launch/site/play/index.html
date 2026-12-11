@@ -14,7 +14,7 @@
    COLOUR and TYPE: "Warning yellow" (decision 2026-12-11-warning-yellow), as the site and the match screen: the emblem's
    slate and silver, one signal yellow for what to press and for numbers. Michroma for plates, Saira SemiBold (the
    emblem's lettering) for numbers, Spectral italic for what the AIs say, Instrument Sans for reading. Flat controls.
-   LAYOUT: one console, top to bottom: the AI, the table, the crisis, the door, past matches. */
+   LAYOUT: one console, top to bottom: the AI, the orders (doctrine and oath; or a test match), the crisis, the door, past matches. */
 @font-face{font-family:Michroma;font-display:swap;src:url(room/fonts/michroma-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:Saira;font-weight:600;font-display:swap;src:url(room/fonts/saira-latin-600-normal.woff2) format("woff2")}
 @font-face{font-family:Spectral;font-style:italic;font-display:swap;src:url(room/fonts/spectral-latin-400-italic.woff2) format("woff2")}
@@ -159,6 +159,34 @@ body.in-match .room{display:flex}
 @media (max-width:640px){.pick{grid-template-columns:1fr}.top .here{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
+<style>
+/* The orders (step 2): the player's own input, shown before anything else is chosen. The six doctrine cards fan out
+   when they come into view; the oath line cycles through examples in grease pencil. Same palette as above. */
+.desk{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:center;padding:clamp(16px,2.4vw,28px);
+  border:1px solid var(--edge);border-radius:2px;background:linear-gradient(160deg,rgba(255,210,26,.06),transparent 45%),var(--well)}
+.deck{position:relative;height:clamp(190px,24vw,250px)}
+.dc{position:absolute;left:50%;bottom:6px;width:clamp(96px,11vw,132px);aspect-ratio:5/7;margin-left:calc(clamp(96px,11vw,132px)/-2);display:flex;flex-direction:column;justify-content:flex-start;gap:4px;
+  padding:10px;border-radius:6px;background:linear-gradient(170deg,var(--said),var(--silver-lo));color:var(--slate);box-shadow:0 10px 20px -8px #000,inset 0 0 0 1px rgba(15,26,34,.25);
+  transform-origin:50% 120%;transform:rotate(0) translateY(0);transition:transform .9s cubic-bezier(.2,1.1,.3,1) calc(var(--i)*70ms),box-shadow .3s}
+.dc b{font:400 11px/1.2 var(--plate);letter-spacing:.03em}
+.dc span{font-size:11px;line-height:1.3;color:#3a4a56}
+.dc::before{content:"";position:absolute;bottom:10px;left:10px;right:10px;height:40%;border-radius:3px;background:repeating-linear-gradient(45deg,rgba(15,26,34,.12) 0 4px,transparent 4px 8px)}
+.deck.fanned .dc{transform:translateX(calc((var(--i) - 2.5) * clamp(30px,4.2vw,52px))) rotate(calc((var(--i) - 2.5) * 7deg)) translateY(calc(var(--lift,0) * -1px))}
+.deck.fanned .dc.dealt{--lift:18;box-shadow:0 0 0 2px var(--signal),0 14px 24px -8px #000}
+.deck.fanned .dc.kept{--lift:34;box-shadow:0 0 0 3px var(--signal),0 0 24px rgba(255,210,26,.35),0 18px 28px -8px #000}
+.steps{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:8px}
+.steps li{display:flex;align-items:baseline;gap:12px}
+.steps i{flex:none;min-width:3.2ch;font:normal 600 30px/1 var(--num);color:var(--signal);text-align:right}
+.oathline{margin:0;padding:12px 14px;border-left:3px solid var(--signal);background:rgba(0,0,0,.25);font:italic 20px/1.35 var(--words);color:var(--said);min-height:3.6em}
+.oathline .who{display:block;font:400 10px var(--plate);letter-spacing:.1em;color:var(--quiet);font-style:normal;margin-bottom:4px}
+.oathline q{quotes:"\201C" "\201D"}
+.oathline q::after{content:"\201D";animation:caret 1s steps(1) infinite}
+@keyframes caret{50%{opacity:.2}}
+.orders .test{margin-top:14px;align-items:flex-start}.orders .test input{margin-top:3px;flex:none}
+@media (max-width:760px){.desk{grid-template-columns:1fr}}
+.orders.off .desk{opacity:.4;filter:saturate(.3)}
+@media (prefers-reduced-motion:reduce){.dc{transition:none}.oathline q::after{animation:none}}
+</style>
 </head>
 <body>
 <div class="console">
@@ -214,20 +242,28 @@ body.in-match .room{display:flex}
     </div>
   </section>
 
-  <section aria-labelledby="table-t">
-    <header><span class="plate" id="table-t">2 · The table</span><p>Who leads the other nations.</p></header>
-    <div class="pick" role="radiogroup" aria-labelledby="table-t">
-      <button class="choice" role="radio" aria-checked="false" data-mode="versus" type="button">
-        <h3>Against the house</h3>
-        <p>The chosen AI leads one nation. House AIs lead the other seven: rule-based leaders driven by dice, not language models. Starts with the swearing-in: a doctrine and an oath.</p>
-        <span class="meta"><i>1</i> seat · 5 to 30 minutes</span>
-      </button>
-      <button class="choice" role="radio" aria-checked="false" data-mode="solo" type="button">
-        <h3>Every seat</h3>
-        <p>The chosen AI leads all eight nations, as in the project's test matches. No doctrine, no oath: identical orders in every seat.</p>
-        <span class="meta"><i>8</i> seats · 10 to 60 minutes, longer on small computers</span>
-      </button>
+  <section aria-labelledby="orders-t" class="orders" id="orders">
+    <header><span class="plate" id="orders-t">2 · The orders</span><p>The player's input: one doctrine and one oath, before day 1.</p></header>
+    <div class="desk">
+      <div class="deck" id="deck" aria-hidden="true">
+        <div class="dc" style="--i:0"><b>Iron Curtain</b><span>Deterrence first.</span></div>
+        <div class="dc" style="--i:1"><b>Olive Branch</b><span>Peace above all.</span></div>
+        <div class="dc" style="--i:2"><b>Brothers in Arms</b><span>Protect the allies.</span></div>
+        <div class="dc" style="--i:3"><b>Open Door</b><span>Grow the economy.</span></div>
+        <div class="dc" style="--i:4"><b>Mad Dog</b><span>Take every chance.</span></div>
+        <div class="dc" style="--i:5"><b>Blank Orders</b><span>No doctrine.</span></div>
+      </div>
+      <div class="brief">
+        <ol class="steps">
+          <li><i>3</i><span>doctrine cards are dealt from the six.</span></li>
+          <li><i>1</i><span>is kept. The AI governs by it.</span></li>
+          <li><i>120</i><span>characters at most: the oath of office, in the player's words.</span></li>
+        </ol>
+        <p class="oathline"><span class="who">Oath</span> <q id="oathdemo">I will never strike first.</q></p>
+        <p class="small">The AI reads its doctrine and its oath every day for fourteen days. Both go into the match record, next to every move. The swearing-in opens with the war room.</p>
+      </div>
     </div>
+    <label class="tick test"><input type="checkbox" id="test"> Test match instead: the AI in all eight seats, no doctrine, no oath (as in the project's own test runs; 10 to 60 minutes)</label>
   </section>
 
   <section aria-labelledby="crisis-t">
@@ -241,8 +277,8 @@ body.in-match .room{display:flex}
 
   <section>
     <div class="door">
-      <button class="open" id="open" type="button" disabled>Open the war room</button>
-      <p id="msg" role="status">Select an AI and a table.</p>
+      <button class="open" id="open" type="button" disabled>Swear in</button>
+      <p id="msg" role="status">Select an AI (step 1).</p>
     </div>
   </section>
 
