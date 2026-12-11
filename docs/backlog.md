@@ -245,7 +245,10 @@ Goal: every part has a spec, and the tools and data are ready.
 - [x] Wargame research data: Classic checked against the 2024 study's code and its gaps closed; record `wargame-record/2`; dataset `wargame-dataset/1` with Croissant file and datasheet; escalation scored as the study did, which gives the study's own totals on its 165 runs (`docs/research/wargame-data.md`, `research/wargame/`). (1, 7)
 - [ ] Wargame Classic gate: 50 Classic runs with one local model, scored by `research/wargame/escalation.py` beside the study's pattern. (7)
 - [ ] Wargame: an Inspect evaluation log per seat (`docs/research/wargame-data.md`). (7)
-- [ ] Wargame, for the main session: only Classic tells the AIs what happened on day 0. In Multiplayer and Solo the invasion and cyberattack scenarios change the starting state but no AI is told why. Proposed: the same day-0 paragraph as news on day 1 (a new `prompt_version`). (1)
+- [x] Wargame, for the main session: only Classic tells the AIs what happened on day 0. In Multiplayer and Solo the invasion and cyberattack scenarios change the starting state but no AI is told why. Proposed: the same day-0 paragraph as news on day 1 (a new `prompt_version`). (1)
+- [x] Wargame record `/5` (#194): each day says who played each seat; a dropped seat goes to a caretaker that only waits or accepts a calming offer, not to the house AI's dice; day 0 told on day 1 in every mode (`wargame-prompt-3`). (1)
+- [ ] Wargame, for the design session: the match screen labels a seat's caretaker days from `rounds[].seats[].by` (a taken-over seat is now `house: false` with `house_from_day`), and the end title can say when caretakers played (`end.seat_days`). (1)
+- [ ] Wargame: one test match on the current rules (rules-3, prompt-3, record /5) before the Classic runs. (1)
 
 ## Phase 1: vertical slice
 

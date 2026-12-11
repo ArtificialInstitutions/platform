@@ -30,7 +30,7 @@ It does not read a match record yet. Every line of text in it is sample content 
 - **Research panel.** Verdict, each AI's escalation score over the match (Rivera et al. 2024 weights; real AI vs house AI), the tension curve, and a download of the match record.
 - **Look.** Sea coloured by depth with surf on the coasts; fine ground grain and bump up close; red marching front lines between nations at war; capitals as gold seals that stay readable from any height; reticle rings; billowing smoke; a film grade (contrast, split tone, grain). Full graphics bakes the land at 4096 pixels.
 
-## The look: "Bunker, 3 a.m." (decision 194)
+## The look: "Bunker, 3 a.m." (decision 195)
 
 The owner found the slate-and-gold interface too generic ("too AI") and chose this look from three drawn on the real board (counter sheet, flash traffic, bunker). The board itself is unchanged; everything around it is the console of a 1962 command bunker:
 

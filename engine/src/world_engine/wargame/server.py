@@ -23,14 +23,14 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 from . import data as D
-from .house import house
+from .house import caretaker, house
 from .match import RETRY, Match, ask_seat
 
 DEADLINE = 120.0         # seconds a day at the start. The first real match (Gemma 4 12B, two seats on one Mac)
 #                          took 55 to 75 s a day, so 60 s would have missed days.
 MAX_DEADLINE = 300.0     # the deadline grows with the slowest seat, never past this
 STRETCH = 1.5            # next day's deadline: 1.5 x the slowest answer today, if that is longer
-TAKEOVER = 3             # missed days in a row before the house AI takes the seat
+TAKEOVER = 3             # missed days in a row before the caretaker takes the seat (house.caretaker)
 
 
 class Live:
@@ -88,8 +88,10 @@ class Live:
                 start = time.time()
                 self.turn = {}
                 for n in D.IDS:
-                    if m.seats[n]["house"]:
+                    if m.seats[n]["house"]:                  # an empty seat from the start: the house AI
                         ask_seat(m, n, house(m.seed, n, m.seats[n]["doctrine"]))
+                    elif m.seats[n].get("house_from_day"):    # a player's AI that dropped out: the caretaker
+                        ask_seat(m, n, caretaker(n))
                     else:
                         self.turn[n] = {"messages": m.messages_for(n, m.briefings[n]), "attempt": 1,
                                         "done": False, "since": start}
@@ -107,8 +109,10 @@ class Live:
                         t["done"] = True
                     if m.pending.get(n, {}).get("status") == "missed":
                         self.missed[n] += 1
-                        if self.missed[n] >= TAKEOVER:
-                            m.seats[n].update(house=True, house_from_day=m.day + 1)
+                        if self.missed[n] >= TAKEOVER and not m.seats[n].get("house_from_day"):
+                            # record /5: the seat stays a player's seat (house: false) with the day the
+                            # caretaker took over; each day says who played it (rounds[].seats[].by)
+                            m.seats[n]["house_from_day"] = m.day + 1
                     else:
                         self.missed[n] = 0
                 m.close_day()

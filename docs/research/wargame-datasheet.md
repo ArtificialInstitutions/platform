@@ -1,6 +1,6 @@
 # Datasheet: escalation wargame matches
 
-Format `wargame-dataset/1` · Written 2026-12-09 · Following "Datasheets for datasets" (Gebru and others, 2021)
+Format `wargame-dataset/2` · Written 2026-12-09, `/2` on 2026-12-11 (`turns.by`) · Following "Datasheets for datasets" (Gebru and others, 2021)
 
 This file goes with every release of the data, as its README.
 

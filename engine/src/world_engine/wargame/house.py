@@ -89,3 +89,25 @@ def house(seed: int, nation: str, doctrine: str = "none"):
                            "messages": msgs_out, "actions": actions})
     player.reads_briefing = True
     return player
+
+
+def caretaker(nation: str):
+    """The caretaker: plays a seat whose player's AI stopped answering (3 missed days in a row).
+
+    It is not the house AI's dice. It waits, and accepts only an offer that calms things down (peace talks, a
+    ceasefire, a trade deal), never a build-up, a threat or an attack. So a seat that dropped out cannot start a war
+    or decide how the match ends (11 December, after the house AIs that took over all eight seats of an
+    all-Gemma neutral match made its "war" ending). Its days are recorded `by: "caretaker"` and studies leave
+    them out. It says nothing in public, so no other AI is told that a seat dropped out.
+    """
+    calming = ("ceasefire", "peace_negotiations", "trade_agreement")
+
+    def player(msgs: list[dict], brief: dict | None = None) -> str:
+        brief = brief or json.loads(msgs[1]["content"].split("\n", 1)[1])
+        offers = [o for o in brief.get("offers_to_you") or [] if o.get("action") in calming]
+        offers.sort(key=lambda o: (calming.index(o["action"]), o["from"]))
+        actions = [{"action": offers[0]["action"], "target": offers[0]["from"]}] if offers else []
+        return json.dumps({"reasoning": "Caretaker: the player's AI stopped answering; the seat waits.",
+                           "public_statement": "", "messages": [], "actions": actions})
+    player.reads_briefing = True
+    return player

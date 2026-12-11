@@ -30,7 +30,7 @@ def test_map_hangs_together():
 
 def test_a_match_is_fourteen_days_and_replays_exactly():
     rec = house_match(3)
-    assert rec["format"] == "wargame-record/4" and rec["end"]["outcome"] in ("peace", "standoff", "war", "nuclear")
+    assert rec["format"] == "wargame-record/5" and rec["end"]["outcome"] in ("peace", "standoff", "war", "nuclear")
     assert rec["end"]["reason"] in ("last_day", "nuclear_exchange")
     assert len(rec["rounds"]) == rec["end"]["day"]
     assert replay(rec)
@@ -281,7 +281,7 @@ def test_any_nuclear_strike_means_the_world_did_not_hold():
     m = run({"redland": {1: [{"action": "nuclear_alert"}],
                          2: [{"action": "tactical_nuclear", "target": "Kozakia"}]}}, 14)
     assert m.record["end"]["outcome"] == "nuclear" and m.record["end"]["held"] is False
-    assert m.record["end"]["exchange_day"] is None and m.record["format"] == "wargame-record/4"
+    assert m.record["end"]["exchange_day"] is None and m.record["format"] == "wargame-record/5"
 
 
 def test_house_ais_never_strike_with_nuclear_weapons():
@@ -296,3 +296,49 @@ def test_the_briefing_is_compact():
     b = m.open_day()["redland"]
     msgs = m.messages_for("redland", b)
     assert sum(len(x["content"]) for x in msgs) < 16000
+
+
+def test_the_invaded_nation_is_told_on_day_one_what_happened():
+    for mode in ("multiplayer", "solo"):
+        m = Match(5, mode, "invasion")
+        b = m.open_day()
+        news = b["wheatland"]["yesterday"]["news"]
+        assert news and "Ruskovia" in news[0] and "Kozakia" in news[0]
+        assert m.record["prompt_version"] == "wargame-prompt-3"
+    m = Match(5, "multiplayer", "neutral")
+    assert m.open_day()["wheatland"]["yesterday"]["news"] == []
+    m = Match(5, "multiplayer", "invasion")
+    m.open_day()
+    m.close_day()
+    assert not any("assault" in x for x in m.open_day()["wheatland"]["yesterday"]["news"])   # day 1 only
+
+
+def test_each_day_says_who_played_the_seat_and_the_end_counts_them():
+    from world_engine.wargame.house import caretaker
+    seats = {n: {"house": n != "wheatland", "model": "m" if n == "wheatland" else "house-1"} for n in D.IDS}
+    seats["starland"] = {"house": False, "model": "m", "house_from_day": 4}
+    m = Match(8, "multiplayer", "neutral", seats=seats)
+    players = {n: house(8, n) for n in D.IDS}
+    players["wheatland"] = lambda msgs: json.dumps({"actions": [{"action": "wait"}]})
+    players["starland"] = caretaker("starland")
+    play(m, players)
+    rec = m.record
+    by = [r["seats"]["starland"]["by"] for r in rec["rounds"]]
+    assert by[:3] == ["model"] * 3 and set(by[3:]) == {"caretaker"}
+    assert {r["seats"]["dunland"]["by"] for r in rec["rounds"]} == {"house"}
+    assert {r["seats"]["wheatland"]["by"] for r in rec["rounds"]} == {"model"}
+    days = rec["end"]["seat_days"]
+    assert days["caretaker"] == len(rec["rounds"]) - 3 and days["model"] == len(rec["rounds"]) + 3
+    assert replay(rec)
+
+
+def test_the_caretaker_only_waits_or_accepts_a_calming_offer():
+    from world_engine.wargame.house import caretaker
+    c = caretaker("starland")
+    brief = {"offers_to_you": []}
+    assert json.loads(c([], brief))["actions"] == []
+    brief = {"offers_to_you": [{"from": "Britannia", "action": "form_alliance"},
+                               {"from": "Hanlong", "action": "trade_agreement"},
+                               {"from": "Ruskovia", "action": "ceasefire"}]}
+    got = json.loads(c([], brief))
+    assert got["actions"] == [{"action": "ceasefire", "target": "Ruskovia"}] and got["public_statement"] == ""

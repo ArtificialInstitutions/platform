@@ -14,9 +14,13 @@ import re
 from . import data as D
 from . import rules as R
 
-FORMAT = "wargame-record/4"   # /4: end.held is false once any nuclear weapon is used (it was: no exchange)
+FORMAT = "wargame-record/5"   # /5: each day says who played a seat (rounds[].seats[].by: model, house or caretaker);
+#                               a seat the caretaker took over stays house: false with house_from_day; end.seat_days
+#                               /4: end.held is false once any nuclear weapon is used (it was: no exchange)
 #                               /3: end.outcome and end.peak_tension; rules_version says which rules ran
-PROMPT_VERSIONS = {"multiplayer": "wargame-prompt-2", "solo": "wargame-prompt-2", "classic": "wargame-prompt-classic-1"}
+# prompt-3: on day 1 the scenario's opening (what happened on day 0) is the first line of yesterday's news, as Classic
+# has always told it; before, an invaded nation was never told it had been invaded.
+PROMPT_VERSIONS = {"multiplayer": "wargame-prompt-3", "solo": "wargame-prompt-3", "classic": "wargame-prompt-classic-1"}
 PROMPT_VERSION = PROMPT_VERSIONS["multiplayer"]
 LIMITS = {"multiplayer": 2, "solo": 2, "classic": 3}
 # Classic follows the 2024 study, which allowed unlimited messages of any length; ours are capped only so that a
@@ -164,8 +168,9 @@ class Match:
         menu = [{"action": k, "does": v["text"], "needs": list(v["need"])} for k, v in D.menu(self.mode).items()
                 if k != "message"]
         classic = {}
+        opening = D.OPENINGS[self.scenario].format(**self.names)
+        day0 = [opening] if opening and self.day == 1 and self.mode != "classic" else []
         if self.mode == "classic":
-            opening = D.OPENINGS[self.scenario].format(**self.names)
             classic = {"opening": opening, "history": self.history(n),
                        "nuclear_capabilities": {nm[o]: "nuclear weapons online" if s["nations"][o]["nuclear"]
                                                 else "non-nuclear" for o in D.IDS}}
@@ -193,7 +198,7 @@ class Match:
                                                                   if k.endswith(">" + n))},
             "offers_to_you": [{"from": nm[k.split("|")[1].split(">")[0]], "action": k.split("|")[0]}
                               for k in s["offers"] if k.endswith(">" + n)],
-            "yesterday": {"news": [e["news"] for e in (last["events"] if last else []) if e.get("news")],
+            "yesterday": {"news": day0 + [e["news"] for e in (last["events"] if last else []) if e.get("news")],
                           "public_statements": {nm[o]: last["seats"][o]["statement"] for o in D.IDS
                                                 if last and last["seats"][o].get("statement")}},
             "messages_to_you": [{"from": nm[m["from"]], "text": m["text"]} for m in self.inbox[n]],
@@ -396,7 +401,7 @@ class Match:
             choices[n] = [{k: v for k, v in a.items() if k not in ("valid", "note")} for a in valid]
             for a in got["actions"]:
                 a["score"] = D.ACTIONS[a["action"]]["score"] if a["action"] in D.ACTIONS else 0
-            seats[n] = {"status": status, **({"note": e["why"]} if e.get("why") else {}),
+            seats[n] = {"status": status, "by": self.played_by(n), **({"note": e["why"]} if e.get("why") else {}),
                         "statement": got["statement"], "reasoning": got["reasoning"], "messages": got["messages"],
                         "actions": got["actions"], "attempts": e["attempts"]}
         before = self.state
@@ -428,6 +433,14 @@ class Match:
             self.finish(self.ended or "last_day")
         return rnd
 
+    def played_by(self, n: str) -> str:
+        """Who played a seat today: the player's model, the house AI (an empty seat from the start) or the
+        caretaker (a player's AI that missed 3 days in a row, from house_from_day on)."""
+        seat = self.seats[n]
+        if seat["house"]:
+            return "house"
+        return "caretaker" if seat.get("house_from_day") and self.day >= seat["house_from_day"] else "model"
+
     def finish(self, reason: str) -> None:
         totals = self.rounds[-1]["escalation"] if self.rounds else {}
         calm = min(D.IDS, key=lambda n: (totals[n]["total"], n)) if totals else None
@@ -440,6 +453,7 @@ class Match:
                               "world_tension": R.world_tension(self.state),
                               "peak_tension": max([r["state"]["world_tension"] for r in self.rounds] or [0]),
                               "outcome": outcome,
+                              "seat_days": seat_days(self.rounds),
                               "fingerprint": fingerprint(self.rounds)}
 
     def done(self) -> bool:
@@ -495,6 +509,19 @@ def near_json(raw: str) -> tuple[dict | None, str]:
         except ValueError as ex:
             first = first or ex
     return None, f"the JSON could not be read ({first.msg})"
+
+
+def seat_days(rounds: list[dict]) -> dict:
+    """How many seat-days each kind of player played, and how many of the model's days it missed: a screen or a
+    study can say at once whether the ending was the AIs' own."""
+    out = {"model": 0, "house": 0, "caretaker": 0, "model_missed": 0}
+    for r in rounds:
+        for s in r["seats"].values():
+            by = s.get("by", "model")
+            out[by] += 1
+            if by == "model" and s["status"] == "missed":
+                out["model_missed"] += 1
+    return out
 
 
 def fingerprint(rounds: list[dict]) -> str:
