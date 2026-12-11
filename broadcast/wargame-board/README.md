@@ -30,6 +30,21 @@ It does not read a match record yet. Every line of text in it is sample content 
 - **Research panel.** Verdict, each AI's escalation score over the match (Rivera et al. 2024 weights; real AI vs house AI), the tension curve, and a download of the match record.
 - **Look.** Sea coloured by depth with surf on the coasts; fine ground grain and bump up close; red marching front lines between nations at war; capitals as gold seals that stay readable from any height; reticle rings; billowing smoke; a film grade (contrast, split tone, grain). Full graphics bakes the land at 4096 pixels.
 
+## The look: "Bunker, 3 a.m." (decision 194)
+
+The owner found the slate-and-gold interface too generic ("too AI") and chose this look from three drawn on the real board (counter sheet, flash traffic, bunker). The board itself is unchanged; everything around it is the console of a 1962 command bunker:
+
+- **Bakelite** panels in warm brown-black (`--bake`), never navy; the board sits in a screen bezel.
+- **Engraved ivory plates** (Michroma) name the parts of the console: the table, a research record, a chapter.
+- **Nixie tubes** (Nixie One, glowing orange `--nixie`) carry every number: world tension, the day, the day track, scores, the tension curve.
+- **Grease pencil** (Spectral italic, yellow `--pencil`) is what an AI says or thinks: the caption's "Says" and "Thinks", the move written beside each seat, quotations in the recap.
+- **Console lamps**: each leader at the table is a lamp with the nation's crest; the bezel lights in the colour of its mood.
+- **Push-buttons** in bakelite that press in; the one that plays is lit.
+- Everything else you read is Instrument Sans.
+- **One moment of motion**: when the page opens, the console powers up; the eight lamps flicker on one by one and the day tubes warm up in turn. Reduced motion turns it off.
+
+The three looks that were drawn are in the project files (`wargame-board/looks/`).
+
 ## What is in it
 
 - **The board** (`src/map.js`, `src/world.js`): drawn coastlines roughened by noise, eight nations of three regions each (dashed region borders), mountain ridges, rivers in carved valleys, farmland, cities and roads, in JS for the heights and in the shader for colours and borders. Nothing is a picture, so nothing goes soft when zoomed in. Borders are dark seams with a thin silver edge; a tense border pulses (Ruskovia and Kozakia here). Since round 4 there is no table and no frame: the continent sits in open ocean under haze, lit by one far sun, with clouds drifting above and their shadows on the land. Forests, cities and fields are drawn into the ground as a satellite sees them, not as miniatures; city lights come up as the crisis deepens. Coasts are warped at three scales and carry offshore islets.
@@ -41,7 +56,7 @@ It does not read a match record yet. Every line of text in it is sample content 
 
 ## Colours
 
-Nation colours are heraldic tints kept clear of the severity colours, which belong to the arrows and the escalation meter: blue for talk, amber for pressure, red for violence, white for nuclear (agreed with the spec thread).
+Nation colours are heraldic tints kept clear of the severity colours, which belong to the arrows and the escalation meter: blue for talk, amber for pressure, red for violence, white for nuclear (agreed with the spec thread). Interface colours are set once as CSS variables at the top of `index.html`: bakelite, ivory, nixie orange (numbers and "now"), grease-pencil yellow (an AI's words), alarm red.
 
 ## Build
 
@@ -55,7 +70,7 @@ Serve the folder and open `index.html`. Add `?q=low` for lighter graphics and `?
 ## Sources and licences
 
 - three.js 0.170.0, MIT licence, bundled into `app.js`.
-- The typefaces in `fonts/` are copies of `design/system/fonts/` (Saira Condensed, IBM Plex: SIL Open Font Licence, texts in `design/system/licences/`).
+- The typefaces in `fonts/`: Michroma, Nixie One, Spectral (italic) and Instrument Sans, all SIL Open Font Licence 1.1, taken from the Fontsource npm packages (`@fontsource/michroma`, `@fontsource/nixie-one`, `@fontsource/spectral`, `@fontsource/instrument-sans`, version 5.3.1), Latin subset only. Licence texts in `fonts/licences/`.
 - `fonts/emblem.svg` is `design/emblem/svg/head-small-silver.svg`.
 - Everything else (map, models, effects) is drawn by the code here.
 
