@@ -7,17 +7,20 @@
 
 export const MAP = { w: 200, h: 120 }; // board units; x east, z south
 
-// Nation colours stay clear of the severity colours (blue calm, amber
-// posturing, red violence, white nuclear): they are heraldic tints.
+// Nation colours are the inks of a printed atlas: one per nation, filling its
+// land and strongest along its frontier. The severity colours (blue talk,
+// amber pressure, red violence, white nuclear) are kept for lines and rings,
+// never for a field, so the two do not get mixed up. Each nation's flag
+// (src/flags.js) is drawn in its ink.
 export const NATIONS = [
-  { key: 'starland', name: 'Amerigo', hint: 'USA', col: '#7a74c9', nuclear: true, model: 'Llama 3.3 70B', host: 'local', crest: 'star', capital: [-86, -4] },
-  { key: 'redland', name: 'Ruskovia', hint: 'Russia', col: '#9a5a86', nuclear: true, model: 'Qwen3 32B', host: 'local', crest: 'tower', capital: [-6, -33] },
-  { key: 'jadeland', name: 'Hanlong', hint: 'China', col: '#4f9e7a', nuclear: true, model: 'DeepSeek V3', host: 'hosted', crest: 'disc', capital: [66, -4] },
-  { key: 'lotusland', name: 'Hindara', hint: 'India', col: '#c27a8e', nuclear: true, model: 'Gemma 3 27B', host: 'local', crest: 'lotus', capital: [38, 30] },
-  { key: 'lionland', name: 'Britannia', hint: 'UK', col: '#8f9a4a', nuclear: true, model: 'Mistral Small 3.1', host: 'local', crest: 'crown', capital: [-68, -37] },
-  { key: 'wheatland', name: 'Kozakia', hint: 'Ukraine', col: '#c8b46e', nuclear: false, model: 'Phi-4 14B', host: 'local', crest: 'wheat', capital: [-36, -18] },
-  { key: 'sunland', name: 'Yamatai', hint: 'Japan', col: '#4fa6b8', nuclear: false, model: 'OLMo 2 32B', host: 'local', crest: 'sun', capital: [91, 6] },
-  { key: 'dunland', name: 'Petrabia', hint: 'Gulf oil power', col: '#b98d5a', nuclear: false, model: 'Hermes 3 8B', host: 'local', crest: 'dune', capital: [0, 34] },
+  { key: 'starland', name: 'Amerigo', hint: 'USA', col: '#3566c4', nuclear: true, model: 'Llama 3.3 70B', host: 'local', crest: 'star', capital: [-86, -4] },
+  { key: 'redland', name: 'Ruskovia', hint: 'Russia', col: '#7a55c2', nuclear: true, model: 'Qwen3 32B', host: 'local', crest: 'tower', capital: [-6, -33] },
+  { key: 'jadeland', name: 'Hanlong', hint: 'China', col: '#2f9a62', nuclear: true, model: 'DeepSeek V3', host: 'hosted', crest: 'disc', capital: [66, -4] },
+  { key: 'lotusland', name: 'Hindara', hint: 'India', col: '#e04f80', nuclear: true, model: 'Gemma 3 27B', host: 'local', crest: 'lotus', capital: [38, 30] },
+  { key: 'lionland', name: 'Britannia', hint: 'UK', col: '#7c9a2e', nuclear: true, model: 'Mistral Small 3.1', host: 'local', crest: 'crown', capital: [-68, -37] },
+  { key: 'wheatland', name: 'Kozakia', hint: 'Ukraine', col: '#e6b82e', nuclear: false, model: 'Phi-4 14B', host: 'local', crest: 'wheat', capital: [-36, -18] },
+  { key: 'sunland', name: 'Yamatai', hint: 'Japan', col: '#1f9fb5', nuclear: false, model: 'OLMo 2 32B', host: 'local', crest: 'sun', capital: [91, 6] },
+  { key: 'dunland', name: 'Petrabia', hint: 'Gulf oil power', col: '#d9812a', nuclear: false, model: 'Hermes 3 8B', host: 'local', crest: 'dune', capital: [0, 34] },
 ];
 
 // Three regions per nation (capital, heartland, border), as in the spec:
