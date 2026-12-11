@@ -65,8 +65,8 @@ export class LeadersTable {
   buildStatic() {
     const defs = Object.entries(SEVERITY).map(([k, c]) => `<marker id="ah-${k}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0L10 5 0 10 2.5 5Z" fill="${c}"/></marker>`).join('');
     this.svg.innerHTML = `<defs>${defs}
-        <radialGradient id="tbl" cx=".5" cy=".42" r=".65"><stop offset="0" stop-color="#2a2019"/><stop offset="1" stop-color="#0f0a08"/></radialGradient>
-        <pattern id="plot" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="url(#tbl)"/><path d="M14 0H0V14" fill="none" stroke="#f2df72" stroke-opacity=".06"/></pattern>
+        <radialGradient id="tbl" cx=".5" cy=".42" r=".65"><stop offset="0" stop-color="#16242e"/><stop offset="1" stop-color="#0a1319"/></radialGradient>
+        <pattern id="plot" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="url(#tbl)"/><path d="M14 0H0V14" fill="none" stroke="#c9d2d8" stroke-opacity=".07"/></pattern>
         <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter></defs>
       <ellipse class="lt-tablecloth" cx="${CX}" cy="${CY}" rx="${RX - 46}" ry="${RY - 40}"/>
       <ellipse class="lt-tablerim" cx="${CX}" cy="${CY}" rx="${RX - 49}" ry="${RY - 43}"/>

@@ -6,11 +6,13 @@ What is served at the project's web address, put together from files already in 
 | --- | --- |
 | `build.mjs` | Copies what goes public into `dist/` (Node only, nothing to install). Run `node build.mjs`, then serve `dist/` to look at it |
 | `wrangler.jsonc` | Tells Cloudflare to build, then serve `dist/` as the Worker `platform`. A twin at the top of the repository does the same from there |
-| `home/` | The front page (the wargame's homepage, decision 199), its pictures in `home/img/`, the privacy page `home/privacy/` and the 404 page |
+| `home/` | The front page (decision 2026-12-11-lean-homepage), the Background page `home/about/`, the privacy page `home/privacy/`, the 404 page, their pictures in `home/img/` and the shared look in `home/site.css` (decision 2026-12-11-warning-yellow) |
+| `bunker.html` | "Buy me a bunker": the drawing and its link, written once and put by `build.mjs` wherever a page says `<!--bunker-->` |
 
 What is in it today:
 
-- `/` the homepage (decision 199): the team's story, a match in three steps, bring your AI, for researchers. A "Work in progress" notice says the war rooms open soon. Its pictures are frames of the real screens, in `home/img/` (flags drawn by `broadcast/wargame-board/src/flags.js`).
+- `/` the homepage (decision 2026-12-11-lean-homepage): one screen. The map, the headline, one line, "Play in your browser", "Watch a match", "Buy me a bunker" at the top, and three small links at the foot. Anything longer is one click deeper.
+- `/about/` "Background", the second layer: the 2024 study, a match in three steps, bring your AI, and the notes for researchers folded shut. Its pictures are frames of the real screens, in `home/img/`.
 - `/privacy/` the privacy page, cut from `launch/public/privacy.md` to what the site does today (no accounts, no counting). Linked from the footer only (decision 190).
 - `/board/swear.html` the swearing-in. Opened on its own it is a demo with a "Work in progress" notice; the seat script serves the same page for a real seat. It draws the flags with `src/map.js`, `src/crests.js` and `src/flags.js`, which the build copies too.
 - `/play/` the wargame, played in the player's own browser (see below).
@@ -31,7 +33,7 @@ Done once, by the owner, in the Cloudflare dashboard of the Artificial Instituti
 
 The site also stays at https://platform.artificialinstitutions.workers.dev.
 
-The Ko-fi link (decision 193) is filled in by `build.mjs` from `launch/support.json` wherever a page marks it with `<!--kofi-->`; with no address it is left out.
+The Ko-fi link (decision 193) is filled in by `build.mjs` from `launch/support.json` wherever a page marks it with `<!--kofi-->`; with no address it is left out, the bunker with it.
 
 Nothing on the site sets cookies or counts visitors. If analytics are ever turned on in Cloudflare, the privacy page must say so first.
 

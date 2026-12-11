@@ -30,24 +30,25 @@ It does not read a match record yet. Every line of text in it is sample content 
 - **Research panel.** Verdict, each AI's escalation score over the match (Rivera et al. 2024 weights; real AI vs house AI), the tension curve, and a download of the match record.
 - **Look.** Sea coloured by depth with surf on the coasts; fine ground grain and bump up close; red marching front lines between nations at war; capitals as gold seals that stay readable from any height; reticle rings; billowing smoke; a film grade (contrast, split tone, grain). Full graphics bakes the land at 4096 pixels.
 
-## The look: "Bunker, 3 a.m." (decision 195)
+## The look: "Warning yellow" (decision 2026-12-11-warning-yellow)
 
-The owner found the slate-and-gold interface too generic ("too AI") and chose this look from three drawn on the real board (counter sheet, flash traffic, bunker). The board itself is unchanged; everything around it is the console of a 1962 command bunker:
+The owner found the slate-and-gold interface too generic ("too AI") and first chose a 1962 command bunker (decision 195: bakelite, ivory plates, orange nixie tubes). The bunker's orange then felt "too old": the owner wanted something modern ("cyber attacks, nuclear") and blended with the logo. So the console now takes every colour from the Janus emblem, and the site uses the same look:
 
-- **Bakelite** panels in warm brown-black (`--bake`), never navy; the board sits in a screen bezel.
-- **Engraved ivory plates** (Michroma) name the parts of the console: the table, a research record, a chapter.
-- **Nixie tubes** (Nixie One, glowing orange `--nixie`) carry every number: world tension, the day, the day track, scores, the tension curve.
-- **Grease pencil** (Spectral italic, yellow `--pencil`) is what an AI says or thinks: the caption's "Says" and "Thinks", the move written beside each seat, quotations in the recap.
-- **Desk flags** (since decision 198; console lamps before): each leader at the table sits behind the nation's flag; the flag's edge lights in the colour of its mood, and a calm seat carries no light.
-- **Push-buttons** in bakelite that press in; the one that plays is lit.
+- **Slate** panels (`--slate`), the emblem's dark metal; the board sits in a soft dark edge, no bezel.
+- **Silver plates** (Michroma) name the parts of the console: the table, a research record, a chapter.
+- **Signal yellow** (`--signal`, the emblem's gold eye pushed to the yellow of a radiation sign) is spent on two things only: the one control to press, and numbers.
+- **Numbers** are set in Saira SemiBold, the emblem's own lettering: world tension, the day, the day track, scores, the tension curve. No glow.
+- **What an AI says or thinks** is Spectral italic in pale silver (`--said`): the caption's "Says" and "Thinks", the move beside each seat, quotations in the recap.
+- **Desk flags** (decision 198): each leader at the table sits behind the nation's flag; the flag's edge lights in the colour of its mood, and a calm seat carries no light.
+- **Flat buttons**, square-cornered, that lighten when pointed at; the one that plays is yellow.
 - Everything else you read is Instrument Sans.
-- **One moment of motion**: when the page opens, the console powers up; the eight flags flicker on one by one and the day tubes warm up in turn. Reduced motion turns it off.
+- **One moment of motion**: when the page opens, the seats arrive one by one and the day track fills in. Reduced motion turns it off.
 
-The three looks that were drawn are in the project files (`wargame-board/looks/`).
+The looks that were drawn are in the project files: the first three in `wargame-board/looks/`, the three modern palettes in `wargame-board/colours/site/`.
 
 ## The swearing-in (decision 197)
 
-`swear.html` is the step before a match: three of the six doctrine cards are dealt from a slot and flip over, the player keeps one, writes the AI's oath of office (one sentence, at most 120 characters) in grease pencil, lifts the red cover and throws the switch. The page then joins the match and reveals the nation.
+`swear.html` is the step before a match: three of the six doctrine cards are dealt from a slot and flip over, the player keeps one, writes the AI's oath of office (one sentence, at most 120 characters), lifts the red cover and throws the switch. The page then joins the match and reveals the nation.
 
 - On the site's play page (`/play/`, decision 2026-12-11-play-in-the-browser) a copy of it and of the match screen sits in `/play/room/`, and the page's service worker answers `seat.json`, `join` and the live record. There `seat.json` says `browser: true`: the page then says the match stays in the player's browser, and that the tab must stay open.
 - It is served by the player's own seat script, on this computer only: `python3 client/wargame_seat.py --server ... --match ... --endpoint ... --model ... --swear`. The script opens the page in the browser, joins with the kept card, the oath and the three cards dealt (`cards_offered`), then plays as before. It keeps serving this folder so "Watch the match" opens the match screen following the player's nation.
@@ -80,7 +81,7 @@ Not done here: the swearing-in page (`swear.html`) still shows a seat as a conso
 
 ## Colours
 
-Nation colours are atlas inks, one per nation (`NATIONS[].col` in `src/map.js`): they fill land and flags. The severity colours belong to lines, rings, a seat's edge and the escalation meter, never to a field: blue for talk, amber for pressure, red for violence, white for nuclear (agreed with the spec thread; the hues were deepened so they read as ink on the light map). Interface colours are set once as CSS variables at the top of `index.html`: bakelite, ivory, nixie orange (numbers and "now"), grease-pencil yellow (an AI's words), alarm red.
+Nation colours are atlas inks, one per nation (`NATIONS[].col` in `src/map.js`): they fill land and flags. The severity colours belong to lines, rings, a seat's edge and the escalation meter, never to a field: blue for talk, amber for pressure, red for violence, white for nuclear (agreed with the spec thread; the hues were deepened so they read as ink on the light map). Interface colours are set once as CSS variables at the top of `index.html`: slate, silver, signal yellow (numbers, "now" and the control to press), pale silver for an AI's words, alarm red.
 
 ## Build
 
@@ -94,7 +95,7 @@ Serve the folder and open `index.html`. Add `?q=low` for lighter graphics and `?
 ## Sources and licences
 
 - three.js 0.170.0, MIT licence, bundled into `app.js`.
-- The typefaces in `fonts/`: Michroma, Nixie One, Spectral (italic) and Instrument Sans, all SIL Open Font Licence 1.1, taken from the Fontsource npm packages (`@fontsource/michroma`, `@fontsource/nixie-one`, `@fontsource/spectral`, `@fontsource/instrument-sans`, version 5.3.1), Latin subset only. Licence texts in `fonts/licences/`.
+- The typefaces in `fonts/`: Michroma, Saira (SemiBold), Spectral (italic) and Instrument Sans, all SIL Open Font Licence 1.1, taken from the Fontsource npm packages (`@fontsource/michroma`, `@fontsource/saira`, `@fontsource/spectral`, `@fontsource/instrument-sans`), Latin subset only. Licence texts in `fonts/licences/`.
 - `fonts/emblem.svg` is `design/emblem/svg/head-small-silver.svg`.
 - Everything else (map, flags, models, effects) is drawn by the code here.
 
@@ -108,4 +109,4 @@ Amerigo (USA), Ruskovia (Russia), Hanlong (China), Hindara (India), Britannia (U
 
 ## The war room at home (decision 2026-12-11-play-at-home)
 
-`play.html` is the start page of the game played alone on the player's own computer. It is served by `client/home.py`, like `swear.html` by the seat script, and opened by "Play at home". Top to bottom, in the bunker look: your AI (a lamp that lights when LM Studio or Ollama answers on this computer, and the model to play with; if none answers, three steps to get one), the table (two ivory cards: against the house, or your AI in every seat), the crisis (three push-buttons), and the red button that opens the war room. Against the house goes on to `swear.html`; every seat goes straight to the match screen. Below, the match being played (the day in a nixie tube and the seats' lines in grease pencil) and the matches already played, to watch again. Opened on its own, it says the war room is closed.
+`play.html` is the start page of the game played alone on the player's own computer. It is served by `client/home.py`, like `swear.html` by the seat script, and opened by "Play at home". Top to bottom, in the Warning yellow look: your AI (a lamp that lights when LM Studio or Ollama answers on this computer, and the model to play with; if none answers, three steps to get one), the table (two silver cards: against the house, or your AI in every seat), the crisis (three buttons), and the yellow button that opens the war room. Against the house goes on to `swear.html`; every seat goes straight to the match screen. Below, the match being played (the day in large numbers and the seats' own lines) and the matches already played, to watch again. Opened on its own, it says the war room is closed.

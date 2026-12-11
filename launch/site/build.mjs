@@ -30,14 +30,17 @@ for (const [from, to] of pages) {
 
 // The Ko-fi link (decision 193) comes from launch/support.json, the one place its address is kept:
 // filled in where a page marks it, and left out when the address is empty.
+// "Buy me a bunker" is drawn once, in bunker.html, and put where a page marks it with <!--bunker-->.
 const kofi = JSON.parse(readFileSync(join(repo, 'launch', 'support.json'), 'utf8')).kofi_url || '';
+const bunker = readFileSync(join(here, 'bunker.html'), 'utf8').trim();
 function fill(dir) {
   for (const name of readdirSync(dir)) {
     const p = join(dir, name);
     if (statSync(p).isDirectory()) { fill(p); continue; }
     if (!name.endsWith('.html')) continue;
-    const html = readFileSync(p, 'utf8');
+    let html = readFileSync(p, 'utf8');
     if (!html.includes('<!--kofi-->')) continue;
+    html = html.replaceAll('<!--bunker-->', bunker);
     writeFileSync(p, kofi ? html.replaceAll('{{kofi_url}}', kofi) : html.replace(/<!--kofi-->[\s\S]*?<!--\/kofi-->/g, ''));
   }
 }
