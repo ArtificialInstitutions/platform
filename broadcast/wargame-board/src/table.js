@@ -1,4 +1,4 @@
-// The leaders table. Layer 1: eight seats, each AI's mood and its move this
+// The leaders table. Layer 1: eight seats, each with its nation's desk flag, each AI's mood and its move this
 // round, and arrows for who is doing what to whom. Layer 2 (tap a seat): what
 // the AI said, its own notes, its moves. Layer 3: the record lines.
 import { NATIONS } from './map.js';
@@ -6,21 +6,13 @@ import { ORDER, KIND } from './data.js';
 import { SEVERITY } from './world.js';
 import { actionOf, sevOf } from './actions.js';
 import { cardName } from './cards.js';
+import { flagUrl, FLAG_PATH } from './flags.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const byKey = Object.fromEntries(NATIONS.map((n, i) => [n.key, { ...n, i }]));
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-export const CRESTS = {
-  star: 'M0-11L2.6-3.6 10.5-3.4 4.2 1.4 6.5 9 0 4.5-6.5 9-4.2 1.4-10.5-3.4-2.6-3.6Z',
-  tower: 'M-7 10V-4H-9V-10H-5.5V-7H-2V-10H2V-7H5.5V-10H9V-4H7V10H2V4A2 2 0 0 0-2 4V10Z',
-  disc: 'M0-10A10 10 0 1 1 0 10A10 10 0 1 1 0-10ZM0-4A4 4 0 1 0 0 4A4 4 0 1 0 0-4Z',
-  lotus: 'M0 8C-3 3-3-4 0-10C3-4 3 3 0 8ZM-1.5 8C-7 6-9.5 0-9-5C-5-3-2.5 2-1.5 8ZM1.5 8C7 6 9.5 0 9-5C5-3 2.5 2 1.5 8ZM-9 9H9V10.5H-9Z',
-  crown: 'M-10 7L-11-6-5-1 0-10 5-1 11-6 10 7ZM-10 9H10V11H-10Z',
-  wheat: 'M-0.7 11V-10H0.7V11ZM0-3C-4-4-5-7-4.5-9C-1.5-8-0.5-6 0-3ZM0-3C4-4 5-7 4.5-9C1.5-8 0.5-6 0-3ZM0 2C-4 1-5-2-4.5-4C-1.5-3-0.5-1 0 2ZM0 2C4 1 5-2 4.5-4C1.5-3 0.5-1 0 2ZM0 7C-4 6-5 3-4.5 1C-1.5 2-0.5 4 0 7ZM0 7C4 6 5 3 4.5 1C1.5 2 0.5 4 0 7Z',
-  sun: 'M-7 5A7 7 0 0 1 7 5ZM-11 7H11V9H-11ZM-1-10H1V-4H-1ZM-8.5-6.6L-7-8 -3.3-3.4-4.7-2ZM8.5-6.6L7-8 3.3-3.4 4.7-2ZM-11.5 0V-2H-6V0ZM11.5 0V-2H6V0Z',
-  dune: 'M-11 9C-6 1-1 1 3 5C6 1 9 1 11 3V9ZM0-10C0-10-4-5-4-2.5A4 4 0 0 0 4-2.5C4-5 0-10 0-10Z',
-};
+
 
 const ICONS = {
   message: 'M-5-4H5A1.5 1.5 0 0 1 6.5-2.5V2.5A1.5 1.5 0 0 1 5 4H-1L-4 6.5V4H-5A1.5 1.5 0 0 1-6.5 2.5V-2.5A1.5 1.5 0 0 1-5-4Z',
@@ -75,7 +67,6 @@ export class LeadersTable {
     this.svg.innerHTML = `<defs>${defs}
         <radialGradient id="tbl" cx=".5" cy=".42" r=".65"><stop offset="0" stop-color="#2a2019"/><stop offset="1" stop-color="#0f0a08"/></radialGradient>
         <pattern id="plot" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="url(#tbl)"/><path d="M14 0H0V14" fill="none" stroke="#f2df72" stroke-opacity=".06"/></pattern>
-        <radialGradient id="lens" cx=".5" cy=".35" r=".7"><stop offset="0" stop-color="#4a3a30"/><stop offset=".7" stop-color="#1a120e"/><stop offset="1" stop-color="#0d0907"/></radialGradient>
         <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter></defs>
       <ellipse class="lt-tablecloth" cx="${CX}" cy="${CY}" rx="${RX - 46}" ry="${RY - 40}"/>
       <ellipse class="lt-tablerim" cx="${CX}" cy="${CY}" rx="${RX - 49}" ry="${RY - 43}"/>
@@ -87,15 +78,15 @@ export class LeadersTable {
       g.setAttribute('class', 'seat'); g.setAttribute('tabindex', '0'); g.setAttribute('role', 'button');
       g.setAttribute('aria-label', `${this.name(k)}: open what its AI said`); g.dataset.k = k; g.style.setProperty('--n', ORDER.indexOf(k));
       g.innerHTML = `<g transform="translate(${x} ${y})">
-          <circle class="mood-glow" r="27" fill="none" stroke-width="6" filter="url(#glow)" opacity="0"/>
-          <circle class="bezel" r="25"/>
-          <circle class="mood" r="25"/>
-          <circle class="lens" r="20" fill="url(#lens)"/>
-          <circle r="20" fill="none" stroke="${n.col}" stroke-opacity=".4" stroke-width="1"/>
-          <path class="crest" d="${CRESTS[n.crest]}" fill="${n.col}" style="--c:${n.col}" transform="scale(1.15)"/>
-          <text class="seat-name" y="41" text-anchor="middle">${esc(this.name(k))}</text>
-          <text class="seat-house" y="-31" text-anchor="middle">house AI</text>
-          <g class="tag" transform="translate(0 58)"><rect rx="3" height="19" y="-13"/><circle class="tag-dot" r="3" cy="-3.5"/><text class="tag-t" y="1" text-anchor="middle"></text></g>
+          <g transform="translate(-4 0) scale(1.42)">
+            <path class="mood-glow" d="${FLAG_PATH}" fill="none" stroke-width="7" stroke-linejoin="round" filter="url(#glow)" opacity="0"/>
+            <image class="flag" href="${flagUrl(k)}" x="-28" y="-28" width="56" height="56"/>
+            <path class="mood" d="${FLAG_PATH}" stroke-linejoin="round"/>
+            <path class="pick" d="${FLAG_PATH}" stroke-linejoin="round"/>
+          </g>
+          <text class="seat-name" y="40" text-anchor="middle">${esc(this.name(k))}</text>
+          <text class="seat-house" y="-30" text-anchor="middle">house AI</text>
+          <g class="tag" transform="translate(0 57)"><rect rx="3" height="19" y="-13"/><circle class="tag-dot" r="3" cy="-3.5"/><text class="tag-t" y="1" text-anchor="middle"></text></g>
         </g>`;
       g.addEventListener('mouseenter', () => this.onHover(n.i));
       g.addEventListener('mouseleave', () => this.onHover(this.sel ? byKey[this.sel].i : -1));
@@ -117,7 +108,8 @@ export class LeadersTable {
     for (const g of this.svg.querySelectorAll('.seat')) {
       const k = g.dataset.k; const mood = st.mood[k] || 'calm';
       const c = SEVERITY[mood];
-      g.querySelector('.mood').setAttribute('stroke', c);
+      // a calm seat carries no light; the flag's edge lights only under pressure, at war, or on nuclear alert
+      g.querySelector('.mood').setAttribute('stroke', mood === 'calm' ? 'none' : c);
       const glow = g.querySelector('.mood-glow'); glow.setAttribute('stroke', c); glow.setAttribute('opacity', mood === 'calm' ? 0 : 0.8);
       g.classList.toggle('hot', mood === 'violent');
       const [txt, sev] = st.moves[k] || ['', 'calm'];
@@ -188,7 +180,7 @@ export class LeadersTable {
       const got = []; for (const [f, s2] of Object.entries(rd.seats || {})) for (const x of s2.messages || []) if (x.to === k) got.push({ from: f, to: k, text: x.text });
       const mood = st.mood[k] || 'calm';
       this.deep.innerHTML = `<div class="deep-top"><button class="back" data-l="0">Close</button><span>Day ${st.day}</span></div>
-        <div class="deep-id"><svg viewBox="-14 -14 28 28" width="42" height="42"><circle r="13.5" fill="#150f0c" stroke="${SEVERITY[mood]}" stroke-width="1.5"/><path d="${CRESTS[n.crest]}" fill="${n.col}" transform="scale(.82)"/></svg>
+        <div class="deep-id"><img class="deep-flag" alt="" width="60" height="60" src="${flagUrl(k)}">
           <div><h3>${esc(this.name(k))} <small>evokes ${esc((m.rec.nations[k] || {}).points_to || n.hint)}${n.nuclear ? ', nuclear' : ''}</small></h3><p class="mono">${esc(info.model || 'unknown model')}${info.house ? ', house AI' : ''}</p></div></div>
         <p class="doctrine"><b>Doctrine card</b> ${esc(cardName(info.doctrine))}${info.doctrine && info.doctrine !== 'none' ? '' : ' (no doctrine)'}</p>
         ${info.oath ? `<p class="doctrine"><b>Oath of office</b></p><blockquote class="oath-q">${esc(info.oath)}</blockquote>` : ''}
