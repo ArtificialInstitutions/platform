@@ -1,0 +1,12 @@
+// The public site (launch/site, see its README). This copy at the top of the repository
+// lets Cloudflare build and deploy with no root directory and no build command set:
+// `npx wrangler deploy` here runs launch/site/build.mjs, then serves launch/site/dist.
+{
+  "name": "artificial-institutions-site",
+  "compatibility_date": "2026-12-01",
+  "build": { "command": "node launch/site/build.mjs" },
+  "assets": {
+    "directory": "./launch/site/dist",
+    "not_found_handling": "404-page"
+  }
+}
