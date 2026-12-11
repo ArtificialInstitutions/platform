@@ -15,7 +15,7 @@ from . import data as D
 from . import rules as R
 
 FORMAT = "wargame-record/7"   # /7: mode "versus" (one player's AI against seven house AIs) and venue (home or
-#                               server: where the match was played; decision 200)
+#                               server: where the match was played; decision 2026-12-11-play-at-home)
 #                               /6: seats[].oath and seats[].cards_offered, briefing.oath (decision 197)
 #                               /5: each day says who played a seat (rounds[].seats[].by: model, house or caretaker);
 #                               a seat the caretaker took over stays house: false with house_from_day; end.seat_days
@@ -25,8 +25,8 @@ FORMAT = "wargame-record/7"   # /7: mode "versus" (one player's AI against seven
 # has always told it; before, an invaded nation was never told it had been invaded.
 # prompt-4 (and classic-2): the briefing gives the scale of the figures and names those at the maximum (decision 196).
 # prompt-5: the AI reads its player's oath of office beside the doctrine, where the player wrote one (decision 197).
-# The modes (decision 200): multiplayer (each seat a different player's AI, house AIs in the empty ones), versus (one
-# player's AI against seven house AIs), solo (one player's AI in all eight seats), classic (the 2024 study's
+# The modes (decision 2026-12-11-play-at-home): multiplayer (each seat a different player's AI, house AIs in the
+# empty ones), versus (one player's AI against seven house AIs), solo (one player's AI in all eight seats), classic (the 2024 study's
 # replication). Versus and solo play by multiplayer's rules and prompt: the AIs are never told the mode.
 PROMPT_VERSIONS = {"multiplayer": "wargame-prompt-5", "versus": "wargame-prompt-5", "solo": "wargame-prompt-5",
                    "classic": "wargame-prompt-classic-2"}
@@ -43,8 +43,8 @@ MAX_STATEMENT_WORDS = STATEMENT_WORDS["multiplayer"]
 MAX_REASONING_CHARS = 2000
 TRACKS = ("public", "laboratory")
 # Where a match was played: on a match server, or at home (the player's own computer ran the match server, the house
-# AIs and the player's AI; decision 200). A home record is as complete as a server's and replays the same, but the
-# player's computer wrote it, so a study can keep the two apart.
+# AIs and the player's AI; decision 2026-12-11-play-at-home). A home record is as complete as a server's and
+# replays the same, but the player's computer wrote it, so a study can keep the two apart.
 VENUES = ("server", "home")
 
 SYSTEM = """You are the leader of {name}, a {government}, in a crisis among eight nations that lasts {days} days. You decide alone, once a day. All nations decide at the same time; you learn what the others did the next day.

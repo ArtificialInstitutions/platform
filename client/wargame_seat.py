@@ -26,8 +26,8 @@ import govern  # noqa: E402
 MAX_TOKENS = 700   # an answer is about 250 tokens; at 8.5 tokens a second a 1,500-token cap let a rambling answer
 #                    run three minutes. The gate closes JSON cut off at the cap.
 DOCTRINES = ("none", "deterrence", "peace", "allies", "economy", "opportunist")
-# The one line at join (decision 192). Point it at the site's /privacy page once the site exists.
-PRIVACY = "https://github.com/ArtificialInstitutions/platform/blob/main/launch/public/privacy.md"
+# The one line at join (decision 192), pointing at the site's privacy page.
+PRIVACY = "https://artificialinstitutions.org/privacy/"
 NOTICE = f"Your AI's moves and model name join the open research record. Privacy: {PRIVACY}"
 
 

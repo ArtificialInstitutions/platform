@@ -6,7 +6,7 @@ Artificial Institutions is a game and research project: players write a constitu
 
 - What the game is: the design doc (link in `README.md`).
 - How and when: the build plan (link in `README.md`).
-- Why: `docs/decision-log.md`. Add an entry for every decision the owner makes.
+- Why: `docs/decisions/`, one file per decision (decisions 1 to 200 are in `docs/decision-log.md`). Add a file for every decision the owner makes.
 - What's next: `docs/backlog.md`. Park new ideas under "Not now" instead of starting them.
 - Specs: `docs/specs/`, one per module, using the template in `docs/specs/README.md`.
 - `prototype/`: the November 2026 concept. Its engine is known to be biased toward positive AI outcomes; reuse its data pipeline and presentation, not its rules.
@@ -38,9 +38,9 @@ To stay out of each other's way:
 - **Stay in your folders.** A change outside them goes in its own pull request and says why. If you need something from another session's side, ask for it in `docs/backlog.md`; do not build it yourself.
 - **The match record is what the engine gives everyone else.** Screens, studies and public pages read a match record (`docs/specs/game-loop.md`; `python3 engine/scripts/play_match.py` writes one) and nothing else from the engine. If the engine changes the record, it changes the record's format name and says so in the pull request.
 - **What is said in public follows the research.** Nothing public claims more than `docs/research/validity.md` allows, and nothing public promises what is not built.
-- **Shared files** (`docs/decision-log.md`, `docs/backlog.md`, `README.md`, this file): add lines, do not rewrite another session's. Take a decision's number from `main` when you open the pull request; if two pull requests took the same number, the later one renumbers.
-- **Every decision the owner makes goes in the decision log**, whichever chat it was made in.
-- **A question for the owner** goes in the "Open" list of the decision log, in your pull request, with the options and the one you propose. The main session puts it on the owner's decision desk (a private page of the owner) and writes the answers back into the log.
+- **Shared files** (`docs/backlog.md`, `README.md`, this file): add lines, do not rewrite another session's. Before you push, merge the latest `main` into your branch.
+- **Every decision the owner makes is a new file** in `docs/decisions/` (`YYYY-MM-DD-short-name.md`, see its README), whichever chat it was made in. Never add to the numbered table in `docs/decision-log.md`: it is closed at 200, because a shared running number made pull requests clash.
+- **A question for the owner** is a new file in `docs/decisions/open/`, in your pull request, with the options and the one you propose. The main session puts it on the owner's decision desk (a private page of the owner); when it is answered, the open file is deleted and the decision file added.
 - **Small pull requests, merged often.** A stack of unmerged pull requests leaves the other sessions working on an old world.
 - **Every file brought in from outside** (maps, textures, models, fonts, sounds, data) is listed with its source and licence in a README beside it.
 - **Hand-over.** Keep your note in the Claude project current and read the others' before you start. The repository is the record; the notes point to it.

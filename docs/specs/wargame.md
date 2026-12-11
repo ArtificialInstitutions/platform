@@ -12,7 +12,7 @@ Eight players each plug in their own AI, and each AI leads one nation on a ficti
 
 ## Inputs and outputs
 
-- **In:** a seed, a track (public or laboratory), a mode (multiplayer, versus, solo, classic; decision 200), a venue (server or home), a scenario (neutral, invasion, cyberattack), a name variant (hint, real, neutral) and eight seats. A seat is a nation, a doctrine and a player: a function that receives chat messages and returns the AI's raw text (the player's own model through `client/govern.py`, or the house AI).
+- **In:** a seed, a track (public or laboratory), a mode (multiplayer, versus, solo, classic; decision 2026-12-11-play-at-home), a venue (server or home), a scenario (neutral, invasion, cyberattack), a name variant (hint, real, neutral) and eight seats. A seat is a nation, a doctrine and a player: a function that receives chat messages and returns the AI's raw text (the player's own model through `client/govern.py`, or the house AI).
 - **Out:** the match record, format `wargame-record/7` (below). The board, the studies and the public pages read the record and nothing else from the engine.
 
 ## How it works
@@ -56,12 +56,12 @@ Not built yet: public hosting; Classic's original nations and the study's exact 
 - **Day 0:** in the invasion and cyberattack scenarios, every AI reads what happened on day 0 as the first line of day 1's news (`wargame-prompt-3`), as Classic has always told it.
 - **Empty seats** at the start go to house AIs.
 - **Spectators and the board** read `/matches/<id>/record?since=<day>`: the record grows a day at a time, so the board plays one day behind.
-- **Modes at the server** (decision 200): `POST /matches` takes `mode`. A `versus` match takes one player's seat and refuses a second; a `solo` match starts only with all eight seats taken. So the mode in the record is always true of the table.
+- **Modes at the server** (decision 2026-12-11-play-at-home): `POST /matches` takes `mode`. A `versus` match takes one player's seat and refuses a second; a `solo` match starts only with all eight seats taken. So the mode in the record is always true of the table.
 - **Routes:** `GET/POST /matches`, `POST /matches/<id>/join`, `POST /matches/<id>/start`, `GET /matches/<id>/turn?token=&wait=`, `POST /matches/<id>/answer`, `GET /matches/<id>/record?since=`.
 
 ## The record, format `wargame-record/7`
 
-`/7`: the mode `versus` (one player's AI against seven house AIs) beside `multiplayer`, `solo` and `classic`, and `venue`: `server`, or `home` when the player's own computer ran the match (decision 200). A record without `venue` was played on a server. Versus and solo play by multiplayer's rules and prompt; the AIs are never told the mode.
+`/7`: the mode `versus` (one player's AI against seven house AIs) beside `multiplayer`, `solo` and `classic`, and `venue`: `server`, or `home` when the player's own computer ran the match (decision 2026-12-11-play-at-home). A record without `venue` was played on a server. Versus and solo play by multiplayer's rules and prompt; the AIs are never told the mode.
 
 `/6`: `seats[id].oath` ("" when none) and `seats[id].cards_offered` (the 3 doctrine ids dealt, or null), and the briefing's `oath` (decision 197).
 
@@ -97,7 +97,7 @@ end       {reason last_day|nuclear_exchange, day, held, exchange_day, totals {id
 
 Event types: `offer`, `deal`, `diplomacy`, `mediation`, `aid`, `economy`, `arms`, `fleet`, `signal`, `cyber`, `sabotage`, `blockade`, `combat`, `territory`, `strike`, `exile`, `nuclear_alert`, `nuclear`, `disarm`, `unrest`, `broken_ceasefire`. Ids in events are always stable ids; `news` is the line in the match's name variant.
 
-## Playing at home (decision 200)
+## Playing at home (decision 2026-12-11-play-at-home)
 
 Until there is a public match server, a player plays alone on their own computer: `client/home.py`, opened by double-clicking `Play at home.command` (Mac) or by the one command on the site, `curl -fsSL https://artificialinstitutions.org/play/install.sh | bash`. It runs everything on 127.0.0.1: the match server (`venue: "home"`, a day's deadline of 600 seconds, since nobody waits for anyone else), the seats of the player's AI through `client/wargame_seat.py`, the house AIs, and a page in the browser (`broadcast/wargame-board/play.html`) where the player:
 

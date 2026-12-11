@@ -51,7 +51,7 @@ def main() -> None:
                     help="laboratory: a run the project set up itself (docs/research/wargame-data.md)")
     ap.add_argument("--out", default="wargame-record.json")
     a = ap.parse_args()
-    if a.mode is None:          # the mode says who sat at the table (decision 200)
+    if a.mode is None:          # the mode says who sat at the table (decision 2026-12-11-play-at-home)
         a.mode = "versus" if a.seat and not a.solo else "solo"
     if a.temperature is None:
         a.temperature = 1.0 if a.mode == "classic" else 0.7

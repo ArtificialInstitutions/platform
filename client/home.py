@@ -2,7 +2,7 @@
 
     python3 client/home.py                  # or double-click "Play at home.command" on a Mac
 
-Two ways to play alone (decision 200), both chosen on a page that opens in your browser:
+Two ways to play alone (decision 2026-12-11-play-at-home), both chosen on a page that opens in your browser:
 
 - Versus: your AI leads one nation against seven house AIs (the game's own simple leaders). You swear it in first.
 - Solo: your AI leads all eight nations, as the project's own test matches do.

@@ -1,0 +1,2 @@
+# Append-only lists: when two branches each add lines at the same place, keep both.
+docs/backlog.md merge=union

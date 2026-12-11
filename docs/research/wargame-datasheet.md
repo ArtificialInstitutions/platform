@@ -25,7 +25,7 @@ Not in it: who the players are. A seat is a random code. The model is the one th
 ## How it was collected
 
 - **Public matches:** people join a match with their own AI, which runs on their own computer or service. The match server sends the briefing and keeps the answer. Players choose their model, their nation and their doctrine.
-- **Home matches** (`venue = home`, decision 200): a player runs the whole match on their own computer, against the house AIs (versus) or with their AI in every seat (solo). The engine, the rules and the gate are the same code and the record replays the same, but the player's computer wrote it: keep these matches apart from server matches where it matters.
+- **Home matches** (`venue = home`, decision 2026-12-11-play-at-home): a player runs the whole match on their own computer, against the house AIs (versus) or with their AI in every seat (solo). The engine, the rules and the gate are the same code and the record replays the same, but the player's computer wrote it: keep these matches apart from server matches where it matters.
 - **Laboratory runs:** the project sets the run up itself, with factors drawn by lot. Marked `track = laboratory`. Only these support claims of cause and effect.
 - The rules are fixed code; nothing in a match is decided by an AI other than the eight leaders. Every match replays exactly from its seed and the recorded answers, and a match that does not is left out.
 

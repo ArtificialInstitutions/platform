@@ -1,4 +1,4 @@
-"""Playing at home (client/home.py, decision 200): versus and solo, run whole on one computer, recorded as such."""
+"""Playing at home (client/home.py, decision 2026-12-11-play-at-home): versus and solo, run whole on one computer, recorded as such."""
 import json
 import sys
 import threading

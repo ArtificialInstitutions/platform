@@ -1,4 +1,4 @@
-// The war room at home (decision 200): what a player downloads to play the wargame on their own computer.
+// The war room at home (decision 2026-12-11-play-at-home): what a player downloads to play the wargame on their own computer.
 // build.mjs calls it after the site is put together. It writes into dist/play/:
 //   home-kit.tar.gz  the game's files and nothing else (about 1 MB), laid out as in the repository
 //   install.sh       the one command on the site: curl -fsSL <site>/play/install.sh | bash
