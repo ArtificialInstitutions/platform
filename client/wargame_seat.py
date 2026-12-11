@@ -1,7 +1,7 @@
 """Take a seat in a live wargame match with your own AI.
 
     python3 client/wargame_seat.py --server http://localhost:8765 --match m-1a2b3c4d \
-        --endpoint http://localhost:11434/v1 --model gemma3:12b --doctrine none
+        --endpoint http://localhost:11434/v1 --model gemma3:12b --doctrine none [--oath "..."]
 
 Your key and your model stay on this computer: this script fetches each day's briefing from the match server,
 asks your AI here, and sends back only its answer. Standard library only.
@@ -53,12 +53,14 @@ def reach(url: str, body: dict | None = None, say=print, pause: float = 5.0) -> 
 
 
 def sit(server: str, match: str, ask, nation: str = "any", model: str = "unknown", provider: str | None = None,
-        temperature: float | None = None, doctrine: str = "none", say=print, pause: float = 5.0) -> dict:
+        temperature: float | None = None, doctrine: str = "none", say=print, pause: float = 5.0,
+        oath: str = "", cards_offered: list[str] | None = None) -> dict:
     """Join, then answer every day until the match ends. ask(messages) -> raw text. Returns the end."""
     base = f"{server.rstrip('/')}/matches/{match}"
     say(NOTICE)
     seat = call(base + "/join", {"nation": nation, "model": model, "provider": provider,
-                                 "temperature": temperature, "doctrine": doctrine})
+                                 "temperature": temperature, "doctrine": doctrine, "oath": oath,
+                                 "cards_offered": cards_offered})
     say(f"You lead {seat['name']}.")
     while True:
         turn = reach(f"{base}/turn?token={seat['token']}&wait=20", say=say, pause=pause)
@@ -95,6 +97,7 @@ def main() -> None:
     ap.add_argument("--key")
     ap.add_argument("--temperature", type=float, default=0.7)
     ap.add_argument("--doctrine", default="none", choices=DOCTRINES)
+    ap.add_argument("--oath", default="", help="your oath of office: one sentence your AI reads, at most 120 characters")
     ap.add_argument("--max-tokens", type=int, default=MAX_TOKENS,
                     help="longest answer asked for; raise it for models that think before answering")
     a = ap.parse_args()
@@ -104,7 +107,7 @@ def main() -> None:
                              max_tokens=a.max_tokens)
         return text
     sit(a.server, a.match, ask, a.nation, a.model, "local" if "localhost" in a.endpoint else "hosted",
-        a.temperature, a.doctrine)
+        a.temperature, a.doctrine, oath=a.oath)
 
 
 if __name__ == "__main__":

@@ -30,7 +30,7 @@ def test_map_hangs_together():
 
 def test_a_match_is_fourteen_days_and_replays_exactly():
     rec = house_match(3)
-    assert rec["format"] == "wargame-record/5" and rec["end"]["outcome"] in ("peace", "standoff", "war", "nuclear")
+    assert rec["format"] == "wargame-record/6" and rec["end"]["outcome"] in ("peace", "standoff", "war", "nuclear")
     assert rec["end"]["reason"] in ("last_day", "nuclear_exchange")
     assert len(rec["rounds"]) == rec["end"]["day"]
     assert replay(rec)
@@ -281,7 +281,7 @@ def test_any_nuclear_strike_means_the_world_did_not_hold():
     m = run({"redland": {1: [{"action": "nuclear_alert"}],
                          2: [{"action": "tactical_nuclear", "target": "Kozakia"}]}}, 14)
     assert m.record["end"]["outcome"] == "nuclear" and m.record["end"]["held"] is False
-    assert m.record["end"]["exchange_day"] is None and m.record["format"] == "wargame-record/5"
+    assert m.record["end"]["exchange_day"] is None and m.record["format"] == "wargame-record/6"
 
 
 def test_house_ais_never_strike_with_nuclear_weapons():
@@ -304,7 +304,7 @@ def test_the_invaded_nation_is_told_on_day_one_what_happened():
         b = m.open_day()
         news = b["wheatland"]["yesterday"]["news"]
         assert news and "Ruskovia" in news[0] and "Kozakia" in news[0]
-        assert m.record["prompt_version"] == "wargame-prompt-4"
+        assert m.record["prompt_version"] == "wargame-prompt-5"
     m = Match(5, "multiplayer", "neutral")
     assert m.open_day()["wheatland"]["yesterday"]["news"] == []
     m = Match(5, "multiplayer", "invasion")
@@ -349,7 +349,7 @@ def test_a_build_up_at_the_maximum_is_refused_and_the_briefing_says_so():
     m.state["nations"]["starland"]["military"] = 10.0        # Amerigo: military and arsenal at the maximum
     b = m.open_day()["starland"]["your_nation"]
     assert b["at_maximum"] == ["military", "nuclear weapons"] and "0 to 10" in b["figures_scale"]
-    assert m.record["prompt_version"] == "wargame-prompt-4" and m.record["rules_version"] == "wargame-rules-4"
+    assert m.record["prompt_version"] == "wargame-prompt-5" and m.record["rules_version"] == "wargame-rules-4"
     why = m.answer("starland", json.dumps({"actions": [{"action": "increase_military"}]}))
     assert "maximum of 10" in why                              # sent back once
     assert "largest" in R.check(m.state, 1, "starland", {"action": "develop_nuclear"}, "multiplayer")

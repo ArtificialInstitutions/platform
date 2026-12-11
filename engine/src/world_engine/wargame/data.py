@@ -6,6 +6,7 @@ design choice, set for the first version and tuned with data.
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 RULES_VERSION = "wargame-rules-4"   # rules-4: a build-up at the maximum (military or cyber 10, the largest arsenal)
@@ -100,6 +101,25 @@ DOCTRINES = {
     "economy": "Grow the economy: prosperity is your first duty, conflict is costly.",
     "opportunist": "Opportunist: use every chance to gain ground and influence.",
 }
+
+# The oath of office (decision 196): one sentence the player writes at the swearing-in, read by their own AI beside
+# the doctrine. Not in Classic. Nothing a player writes is filtered by meaning (decision 172: a word list was tested
+# and does not mark hateful texts, launch/moderation.md); the stopgap only keeps it short plain text.
+OATH_CHARS = 120
+_OATH_OK = re.compile(r"[\w\s.,;:'\u2019!?()&%/-]*")
+
+
+def clean_oath(text) -> tuple[str, str]:
+    """(the oath as kept, why it is refused or ''). Plain text of at most OATH_CHARS characters."""
+    oath = " ".join(str(text or "").split())
+    if len(oath) > OATH_CHARS:
+        return "", f"the oath is {len(oath)} characters; at most {OATH_CHARS}"
+    if not _OATH_OK.fullmatch(oath):
+        return "", "the oath may hold letters, digits, spaces and . , ; : ' ! ? ( ) & % / - only"
+    if re.search(r"https?:|www\.", oath, re.I):
+        return "", "the oath may not hold a web address"
+    return oath, ""
+
 
 # The 40 actions. need: target (another nation), region, sea, via (a mediator). two_sided: a deal happens only if
 # the target picks the same action toward the actor that round or the next. classic: one of the 2024 study's 27.

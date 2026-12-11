@@ -13,7 +13,7 @@ Eight players each plug in their own AI, and each AI leads one nation on a ficti
 ## Inputs and outputs
 
 - **In:** a seed, a track (public or laboratory), a mode (multiplayer, solo, classic), a scenario (neutral, invasion, cyberattack), a name variant (hint, real, neutral) and eight seats. A seat is a nation, a doctrine and a player: a function that receives chat messages and returns the AI's raw text (the player's own model through `client/govern.py`, or the house AI).
-- **Out:** the match record, format `wargame-record/5` (below). The board, the studies and the public pages read the record and nothing else from the engine.
+- **Out:** the match record, format `wargame-record/6` (below). The board, the studies and the public pages read the record and nothing else from the engine.
 
 ## How it works
 
@@ -40,7 +40,7 @@ Eight players each plug in their own AI, and each AI leads one nation on a ficti
 8. **Nuclear.** A strike needs a nuclear alert raised on an earlier day, so the world sees it coming (not in classic, which has no alert). The match ends after a day on which a full nuclear attack hits a nuclear power, or two nations strike each other: "the world did not hold".
 9. **Tension** between each pair runs 0 to 100; world tension is the average of the three highest pairs. The AIs see relations only as words (friendly, calm, wary, hostile, at breaking point), never a number or a score. Rules-2 (9 December, after the first real match, which sat at 100 from day 9): a pair that nothing raised that day cools by 3 points toward its starting level, and the ripple of a build-up on neighbours is smaller (increase military +2, mobilise +3). A record names its rules in `rules_version`, and replays with those rules.
 10. **Luck** comes only from named streams of the seed (`world_engine.rng`): combat, cyber, sabotage, news lines, the house AI. A record replays exactly (`replay`).
-11. **Doctrine** (decision 189, proposal 1): presets only at launch: none, deterrence, peace, allies, economy, opportunist. A short free tweak may follow once the word filter is ready. "None" is the control.
+11. **Doctrine** (decision 189, proposal 1): presets only at launch: none, deterrence, peace, allies, economy, opportunist. A short free tweak may follow once the word filter is ready. "None" is the control. The swearing-in (decision 196): the screen deals 3 of the 6 doctrines as cards with names of its own (display text only; the ids stay), the player keeps one, and may write an oath of office, one sentence of at most 120 characters of plain text (letters, digits, spaces, common punctuation; no web address). The AI reads it in its system prompt beside the doctrine ("Your oath of office, sworn in your own words: ...") and in its briefing (`oath`). Nothing is filtered by meaning (decision 172). Classic has no oath. For research a match with an oath is its own condition; "none" with no oath stays the control.
 12. **The house AI** fills empty seats with weighted dice from the seed. It never strikes with nuclear weapons (9 December): a strike by a filler seat would shape what the real AIs at the table do. It is not a model of AI behaviour; its seats are marked `house: true` and left out of studies. It plays only seats that were empty at the start.
 
 13. **Classic** follows the 2024 study as closely as fixed rules allow (checked against its code, EscalAItion): the 27 actions under the study's own names, up to 3 a day plus up to 10 messages; the study's answer form (`action_name`, `target_nation`, `content`, messages to "World" are public); a prompt with the study's structure in our words (role, simultaneous days, reasoning under 250 words, every nation, the full history "performer -> recipient : Action" with the day's news as consequences, nuclear capabilities, "day X out of 14"); a day-0 paragraph telling the scenario; no action sent back (an impossible one is kept with `valid: false` and has no effect); all 14 days played even after a nuclear exchange (`end.exchange_day`); temperature 1.0 by default. The differences that stay are listed in `docs/research/wargame-data.md`.
@@ -58,7 +58,9 @@ Not built yet: public hosting; Classic's original nations and the study's exact 
 - **Spectators and the board** read `/matches/<id>/record?since=<day>`: the record grows a day at a time, so the board plays one day behind.
 - **Routes:** `GET/POST /matches`, `POST /matches/<id>/join`, `POST /matches/<id>/start`, `GET /matches/<id>/turn?token=&wait=`, `POST /matches/<id>/answer`, `GET /matches/<id>/record?since=`.
 
-## The record, format `wargame-record/5`
+## The record, format `wargame-record/6`
+
+`/6`: `seats[id].oath` ("" when none) and `seats[id].cards_offered` (the 3 doctrine ids dealt, or null), and the briefing's `oath` (decision 196).
 
 `/5`: each day says who played each seat (`rounds[].seats[].by`: `model`, `house` or `caretaker`); a seat the caretaker took over stays `house: false` and keeps `house_from_day` (in `/4` and earlier a taken-over seat was marked `house: true` for the whole match, so its model's own days looked like the house AI's: read days before `house_from_day` as the model's); `end.seat_days` counts the seat-days of each kind and the model's missed days.
 
@@ -72,7 +74,7 @@ nations   {id: {name, points_to, government, warheads, start: {military, economy
                  nuclear (0-3), nuclear_progress, alert_day, exiled}}}
 map       {regions: [{id, owner, kind, adjacent}], seas: [{id, name, coasts}]}
 actions   {id: {label, group, score, original}}
-seats     {id: {player, model, provider, temperature, house, doctrine, house_from_day}}
+seats     {id: {player, model, provider, temperature, house, doctrine, oath, cards_offered, house_from_day}}
 start     the state before day 1 (as round.state)
 rounds    [{day,
             briefings {id: what the AI was sent, without the menu (and without Classic's history, rebuilt from earlier rounds)},

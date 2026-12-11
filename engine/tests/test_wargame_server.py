@@ -84,6 +84,27 @@ def test_a_silent_seat_misses_days_then_the_caretaker_takes_over():
         httpd.shutdown()
 
 
+def test_join_keeps_the_oath_and_the_cards_and_refuses_bad_ones():
+    httpd, url = running()
+    try:
+        mid = wargame_seat.call(url + "/matches", {})["match"]
+        wargame_seat.call(f"{url}/matches/{mid}/join", {"nation": "Yamatai", "model": "x", "doctrine": "peace",
+                                                        "oath": "No war on my watch.",
+                                                        "cards_offered": ["peace", "economy", "opportunist"]})
+        seat = httpd.lobby.matches[mid].match.seats["sunland"]
+        assert seat["oath"] == "No war on my watch." and seat["cards_offered"] == ["peace", "economy", "opportunist"]
+        for body in ({"nation": "Kozakia", "model": "y", "oath": "z" * 121},
+                     {"nation": "Kozakia", "model": "y", "oath": "<script>"},
+                     {"nation": "Kozakia", "model": "y", "doctrine": "peace", "cards_offered": ["allies", "none", "economy"]}):
+            try:
+                wargame_seat.call(f"{url}/matches/{mid}/join", body)
+                raise AssertionError("should be refused")
+            except Exception as ex:
+                assert "400" in str(ex)
+    finally:
+        httpd.shutdown()
+
+
 def test_lobby_refuses_a_taken_seat_and_bad_doctrine():
     httpd, url = running()
     try:
