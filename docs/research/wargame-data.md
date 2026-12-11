@@ -9,7 +9,7 @@ What a wargame match gives the research, in which form, how the forms are versio
 | What | Name now | Who changes it | Changes when |
 | --- | --- | --- | --- |
 | The match record the engine writes | `wargame-record/5` | the engine | a field is added, removed or renamed, or its meaning changes |
-| The dataset the research publishes | `wargame-dataset/2` | the research session (`research/wargame/export.py`) | a table or column is added, removed or renamed, or a computed column is computed another way |
+| The dataset the research publishes | `wargame-dataset/3` | the research session (`research/wargame/export.py`) | a table or column is added, removed or renamed, or a computed column is computed another way |
 | What the AIs were shown and what the rules do | `rules_version`, `menu_version`, `prompt_version` in each record | the engine | any change to the rules, the menu or the words an AI reads |
 
 Two matches can be compared only when their three game versions are the same, or a study says why the difference does not matter. Every row of every table carries the match id, and the `matches` table carries all versions.
@@ -27,7 +27,7 @@ A `/1` record still replays and is still scored: the scripts read both.
 
 What the record holds that matters most for research: each AI's raw answer and every retry (`attempts`), its private reasoning, its public statement and private messages, every action it chose with whether the rules allowed it, the briefing it was sent (without the menu, which `menu_version` fixes, and without Classic's history, which is rebuilt from earlier days), the seed, and a fingerprint that the replay checks.
 
-## The dataset, `wargame-dataset/2`
+## The dataset, `wargame-dataset/3`
 
 `python3 research/wargame/export.py <records> --out <folder>` writes:
 

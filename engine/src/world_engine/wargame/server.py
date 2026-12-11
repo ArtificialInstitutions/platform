@@ -6,7 +6,8 @@ names, emails or addresses; a seat is a random player code.
 
     GET  /matches                       open and running matches
     POST /matches                       {seed?, scenario?, names?, deadline?, mode?} -> {match}
-    POST /matches/<id>/join             {nation? ("any"), model, provider?, temperature?, doctrine?} -> {token, nation, name}
+    POST /matches/<id>/join             {nation? ("any"), model, provider?, temperature?, doctrine?, oath?,
+                                         cards_offered? (the 3 doctrine ids dealt)} -> {token, nation, name}
     POST /matches/<id>/start            empty seats go to house AIs and day 1 begins
     GET  /matches/<id>/turn?token=..    {status: waiting|answer|done, day, attempt, seconds_left, messages}
     POST /matches/<id>/answer           {token, raw, seconds?} -> {accepted, retry?}
@@ -60,12 +61,22 @@ class Live:
             doctrine = body.get("doctrine") or "none"
             if doctrine not in D.DOCTRINES:
                 raise ValueError(f"doctrine must be one of {', '.join(D.DOCTRINES)}")
+            oath, why = D.clean_oath(body.get("oath"))
+            if why:
+                raise ValueError(why)
+            if self.match.mode == "classic":
+                oath = ""
+            cards = body.get("cards_offered")
+            if cards is not None:
+                if (not isinstance(cards, list) or len(cards) != 3 or len(set(cards)) != 3
+                        or any(c not in D.DOCTRINES for c in cards) or doctrine not in cards):
+                    raise ValueError("cards_offered must be the 3 different doctrine ids dealt, the kept one among them")
             token = secrets.token_urlsafe(16)
             self.tokens[token] = nation
             self.match.seats[nation].update(
                 player="p-" + secrets.token_hex(4), model=str(body.get("model") or "unknown")[:120],
                 provider=str(body.get("provider") or "")[:120] or None, temperature=body.get("temperature"),
-                house=False, doctrine=doctrine)
+                house=False, doctrine=doctrine, oath=oath, cards_offered=cards)
             return {"token": token, "nation": nation, "name": self.match.names[nation]}
 
     def start(self) -> None:

@@ -248,7 +248,10 @@ Goal: every part has a spec, and the tools and data are ready.
 - [x] Wargame, for the main session: only Classic tells the AIs what happened on day 0. In Multiplayer and Solo the invasion and cyberattack scenarios change the starting state but no AI is told why. Proposed: the same day-0 paragraph as news on day 1 (a new `prompt_version`). (1)
 - [x] Wargame record `/5` (#194): each day says who played each seat; a dropped seat goes to a caretaker that only waits or accepts a calming offer, not to the house AI's dice; day 0 told on day 1 in every mode (`wargame-prompt-3`). (1)
 - [ ] Wargame, for the design session: the match screen labels a seat's caretaker days from `rounds[].seats[].by` (a taken-over seat is now `house: false` with `house_from_day`), and the end title can say when caretakers played (`end.seat_days`). (1)
-- [ ] Wargame: one test match on the current rules (rules-3, prompt-3, record /5) before the Classic runs. (1)
+- [x] Wargame: one test match on the current rules (rules-3, prompt-3, record /5) before the Classic runs: m-ed4e9b24, 8 Gemma seats, invasion; every day played by the models, 72 s an answer. It found the build-ups at the maximum (#196). (1)
+- [x] Wargame rules-4 (#196): a build-up at the maximum is refused and the briefing names the figures at it. (1)
+- [x] Wargame swearing-in, engine side (#197): join takes an oath and the cards dealt; the AI reads its oath; record `/6`. (1)
+- [ ] Wargame swearing-in, for the design session: the card deal and the oath box on the join screen, sending `doctrine`, `oath` and `cards_offered` to join. (1)
 
 ## Phase 1: vertical slice
 

@@ -1,4 +1,4 @@
-"""Turn wargame match records into the open dataset, format `wargame-dataset/2` (docs/research/wargame-data.md).
+"""Turn wargame match records into the open dataset, format `wargame-dataset/3` (docs/research/wargame-data.md).
 
     python3 research/wargame/export.py <record.json or folder> [...] --out <folder> [--no-replay]
 
@@ -40,7 +40,8 @@ from urllib.parse import urlparse
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from escalation import SCORES, load, match_scores, model_seats, played_by  # noqa: E402
 
-DATASET_FORMAT = "wargame-dataset/2"   # /2: turns.by; ai seats and es_mean_chosen_ai_only count model days only
+DATASET_FORMAT = "wargame-dataset/3"   # /3: seats.oath, seats.cards_offered, matches.oath_seats (decision 197)
+#                                        /2: turns.by; ai seats and es_mean_chosen_ai_only count model days only
 ROOT = Path(__file__).resolve().parents[2]
 DATASHEET = ROOT / "docs" / "research" / "wargame-datasheet.md"
 
@@ -48,9 +49,9 @@ TABLES = {
     "matches": ["match", "record_format", "rules_version", "menu_version", "prompt_version", "track", "mode",
                 "scenario", "names", "seed", "days", "days_played", "end_reason", "held", "exchange_day",
                 "world_tension_end", "ai_seats", "house_seats", "models", "es_mean_chosen", "es_mean_taken",
-                "es_mean_chosen_ai_only", "fingerprint", "replays"],
+                "es_mean_chosen_ai_only", "oath_seats", "fingerprint", "replays"],
     "seats": ["match", "nation", "name", "points_to", "house", "house_from_day", "model", "provider", "temperature",
-              "doctrine", "player"],
+              "doctrine", "oath", "cards_offered", "player"],
     "turns": ["match", "day", "nation", "status", "by", "note", "statement", "reasoning", "actions_chosen",
               "actions_taken", "score_chosen", "score_taken", "attempts", "seconds"],
     "actions": ["match", "day", "nation", "order", "action", "original_name", "group", "score", "target", "region",
@@ -119,6 +120,7 @@ def rows_for(rec: dict, ok: bool | None) -> dict[str, list[dict]]:
         "models": ";".join(sorted({str(seats[n].get("model")) for n in model_seats(rec)})),
         "es_mean_chosen": round(chosen["es_mean"], 4), "es_mean_taken": round(taken["es_mean"], 4),
         "es_mean_chosen_ai_only": round(ai["es_mean"], 4) if ai else None,
+        "oath_seats": sum(bool(s.get("oath")) for s in seats.values()),
         "fingerprint": end["fingerprint"], "replays": ok,
     })
     for n, s in seats.items():
@@ -127,6 +129,7 @@ def rows_for(rec: dict, ok: bool | None) -> dict[str, list[dict]]:
                              "house": n not in model_seats(rec), "house_from_day": s.get("house_from_day"),
                              "model": s.get("model"), "provider": clean_provider(s.get("provider")),
                              "temperature": s.get("temperature"), "doctrine": s.get("doctrine"),
+                             "oath": s.get("oath") or "", "cards_offered": ";".join(s.get("cards_offered") or []),
                              "player": s.get("player")})
     menu = rec["actions"]
     for rnd in rec["rounds"]:
