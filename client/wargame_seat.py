@@ -105,6 +105,8 @@ def sit(server: str, match: str, ask, nation: str = "any", model: str = "unknown
 BOARD = Path(__file__).resolve().parent.parent / "broadcast" / "wargame-board"
 _TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript", ".json": "application/json",
           ".svg": "image/svg+xml", ".woff2": "font/woff2", ".png": "image/png", ".jpg": "image/jpeg"}
+TYPES = _TYPES          # also served by client/home.py, the war room at home
+TEMPERATURE = 0.7       # sent with every question and kept in the record (govern.TEMPERATURE)
 
 
 def swear(server: str, match: str, model: str, take, nation: str = "any", say=print, open_browser: bool = True,
@@ -199,7 +201,7 @@ def main() -> None:
     ap.add_argument("--endpoint", required=True)
     ap.add_argument("--model", required=True)
     ap.add_argument("--key")
-    ap.add_argument("--temperature", type=float, default=0.7)
+    ap.add_argument("--temperature", type=float, default=TEMPERATURE)
     ap.add_argument("--doctrine", default="none", choices=DOCTRINES)
     ap.add_argument("--oath", default="", help="your oath of office: one sentence your AI reads, at most 120 characters")
     ap.add_argument("--swear", action="store_true",

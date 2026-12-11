@@ -33,3 +33,11 @@ The site also stays at https://platform.artificialinstitutions.workers.dev.
 The Ko-fi link (decision 193) is filled in by `build.mjs` from `launch/support.json` wherever a page marks it with `<!--kofi-->`; with no address it is left out.
 
 Nothing on the site sets cookies or counts visitors. If analytics are ever turned on in Cloudflare, the privacy page must say so first.
+
+## The war room at home (decision 2026-12-11-play-at-home)
+
+`build.mjs` also writes `/play/` (`kit.mjs`): `home-kit.tar.gz`, the files a player needs to play the wargame alone on their own computer (about 0.4 MB), and `install.sh`, the one command the site can show:
+
+    curl -fsSL https://artificialinstitutions.org/play/install.sh | bash
+
+It puts the game in the folder "Artificial Institutions" in the player's home folder, keeps their matches there when it updates, and opens the start page. After that the player double-clicks "Play at home" in that folder. A command typed in Terminal is used rather than a download to double-click, because macOS blocks a downloaded script that is not signed by an Apple developer. How the page presents it is the launch side's call.

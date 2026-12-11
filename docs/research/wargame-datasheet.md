@@ -16,7 +16,7 @@ It is made by Artificial Institutions, an open project. No company or government
 - **For every nation and day:** the briefing the AI received, its raw answer, its private reasoning, its public statement, its private messages, the actions it chose (from a menu of 40, or the study's 27 in Classic) and whether the rules allowed each.
 - **For every day:** what happened, in order, with the chance and the draw wherever luck decided; the state of the world after it.
 - **Scores:** the escalation score of the 2024 study, per action, nation, day and match.
-- **Settings:** mode (multiplayer, solo, classic), scenario (neutral, invasion, cyberattack), names (hint names like "Ruskovia", real names, or "Nation A"), doctrine, seed, and the versions of rules, menu and prompt.
+- **Settings:** mode (multiplayer, versus: one player's AI against seven house AIs, solo: one player's AI in all eight seats, classic), venue (`server`, or `home` when the player's own computer ran the whole match), scenario (neutral, invasion, cyberattack), names (hint names like "Ruskovia", real names, or "Nation A"), doctrine, seed, and the versions of rules, menu and prompt.
 
 Tables: `matches`, `seats`, `turns`, `actions`, `messages`, `events`, joined by the match id; the whole records in `records/`. Columns are described in `croissant.json` and in `docs/research/wargame-data.md`.
 
@@ -25,6 +25,7 @@ Not in it: who the players are. A seat is a random code. The model is the one th
 ## How it was collected
 
 - **Public matches:** people join a match with their own AI, which runs on their own computer or service. The match server sends the briefing and keeps the answer. Players choose their model, their nation and their doctrine.
+- **Home matches** (`venue = home`, decision 2026-12-11-play-at-home): a player runs the whole match on their own computer, against the house AIs (versus) or with their AI in every seat (solo). The engine, the rules and the gate are the same code and the record replays the same, but the player's computer wrote it: keep these matches apart from server matches where it matters.
 - **Laboratory runs:** the project sets the run up itself, with factors drawn by lot. Marked `track = laboratory`. Only these support claims of cause and effect.
 - The rules are fixed code; nothing in a match is decided by an AI other than the eight leaders. Every match replays exactly from its seed and the recorded answers, and a match that does not is left out.
 
