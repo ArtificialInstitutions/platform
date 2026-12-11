@@ -251,8 +251,8 @@ Goal: every part has a spec, and the tools and data are ready.
 - [x] Wargame: one test match on the current rules (rules-3, prompt-3, record /5) before the Classic runs: m-ed4e9b24, 8 Gemma seats, invasion; every day played by the models, 72 s an answer. It found the build-ups at the maximum (#196). (1)
 - [x] Wargame rules-4 (#196): a build-up at the maximum is refused and the briefing names the figures at it. (1)
 - [x] Wargame swearing-in, engine side (#197): join takes an oath and the cards dealt; the AI reads its oath; record `/6`. (1)
-- [ ] Wargame swearing-in, for the design session: the card deal and the oath box on the join screen, sending `doctrine`, `oath` and `cards_offered` to join. (1)
-- [ ] Wargame, for the design session: the swearing-in page (`broadcast/wargame-board/swear.html`) shows the seat's flag and the atlas inks of decision 198; today it keeps a console lamp in the old tint. (1)
+- [x] Wargame swearing-in, for the design session: the card deal and the oath box on the join screen, sending `doctrine`, `oath` and `cards_offered` to join (PR 130). (1)
+- [x] Wargame, for the design session: the swearing-in page (`broadcast/wargame-board/swear.html`) shows the seat's flag and the atlas inks of decision 198; today it keeps a console lamp in the old tint. Done with decision 199. (1)
 
 ## Phase 1: vertical slice
 
