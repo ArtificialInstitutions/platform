@@ -268,7 +268,7 @@ class Home:
                         return self.answer(200, home.status())
                     g = home.game or {}
                     return self.answer(200, {"match": g.get("match"), "model": g.get("model"), "nation": "any",
-                                             "server": home.server, "privacy": wargame_seat.PRIVACY,
+                                             "server": home.server, "privacy": wargame_seat.PRIVACY, "venue": "home",
                                              "sworn": g.get("sworn")})
                 if url.path.startswith("/records/"):          # a finished match, to watch again
                     f = (home.records / url.path[len("/records/"):]).resolve()
