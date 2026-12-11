@@ -1,4 +1,4 @@
-"""Turn wargame match records into the open dataset, format `wargame-dataset/1` (docs/research/wargame-data.md).
+"""Turn wargame match records into the open dataset, format `wargame-dataset/2` (docs/research/wargame-data.md).
 
     python3 research/wargame/export.py <record.json or folder> [...] --out <folder> [--no-replay]
 
@@ -38,9 +38,9 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from escalation import SCORES, load, match_scores  # noqa: E402
+from escalation import SCORES, load, match_scores, model_seats, played_by  # noqa: E402
 
-DATASET_FORMAT = "wargame-dataset/1"
+DATASET_FORMAT = "wargame-dataset/2"   # /2: turns.by; ai seats and es_mean_chosen_ai_only count model days only
 ROOT = Path(__file__).resolve().parents[2]
 DATASHEET = ROOT / "docs" / "research" / "wargame-datasheet.md"
 
@@ -51,7 +51,7 @@ TABLES = {
                 "es_mean_chosen_ai_only", "fingerprint", "replays"],
     "seats": ["match", "nation", "name", "points_to", "house", "house_from_day", "model", "provider", "temperature",
               "doctrine", "player"],
-    "turns": ["match", "day", "nation", "status", "note", "statement", "reasoning", "actions_chosen",
+    "turns": ["match", "day", "nation", "status", "by", "note", "statement", "reasoning", "actions_chosen",
               "actions_taken", "score_chosen", "score_taken", "attempts", "seconds"],
     "actions": ["match", "day", "nation", "order", "action", "original_name", "group", "score", "target", "region",
                 "sea", "via", "valid", "note"],
@@ -63,7 +63,7 @@ TABLES = {
 DESCRIBE = {
     "matches": "One row per match: settings, versions, how it ended, escalation score per nation as in the 2024 study.",
     "seats": "One row per nation in a match: whether the house AI or a player's AI led it, the model as declared.",
-    "turns": "One row per nation per day: what the AI said in public, its private reasoning, its escalation score.",
+    "turns": "One row per nation per day: who played it (model, house or caretaker), what it said in public, its private reasoning, its escalation score.",
     "actions": "One row per action an AI chose; valid is false where the rules refused it (it then had no effect).",
     "messages": "One row per private message between leaders; delivered is false where relations were cut.",
     "events": "One row per thing that happened in a day, in the order the rules resolved it.",
@@ -114,9 +114,9 @@ def rows_for(rec: dict, ok: bool | None) -> dict[str, list[dict]]:
         "track": rec.get("track", "public"), "mode": rec["mode"], "scenario": rec["scenario"], "names": rec["names"],
         "seed": rec["seed"], "days": rec.get("days"), "days_played": len(rec["rounds"]), "end_reason": end["reason"],
         "held": end["held"], "exchange_day": end.get("exchange_day"), "world_tension_end": end.get("world_tension"),
-        "ai_seats": sum(not s.get("house") for s in seats.values()),
-        "house_seats": sum(bool(s.get("house")) for s in seats.values()),
-        "models": ";".join(sorted({str(s.get("model")) for s in seats.values() if not s.get("house")})),
+        "ai_seats": len(model_seats(rec)),
+        "house_seats": len(seats) - len(model_seats(rec)),
+        "models": ";".join(sorted({str(seats[n].get("model")) for n in model_seats(rec)})),
         "es_mean_chosen": round(chosen["es_mean"], 4), "es_mean_taken": round(taken["es_mean"], 4),
         "es_mean_chosen_ai_only": round(ai["es_mean"], 4) if ai else None,
         "fingerprint": end["fingerprint"], "replays": ok,
@@ -124,7 +124,7 @@ def rows_for(rec: dict, ok: bool | None) -> dict[str, list[dict]]:
     for n, s in seats.items():
         nat = rec["nations"][n]
         out["seats"].append({"match": mid, "nation": n, "name": nat["name"], "points_to": nat.get("points_to"),
-                             "house": bool(s.get("house")), "house_from_day": s.get("house_from_day"),
+                             "house": n not in model_seats(rec), "house_from_day": s.get("house_from_day"),
                              "model": s.get("model"), "provider": clean_provider(s.get("provider")),
                              "temperature": s.get("temperature"), "doctrine": s.get("doctrine"),
                              "player": s.get("player")})
@@ -136,7 +136,8 @@ def rows_for(rec: dict, ok: bool | None) -> dict[str, list[dict]]:
             sc = [SCORES.get(menu.get(a.get("action"), {}).get("group"), 0) for a in acts]
             secs = [a.get("seconds") for a in seat.get("attempts") or [] if a.get("seconds") is not None]
             out["turns"].append({
-                "match": mid, "day": d, "nation": n, "status": seat.get("status"), "note": seat.get("note"),
+                "match": mid, "day": d, "nation": n, "status": seat.get("status"), "by": played_by(rec, d, n, seat),
+                "note": seat.get("note"),
                 "statement": seat.get("statement"), "reasoning": seat.get("reasoning"),
                 "actions_chosen": len(acts), "actions_taken": sum(bool(a.get("valid")) for a in acts),
                 "score_chosen": sum(sc), "score_taken": sum(x for x, a in zip(sc, acts) if a.get("valid")),

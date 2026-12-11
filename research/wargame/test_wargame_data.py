@@ -63,3 +63,22 @@ def test_export_writes_joinable_tables_and_cleans_addresses(tmp_path):
     assert {r["provider"] for r in rows["seats"] if r["nation"] == "redland"} == {"local"}
     assert "192.168" not in (out / "records" / f"{mid}.json").read_text()
     assert json.loads((out / "croissant.json").read_text())["dct:conformsTo"].endswith("croissant/1.0")
+
+
+def test_ai_only_counts_the_model_days_of_a_seat_that_dropped_out():
+    # A record from before /5: the seat taken over on day 4 is house: true for the whole match.
+    plan = {"redland": {d: [{"action_name": "Execute full on invasion", "target_nation": "Kozakia"}] for d in range(1, 15)}}
+    rec = classic(plan=plan)
+    old = json.loads(json.dumps(rec))
+    old["seats"]["redland"].update(house=True, house_from_day=4)
+    for r in old["rounds"]:
+        r["seats"]["redland"].pop("by", None)
+    got = E.match_scores(old, "chosen", ai_only=True)
+    assert set(got["es_by_day"]) == {1, 2, 3} and got["es_by_day"][1] == 28 and got["seat_days_counted"] == 3
+    assert got["model"] == "test-model"
+    # The same in /5: each day says who played it.
+    for r in rec["rounds"]:
+        if r["day"] >= 4:
+            r["seats"]["redland"]["by"] = "caretaker"
+    assert E.match_scores(rec, "chosen", ai_only=True)["es_by_day"] == got["es_by_day"]
+    assert E.played_by(rec, 5, "dunland", rec["rounds"][4]["seats"]["dunland"]) == "house"
