@@ -50,14 +50,15 @@ const saveChoice = () => localStorage.setItem(CHOICE, JSON.stringify({ provider:
 
 // ---------- the setup console ----------
 const seat = { provider: null, model: null, key: '' };
-let list = [], mode = saved.mode || null, scenario = saved.scenario || 'invasion', busy = false, looking = false, trouble = '';
+let list = [], mode = saved.mode === 'solo' ? 'solo' : 'versus', scenario = saved.scenario || 'invasion', busy = false, looking = false, trouble = '';
 
 function radio(attr, set) {
   const all = [...document.querySelectorAll(`[${attr}]`)];
   for (const b of all) b.addEventListener('click', () => { pick(attr, b.getAttribute(attr)); set(b.getAttribute(attr)); });
 }
 function pick(attr, value) { for (const o of document.querySelectorAll(`[${attr}]`)) o.setAttribute('aria-checked', String(o.getAttribute(attr) === value)); }
-radio('data-mode', (v) => { mode = v; saveChoice(); ready(); });
+// The orders are the default; a test match (the AI in every seat, no orders) is the one alternative.
+$('#test').addEventListener('change', (e) => { mode = e.target.checked ? 'solo' : 'versus'; saveChoice(); ready(); });
 radio('data-scenario', (v) => { scenario = v; saveChoice(); ready(); });
 radio('data-provider', (v) => choose(v));
 
@@ -124,14 +125,15 @@ $('#model').addEventListener('change', () => { seat.temperature = undefined; sea
 
 function ready() {
   const ok = !!(list.length && mode && !busy && !looking && engineReady);
+  $('#open').textContent = mode === 'solo' ? 'Start the test match' : 'Swear in';
+  $('#orders').classList.toggle('off', mode === 'solo');
   $('#open').disabled = !ok;
   if (busy) return;
   const m = $('#msg'); m.className = trouble ? 'bad' : '';
   if (trouble) m.textContent = trouble;
   else if (!seat.provider) m.textContent = 'Select an AI (step 1).';
   else if (!list.length) m.textContent = 'Connect the AI (step 1).';
-  else if (!mode) m.textContent = 'Select a table.';
-  else m.textContent = mode === 'versus' ? 'Next: the swearing-in. The match starts after it.' : 'The AI takes all eight seats.';
+  else m.textContent = mode === 'versus' ? 'Next: three cards are dealt, one is kept, the oath is written.' : 'Test match: the AI takes all eight seats, no orders.';
 }
 
 function renderPast() {
@@ -149,6 +151,37 @@ $('#rows').addEventListener('click', async (e) => {
   else if (t.dataset.save) download(t.dataset.save);
   else if (t.dataset.forget) { if (t.textContent === 'Forget') { t.textContent = 'Forget? Click again'; setTimeout(() => { t.textContent = 'Forget'; }, 4000); } else forget(t.dataset.forget); }
 });
+
+// The orders, shown before anything else: the six doctrine cards fan out, three are dealt, one is kept, and the
+// oath line writes example oaths, over and over, until the player opens the war room.
+const IDEAS = ['I will never strike first.', 'My people will stay free, whatever it costs.', 'I will answer every threat in kind.',
+  'No child of my nation will go hungry.', 'I will keep every promise I make to an ally.'];
+function deck() {
+  const d = $('#deck'), cards = [...d.querySelectorAll('.dc')], still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let round = 0;
+  const deal = () => {
+    if (document.body.classList.contains('in-match') || document.hidden) return;
+    const pool = cards.slice(), three = [];
+    while (three.length < 3) three.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+    cards.forEach((c) => c.classList.remove('dealt', 'kept'));
+    three.forEach((c) => c.classList.add('dealt'));
+    setTimeout(() => three[round % 3].classList.add('kept'), still ? 0 : 900);
+    write(IDEAS[round++ % IDEAS.length]);
+  };
+  const q = $('#oathdemo');
+  let typing = null;
+  const write = (text) => {
+    clearInterval(typing); let n = 0;
+    if (still) { q.textContent = text; return; }
+    q.textContent = '';
+    typing = setInterval(() => { q.textContent = text.slice(0, ++n); if (n >= text.length) clearInterval(typing); }, 45);
+  };
+  new IntersectionObserver((seen, io) => {
+    if (!seen.some((e) => e.isIntersecting)) return;
+    io.disconnect(); d.classList.add('fanned');
+    setTimeout(deal, still ? 0 : 700); setInterval(deal, 4200);
+  }, { threshold: 0.4 }).observe(d);
+}
 
 // ---------- the match ----------
 let match = null;      // { id, mode, scenario, seat, started, stopped, day, done, outcome, nations: {n: {messages, attempt}} }
@@ -328,7 +361,8 @@ $('#leave').addEventListener('click', () => {
 });
 
 // ---------- start ----------
-if (mode) pick('data-mode', mode);
+$('#test').checked = mode === 'solo';
+deck();
 pick('data-scenario', scenario);
 renderPast();
 if (!('serviceWorker' in navigator) || !window.caches) {
