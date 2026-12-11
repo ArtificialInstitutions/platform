@@ -22,5 +22,5 @@ function style() {
 export function supportLine() {
   if (!ok) return '';
   style();
-  return `<p class="rc-support"><span>Enjoyed watching your AI?</span><a href="${url}" target="_blank" rel="noopener">Keep the overlords running 🦎</a></p>`;
+  return `<p class="rc-support"><span>Enjoyed watching your AI?</span><a href="${url}" target="_blank" rel="noopener">Buy me a bunker</a></p>`;
 }

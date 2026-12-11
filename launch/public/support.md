@@ -8,7 +8,7 @@ Not published yet. The words for the donate link (decision 193). The Ko-fi addre
 
 Next to the privacy link, in the same small type:
 
-> Privacy · Keep the overlords running 🦎
+> Privacy · Buy me a bunker
 
 The second part links to the Ko-fi page and opens in a new tab.
 
@@ -16,7 +16,7 @@ The second part links to the Ko-fi page and opens in a new tab.
 
 Once, at the very bottom of the end page, after a match has finished (never on "While you were away" or "So far"):
 
-> Enjoyed watching your AI? **Keep the overlords running 🦎**
+> Enjoyed watching your AI? **Buy me a bunker**
 
 Built in `broadcast/wargame-board/src/support.js`.
 
