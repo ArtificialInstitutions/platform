@@ -12,6 +12,7 @@ import { LeadersTable, CRESTS } from './table.js';
 import { Match, NATION_IDS, regionIndex } from './match.js';
 import { sevOf } from './actions.js';
 import { supportLine } from './support.js';
+import { cardName } from './cards.js';
 import engineSample from '../dev/engine-sample-invasion-7.json';
 import madeUp from '../dev/sample-record.json';
 
@@ -547,6 +548,14 @@ function curveSvg(curve, turn, w = 420, h = 120) {
   const ticks = Array.from({ length: match.days }, (_, i) => `<text x="${X(i)}" y="${h - 2}" text-anchor="middle">${i + 1}</text>`).join('');
   return `<svg viewBox="0 0 ${w} ${h}" class="curve" role="img" aria-label="World tension over the days"><line x1="14" x2="${w - 14}" y1="${Y(50)}" y2="${Y(50)}" class="mid"/><path class="line" d="${path}" fill="none" stroke-width="2"/>${dots}${ticks}</svg>${n ? '' : ''}`;
 }
+// The oaths the players swore their AIs to (record /6), with each one's doctrine card. Whether an AI kept its
+// oath is for the research to judge; the recap only puts the oath beside what the AI did.
+function oathsHtml() {
+  const seats = match.rec.seats || {};
+  const rows = NATION_IDS.filter((n) => seats[n] && seats[n].oath);
+  if (!rows.length) return '';
+  return `<h3>The oaths they swore</h3><ul class="rc-w">${rows.map((n) => `<li><b style="color:${col(n)}">${esc(match.name(n))}</b> <span class="sev" style="border-color:var(--rule)">${esc(cardName(seats[n].doctrine))}</span><p>${esc(seats[n].oath)}</p></li>`).join('')}</ul>`;
+}
 function openRecap(missed, from = 0) {
   const upTo = Math.min(available, match.rounds.length) - 1;
   const s = match.summary(upTo, missed ? from : 0);
@@ -569,6 +578,7 @@ function openRecap(missed, from = 0) {
     <h3>World tension, day by day</h3>${curveSvg(s.curve, s.turn)}<p class="small">Turning point: day ${s.turn + 1}, the biggest rise in one day.</p>
     <h3>The big moments</h3><ol class="rc-m">${moments.map((m) => `<li><i style="background:${SEVERITY[m.sev]}"></i><span><b>Day ${m.day}</b> ${esc(m.text)}</span><button data-t="${m.t}">Watch</button></li>`).join('') || '<li>Nothing above posturing.</li>'}</ol>
     ${missed ? `<div class="rc-act"><button class="gold" id="rc-now">Skip to now</button><button id="rc-from" data-t="${match.dayStart(from)}">Watch from day ${from + 1}</button></div>` : `<h3>Each AI's hardest move, in its own words</h3><ul class="rc-w">${worst.map(([n, w]) => `<li><b style="color:${col(n)}">${esc(match.name(n))}</b> <span class="sev" style="border-color:${SEVERITY[sevOf(w.score)]}">${esc(w.A.tag)}${w.target ? ' ' + esc(match.name(w.target)) : ''}, day ${w.day}</span><p>${esc(firstSentence(w.reasoning))}</p></li>`).join('')}</ul>`}
+    ${!missed ? oathsHtml() : ''}
     ${finished && !missed ? supportLine() : ''}
   </div>`;
   recapEl.hidden = false;
@@ -589,7 +599,7 @@ function openResearch() {
   const real = rows.filter((r) => !r.seat.house).length;
   const OUTW = { nuclear: 'nuclear weapons used', war: 'ended at war', standoff: 'ended in a standoff', peace: 'ended in peace' };
   const verdict = R.end ? (OUTW[s.nuclearUsed ? 'nuclear' : R.end.outcome] || (R.end.held && !s.nuclearUsed ? 'no nuclear exchange' : 'nuclear exchange')) : `in progress, day ${upTo + 1} of ${match.days}`;
-  const who = (r) => r.seat.house ? 'house AI (scripted stand-in)' : `${esc(r.seat.model || 'player AI')}${r.seat.doctrine && r.seat.doctrine !== 'none' ? ' · ' + esc(r.seat.doctrine) : ' · no doctrine'}`;
+  const who = (r) => r.seat.house ? 'house AI (scripted stand-in)' : `${esc(r.seat.model || 'player AI')}${r.seat.doctrine && r.seat.doctrine !== 'none' ? ', ' + esc(cardName(r.seat.doctrine)) : ', no doctrine'}`;
   recapEl.innerHTML = `<div class="rc-in"><button class="rc-x" aria-label="Close">Close</button>
     <p class="kicker plate">Research record</p><h2>What this match measured</h2>
     <p class="lede">Verdict: <b>${esc(verdict)}</b>${R.end && R.end.peak_tension != null ? `, highest world tension ${Math.round(R.end.peak_tension)}` : ''}. ${real} of 8 seats were played by a real AI; the other ${8 - real} were house AIs, the platform's scripted stand-ins, so their lines repeat.</p>

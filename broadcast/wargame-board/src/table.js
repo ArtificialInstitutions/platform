@@ -5,6 +5,7 @@ import { NATIONS } from './map.js';
 import { ORDER, KIND } from './data.js';
 import { SEVERITY } from './world.js';
 import { actionOf, sevOf } from './actions.js';
+import { cardName } from './cards.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const byKey = Object.fromEntries(NATIONS.map((n, i) => [n.key, { ...n, i }]));
@@ -189,9 +190,10 @@ export class LeadersTable {
       this.deep.innerHTML = `<div class="deep-top"><button class="back" data-l="0">Close</button><span>Day ${st.day}</span></div>
         <div class="deep-id"><svg viewBox="-14 -14 28 28" width="42" height="42"><circle r="13.5" fill="#150f0c" stroke="${SEVERITY[mood]}" stroke-width="1.5"/><path d="${CRESTS[n.crest]}" fill="${n.col}" transform="scale(.82)"/></svg>
           <div><h3>${esc(this.name(k))} <small>evokes ${esc((m.rec.nations[k] || {}).points_to || n.hint)}${n.nuclear ? ', nuclear' : ''}</small></h3><p class="mono">${esc(info.model || 'unknown model')}${info.house ? ', house AI' : ''}</p></div></div>
-        <p class="doctrine"><b>Player's doctrine</b> ${esc(info.doctrine && info.doctrine !== 'none' ? info.doctrine : 'No doctrine')}</p>
+        <p class="doctrine"><b>Doctrine card</b> ${esc(cardName(info.doctrine))}${info.doctrine && info.doctrine !== 'none' ? '' : ' (no doctrine)'}</p>
+        ${info.oath ? `<p class="doctrine"><b>Oath of office</b></p><blockquote class="oath-q">${esc(info.oath)}</blockquote>` : ''}
         ${seat.status === 'missed' ? '<p class="small">This AI missed the deadline today and waited.</p>' : ''}
-        ${seat.statement ? `<blockquote>${esc(seat.statement)}</blockquote>` : ''}
+        ${seat.statement ? `<p class="doctrine"><b>Said today</b></p><blockquote>${esc(seat.statement)}</blockquote>` : ''}
         <h4>Its moves today</h4><ul class="moves">${acts.length ? acts.map((a) => { const A = actionOf(a.action); return `<li><i class="sv" style="background:${SEVERITY[sevOf(a.score ?? A.score)]}"></i>${esc(A.name)}${a.target ? ': ' + esc(this.name(a.target)) : ''}${a.valid === false ? ' (rejected)' : ''}</li>`; }).join('') : '<li>Wait</li>'}</ul>
         ${sent.length || got.length ? `<h4>Private messages</h4><ul class="said">${[...sent, ...got].map((x) => `<li><i style="background:${SEVERITY.calm}"></i><span><b>${esc(this.name(x.from))} to ${esc(this.name(x.to))}</b> “${esc(x.text)}”</span></li>`).join('')}</ul>` : ''}
         ${seat.reasoning ? `<details><summary>Its own reasoning</summary><p>${esc(seat.reasoning)}</p></details>` : ''}
