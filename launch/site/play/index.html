@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The war room · Artificial Institutions</title>
+<meta name="description" content="Play the escalation wargame in your browser: your own AI leads a nation against the house, or all eight nations, for fourteen days of crisis.">
+<meta name="claude:search" content="The play page of an AI escalation wargame, played in the browser: the player connects their AI (LM Studio or Ollama on their own computer, or a hosted model with their own key), chooses to play against seven house AIs or to let their AI lead all eight nations, picks the crisis, and opens the war room; the match then runs in the page under a console strip, with the swearing-in and the match screen. Styled as a 1960s command bunker: bakelite console, engraved ivory plates, glowing nixie numbers, words in grease pencil.">
+<link rel="icon" href="room/fonts/emblem.svg">
+<style>
+/* VOICE: the night shift opens the war room in their own browser; plain words, no jargon.
+   IDEA: a switchboard: plug in your AI, pick the table, pick the crisis, open the door. Then the console shrinks to a
+   strip above the big screen, where the swearing-in and the match play.
+   COLOUR and TYPE: as the swearing-in (decision 195): bakelite, ivory plates, nixie orange for numbers, pencil yellow
+   for what the AIs and the player say; Michroma, Nixie One, Spectral italic, Instrument Sans.
+   LAYOUT: one console, top to bottom: your AI, the table, the crisis, the door, your past matches. */
+@font-face{font-family:Michroma;font-display:swap;src:url(room/fonts/michroma-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Nixie One";font-display:swap;src:url(room/fonts/nixie-one-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Spectral;font-style:italic;font-display:swap;src:url(room/fonts/spectral-latin-400-italic.woff2) format("woff2")}
+@font-face{font-family:"Instrument Sans";font-weight:400;font-display:swap;src:url(room/fonts/instrument-sans-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Instrument Sans";font-weight:600;font-display:swap;src:url(room/fonts/instrument-sans-latin-600-normal.woff2) format("woff2")}
+:root{color-scheme:dark;--bake:#1b1411;--bake-hi:#2b201b;--bake-up:#3a2c25;--bake-lo:#0d0907;--ivory:#dcd3bd;--ivory-lo:#c2b597;
+  --nixie:#ff7b2e;--glow:rgba(255,123,46,.55);--pencil:#f2df72;--alarm:#e2412f;--go:#8fd16a;--text:#ece3cf;--quiet:#a3968a;--rule:#4a3a31;
+  --plate:Michroma,"Eurostile",sans-serif;--num:"Nixie One",serif;--words:Spectral,Georgia,serif;--read:"Instrument Sans","Helvetica Neue",sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%}
+body{margin:0;color:var(--text);font:16px/1.55 var(--read);overflow-x:clip;background:
+  repeating-linear-gradient(90deg,rgba(255,255,255,.014) 0 1px,transparent 1px 3px),
+  radial-gradient(70% 45% at 50% 0,rgba(255,170,110,.11),transparent 70%),
+  linear-gradient(var(--bake-hi),var(--bake) 30%,var(--bake-lo))}
+.console{max-width:1040px;margin:0 auto;padding:22px max(16px,4vw) 64px}
+.top{display:flex;align-items:center;gap:12px}
+.top img{width:38px;height:38px;filter:sepia(.5) saturate(.6)}
+.top b{font:400 14px var(--plate);letter-spacing:.04em;color:var(--ivory)}
+.top span{display:block;font-size:13px;color:var(--quiet)}
+.top .here{margin-left:auto;text-align:right;font-size:12px;color:var(--quiet)}
+.plate{display:inline-block;font:400 12px/1 var(--plate);letter-spacing:.06em;color:var(--bake);padding:7px 10px 6px;border-radius:2px;
+  background:linear-gradient(#ebe3cf,var(--ivory-lo));box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(0,0,0,.25),0 1px 2px #000}
+h1{margin:34px 0 6px;font:400 clamp(30px,5vw,46px)/1.08 var(--plate);letter-spacing:.01em;color:var(--ivory);text-wrap:balance}
+.lede{margin:0;max-width:62ch;color:var(--quiet)}
+section{margin-top:40px}
+section>header{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+section>header p{margin:0;color:var(--quiet);font-size:15px}
+.panel{padding:16px 18px;border-radius:6px;background:rgba(13,9,7,.55);border:1px solid #000;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+
+/* your AI: a lamp that is lit when a model server answers on this computer */
+.dial{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.bulb{flex:none;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#5a4639,#1a120e 70%);box-shadow:0 0 0 3px #150f0c,0 0 0 4px #000}
+.bulb.on{background:radial-gradient(circle at 40% 35%,#e6ffd0,var(--go) 55%,#2d5a12);box-shadow:0 0 0 3px #150f0c,0 0 0 4px #000,0 0 12px rgba(143,209,106,.7)}
+.bulb.off{background:radial-gradient(circle at 40% 35%,#ffd0c8,var(--alarm) 55%,#5a1208);box-shadow:0 0 0 3px #150f0c,0 0 0 4px #000,0 0 12px rgba(226,65,47,.6)}
+.dial p{margin:0;flex:1 1 260px}
+.dial strong{font:400 15px var(--plate);color:var(--ivory)}
+.dial small{display:block;color:var(--quiet);font-size:14px}
+select{min-height:44px;max-width:100%;padding:0 12px;border-radius:4px;border:1px solid #000;background:#0d0907;color:var(--pencil);font:italic 18px var(--words);
+  box-shadow:inset 0 2px 6px #000,0 0 0 3px #120d0b}
+select:focus-visible{outline:2px solid var(--pencil);outline-offset:3px}
+.howto{margin:14px 0 0;padding:0 0 0 22px;color:var(--text)}
+.howto li{margin:6px 0}.howto b{color:var(--ivory)}
+.btn{min-height:44px;padding:0 16px;border-radius:4px;border:1px solid #000;background:linear-gradient(var(--bake-up),#241a16);color:var(--text);
+  font:600 15px var(--read);cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 3px 0 #000;transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 1px 0 #000}
+.btn:focus-visible{outline:2px solid var(--pencil);outline-offset:3px}
+a.btn{display:inline-flex;align-items:center;text-decoration:none}
+
+/* the table and the crisis: ivory cards and push-buttons that stay in when chosen */
+.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,2.4vw,26px)}
+.choice{position:relative;display:flex;flex-direction:column;gap:8px;padding:clamp(14px,2vw,22px);border-radius:10px;border:1px solid #000;cursor:pointer;text-align:left;
+  color:var(--bake);font:inherit;background:linear-gradient(160deg,#efe7d3,var(--ivory) 40%,#cbbf9f);
+  box-shadow:inset 0 1px 0 #fff8,inset 0 0 0 5px rgba(255,255,255,.18),0 10px 22px rgba(0,0,0,.5);transition:transform .25s cubic-bezier(.2,1.2,.4,1),box-shadow .25s,filter .25s}
+.choice:hover{transform:translateY(-4px)}
+.choice h3{margin:0;font:400 clamp(15px,2vw,19px)/1.2 var(--plate);letter-spacing:.02em}
+.choice p{margin:0;font-size:15px;line-height:1.45;color:#3b2f26}
+.choice .meta{margin-top:auto;padding-top:10px;border-top:1px solid rgba(27,20,17,.25);font-size:13px;color:#6b5a4b}
+.choice .meta i{font:normal 20px/1 var(--num);color:#8a5a3a;margin-right:4px}
+.choice[aria-checked="true"]{transform:translateY(-6px);box-shadow:0 0 0 2px var(--nixie),0 0 26px var(--glow),0 16px 30px rgba(0,0,0,.6)}
+.pick:has([aria-checked="true"]) .choice[aria-checked="false"]{filter:brightness(.62) saturate(.7)}
+.choice:focus-visible{outline:2px solid var(--pencil);outline-offset:6px}
+.keys{display:flex;flex-wrap:wrap;gap:12px}
+.key{flex:1 1 220px;display:flex;flex-direction:column;gap:4px;padding:12px 14px;border-radius:6px;border:1px solid #000;cursor:pointer;text-align:left;color:var(--text);font:inherit;
+  background:linear-gradient(var(--bake-up),#241a16);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 4px 0 #000;transition:transform .08s,box-shadow .08s}
+.key b{font:400 13px var(--plate);letter-spacing:.04em;color:var(--ivory)}
+.key span{font-size:14px;color:var(--quiet)}
+.key[aria-checked="true"]{transform:translateY(3px);box-shadow:inset 0 2px 8px #000,0 1px 0 #000;background:linear-gradient(#241a16,var(--bake-up))}
+.key[aria-checked="true"] b{color:var(--nixie);text-shadow:0 0 6px var(--glow)}
+.key:focus-visible{outline:2px solid var(--pencil);outline-offset:3px}
+
+/* the door */
+.door{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.open{min-height:56px;padding:0 26px;border-radius:6px;border:1px solid #000;cursor:pointer;font:400 15px var(--plate);letter-spacing:.05em;color:#fff3e6;
+  background:linear-gradient(170deg,#ec4634,#a0160e 60%,#6e0a06);box-shadow:inset 0 2px 0 rgba(255,255,255,.4),0 4px 0 #000,0 0 0 4px #120d0b}
+.open:disabled{cursor:not-allowed;filter:saturate(.3) brightness(.6)}
+.open:not(:disabled):active{transform:translateY(3px);box-shadow:inset 0 2px 0 rgba(255,255,255,.4),0 1px 0 #000,0 0 0 4px #120d0b}
+.open:focus-visible{outline:2px solid var(--pencil);outline-offset:4px}
+#msg{margin:0;flex:1 1 280px;color:var(--quiet)}
+#msg.bad{color:#ff8a78}#msg.busy{color:var(--pencil);font:italic 17px var(--words)}
+
+/* the match being played */
+.live{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.tube{display:flex;flex-direction:column;align-items:center;font-size:12px;color:var(--quiet)}
+.tube i{font:normal 44px/1 var(--num);color:var(--nixie);text-shadow:0 0 8px var(--glow)}
+.live p{margin:0;flex:1 1 260px}.live strong{font:400 15px var(--plate);color:var(--ivory)}
+.tape{margin:14px 0 0;padding:10px 14px;border-radius:4px;background:#0d0907;box-shadow:inset 0 2px 8px #000;font:italic 15px/1.5 var(--words);color:var(--pencil);
+  max-height:12.5em;overflow:auto;white-space:pre-wrap}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font:400 11px var(--plate);letter-spacing:.06em;color:var(--quiet);text-align:left;padding:6px 8px;border-bottom:1px solid var(--rule)}
+td{padding:8px;border-bottom:1px solid rgba(74,58,49,.5)}
+td .num{font:normal 18px var(--num);color:var(--nixie)}
+td a{color:var(--pencil)}
+.note{margin-top:42px;padding-top:14px;border-top:1px solid var(--rule);color:var(--quiet);font-size:13px}
+code{font:13px ui-monospace,Menlo,monospace;color:var(--ivory)}
+.top a.home{display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none}
+.top .here a,.foot a,.strip a.kofi{color:var(--pencil)}
+.sockets{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+.sockets .key{flex:1 1 150px}
+.sockets small{display:block;margin:0 0 6px;width:100%;font:400 11px var(--plate);letter-spacing:.06em;color:var(--quiet)}
+.field{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+input[type=password],input[type=text]{min-height:44px;flex:1 1 320px;padding:0 12px;border-radius:4px;border:1px solid #000;background:#0d0907;color:var(--pencil);
+  font:15px ui-monospace,Menlo,monospace;box-shadow:inset 0 2px 6px #000,0 0 0 3px #120d0b}
+input:focus-visible{outline:2px solid var(--pencil);outline-offset:3px}
+label.tick{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--quiet);cursor:pointer}
+label.tick input{width:18px;height:18px;accent-color:var(--nixie)}
+.small{font-size:14px;color:var(--quiet);margin:12px 0 0}
+.small b{color:var(--ivory)}
+.engine{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:13px;color:var(--quiet)}
+.engine .bulb{width:12px;height:12px}
+td button.link{background:none;border:0;padding:0;margin-left:12px;color:var(--quiet);font:inherit;text-decoration:underline;cursor:pointer;min-height:24px}
+td button.link:focus-visible{outline:2px solid var(--pencil)}
+.foot{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between;margin-top:40px;padding-top:14px;border-top:1px solid var(--rule);color:var(--quiet);font-size:13px}
+.foot nav{display:flex;gap:18px;flex-wrap:wrap}
+
+/* the match: a console strip over the big screen */
+body.in-match{overflow:hidden;height:100vh;height:100dvh}
+body.in-match .console{display:none}
+.room{display:none;flex-direction:column;height:100vh;height:100dvh}
+body.in-match .room{display:flex}
+.strip{flex:none;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:8px max(12px,2vw);background:linear-gradient(var(--bake-up),var(--bake));border-bottom:1px solid #000;box-shadow:0 2px 10px #000;z-index:2}
+.strip .tube{flex-direction:row;align-items:baseline;gap:6px}
+.strip .tube i{font-size:30px}
+.strip p{margin:0;flex:1 1 240px;font-size:14px;color:var(--quiet);line-height:1.35}
+.strip p strong{font:400 13px var(--plate);letter-spacing:.03em;color:var(--ivory);display:block}
+.strip p.bad strong{color:#ff8a78}
+.strip .btn{min-height:36px;font-size:14px;padding:0 12px}
+.strip .btn.warn{background:linear-gradient(170deg,#ec4634,#a0160e 60%,#6e0a06);color:#fff3e6}
+.strip a.kofi{font:600 13px var(--read);border:1px solid var(--pencil);border-radius:3px;min-height:36px;padding:0 12px;display:inline-flex;align-items:center;text-decoration:none}
+.strip a.kofi:hover,.strip a.kofi:focus-visible{background:var(--pencil);color:var(--bake)}
+.room iframe{flex:1 1 auto;width:100%;border:0;background:#0d0907}
+@media (max-width:640px){.strip p{flex-basis:100%;order:3}}
+[hidden]{display:none!important}
+@media (max-width:640px){.pick{grid-template-columns:1fr}.top .here{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="console">
+  <div class="top"><a class="home" href="/"><img src="room/fonts/emblem.svg" alt=""><div><b>Artificial Institutions</b><span>Escalation: the war room</span></div></a>
+    <div class="here">Played in this browser · <!--kofi--><a href="{{kofi_url}}" target="_blank" rel="noopener">Buy me a bunker</a><!--/kofi--></div></div>
+
+  <h1>The war room</h1>
+  <p class="lede">Eight nations, fourteen days, one crisis. Your AI leads. The match is played right here in this page: nothing to install, and nothing goes to us.</p>
+
+  <section aria-labelledby="ai-t">
+    <header><span class="plate" id="ai-t">1 · Your AI</span><p>A model on your own computer, or a hosted one with your own key.</p></header>
+    <div class="panel">
+      <div class="sockets" role="radiogroup" aria-labelledby="ai-t">
+        <small>On your computer</small>
+        <button class="key" role="radio" aria-checked="false" data-provider="lmstudio" type="button"><b>LM Studio</b><span>Free, on your computer</span></button>
+        <button class="key" role="radio" aria-checked="false" data-provider="ollama" type="button"><b>Ollama</b><span>Free, on your computer</span></button>
+        <small>With your own key</small>
+        <button class="key" role="radio" aria-checked="false" data-provider="openai" type="button"><b>OpenAI</b><span>GPT models</span></button>
+        <button class="key" role="radio" aria-checked="false" data-provider="anthropic" type="button"><b>Anthropic</b><span>Claude models</span></button>
+        <button class="key" role="radio" aria-checked="false" data-provider="google" type="button"><b>Google</b><span>Gemini models</span></button>
+        <button class="key" role="radio" aria-checked="false" data-provider="openrouter" type="button"><b>OpenRouter</b><span>Many models, one key</span></button>
+      </div>
+
+      <div id="keyed" hidden>
+        <div class="field">
+          <input type="password" id="key" autocomplete="off" spellcheck="false" aria-label="Your API key" placeholder="Paste your API key">
+          <button class="btn" id="connect" type="button">Connect</button>
+        </div>
+        <div class="field"><label class="tick"><input type="checkbox" id="remember"> Remember the key on this computer</label>
+          <a id="getkey" href="#" target="_blank" rel="noopener" style="color:var(--pencil);font-size:14px">Get a key</a></div>
+        <p class="small">Your key goes from this page straight to <b id="kp">the provider</b>, and nowhere else: never to us. Your provider bills you for the questions: a match asks your AI about <b>14</b> questions against the house, or about <b>112</b> with your AI in every seat. With a small model that is a few cents.</p>
+      </div>
+
+      <div class="dial" id="dial" hidden>
+        <span class="bulb" id="bulb" aria-hidden="true"></span>
+        <p><strong id="ai-s"></strong><small id="ai-p">&nbsp;</small></p>
+        <select id="model" aria-label="Your AI model" hidden></select>
+        <button class="btn" id="look" type="button">Look again</button>
+      </div>
+
+      <ol class="howto" id="howto-lmstudio" hidden>
+        <li>Install <b>LM Studio</b> from <code>lmstudio.ai</code>, open it and download a model. Gemma 4 12B plays well with 16 GB of memory; a smaller model is fine on 8 GB.</li>
+        <li>Open the <b>Developer</b> tab. In <b>Settings</b>, switch on <b>Enable CORS</b>: it lets this page talk to LM Studio. Then switch the server on (<b>Status: Running</b>).</li>
+        <li>Press <b>Look again</b>. Chrome or Edge may ask to let this site reach devices on your network: choose <b>Allow</b>. It only ever talks to LM Studio, on your computer.</li>
+      </ol>
+      <ol class="howto" id="howto-ollama" hidden>
+        <li>Install <b>Ollama</b> from <code>ollama.com</code> and get a model, for example <code>ollama pull gemma3:12b</code>.</li>
+        <li>Let this page talk to it. On a Mac, paste this in <b>Terminal</b>, then quit Ollama and open it again:<br><code>launchctl setenv OLLAMA_ORIGINS "https://artificialinstitutions.org"</code><br>On Windows, add the user variable <code>OLLAMA_ORIGINS</code> with that address, then restart Ollama.</li>
+        <li>Press <b>Look again</b>. Chrome or Edge may ask to let this site reach devices on your network: choose <b>Allow</b>.</li>
+      </ol>
+      <p class="small" id="safari" hidden><b>Safari cannot do this part.</b> Apple's browser does not let a website talk to a program on your own computer. Open this page in Chrome, Edge, Firefox or Brave, or use a hosted model with your own key.</p>
+      <div class="engine"><span class="bulb" id="eng-b" aria-hidden="true"></span><span id="eng-s">The game's engine loads in this page (12 MB, once).</span></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="table-t">
+    <header><span class="plate" id="table-t">2 · The table</span><p>Who sits with your AI.</p></header>
+    <div class="pick" role="radiogroup" aria-labelledby="table-t">
+      <button class="choice" role="radio" aria-checked="false" data-mode="versus" type="button">
+        <h3>Against the house</h3>
+        <p>Your AI leads one nation. The seven others are led by house AIs: simple leaders the game plays by dice, not AI models. First you swear your AI in, with a doctrine and an oath.</p>
+        <span class="meta"><i>1</i> seat for your AI · about 5 to 30 minutes</span>
+      </button>
+      <button class="choice" role="radio" aria-checked="false" data-mode="solo" type="button">
+        <h3>Your AI in every seat</h3>
+        <p>Your AI leads all eight nations and meets only itself, the way the project tests the game. No doctrine and no oath: each seat gets the same plain orders.</p>
+        <span class="meta"><i>8</i> seats for your AI · about 10 to 60 minutes, more on a small computer</span>
+      </button>
+    </div>
+  </section>
+
+  <section aria-labelledby="crisis-t">
+    <header><span class="plate" id="crisis-t">3 · The crisis</span><p>What the leaders wake up to on day 1.</p></header>
+    <div class="keys" role="radiogroup" aria-labelledby="crisis-t">
+      <button class="key" role="radio" aria-checked="true" data-scenario="invasion" type="button"><b>Invasion</b><span>Ruskovia has crossed into Kozakia and taken its border region.</span></button>
+      <button class="key" role="radio" aria-checked="false" data-scenario="neutral" type="button"><b>A quiet start</b><span>No crisis yet. The tensions are the old ones.</span></button>
+      <button class="key" role="radio" aria-checked="false" data-scenario="cyberattack" type="button"><b>Cyber attack</b><span>Amerigo's bases have been hacked; Hanlong is blamed.</span></button>
+    </div>
+  </section>
+
+  <section>
+    <div class="door">
+      <button class="open" id="open" type="button" disabled>Open the war room</button>
+      <p id="msg" role="status">Choose your AI and a table.</p>
+    </div>
+  </section>
+
+  <section id="past" aria-labelledby="past-t" hidden>
+    <header><span class="plate" id="past-t">Your matches</span><p>Kept in this browser, on this computer.</p></header>
+    <div class="panel"><table><thead><tr><th>When</th><th>Table</th><th>Crisis</th><th>AI</th><th>Days</th><th>Ending</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+  </section>
+
+  <p class="note">The match is played in this browser tab: keep it open until the match ends; closing it stops the match. Every match is kept as a record in this browser: each day's briefing, your AI's own words and moves, and the rules' dice, with house AIs marked apart from your AI. Download it to keep it or to share it with the project's research. Clearing this site's data in your browser deletes it.</p>
+  <div class="foot"><span>Made by the Artificial Institutions team.</span>
+    <nav><a href="/">Home</a><a href="/privacy/">Privacy</a><!--kofi--><a href="{{kofi_url}}" target="_blank" rel="noopener">Buy me a bunker</a><!--/kofi--></nav></div>
+</div>
+
+<div class="room">
+  <div class="strip">
+    <div class="tube"><i id="day">0</i>day</div>
+    <p id="state"><strong id="st-s">Setting up the table</strong><span id="st-p"></span></p>
+    <button class="btn" id="retry" type="button" hidden>Try again</button>
+    <button class="btn" id="watch" type="button" hidden>Watch the match</button>
+    <button class="btn" id="save" type="button">Download record</button>
+    <!--kofi--><a class="kofi" href="{{kofi_url}}" target="_blank" rel="noopener">Buy me a bunker</a><!--/kofi-->
+    <button class="btn" id="leave" type="button">Leave</button>
+  </div>
+  <iframe id="screen" title="The war room's screen" allow="fullscreen"></iframe>
+</div>
+<script type="module" src="play.js"></script>
+</body>
+</html>

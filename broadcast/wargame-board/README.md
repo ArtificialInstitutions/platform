@@ -49,6 +49,7 @@ The three looks that were drawn are in the project files (`wargame-board/looks/`
 
 `swear.html` is the step before a match: three of the six doctrine cards are dealt from a slot and flip over, the player keeps one, writes the AI's oath of office (one sentence, at most 120 characters) in grease pencil, lifts the red cover and throws the switch. The page then joins the match and reveals the nation.
 
+- On the site's play page (`/play/`, decision 2026-12-11-play-in-the-browser) a copy of it and of the match screen sits in `/play/room/`, and the page's service worker answers `seat.json`, `join` and the live record. There `seat.json` says `browser: true`: the page then says the match stays in the player's browser, and that the tab must stay open.
 - It is served by the player's own seat script, on this computer only: `python3 client/wargame_seat.py --server ... --match ... --endpoint ... --model ... --swear`. The script opens the page in the browser, joins with the kept card, the oath and the three cards dealt (`cards_offered`), then plays as before. It keeps serving this folder so "Watch the match" opens the match screen following the player's nation.
 - Opened on its own (as a file or a sample link) it is a sample and joins nothing.
 - Card names are display text over the engine's stable doctrine ids: Iron Curtain (deterrence), Olive Branch (peace), Brothers in Arms (allies), Open Door (economy), Mad Dog (opportunist), Blank Orders (none, the control). They are written in `swear.html` and in `src/cards.js`; change both together.

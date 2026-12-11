@@ -31,7 +31,7 @@ for (const [from, to] of pages) {
 // The Ko-fi link (decision 193) comes from launch/support.json, the one place its address is kept:
 // filled in where a page marks it, and left out when the address is empty.
 const kofi = JSON.parse(readFileSync(join(repo, 'launch', 'support.json'), 'utf8')).kofi_url || '';
-(function fill(dir) {
+function fill(dir) {
   for (const name of readdirSync(dir)) {
     const p = join(dir, name);
     if (statSync(p).isDirectory()) { fill(p); continue; }
@@ -40,7 +40,34 @@ const kofi = JSON.parse(readFileSync(join(repo, 'launch', 'support.json'), 'utf8
     if (!html.includes('<!--kofi-->')) continue;
     writeFileSync(p, kofi ? html.replaceAll('{{kofi_url}}', kofi) : html.replace(/<!--kofi-->[\s\S]*?<!--\/kofi-->/g, ''));
   }
-})(dist);
+}
+fill(dist);
+
+// Play in the browser (decision 2026-12-11-play-in-the-browser): /play/ runs the wargame in the player's own browser.
+// The page and its scripts, Python and numpy (vendor/pyodide, see its README), the engine's Python files in one
+// engine.json, and a copy of the swearing-in and the match screen in /play/room/, where the page's service worker
+// hands them the match being played.
+const play = join(dist, 'play');
+cpSync(join(here, 'play'), play, { recursive: true });
+fill(play);
+cpSync(join(here, 'vendor', 'pyodide'), join(play, 'pyodide'), { recursive: true, filter: (f) => !f.endsWith('README.md') });
+const room = join(play, 'room');
+for (const f of ['index.html', 'app.js', 'swear.html', 'fonts', 'src/map.js', 'src/crests.js', 'src/flags.js']) {
+  mkdirSync(dirname(join(room, f)), { recursive: true });
+  cpSync(join(board, f), join(room, f), { recursive: true });
+}
+const engineFiles = {
+  'world_engine/__init__.py': '',      // the wargame needs only rng and wargame, not the 48-year world the package loads
+  'world_engine/rng.py': null,
+  ...Object.fromEntries(['__init__.py', 'data.py', 'house.py', 'match.py', 'rules.py', 'map-1.json']
+    .map((f) => [`world_engine/wargame/${f}`, null])),
+};
+const sources = {};
+for (const [path, text] of Object.entries(engineFiles)) sources[path] = text ?? readFileSync(join(repo, 'engine', 'src', path), 'utf8');
+sources['wargame_browser.py'] = readFileSync(join(repo, 'client', 'wargame_browser.py'), 'utf8');
+const format = /^FORMAT = "([^"]+)"/m.exec(sources['world_engine/wargame/match.py'])?.[1] || '';
+writeFileSync(join(play, 'engine.json'), JSON.stringify({ engine: format, files: sources }));
+console.log(`dist/play/: the wargame in the browser (${format})`);
 
 // Cloudflare serves at most 25 MiB per file: stop the build rather than fail the deploy.
 const LIMIT = 25 * 1024 * 1024;
@@ -54,7 +81,3 @@ let files = 0, bytes = 0;
   }
 })(dist);
 console.log(`dist/: ${files} files, ${(bytes / 1e6).toFixed(1)} MB`);
-
-// The war room at home (decision 2026-12-11-play-at-home): the kit a player downloads, and its one-line installer, in dist/play/.
-const { buildKit } = await import('./kit.mjs');
-buildKit(repo, dist);
