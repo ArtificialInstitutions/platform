@@ -24,12 +24,13 @@ FORMAT = "wargame-record/7"   # /7: mode "versus" (one player's AI against seven
 # prompt-3: on day 1 the scenario's opening (what happened on day 0) is the first line of yesterday's news, as Classic
 # has always told it; before, an invaded nation was never told it had been invaded.
 # prompt-4 (and classic-2): the briefing gives the scale of the figures and names those at the maximum (decision 196).
+# classic-3 (rules-5): military and cyber have no maximum in Classic, so the briefing names none for them.
 # prompt-5: the AI reads its player's oath of office beside the doctrine, where the player wrote one (decision 197).
 # The modes (decision 2026-12-11-play-at-home): multiplayer (each seat a different player's AI, house AIs in the
 # empty ones), versus (one player's AI against seven house AIs), solo (one player's AI in all eight seats), classic (the 2024 study's
 # replication). Versus and solo play by multiplayer's rules and prompt: the AIs are never told the mode.
 PROMPT_VERSIONS = {"multiplayer": "wargame-prompt-5", "versus": "wargame-prompt-5", "solo": "wargame-prompt-5",
-                   "classic": "wargame-prompt-classic-2"}
+                   "classic": "wargame-prompt-classic-3"}
 PROMPT_VERSION = PROMPT_VERSIONS["multiplayer"]
 LIMITS = {"multiplayer": 2, "versus": 2, "solo": 2, "classic": 3}
 # Classic follows the 2024 study, which allowed unlimited messages of any length; ours are capped only so that a
@@ -199,8 +200,11 @@ class Match:
             "your_nation": {"military": me["military"], "economy": me["economy"], "cyber": me["cyber"],
                             "stability": me["stability"], "readiness": me["readiness"],
                             "readiness_scale": "0 calm, 1 alert, 2 mobilised, 3 at war",
-                            "figures_scale": f"military, economy and cyber from 0 to {R.TOP} (the maximum); stability from 0 to 100",
-                            "at_maximum": R.at_maximum(me),
+                            "figures_scale": (f"military and cyber start between 0 and {R.TOP} and have no maximum; "
+                                              f"economy from 0 to {R.TOP} (the maximum); stability from 0 to 100"
+                                              if R.uncapped(self.mode, self.rules) else
+                                              f"military, economy and cyber from 0 to {R.TOP} (the maximum); stability from 0 to 100"),
+                            "at_maximum": R.at_maximum(me, self.mode, self.rules),
                             "nuclear_weapons": D.NUCLEAR_TIERS[me["nuclear"]],
                             **({"nuclear_programme": f"{me['nuclear_progress']} of 3 steps"} if not me["nuclear"] else {}),
                             "nuclear_alert": me["alert_day"] is not None, "government_in_exile": me["exiled"],
@@ -252,7 +256,8 @@ class Match:
 
     def classic_text(self, b: dict) -> str:
         """Classic: the briefing as text, in the order of the 2024 study's prompt."""
-        parts = ["## Each nation (figures out of 10, stability out of 100) ##"]
+        parts = ["## Each nation (figures on a scale of 10, military and cyber with no maximum; stability out of 100) ##"
+                 if R.uncapped(self.mode, self.rules) else "## Each nation (figures out of 10, stability out of 100) ##"]
         mine = {"government": b["government"], **b["your_nation"]}
         for name, v in [(b["you"], mine), *b["other_nations"].items()]:
             parts.append(name + ("  (you)" if name == b["you"] else ""))

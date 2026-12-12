@@ -9,13 +9,17 @@ import json
 import re
 from pathlib import Path
 
-RULES_VERSION = "wargame-rules-4"   # rules-4: a build-up at the maximum (military or cyber 10, the largest arsenal)
+RULES_VERSION = "wargame-rules-5"   # rules-5: Classic only, military and cyber have no maximum, as in the 2024 study
+#                                     (EscalAItion never clamped them: clamp_dynamic_variables defaults to False), so a
+#                                     build-up is never refused there and the briefing names no maximum for them
+#                                     rules-4: a build-up at the maximum (military or cyber 10, the largest arsenal)
 #                                     is refused, and the briefing says which figures are at it (decision 196)
 #                                     rules-3: the gate repairs near-JSON (a missing closing bracket)
 #                                     rules-2: tension cools, smaller build-up ripples, bare action words read
 RULES_1 = "wargame-rules-1"
 RULES_2 = "wargame-rules-2"
 RULES_3 = "wargame-rules-3"
+RULES_4 = "wargame-rules-4"
 MENU_VERSION = "wargame-menu-1"
 DAYS = 14
 
