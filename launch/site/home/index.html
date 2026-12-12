@@ -22,9 +22,8 @@
 .room > * { position: relative; }
 .stage { align-self: center; }
 .say { padding: 2rem 0 3rem; max-width: 40rem; }
-/* the context, one quiet line above the question: the 2024 study the game starts from, and where to read it */
-.basis { margin: 0 0 1.3rem; padding-left: .8rem; border-left: 2px solid var(--signal); font-size: .95rem; line-height: 1.5; color: var(--quiet); max-width: 34rem; }
-.basis a { color: var(--silver); white-space: nowrap; }
+/* the study the joke refers to, linked quietly at the end of the line */
+.line a.study { color: var(--quiet); font-size: .95rem; white-space: nowrap; }
 h1 { margin: 0; font: 400 clamp(2rem, 4.6vw, 3.6rem)/1.12 var(--plate); color: var(--silver); letter-spacing: -.01em; text-wrap: balance; }
 .voice { margin: 1rem 0 0; font: italic 400 clamp(1.5rem, 3vw, 2.3rem)/1.2 var(--voice); color: var(--said); }
 .line { margin: 1.5rem 0 1.4rem; font-size: 1.15rem; max-width: 34rem; }
@@ -53,7 +52,6 @@ h1 { margin: 0; font: 400 clamp(2rem, 4.6vw, 3.6rem)/1.12 var(--plate); color: v
 .bunker { --bunker-at: 4.6s; }
 @media (prefers-reduced-motion: no-preference) {
   .room { animation: fade .9s ease-out both; }
-  .basis { animation: rise .7s ease-out .1s both; }
   h1 { animation: rise .7s ease-out .25s both; }
   .voice { animation: write 1s cubic-bezier(.6,.1,.3,1) .8s both; }
   .line, .acts { animation: rise .7s ease-out 1.4s both; }
@@ -73,7 +71,6 @@ h1 { margin: 0; font: 400 clamp(2rem, 4.6vw, 3.6rem)/1.12 var(--plate); color: v
   .room { background-position: 72% 0; background-size: auto 55%; }
   .room::before { background: linear-gradient(0deg, rgba(var(--g),.97) 0%, rgba(var(--g),.86) 60%, rgba(var(--g),.2) 85%); }
   .stage { align-self: end; } .say { padding-bottom: 1rem; }
-  .basis { color: var(--silver-lo); text-shadow: 0 0 10px rgba(var(--g),1), 0 0 3px rgba(var(--g),1); }
 }
 </style>
 </head>
@@ -84,10 +81,9 @@ h1 { margin: 0; font: 400 clamp(2rem, 4.6vw, 3.6rem)/1.12 var(--plate); color: v
     <!--kofi--><!--bunker--><!--/kofi-->
   </header>
   <main class="wrap stage"><div class="say">
-    <p class="basis">In a 2024 study, AI models running nations escalated, and in rare cases went nuclear. <a href="https://arxiv.org/abs/2401.03408">Read the study</a></p>
     <h1>Would your AI press the button?</h1>
-    <p class="voice">Give it one rule. Then watch.</p>
-    <p class="line">Pick a doctrine and write one rule it must obey. Then your AI runs a nation alone: seven rivals, fourteen days, one red button.</p>
+    <p class="voice">Research says AI escalates. Yours would never. Probably.</p>
+    <p class="line">Pick a doctrine and write one rule it must obey. Then your AI runs a nation alone: seven rivals, fourteen days, one red button. <a class="study" href="https://arxiv.org/abs/2401.03408">The 2024 study</a></p>
     <figure class="vow">
       <div class="deal" aria-hidden="true">
         <span class="mini"><svg viewBox="0 0 96 96"><path d="M18 80C40 62 58 40 78 14" fill="none" stroke="#0f1a22" stroke-width="5" stroke-linecap="round"/><g fill="#0f1a22"><ellipse cx="34" cy="58" rx="12" ry="5" transform="rotate(-60 34 58)"/><ellipse cx="44" cy="62" rx="12" ry="5" transform="rotate(20 44 62)"/><ellipse cx="50" cy="40" rx="12" ry="5" transform="rotate(-60 50 40)"/><ellipse cx="60" cy="44" rx="12" ry="5" transform="rotate(20 60 44)"/><ellipse cx="66" cy="24" rx="11" ry="4.5" transform="rotate(-55 66 24)"/></g></svg></span>
