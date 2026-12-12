@@ -121,3 +121,13 @@ Amerigo (USA), Ruskovia (Russia), Hanlong (China), Hindara (India), Britannia (U
 ## The war room at home (decision 2026-12-11-play-at-home)
 
 `play.html` is the start page of the game played alone on the player's own computer. It is served by `client/home.py`, like `swear.html` by the seat script, and opened by "Play at home". Top to bottom, in the Warning yellow look: your AI (a lamp that lights when LM Studio or Ollama answers on this computer, and the model to play with; if none answers, three steps to get one), the table (two silver cards: against the house, or your AI in every seat), the crisis (three buttons), and the yellow button that opens the war room. Against the house goes on to `swear.html`; every seat goes straight to the match screen. Below, the match being played (the day in large numbers and the seats' own lines) and the matches already played, to watch again. Opened on its own, it says the war room is closed.
+
+## The pause (`src/pause.js`)
+
+The owner asked that a viewer can stop at any moment and look around, not only at the big moments.
+
+- **Pause at any time** (the Play key, or Space). While paused, a panel over the map lists every move of the day on screen, nation by nation (the nation followed first): each move with its news line, what the AI said, how many private messages it sent. Clicking a nation opens its file at the table (and shows the table if it was hidden). "Hide" folds the panel to one line; on a phone it starts folded.
+- **Step through the days**: "‹ Day 5" and "Day 7 ›" in the panel, the arrow keys, or a day on the day track. While paused the board jumps to the end of that day and stays paused; while playing a day on the track plays from its start, as before.
+- **Look around**: the map can be dragged and zoomed while paused, as while playing; "Back to the film" returns the camera.
+- **Live**: for a live match a "Live, day N" mark sits under the top keys; while the viewer is behind, "Back to live" jumps to the latest day and plays. Days keep arriving while paused.
+- The caption steps aside while the panel is open (the panel holds the same words).

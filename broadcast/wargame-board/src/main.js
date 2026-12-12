@@ -15,6 +15,7 @@ import { supportLine } from './support.js';
 import { cardName } from './cards.js';
 import { flagCanvas, flagUrl } from './flags.js';
 import { Ceremony } from './ceremony.js';
+import { DayLog } from './pause.js';
 import engineSample from '../dev/engine-sample-invasion-7.json';
 import madeUp from '../dev/sample-record.json';
 
@@ -526,7 +527,7 @@ function buildDays() {
   });
   for (let i = match.rounds.length; i < match.days; i++) days.push(`<button class="day" style="--n:${i}" data-r="${i}" disabled><i style="height:0"></i><span>${i + 1}</span></button>`);
   $('#days').innerHTML = days.join('');
-  for (const b of document.querySelectorAll('.day')) b.addEventListener('click', () => { if (+b.dataset.r < available) { seek(match.dayStart(+b.dataset.r)); userCam = false; closeRecap(); setPlaying(true); } });
+  for (const b of document.querySelectorAll('.day')) b.addEventListener('click', () => { if (+b.dataset.r < available && !playing) { closeRecap(); goDay(+b.dataset.r); } else if (+b.dataset.r < available) { seek(match.dayStart(+b.dataset.r)); userCam = false; closeRecap(); setPlaying(true); } });
 }
 $('#prog').addEventListener('click', (e) => { const r = e.currentTarget.getBoundingClientRect(); seek(((e.clientX - r.left) / r.width) * match.duration); userCam = false; });
 const playBtn = $('#play');
@@ -535,6 +536,35 @@ playBtn.addEventListener('click', () => { if (clock >= match.duration - 0.05) { 
 $('#speed').addEventListener('click', () => { speed = speed === 1 ? 2 : 1; $('#speed').textContent = `${speed}×`; $('#speed').setAttribute('aria-pressed', String(speed === 2)); });
 $('#next').addEventListener('click', () => { const t = match.nextBig(clock); if (t !== null && t < maxTime()) { seek(t); userCam = false; setPlaying(true); } });
 $('#recap-btn').addEventListener('click', () => openRecap(false));
+// ---------------- the pause (src/pause.js) ----------------
+// Paused at any moment: the day's moves in a panel, the days stepped back and forth, the map free to look around.
+const lastDay = () => Math.max(0, Math.min(available, match.rounds.length) - 1);
+// a day as it ended: the board after its last move, still paused
+function goDay(ri) {
+  ri = Math.max(0, Math.min(lastDay(), ri));
+  seek(Math.max(match.dayStart(ri), match.roundEnd(ri) - 0.05)); setPlaying(false);
+}
+const daylog = new DayLog($('.stage'), {
+  goDay, lastDay,
+  live: () => { seek(match.dayStart(lastDay())); userCam = false; closeRecap(); setPlaying(true); },
+  openSeat: (n) => { if (document.querySelector('.app').classList.contains('notable')) setTable(true); if (table.sel !== n) table.open(n); },
+});
+function updatePause() {
+  const ri = cur ? match.beats[cur.bi].round : 0;
+  const show = !playing && recapEl.hidden && !cer.active && match.rounds.length > 0;
+  if (show) daylog.show(match, ri, follow); else daylog.hide();
+  document.querySelector('.app').classList.toggle('daylog-open', show && !daylog.folded);
+  daylog.live(!!liveUrl || (liveDemo && available < match.rounds.length), lastDay() + 1, ri < lastDay());
+}
+document.addEventListener('keydown', (e) => {
+  if (!match || cer.mode || !recapEl.hidden || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.target.closest && e.target.closest('input,select,textarea,.seat,[contenteditable]')) return;
+  if (e.key === ' ' && e.target.closest && e.target.closest('button,a')) return; // Space on a key presses that key
+  const ri = cur ? match.beats[cur.bi].round : 0;
+  if (e.key === ' ') { e.preventDefault(); playBtn.click(); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); goDay(ri - 1); }
+  else if (e.key === 'ArrowRight') { e.preventDefault(); goDay(ri + 1); }
+});
 const followEl = $('#follow');
 const fillFollow = () => { followEl.innerHTML = `<option value="">The world</option>` + NATION_IDS.map((n) => `<option value="${n}">${esc(match ? match.name(n) : NATIONS[NI[n]].name)}${match && match.house(n) ? ' (house AI)' : ''}</option>`).join(''); followEl.value = follow || ''; };
 fillFollow();
@@ -793,6 +823,7 @@ function render(dt = 0) {
   const st = match.tableAt(clock);
   table.update(st);
   updateUi(st);
+  updatePause();
   W.composer.render(dt);
 }
 
