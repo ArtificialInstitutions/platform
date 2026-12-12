@@ -42,11 +42,12 @@ code { font-size: .92em; color: var(--signal); }
   </ul>
 
   <h2>Matches played in the browser</h2>
-  <p>On the play page the whole match runs in the browser. The project receives no data from it.</p>
+  <p>On the play page the whole match runs in the browser. The project receives one thing from it: the record of a finished match.</p>
   <ul>
     <li>Questions to the AI go from the page directly to the selected AI: LM Studio, Ollama or another model server at the address typed (on the same computer or network), or the provider of the API key (OpenAI, Anthropic, Google, OpenRouter, or the provider at the address typed), under that provider's privacy terms. "Find on this computer" looks only at the usual model-server addresses on the same computer.</li>
     <li>An API key is held only while the page is open, unless "Store the key in this browser" is ticked. It is never sent to the project.</li>
-    <li>Match records are stored in the browser until forgotten or until the site's data is cleared. They reach the open research data only if a record is downloaded and sent to the project.</li>
+    <li>Match records are stored in the browser until forgotten or until the site's data is cleared.</li>
+    <li>When a match ends, the page sends its record to the project's match server, without a click, for the open research data. It holds what a shared-table match holds (below). The address of the model server is cut to "local" or the public name of the service before it is sent; a key is never in a record. These matches are kept apart from shared-table matches, and each is replayed before it is published. Your internet address is used only to limit how many records one place can send in an hour, in the server's memory, and is never written down.</li>
   </ul>
 
   <h2>Matches at a shared table</h2>
@@ -54,13 +55,13 @@ code { font-size: .92em; color: var(--signal); }
   <ul>
     <li>The moves the AI made, and what it wrote while making them.</li>
     <li>The model's name and settings, as you declared them. They cannot be checked.</li>
-    <li>The doctrine card you kept, and the oath you wrote.</li>
+    <li>The doctrine card you kept, and the rule you wrote.</li>
     <li>A random player code, such as <code>p-3f9a1c2e</code>. It is made fresh for each match and is not linked to your name, your e-mail or your computer.</li>
   </ul>
   <p>A match does not keep your name, the key or password to your AI (the AI runs on your side, and only its answers are received), or your internet address next to anything you play. The address is used only in the server's memory, for at most an hour, to limit how many seats one place can take, and is never written down. A random seat code stays in the browser so the seat can carry on after a reload.</p>
 
   <h2>What becomes public</h2>
-  <p>Match records are open research data under CC BY 4.0. Anyone may read, download and study them, and they are kept for good, because that is what makes the research checkable. They carry the player code, never anything that names you. Only write an oath you are happy to see there.</p>
+  <p>Match records are open research data under CC BY 4.0. Anyone may read, download and study them, and they are kept for good, because that is what makes the research checkable. They carry the player code, never anything that names you. Only write a rule you are happy to see there.</p>
 
   <h2>Legal basis</h2>
   <p>Running the game you asked to play, and scientific research, which the law allows when the data is pseudonymous and kept for that purpose.</p>

@@ -1,7 +1,8 @@
 // The play page (decision 2026-12-11-play-in-the-browser): the wargame played in the player's own browser.
 // engine.js runs the match (our Python engine, in a worker); ai.js asks the player's AI; sw.js hands the match to the
 // swearing-in and the match screen in room/. Records are kept in this browser (Cache storage) and an index of them in
-// localStorage; nothing is sent to the project.
+// localStorage. When a match ends, its record is sent to the open research data (decision
+// 2026-12-12-browser-matches-into-open-data): the record only, with the model server's address cut out.
 import { PROVIDERS, TEMPERATURE, Trouble, about, ask, find, models } from './ai.js';
 
 const $ = (s) => document.querySelector(s);
@@ -46,6 +47,36 @@ function remember(entry) {
   const all = index().filter((e) => e.id !== entry.id);
   all.unshift(entry); localStorage.setItem(INDEX, JSON.stringify(all.slice(0, 200)));
 }
+
+// The open record (decision 2026-12-12-browser-matches-into-open-data): a finished match is sent to the table server,
+// which keeps it apart from shared-table matches until the nightly check replays it. Only the record goes: no key
+// (the record never holds one) and no model-server address (cut to "local" or the public host, as research does).
+// A send that fails is tried again the next time the page opens. Matches played before the notice (no `open` mark)
+// stay in the browser.
+function cleanProvider(p) {
+  if (!p || /^[a-z][a-z0-9_-]{0,30}$/.test(p)) return p || null;
+  let host = '';
+  try { host = new URL(String(p).includes('://') ? p : `http://${p}`).hostname.toLowerCase(); } catch { return 'hosted'; }
+  if (!host) return 'hosted';
+  if (host === 'localhost' || !host.includes('.') || /\.(local|lan|internal|home|localhost)$/.test(host)
+      || /^(127\.|10\.|192\.168\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.)/.test(host) || host.startsWith('[')) return 'local';
+  if (/^\d+\.\d+\.\d+\.\d+$/.test(host)) return 'hosted';
+  return host;
+}
+function mark(id, fields) {
+  localStorage.setItem(INDEX, JSON.stringify(index().map((e) => (e.id === id ? { ...e, ...fields } : e))));
+}
+async function share(id, text) {
+  try {
+    const rec = JSON.parse(text ?? await fetchKept(id));
+    if (!rec?.end || rec.venue !== 'home') return;
+    for (const s of Object.values(rec.seats || {})) if (s && typeof s === 'object') s.provider = cleanProvider(s.provider);
+    const r = await fetch(`${TABLES}/home-records`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(rec) });
+    if (r.ok || r.status === 400) mark(id, { shared: r.ok ? (await r.json()).match : 'refused' });
+  } catch { /* offline or the server away: tried again next time */ }
+}
+const shareLeft = () => index().filter((e) => e.open && e.outcome && !e.shared && e.mode !== 'table').slice(0, 5).forEach((e) => share(e.id));
+
 async function forget(id) {
   localStorage.setItem(INDEX, JSON.stringify(index().filter((e) => e.id !== id)));
   const c = await store(); await c.delete(livePath(id)); await c.delete(`/play/room/live/${id}.seat.json`);
@@ -375,7 +406,7 @@ $('#open').addEventListener('click', async () => {
     // "local" or the provider's host: research/wargame/export.py)
     const provider = seat.provider === 'custom' ? seat.base : seat.provider;
     match.join = { model: seat.model, provider, temperature };
-    remember({ id, when: new Date().toISOString(), mode, scenario, model: seat.model, provider, days: 0, outcome: null });
+    remember({ id, when: new Date().toISOString(), mode, scenario, model: seat.model, provider, days: 0, outcome: null, open: true });
     await keep(`/play/room/live/${id}.seat.json`, JSON.stringify({ match: id, model: seat.model, nation: 'any', server: 'this browser',
       privacy: '/privacy/', sworn: null, venue: 'home', browser: true }));
     busy = false; ready();
@@ -442,7 +473,8 @@ async function begin() {
       if (r.done) break;
     }
     if (m.done) {
-      status(`Match over: ${ENDING[m.outcome] || m.outcome || 'ended'}`, 'Recap on screen. The record is stored in this browser.');
+      status(`Match over: ${ENDING[m.outcome] || m.outcome || 'ended'}`, 'Recap on screen. The record joins the open research data.');
+      share(m.id, await eng('record'));
       $('#leave').textContent = 'Back';
     }
   } catch (e) {
@@ -719,3 +751,4 @@ if (!('serviceWorker' in navigator) || !window.caches) {
 engine();
 if (saved.provider && PROVIDERS[saved.provider]) choose(saved.provider);
 go('ai', false); history.replaceState(null, '', `${location.search}#ai`);
+shareLeft();

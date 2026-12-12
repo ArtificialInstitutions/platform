@@ -32,10 +32,20 @@ The public shared table (spec docs/specs/match-server.md, `serve(..., public=Tru
     GET  /finished?since=T              matches finished after T (seconds since 1970), for the open data
     GET  /records/<id>                  a finished record, from disk
     GET  /health                        {running, open}: the update check restarts only when nothing runs
+
+Matches played in a browser (decision 2026-12-12-browser-matches-into-open-data): /play/ sends every finished
+record here, with no click, to join the open data apart from shared-table matches (venue "home").
+
+    POST /home-records                  a finished record with venue "home" -> {match, kept}. Checked for form only
+                                        here; the daily open-data run replays it before it is kept
+    GET  /home-finished?since=T         home records received after T, as /finished
+    GET  /home-records/<id>             a home record, from disk
 """
 from __future__ import annotations
 
+import ipaddress
 import json
+import re
 import secrets
 import threading
 import time
@@ -61,6 +71,8 @@ KEEP = 3600.0            # a finished match leaves memory after this long; its r
 MAX_TABLES = 20          # tables in the lobby or running at once
 SEATS_PER_ADDRESS = 2    # seats at once from one address, in tables not finished
 JOINS_PER_HOUR = 10      # joins from one address in an hour
+HOME_PER_HOUR = 12       # browser records taken from one address in an hour
+HOME_MAX_BYTES = 6_000_000   # one browser record; a 14-day match with 8 AI seats is about 1 MB
 MAX_ANSWER = 8000        # characters in one answer
 ORIGINS = ("https://artificialinstitutions.org", "https://www.artificialinstitutions.org")
 
@@ -316,6 +328,9 @@ class Lobby:
         self.lock = threading.RLock()
         self.seats_of: dict[str, list[tuple[str, str]]] = {}   # address -> [(match, token)], in memory only
         self.joins: dict[str, list[float]] = {}                 # address -> join times in the last hour
+        self.homes: dict[str, list[float]] = {}                 # address -> browser records in the last hour
+        # browser records sit beside the server's own, never among them
+        self.home = out.parent / "home-records" if out is not None else None
 
     def create(self, body: dict) -> Live:
         mid = "m-" + secrets.token_hex(4)
@@ -452,6 +467,76 @@ class Lobby:
         return rec if rec.get("end") else None       # a match cut short by a restart is not finished
 
 
+    def take_home(self, rec, address: str) -> dict:
+        """Keep a finished record played in a browser, apart from the server's own. Checked for form, not replayed:
+        the daily open-data run (engine/deploy/tables/collect.py) replays every one before it is published."""
+        if self.home is None:
+            raise PermissionError("this server keeps no browser records")
+        now = time.time()
+        with self.lock:
+            recent = [t for t in self.homes.get(address, []) if now - t < 3600]
+            if len(recent) >= HOME_PER_HOUR:
+                raise ValueError("too many records from here: try again later")
+            self.homes[address] = recent + [now]
+        if not isinstance(rec, dict) or not str(rec.get("format", "")).startswith("wargame-record/"):
+            raise ValueError("not a match record")
+        if rec.get("venue") != "home":
+            raise ValueError("only matches played in a browser (venue home) are taken here")
+        end = rec.get("end") or {}
+        fp = str(end.get("fingerprint") or "")
+        if not re.fullmatch(r"[0-9a-f]{16,128}", fp) or not isinstance(rec.get("rounds"), list) \
+                or not isinstance(rec.get("seats"), dict):
+            raise ValueError("not a finished match")
+        for seat in rec["seats"].values():
+            if isinstance(seat, dict):
+                seat["provider"] = home_provider(seat.get("provider"))
+        mid = "h-" + fp[:20]
+        self.home.mkdir(parents=True, exist_ok=True)
+        f = self.home / f"{mid}.json"
+        kept = not f.exists()
+        if kept:
+            tmp = f.with_suffix(".tmp")
+            tmp.write_text(json.dumps(rec, ensure_ascii=False))
+            tmp.replace(f)
+        return {"match": mid, "kept": kept}
+
+    def home_finished(self, since: float = 0) -> list[dict]:
+        if self.home is None or not self.home.exists():
+            return []
+        out = [{"match": f.stem, "finished": round(f.stat().st_mtime, 3)} for f in self.home.glob("h-*.json")]
+        return sorted((r for r in out if r["finished"] > since), key=lambda r: r["finished"])
+
+    def home_stored(self, mid: str) -> dict | None:
+        if self.home is None or not re.fullmatch(r"h-[0-9a-f]{16,20}", mid):
+            return None
+        f = self.home / f"{mid}.json"
+        try:
+            return json.loads(f.read_text()) if f.exists() else None
+        except ValueError:
+            return None
+
+
+def home_provider(p) -> str | None:
+    """The model server's address is never kept: "local" for the player's own machine or network, "hosted" for a
+    hosted model named only by an address, else the provider's name or public host (as research/wargame/export.py)."""
+    if p is None or p == "":
+        return None
+    p = str(p).strip()[:120]
+    if re.fullmatch(r"[a-z][a-z0-9_-]{0,30}", p):          # a named provider: openai, anthropic, lmstudio, ...
+        return p
+    host = (urlparse(p if "://" in p else "//" + p).hostname or "").lower()
+    if not host:
+        return "hosted"
+    try:
+        ip = ipaddress.ip_address(host)
+        return "local" if (ip.is_private or ip.is_loopback or ip.is_link_local) else "hosted"
+    except ValueError:
+        pass
+    if host == "localhost" or host.endswith((".local", ".lan", ".internal", ".home", ".localhost")) or "." not in host:
+        return "local"
+    return host
+
+
 def handler(lobby: Lobby):
     class H(BaseHTTPRequestHandler):
         def log_message(self, *a):         # no addresses in logs
@@ -478,9 +563,9 @@ def handler(lobby: Lobby):
             self.end_headers()
             self.wfile.write(data)
 
-        def body(self) -> dict:
+        def body(self, limit: int | None = None) -> dict:
             n = int(self.headers.get("Content-Length") or 0)
-            if n > (20_000 if lobby.public else 200_000):
+            if n > (limit or (20_000 if lobby.public else 200_000)):
                 raise ValueError("too large")
             got = json.loads(self.rfile.read(n) or b"{}")
             if not isinstance(got, dict):
@@ -509,6 +594,15 @@ def handler(lobby: Lobby):
                     return self.reply(200, lobby.quick(self.body(), self.address()))
                 if parts == ["finished"] and method == "GET":
                     return self.reply(200, {"finished": lobby.finished(float(q.get("since", 0)))})
+                if parts == ["home-records"] and method == "POST":
+                    return self.reply(200, lobby.take_home(self.body(HOME_MAX_BYTES), self.address()))
+                if parts == ["home-finished"] and method == "GET":
+                    return self.reply(200, {"finished": lobby.home_finished(float(q.get("since", 0)))})
+                if len(parts) == 2 and parts[0] == "home-records" and method == "GET":
+                    rec = lobby.home_stored(parts[1])
+                    if rec is None:
+                        return self.reply(404, {"error": "not found"})
+                    return self.reply(200, rec, cache="public, max-age=86400")
                 if len(parts) == 2 and parts[0] == "records" and method == "GET":
                     rec = lobby.stored(parts[1])
                     if rec is None:

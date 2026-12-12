@@ -390,6 +390,7 @@ body.in-match .room{display:flex}
       </div>
     </div>
     <div class="next"><button class="btn back" type="button" id="door-back">Back</button><button class="open" id="open" type="button" disabled>Swear in</button><p class="msg" id="msg" role="status"></p></div>
+    <p class="small">A finished match joins the open research record: the AI's moves, its words and the model's name. No key, no model-server address. <a href="/privacy/">Privacy</a></p>
   </section>
 
   <!-- the waiting room of a shared table -->
@@ -409,7 +410,7 @@ body.in-match .room{display:flex}
   <!-- past matches -->
   <section class="screen" id="s-matches" aria-labelledby="past-t">
     <h2 id="past-t">Your matches</h2>
-    <p class="lede">Stored in this browser. Clearing site data deletes them.</p>
+    <p class="lede">Stored in this browser, and each finished match also in the open research data. Clearing site data deletes the copies here.</p>
     <div class="panel"><table><thead><tr><th>When</th><th>Match</th><th>Crisis</th><th>AI</th><th>Days</th><th>Ending</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
     <div class="next"><button class="btn back" type="button" data-go="ai">Back</button></div>
   </section>
