@@ -10,6 +10,7 @@ Nobody logs in to the server. Everything is set up by `cloud-config.yaml`, paste
 | --- | --- |
 | `cloud-config.yaml` | Pasted into Hetzner's "Cloud config" field: installs Python with numpy, the tunnel, a firewall that lets nothing in, the service `tables` and the update check. |
 | `tables.py` | Starts the match server in its public mode (quick and private tables, limits) on 127.0.0.1:8765. Records in `/var/lib/tables/records`. |
+| `collect.py` | Run daily by `.github/workflows/tables-records.yml`: fetches finished matches, keeps those that replay, cleans the model server's address, and stores them on the `open-data` branch (`server-records/`). |
 | `update.py` | Fetches `https://artificialinstitutions.org/tables/server.json` (made by `launch/site/build.mjs`) and restarts the server when it changed and nothing is running. |
 
 ## The owner's steps

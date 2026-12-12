@@ -258,7 +258,7 @@ Goal: every part has a spec, and the tools and data are ready.
 - [x] Wargame in the browser (decision 2026-12-11-play-in-the-browser): `/play/` plays both solo tables in the player's own browser (Pyodide engine, `client/wargame_browser.py`), with their AI in LM Studio, Ollama or a hosted model with their own key; records stay in the browser. (1)
 - [x] The homepage's main button says "Play in your browser" and points to `/play/`. Done with decision 2026-12-11-lean-homepage. (1)
 - [ ] Not now: an AI that runs inside the browser itself (WebGPU), so a player needs neither LM Studio nor a key. (1)
-- [ ] Wargame shared table, the public multiplayer server (#63): spec approved 12 December (`docs/specs/match-server.md`, decision 2026-12-12-match-server-rented). Step 1 built: public mode of the match server, `engine/deploy/tables/`, "Shared table" in `/play/`. Waits for the owner to rent the server (`engine/deploy/tables/README.md`). Then step 2: the daily open-data Action. (4, 5)
+- [x] Wargame shared table, the public multiplayer server (#63): live 12 December at tables.artificialinstitutions.org (`docs/specs/match-server.md`, decision 2026-12-12-match-server-rented); "Shared table" on `/play/`; finished matches kept daily on the `open-data` branch (`server-records/`). For the research session: make the dataset from that folder with export.py; venue is "server". (4, 5)
 - [ ] Wargame at home: a way for players to give a finished home record to the open data, once the public server exists (question `docs/decisions/open/home-records-in-open-data.md`). (4)
 - [ ] Wargame in the browser, for the owner: one match at `/play/` on a Mac in Chrome with LM Studio (Enable CORS on), and one with a hosted key: the cloud could only test with a stand-in AI. (1)
 
