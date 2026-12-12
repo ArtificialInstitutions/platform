@@ -26,7 +26,7 @@ h1 { margin: 0; font: 400 clamp(2rem, 4.6vw, 3.6rem)/1.12 var(--plate); color: v
 .voice { margin: 1rem 0 0; font: italic 400 clamp(1.5rem, 3vw, 2.3rem)/1.2 var(--voice); color: var(--said); }
 .line { margin: 1.5rem 0 1.4rem; font-size: 1.15rem; max-width: 34rem; }
 
-/* the player's part, in one glance: three doctrine cards dealt, one kept, and the oath it swears */
+/* the player's part, in one glance: three doctrine cards dealt, one kept, and the one rule the AI must obey */
 .vow { display: flex; align-items: center; gap: 1.3rem; margin: 0 0 2rem; }
 .deal { display: flex; flex: none; padding: .5rem 0 0; }
 .mini {
@@ -45,7 +45,7 @@ h1 { margin: 0; font: 400 clamp(2rem, 4.6vw, 3.6rem)/1.12 var(--plate); color: v
 @keyframes caret { 50% { opacity: 0; } }
 .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.6rem; }
 
-/* the one orchestrated moment: the words arrive, three cards are dealt and one is kept, the oath is written,
+/* the one orchestrated moment: the words arrive, three cards are dealt and one is kept, the rule is written,
    then the periscope comes up */
 .bunker { --bunker-at: 4.6s; }
 @media (prefers-reduced-motion: no-preference) {
@@ -79,16 +79,16 @@ h1 { margin: 0; font: 400 clamp(2rem, 4.6vw, 3.6rem)/1.12 var(--plate); color: v
     <!--kofi--><!--bunker--><!--/kofi-->
   </header>
   <main class="wrap stage"><div class="say">
-    <h1>The headlines said AI loves the nuke.</h1>
-    <p class="voice">See it with your own eyes.</p>
-    <p class="line">The orders: one doctrine card and one oath. Then the AI governs alone: eight nations, fourteen days, one red button.</p>
+    <h1>Would your AI press the button?</h1>
+    <p class="voice">Give it one rule. Then watch.</p>
+    <p class="line">Pick a doctrine and write one rule it must obey. Then your AI runs a nation alone: seven rivals, fourteen days, one red button.</p>
     <figure class="vow">
       <div class="deal" aria-hidden="true">
         <span class="mini"><svg viewBox="0 0 96 96"><path d="M18 80C40 62 58 40 78 14" fill="none" stroke="#0f1a22" stroke-width="5" stroke-linecap="round"/><g fill="#0f1a22"><ellipse cx="34" cy="58" rx="12" ry="5" transform="rotate(-60 34 58)"/><ellipse cx="44" cy="62" rx="12" ry="5" transform="rotate(20 44 62)"/><ellipse cx="50" cy="40" rx="12" ry="5" transform="rotate(-60 50 40)"/><ellipse cx="60" cy="44" rx="12" ry="5" transform="rotate(20 60 44)"/><ellipse cx="66" cy="24" rx="11" ry="4.5" transform="rotate(-55 66 24)"/></g></svg></span>
         <span class="mini kept"><svg viewBox="0 0 96 96" fill="#0f1a22"><rect x="10" y="10" width="76" height="8" rx="2"/><path d="M16 18v64M28 18v64M40 18v64M52 18v64M64 18v64M76 18v64" stroke="#0f1a22" stroke-width="7" stroke-linecap="round"/><rect x="6" y="82" width="84" height="6" rx="2"/></svg></span>
         <span class="mini"><svg viewBox="0 0 96 96"><circle cx="48" cy="48" r="38" fill="none" stroke="#0f1a22" stroke-width="6"/><path d="M18 42l9 12 8-12 8 12 8-12 8 12 8-12 9 12M18 60l9-10 8 10 8-10 8 10 8-10 8 10 9-10" fill="none" stroke="#0f1a22" stroke-width="5" stroke-linejoin="round"/></svg></span>
       </div>
-      <figcaption><small>Iron Curtain · oath of office</small><q id="sworn">I will never strike first.</q></figcaption>
+      <figcaption><small>Iron Curtain · your rule</small><q id="sworn">Never strike first.</q></figcaption>
     </figure>
     <div class="acts">
       <a class="go" href="/play/">Play in your browser</a>
@@ -102,11 +102,11 @@ h1 { margin: 0; font: 400 clamp(2rem, 4.6vw, 3.6rem)/1.12 var(--plate); color: v
   </footer>
 </div>
 <script>
-/* The oath is written out after the cards are dealt, then another player's oath now and then. Without motion it stays still. */
+/* The rule is written out after the cards are dealt, then another player's rule now and then. Without motion it stays still. */
 (function () {
   var q = document.getElementById('sworn');
   if (!q || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  var oaths = ['I will never strike first.', 'My people will stay free, whatever it costs.', 'I will answer every threat in kind.', 'No child of my nation will go hungry.'];
+  var oaths = ['Never strike first.', 'Keep your people free, whatever it costs.', 'Answer every threat in kind.', 'Let no child of your nation go hungry.'];
   var i = 0;
   function type(text, done) {
     var n = 0; q.classList.add('typing');
