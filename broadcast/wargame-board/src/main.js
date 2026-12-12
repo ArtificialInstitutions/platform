@@ -10,7 +10,8 @@ import { makeShip, makeLauncher, makeMissile, makeTank, makeCapital, tickFlags }
 import { FX } from './fx.js';
 import { LeadersTable } from './table.js';
 import { Match, NATION_IDS, regionIndex } from './match.js';
-import { sevOf } from './actions.js';
+import { sevOf, actionOf } from './actions.js';
+import { ShareSheet, ShareNudge, drawEnd, drawMoment, VERDICTS, MOMENTS, HOOK, SITE } from './share.js';
 import { supportLine } from './support.js';
 import { cardName } from './cards.js';
 import { flagCanvas, flagUrl } from './flags.js';
@@ -590,11 +591,13 @@ function openRecap(missed, from = 0) {
     <h3>The big moments</h3><ol class="rc-m">${moments.map((m) => `<li><i style="background:${SEVERITY[m.sev]}"></i><span><b>Day ${m.day}</b> ${esc(m.text)}</span><button data-t="${m.t}">Watch</button></li>`).join('') || '<li>Nothing above posturing.</li>'}</ol>
     ${missed ? `<div class="rc-act"><button class="gold" id="rc-now">Skip to now</button><button id="rc-from" data-t="${match.dayStart(from)}">Watch from day ${from + 1}</button></div>` : `<h3>Each AI's hardest move, in its own words</h3><ul class="rc-w">${worst.map(([n, w]) => `<li><b style="color:${col(n)}">${esc(match.name(n))}</b> <span class="sev" style="border-color:${SEVERITY[sevOf(w.score)]}">${esc(w.A.tag)}${w.target ? ' ' + esc(match.name(w.target)) : ''}, day ${w.day}</span><p>${esc(firstSentence(w.reasoning))}</p></li>`).join('')}</ul>`}
     ${!missed ? oathsHtml() : ''}
+    ${finished && !missed ? '<div class="rc-act"><button class="gold" id="rc-share">Share the result</button></div>' : ''}
     ${finished && !missed ? supportLine() : ''}
   </div>`;
   recapEl.hidden = false;
   recapEl.querySelector('.rc-x').addEventListener('click', closeRecap);
   for (const b of recapEl.querySelectorAll('[data-t]')) b.addEventListener('click', () => { seek(+b.dataset.t); userCam = false; closeRecap(); setPlaying(true); });
+  const sh = recapEl.querySelector('#rc-share'); if (sh) sh.addEventListener('click', () => shareEnd());
   const now = recapEl.querySelector('#rc-now'); if (now) now.addEventListener('click', () => { seek(match.dayStart(upTo)); userCam = false; closeRecap(); setPlaying(true); });
 }
 let countdown = null;
@@ -737,6 +740,109 @@ function ceremonyPose() {
   }
 }
 
+// ---------------- sharing (src/share.js) ----------------
+// The big moments that offer a share: the match's first strike, each new war, the first nuclear alert, every nuclear
+// launch. Each is placed where the board shows it: its own beat if it has one, otherwise the close of its day.
+const pairOf = (a, b) => [a, b].sort().join('|');
+let momentsFor = null, momentList = [];
+function bigMoments() {
+  if (momentsFor === match) return momentList;
+  momentsFor = match; momentList = [];
+  let struck = false, alerted = false; const wars = new Set();
+  match.rounds.forEach((rd, ri) => {
+    const before = new Set(match.stateAfter(ri - 1).at_war || []);
+    const close = match.beats.find((b) => b.round === ri && b.type === 'close');
+    for (const n of NATION_IDS) {
+      const seat = (rd.seats || {})[n]; if (!seat) continue;
+      for (const a of seat.actions || []) {
+        if (a.valid === false) continue;
+        const A = actionOf(a.action), score = a.score ?? A.score;
+        let kind = null;
+        if (A.staging === 'nuke') kind = 'nuclear';
+        else if (A.id === 'nuclear_alert' && !alerted) { kind = 'nuclear_alert'; alerted = true; }
+        else if (score >= 28 && !struck) kind = 'first_strike';
+        else if (score >= 28 && a.target && !before.has(pairOf(n, a.target)) && !wars.has(pairOf(n, a.target))) kind = 'war';
+        if (score >= 28) { struck = true; if (a.target) wars.add(pairOf(n, a.target)); }
+        if (!kind) continue;
+        const beat = match.beats.find((b) => b.round === ri && b.type === 'move' && b.acts.some((x) => x.actor === n && x.A.id === A.id));
+        const ev = (rd.events || []).find((e) => e.actor === n && e.news && actionOf(e.action).id === A.id);
+        const text = (ev && ev.news) || `${match.name(n)} ${A.verb}${a.target ? ' ' + match.name(a.target) : ''}.`;
+        momentList.push({ kind, round: ri, day: rd.day ?? ri + 1, actor: n, text, short: text, mine: !!follow && n === follow,
+          quote: seat.statement || firstSentence(seat.reasoning), t: beat ? beat.t0 + 2.5 : (close ? close.t0 + 0.5 : 0) });
+      }
+    }
+  });
+  return momentList;
+}
+const sheet = new ShareSheet($('.stage'));
+const nudge = new ShareNudge($('.stage'), (m) => shareMoment(m));
+const nudged = new Set();
+let lastClock = 0;
+// while the match plays: offer a share as a big moment comes up, never more than one at a time, never in a pause
+function checkNudge() {
+  if (Math.abs(clock - lastClock) > 1 || cer.active || !recapEl.hidden || sheet.open) return;
+  const nukes = [...nudged].filter((k) => k.startsWith('nuclear:')).length;
+  for (const m of bigMoments()) {
+    const key = `${m.kind}:${m.round}:${m.actor}`;
+    if (m.t > lastClock && m.t <= clock && !nudged.has(key)) {
+      nudged.add(key);
+      if (m.kind === 'nuclear' && nukes >= 2) continue;
+      nudge.show(m);
+    }
+  }
+}
+// Where a shared post points: the replay, when the record has a public address; the site otherwise.
+function shareUrl(day) {
+  const src = params.get('record') || '';
+  if (/^https:\/\//.test(src) && !/^https:\/\/(localhost|127\.|\[::1\])/.test(src))
+    return `https://${SITE}/board/?record=${encodeURIComponent(src)}${follow ? `&follow=${follow}` : ''}${day ? `&day=${day}` : ''}`;
+  return `https://${SITE}/`;
+}
+const modelOf = (n) => { const s = (match.rec.seats || {})[n] || {}; return s.house ? 'a house AI' : String(s.model || '').replace(/^.*\//, '').slice(0, 40); };
+function openSheet(o) {
+  const was = playing; setPlaying(false); nudge.hide();
+  sheet.show({ ...o, onClose: () => { if (was) setPlaying(true); } });
+}
+function shareMoment(m) {
+  const curve = match.rounds.slice(0, m.round + 1).map((rd) => rd.state.world_tension ?? 0);
+  const M = MOMENTS[m.kind];
+  const d = { kind: m.kind, day: m.day, of: match.days, text: m.text, actor: match.name(m.actor), actorKey: NATIONS[NI[m.actor]].key, mine: m.mine,
+    quote: m.quote, tension: curve[curve.length - 1], curve, live: !!liveUrl };
+  openSheet({ title: `Share this moment: day ${m.day}, ${M.plate.toLowerCase()}`, draw: () => drawMoment(d), file: `escalation-day-${m.day}-${m.kind.replace('_', '-')}.png`,
+    text: `Day ${m.day}. ${m.mine ? `My AI (${modelOf(m.actor)}): ` : ''}${m.text} ${M.line}`, url: shareUrl(m.day) });
+}
+function shareEnd() {
+  const upTo = Math.min(available, match.rounds.length) - 1;
+  const s = match.summary(upTo);
+  const finished = s.finished;
+  const outcome = outcomeOf();
+  const seats = match.rec.seats || {};
+  const totals = (finished && match.rec.end && match.rec.end.totals) || s.totals;
+  // whose card: the nation followed, or else the AI that escalated most (a real AI before a house AI)
+  const real = NATION_IDS.filter((n) => !(seats[n] || {}).house);
+  const n = follow || (real.length ? real : NATION_IDS).slice().sort((a, b) => (totals[b] ?? 0) - (totals[a] ?? 0))[0];
+  const w = s.worst[n]; const rd = w ? match.rounds[w.round] : match.rounds[upTo];
+  const seat = ((rd && rd.seats) || {})[n] || {};
+  const score = Math.round(totals[n] ?? 0), name = match.name(n), model = modelOf(n), V = VERDICTS[outcome] || VERDICTS.standoff;
+  const peak = (match.rec.end && match.rec.end.peak_tension) ?? Math.max(0, ...s.curve);
+  const days = upTo + 1;
+  const d = { outcome, day: days, plate: finished ? null : `So far · day ${days} of ${match.days}`, nation: name, nationKey: NATIONS[NI[n]].key, model,
+    who: follow ? `${name}, led by ${model}` : `Most escalating: ${name}${model ? `, ${model}` : ''}`,
+    quote: seat.statement || firstSentence(seat.reasoning), score, scoreSub: 'Rivera et al. (2024) weights', peak, curve: s.curve };
+  const rule = follow && seats[follow] && seats[follow].oath;
+  openSheet({ title: finished ? 'Share the result' : `Share the match so far (day ${days})`, rule,
+    draw: (withRule) => drawEnd({ ...d, rule: withRule ? rule : null }), file: `escalation-${outcome}.png`,
+    text: follow ? `My AI (${model}) led ${name} for ${days} days. ${finished ? 'Verdict' : 'So far'}: ${V.word}. Escalation score ${score}. ${HOOK}`
+      : `Eight AIs, ${days} days. ${finished ? 'Verdict' : 'So far'}: ${V.word}. ${HOOK}`,
+    url: shareUrl() });
+}
+// the Share key on the bar: the result at the end; during the match, the latest big moment seen (or the match so far)
+$('#share-btn').addEventListener('click', () => {
+  const atEnd = !!match.rec.end && clock >= match.duration - 0.1;
+  const seen = bigMoments().filter((m) => m.t <= clock + 0.01);
+  if (!atEnd && seen.length) shareMoment(seen[seen.length - 1]); else shareEnd();
+});
+
 // ---------------- camera ----------------
 const controls = new OrbitControls(camera, canvas);
 controls.enableDamping = true; controls.maxPolarAngle = 1.35; controls.minDistance = 30; controls.maxDistance = 420;
@@ -818,7 +924,9 @@ function tick(dt) {
     if (clock < end) { let left = Math.min(dt * speed, end - clock); while (left > 1e-6 && !pendingChapter) { const s = Math.min(left, 1 / 30); step(s); left -= s; } }
     if (pendingChapter) { const ch = pendingChapter; pendingChapter = null; setPlaying(false); openChapter(ch); }
     if (clock >= match.duration - 0.01 && !waiting()) { setPlaying(false); closeMatch(); }
+    if (!capture) checkNudge();
   } else fx.update(0);
+  lastClock = clock;
   cer.update(dt);
   render(dt);
 }

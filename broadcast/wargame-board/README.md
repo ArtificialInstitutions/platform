@@ -121,3 +121,15 @@ Amerigo (USA), Ruskovia (Russia), Hanlong (China), Hindara (India), Britannia (U
 ## The war room at home (decision 2026-12-11-play-at-home)
 
 `play.html` is the start page of the game played alone on the player's own computer. It is served by `client/home.py`, like `swear.html` by the seat script, and opened by "Play at home". Top to bottom, in the Warning yellow look: your AI (a lamp that lights when LM Studio or Ollama answers on this computer, and the model to play with; if none answers, three steps to get one), the table (two silver cards: against the house, or your AI in every seat), the crisis (three buttons), and the yellow button that opens the war room. Against the house goes on to `swear.html`; every seat goes straight to the match screen. Below, the match being played (the day in large numbers and the seats' own lines) and the matches already played, to watch again. Opened on its own, it says the war room is closed.
+
+## Sharing (`src/share.js`)
+
+The owner asked for share buttons, at the end and at big moments, so a match can go on social media in one step.
+
+- **Two images**, drawn in the browser on a canvas, 1200 by 675, in the console's look (slate, silver plates, signal yellow, a hazard stripe at the foot, the site's address and the homepage line):
+  - **The result**: the verdict in one word (Peace, Standoff, War, Nuclear) with a deadpan line, the nation and its model, one line the AI said on the day of its hardest move, its escalation score (Rivera et al. 2024 weights) and the world tension curve. With a nation followed it is that nation's card; in the world view it is the most escalating AI's, a real AI before a house AI.
+  - **A big moment**: the match's first strike, each new war, the first nuclear alert, each nuclear launch. What happened, the nation's flag, what it said, the world tension at the end of that day.
+- **Where**: "Share the result" in the recap of a finished match; "Share" on the bar (the latest big moment seen, or the result at the end); and a small offer in the corner of the map when a big moment plays. The offer never stops the match and goes after 10 seconds; at most two offers for nuclear launches.
+- **How**: a phone gets one "Share image" button (the system share sheet, Web Share API with the image). A computer gets "Download image", "Copy image", "Post on X" and "Post on Reddit" (the post opens with the words written; the player adds the image) and "Copy text". Nothing is sent anywhere until the player posts it.
+- **The link** in a post is the replay (`/board/?record=...`) when the record has a public address (a shared table); a match played in the browser has none, so the link is the site.
+- **The rule** the player gave the AI goes on the result image only if the player ticks the box, and only on the card of the nation the player follows. It is never on a public page by itself (decision 172).
