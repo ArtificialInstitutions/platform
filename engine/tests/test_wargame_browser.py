@@ -107,3 +107,13 @@ def test_what_the_page_knows_about_an_answer_is_kept_beside_it():
     assert attempt["thinking"] == "Redland will not attack." and attempt["server"] == "llamacpp"
     assert attempt["max_tokens"] == 8000 and attempt["usage"] == {"completion_tokens": 912}
     assert answer_meta("not json") == {} and answer_meta("[1]") == {} and answer_meta(None) == {}
+
+
+def test_classic_seats_the_ai_in_all_eight_with_the_study_prompt():
+    t = Table(json.dumps({"mode": "classic", "scenario": "neutral", "seed": 3}))
+    seats = json.loads(t.join(json.dumps({"model": "m", "provider": "lmstudio", "oath": "Never strike first."})))["seats"]
+    assert len(seats) == 8
+    t.start()
+    rec = json.loads(t.record())
+    assert rec["mode"] == "classic" and rec["venue"] == "home" and rec["prompt_version"].startswith("wargame-prompt-classic")
+    assert all(s["oath"] == "" and s["doctrine"] == "none" and not s["house"] for s in rec["seats"].values())

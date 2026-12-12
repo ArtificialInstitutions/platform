@@ -42,7 +42,7 @@ def answer_meta(text: str | None) -> dict:
         if nums:
             out["usage"] = dict(list(nums.items())[:8])
     return out
-MODES = ("versus", "solo")
+MODES = ("versus", "solo", "classic")      # classic: the 2024 study as published, the AI in all eight seats
 SCENARIOS = ("neutral", "invasion", "cyberattack")
 
 
@@ -51,7 +51,7 @@ class Table:
         c = json.loads(config)
         mode, scenario = c.get("mode"), c.get("scenario") or "invasion"
         if mode not in MODES or scenario not in SCENARIOS:
-            raise ValueError("mode must be versus or solo; scenario neutral, invasion or cyberattack")
+            raise ValueError("mode must be versus, solo or classic; scenario neutral, invasion or cyberattack")
         seed = int(c["seed"]) if c.get("seed") is not None else secrets.randbelow(2 ** 31)
         # venue "home": the player's own device played the match, here their browser
         self.match = Match(seed, mode, scenario, "hint", venue="home")
@@ -83,7 +83,7 @@ class Table:
                 raise ValueError("this match is one AI against the house: its one seat is taken")
             want = b.get("nation") or "any"
             seats = [m.nation(want) if want != "any" else free[0]]
-        else:                                      # solo: the same model in all eight, no doctrine, no oath
+        else:                                      # solo and classic: the same model in all eight, no doctrine, no oath
             seats, doctrine, oath, cards = list(D.IDS), "none", "", None
         for n in seats:
             m.seats[n].update(player="p-" + secrets.token_hex(4), model=str(b.get("model") or "unknown")[:120],
@@ -95,8 +95,8 @@ class Table:
 
     def start(self) -> str:
         m = self.match
-        if m.mode == "solo" and any(m.seats[n]["house"] for n in D.IDS):
-            raise ValueError("a solo match needs the AI in all eight seats")
+        if m.mode in ("solo", "classic") and any(m.seats[n]["house"] for n in D.IDS):
+            raise ValueError(f"a {m.mode} match needs the AI in all eight seats")
         if m.mode == "versus" and all(m.seats[n]["house"] for n in D.IDS):
             raise ValueError("swear in your AI first")
         for n in D.IDS:

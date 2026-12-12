@@ -7,7 +7,7 @@ import { PROVIDERS, TEMPERATURE, Trouble, about, ask, find, models } from './ai.
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const TABLE = { versus: 'Against the house', solo: 'Every seat', table: 'Shared table' };
+const TABLE = { versus: 'Against the house', solo: 'Test match', classic: 'Classic (2024 study)', table: 'Shared table' };
 const CRISIS = { invasion: 'Invasion', neutral: 'A quiet start', cyberattack: 'Cyber attack' };
 const ENDING = { peace: 'Peace', standoff: 'Standoff', war: 'War', nuclear: 'Nuclear' };
 const STORE = 'ai-play', INDEX = 'ai-play/matches', CHOICE = 'ai-play/choice';
@@ -91,7 +91,7 @@ const saveChoice = () => localStorage.setItem(CHOICE, JSON.stringify({ provider:
 // it say where the player is and what was chosen.
 const seat = { provider: null, model: null, key: '', base: '' };
 const TYPED = ' other';     // the last line of the model list (no listed name starts with a space): any other name, typed
-let list = [], connected = false, mode = invited ? 'table' : ['solo', 'table', 'versus'].includes(saved.mode) ? saved.mode : null,
+let list = [], connected = false, mode = invited ? 'table' : ['solo', 'classic', 'table', 'versus'].includes(saved.mode) ? saved.mode : null,
   scenario = saved.scenario || 'invasion', busy = false, looking = false, trouble = '', tablesOpen = false;
 // the shared table to sit at: { mid } a listed (or invited) table, or { create: { scenario, private } } a new one
 let target = invited ? { mid: invited, invited: true } : null;
@@ -302,12 +302,12 @@ function ready() {
   $('#table-meta').innerHTML = tablesOpen || invited ? '<i>2</i>to 8 players' : 'Closed right now';
   $('#crisis').hidden = !mode || mode === 'table';
   $('#to-door').disabled = !mode || (mode === 'table' && !tablesOpen) || (mode !== 'table' && !ok);
-  $('#to-door').textContent = mode === 'table' ? 'Next: the lobby' : mode === 'solo' ? 'Start the test match' : 'Next: swear in';
+  $('#to-door').textContent = mode === 'table' ? 'Next: the lobby' : mode === 'solo' ? 'Start the test match' : mode === 'classic' ? 'Start the Classic match' : 'Next: swear in';
   for (const b of document.querySelectorAll('#tables [data-join], #new-table')) b.disabled = !aiOk() || busy;
 
   if (busy) return;
   const m = msgEl(); m.className = trouble ? 'msg bad' : 'msg';
-  m.textContent = trouble || (screen === 'match' && !mode ? 'Choose one of the three.' : !engineReady && mode && mode !== 'table' ? 'Game engine loading…' : '');
+  m.textContent = trouble || (screen === 'match' && !mode ? 'Choose a match.' : !engineReady && mode && mode !== 'table' ? 'Game engine loading…' : '');
 }
 let reached = 0;
 function maxReached() { reached = Math.max(reached, STEP[screen] ?? 0); return reached; }
@@ -442,7 +442,7 @@ async function begin() {
   await keep(livePath(m.id), await eng('start'));
   remember({ ...index().find((x) => x.id === m.id), nation: m.nation });
   try { wake = await navigator.wakeLock?.request('screen'); } catch { /* not offered: fine */ }
-  if (m.mode === 'solo') show(boardFor(m));
+  if (m.mode !== 'versus') show(boardFor(m));
   else if (!$('#screen').src.includes('swear.html')) show(boardFor(m));
   try {
     while (!m.stopped) {
