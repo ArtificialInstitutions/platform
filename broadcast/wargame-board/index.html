@@ -17,7 +17,10 @@
      seat's edge only, and a calm seat carries none.
    TYPE: Michroma (plates and titles), Saira SemiBold, the emblem's lettering (every number),
      Spectral italic (an AI's own words), Instrument Sans (everything else you read).
-   MOTION: one moment: on load the seats come in one by one and the day track counts in. Nothing flickers. */
+   MOTION: two ceremonies and one moment. The opening: a band of light crosses the dark map, each flag goes up
+     with a ring of light, "Day 1" is set over it while the seats come in one by one and the day track counts in.
+     The close: the camera rises, the picture takes the outcome's light, the verdict is set in one word, then
+     the recap. Both skippable; reduced motion turns both off. Nothing flickers. */
 @font-face{font-family:Michroma;font-display:swap;src:url(fonts/michroma-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:Saira;font-weight:600;font-display:swap;src:url(fonts/saira-latin-600-normal.woff2) format("woff2")}
 @font-face{font-family:Spectral;font-style:italic;font-weight:400;font-display:swap;src:url(fonts/spectral-latin-400-italic.woff2) format("woff2")}
@@ -245,6 +248,32 @@ blockquote{margin:12px 0 0;padding-left:12px;border-left:2px solid var(--said);f
 .power .lt-esc-n span{animation:arrive .8s ease-out both;animation-delay:.2s}
 .power #caption{transition-delay:1.6s}
 @keyframes arrive{from{opacity:0}}
+
+/* the opening and the close (src/ceremony.js): light, words, and particles over the board; every value is
+   set by the ceremony's own clock, so nothing here is animated by CSS */
+#cer{position:absolute;inset:0;z-index:4;cursor:pointer;overflow:hidden;container-type:size}
+#cer.cer-outro{z-index:6}
+#cer[hidden]{display:none}
+.cer-shade{position:absolute;inset:0;background:radial-gradient(70% 60% at 50% 46%,rgba(6,13,18,.35),rgba(6,13,18,.92));opacity:0}
+.cer-fx{position:absolute;inset:0;width:100%;height:100%}
+.cer-card{position:absolute;left:50%;top:46%;translate:-50% -50%;width:min(860px,calc(100% - 40px));text-align:center;pointer-events:none}
+.cer-k{display:inline-block;margin:0;font:400 12.5px/1 var(--plate);letter-spacing:.3em;text-transform:uppercase;color:var(--slate);background:var(--silver);padding:8px 8px 7px 12px;border-radius:1px;opacity:0}
+.cer-t{margin:18px 0 0;display:flex;justify-content:center;align-items:baseline;gap:.32em;white-space:nowrap;opacity:0;will-change:filter,transform,letter-spacing;
+  --sheen:-30%}
+.cer-t .w{padding:.1em 0 .22em;font:400 min(70px,9cqh,8cqw)/1 var(--plate);color:var(--silver)}
+.cer-t b{font:600 min(210px,30cqh,26cqw)/.82 var(--num);letter-spacing:0;color:var(--signal);filter:drop-shadow(0 0 26px rgba(255,210,26,.4))}
+.cer-t .v{font:400 min(130px,calc(80cqw / var(--len,6)))/1.1 var(--plate);padding:0 .1em;text-transform:uppercase;
+  background:linear-gradient(100deg,var(--vc) 0%,var(--vc) calc(var(--sheen) - 12%),#fff var(--sheen),var(--vc) calc(var(--sheen) + 12%),var(--vc) 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 30px color-mix(in srgb,var(--vc) 45%,transparent))}
+.cer-t .w,.cer-t b{background:linear-gradient(100deg,currentColor 0%,currentColor calc(var(--sheen) - 10%),#fff var(--sheen),currentColor calc(var(--sheen) + 10%),currentColor 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.cer-rule{display:block;height:1px;margin:22px auto 0;width:min(520px,80%);background:linear-gradient(90deg,transparent,var(--signal),transparent);transform:scaleX(0)}
+.cer-s{margin:16px 0 0;display:flex;justify-content:center;flex-wrap:wrap;gap:6px 22px;font:400 16px/1.4 var(--read);color:var(--silver);opacity:0}
+.cer-s .you{color:var(--signal)}
+.cer-s b{font:600 22px/1 var(--num);color:var(--signal);margin-left:6px}
+.cer-skip{position:absolute;right:22px;bottom:84px;font:400 10.5px var(--plate);letter-spacing:.12em;text-transform:uppercase;color:var(--silver);background:rgba(15,26,34,.6);border:1px solid var(--rule);border-radius:2px;min-height:34px;padding:0 14px;cursor:pointer;opacity:0}
+.cer-skip:hover{color:var(--text);border-color:var(--silver-lo)}
+.cer-on #caption{opacity:0!important;transition:none}
+@media (max-width:600px){.cer-k{font-size:10.5px;letter-spacing:.2em}.cer-s{font-size:14px}.cer-skip{bottom:auto;top:62px;right:12px}}
 
 @keyframes warm{from{opacity:.55}to{opacity:1}}
 

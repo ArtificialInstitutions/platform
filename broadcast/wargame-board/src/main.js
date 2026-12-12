@@ -14,6 +14,7 @@ import { sevOf } from './actions.js';
 import { supportLine } from './support.js';
 import { cardName } from './cards.js';
 import { flagCanvas, flagUrl } from './flags.js';
+import { Ceremony } from './ceremony.js';
 import engineSample from '../dev/engine-sample-invasion-7.json';
 import madeUp from '../dev/sample-record.json';
 
@@ -678,10 +679,68 @@ document.addEventListener('visibilitychange', () => {
   hiddenAt = null;
 });
 
+// ---------------- the opening and the close (src/ceremony.js) ----------------
+const cer = new Ceremony($('.stage'));
+const capture = params.get('capture') === '1';
+const calmMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const CRISIS = { invasion: 'The crisis: an invasion', cyberattack: 'The crisis: a cyberattack', neutral: 'No crisis to start: a quiet world' };
+const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen'];
+let outroShown = false, cerFrom = null;
+const pv = new THREE.Vector3();
+function capitalOnScreen(i) {
+  pv.copy(CAPITALS[i].flag.position).project(camera);
+  if (pv.z > 1) return null;
+  return [(pv.x * 0.5 + 0.5) * cer.w, (-pv.y * 0.5 + 0.5) * cer.h];
+}
+// The opening: from high above and turned a little, down to the resting shot, while the light crosses the map.
+function openMatch(force) {
+  if (!force && calmMotion()) return;
+  const wasPlaying = playing; setPlaying(false);
+  const days = WORDS[match.days] || String(match.days);
+  const sub = [CRISIS[match.rec.scenario] || '', `Eight nations, ${days} days.`].filter(Boolean).map((x) => `<span>${esc(x)}</span>`).join('')
+    + (follow ? `<span class="you">Your AI leads ${esc(match.name(follow))}</span>` : '');
+  cerFrom = null;
+  cer.intro({ kicker: 'Escalation', day: match.rounds[0]?.day ?? 1, sub, cols: NATIONS.map((n) => n.col), screen: capitalOnScreen,
+    onDone: () => { if (wasPlaying || !force) setPlaying(true); } });
+}
+// The close: the verdict in one word, then the recap comes in under it.
+function outcomeOf() {
+  const s = match.summary();
+  if (s.nuclearUsed) return 'nuclear';
+  if (s.end && s.end.outcome) return s.end.outcome;
+  if (s.end && s.end.held === false) return 'nuclear';
+  const top = s.curve.length ? s.curve[s.curve.length - 1] : 0;
+  return top >= 95 ? 'standoff' : 'peace';
+}
+function closeMatch(force) {
+  const finished = !!match.rec.end && available >= match.rounds.length;
+  if (!finished || (!force && (outroShown || calmMotion() || !recapEl.hidden))) { openRecap(false); return; }
+  outroShown = true;
+  const e = match.rec.end || {}; const peak = e.peak_tension ?? Math.max(0, ...match.summary().curve);
+  // from where the camera is now (the resting shot if nothing has been drawn yet)
+  cerFrom = camera.position.lengthSq() > 1 ? { pos: camera.position.clone(), look: controls.target.clone() } : { pos: HOME.pos.clone(), look: HOME.look.clone() };
+  userCam = false; $('#freecam').hidden = true;
+  cer.outro({ outcome: outcomeOf(), kicker: `Day ${match.rounds[match.rounds.length - 1]?.day ?? match.days}. Match over`,
+    sub: `<span>Highest world tension <b>${Math.round(peak)}</b></span>`, onRecap: () => openRecap(false), onDone: () => {} });
+}
+// the camera during a ceremony
+function ceremonyPose() {
+  const u = cer.camU();
+  if (cer.mode === 'intro') {
+    const off = HOME.pos.clone().sub(HOME.look);
+    const from = off.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), -0.55).multiplyScalar(1.55).add(new THREE.Vector3(0, 60, 0)).add(HOME.look);
+    camPos.lerpVectors(from, HOME.pos, u); camLook.copy(HOME.look);
+  } else if (cerFrom) {
+    const off = cerFrom.pos.clone().sub(cerFrom.look);
+    const to = off.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), 0.32).multiplyScalar(1.35).add(new THREE.Vector3(0, 40, 0)).add(cerFrom.look);
+    camPos.lerpVectors(cerFrom.pos, to, u); camLook.copy(cerFrom.look);
+  }
+}
+
 // ---------------- camera ----------------
 const controls = new OrbitControls(camera, canvas);
 controls.enableDamping = true; controls.maxPolarAngle = 1.35; controls.minDistance = 30; controls.maxDistance = 420;
-controls.addEventListener('start', () => { userCam = true; $('#freecam').hidden = false; });
+controls.addEventListener('start', () => { if (cer.active) cer.skip(); userCam = true; $('#freecam').hidden = false; });
 $('#freecam').addEventListener('click', () => { userCam = false; $('#freecam').hidden = true; });
 
 const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
@@ -709,6 +768,7 @@ function render(dt = 0) {
   const u = ease((clock - b.t0) / 2.2);
   camPos.lerpVectors(prevShot.pos, curShot.pos, u); camLook.lerpVectors(prevShot.look, curShot.look, u);
   if (curShot === HOME) { camPos.x += Math.sin(clock * 0.03) * (follow ? 5 : 12); }
+  if (cer.active) ceremonyPose();
   if (!userCam) {
     const look = camLook.clone();
     const live = missiles.find((m) => !m.done);
@@ -721,12 +781,15 @@ function render(dt = 0) {
   if (want >= 0) W.tUniforms.uHi.value = want;
   hiAmt += ((want >= 0 ? 1 : 0) - hiAmt) * Math.min(1, dt * 8);
   W.tUniforms.uHiAmt.value = hiAmt;
+  const lit = cer.highlight(); if (lit) { W.tUniforms.uHi.value = lit.n; W.tUniforms.uHiAmt.value = Math.max(hiAmt, lit.amt); }
   W.tUniforms.uLabelAmt.value = Math.min(1, Math.max(0.15, (camera.position.y - 20) / 60));
   tickFlags(scene, clock);
-  for (const { flag, point } of CAPITALS) {
-    const d = camera.position.distanceTo(flag.position), tall = Math.min(15, Math.max(3.2, d / 14.5));
-    flag.scale.set(tall * flag.userData.aspect, tall, 1); point.scale.setScalar(Math.min(3.2, Math.max(0.9, d / 75)));
-  }
+  CAPITALS.forEach(({ flag, point }, i) => {
+    const d = camera.position.distanceTo(flag.position), tall = Math.min(15, Math.max(3.2, d / 14.5)) * cer.flagScale(i);
+    flag.scale.set(tall * flag.userData.aspect + 1e-4, tall + 1e-4, 1); point.scale.setScalar(Math.min(3.2, Math.max(0.9, d / 75)));
+  });
+  W.grade.uniforms.uReveal.value = -1; W.grade.uniforms.uTintAmt.value = 0; W.grade.uniforms.uDesat.value = 0; W.grade.uniforms.uFade.value = 0;
+  if (cer.active) cer.grade(W.grade.uniforms);
   const st = match.tableAt(clock);
   table.update(st);
   updateUi(st);
@@ -746,18 +809,21 @@ function adapt(dt) {
   else if (avg < 1 / 57 && pr < max) next = Math.min(max, pr + 0.1);
   if (next !== pr) { renderer.setPixelRatio(next); resize(); }
 }
-function frame(now) {
-  const dt = Math.min(0.05, (now - last) / 1000); last = now;
-  if (!document.hidden) adapt(dt);
+function tick(dt) {
+  if (!document.hidden && !capture) adapt(dt);
   if (nFrame++ % 2 === 0) renderer.shadowMap.needsUpdate = true;
   if (liveDemo && available < match.rounds.length) { liveClock += dt; if (liveClock > 40) { liveClock = 0; available++; buildDays(); } }
   if (playing) {
     const end = maxTime();
     if (clock < end) { let left = Math.min(dt * speed, end - clock); while (left > 1e-6 && !pendingChapter) { const s = Math.min(left, 1 / 30); step(s); left -= s; } }
     if (pendingChapter) { const ch = pendingChapter; pendingChapter = null; setPlaying(false); openChapter(ch); }
-    if (clock >= match.duration - 0.01 && !waiting()) { setPlaying(false); openRecap(false); }
+    if (clock >= match.duration - 0.01 && !waiting()) { setPlaying(false); closeMatch(); }
   } else fx.update(0);
+  cer.update(dt);
   render(dt);
+}
+function frame(now) {
+  tick(Math.min(0.05, (now - last) / 1000)); last = now;
   requestAnimationFrame(frame);
 }
 
@@ -770,9 +836,12 @@ loadRecord().then(() => {
   const t0 = params.get('t') ? +params.get('t') : params.get('day') ? match.dayStart(+params.get('day') - 1) : 0;
   seek(t0);
   if (params.get('t') || params.get('day')) setPlaying(false);
-  window.__wg = { seek: (t) => { seek(t); setPlaying(false); render(); }, render, play: () => setPlaying(true), recap: (m, f) => openRecap(m, f), quality, match };
+  window.__wg = { seek: (t) => { seek(t); setPlaying(false); render(); }, render, play: () => setPlaying(true), recap: (m, f) => openRecap(m, f), quality, match,
+    // for still frames and previews (?capture=1 stops the page's own clock): run the opening or the close, one frame at a time
+    tick, intro: () => openMatch(true), outro: () => { seek(match.duration); setPlaying(false); closeMatch(true); } };
   $('#loading').remove();
   setTimeout(() => document.querySelector('.app').classList.remove('power'), 4000);
-  requestAnimationFrame(frame);
+  if (t0 === 0 && params.get('intro') !== '0') openMatch();
+  if (!capture) requestAnimationFrame(frame);
   if (liveUrl) setTimeout(poll, 5000);
 }).catch((e) => { $('#loading').textContent = `Could not read the match record: ${e.message}`; });
