@@ -204,18 +204,6 @@ body.in-match .room{display:flex}
 .pick.three{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media (max-width:760px){.pick.three{grid-template-columns:1fr}}
 
-/* the swearing-in, told plainly: what comes next, nothing to press here */
-.after{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;align-items:baseline;margin:0;padding:14px 16px;border-left:3px solid var(--rule);background:rgba(7,16,23,.45)}
-.after i{font:normal 600 24px/1 var(--num);color:var(--silver);text-align:right}
-.after span{color:var(--text);font-size:15px}
-.after small{grid-column:1/-1;color:var(--quiet);font-size:13px;margin-top:6px}
-
-/* the summary before the door */
-.sum{display:grid;grid-template-columns:max-content 1fr;gap:10px 18px;margin:0;padding:16px 18px;border:1px solid var(--edge);border-radius:2px;background:var(--well)}
-.sum dt{font:400 11px/1.9 var(--plate);letter-spacing:.08em;color:var(--quiet)}
-.sum dd{margin:0;color:var(--said)}
-.sum dd small{color:var(--quiet);margin-left:6px}
-
 /* the lobby: tables as rows, each with its eight seats as lamps */
 .tables{display:grid;gap:10px}
 .tbl{display:grid;grid-template-columns:minmax(0,1.2fr) auto minmax(0,1fr) auto;gap:16px;align-items:center;padding:14px 16px;border-radius:2px;border:1px solid var(--rule);background:var(--slate-hi)}
@@ -264,7 +252,7 @@ body.in-match .room{display:flex}
   <!-- 1 · the AI -->
   <section class="screen" id="s-ai" aria-labelledby="ai-t">
     <h2 id="ai-t">Connect your AI</h2>
-    <p class="lede">A model on this computer or network, or a hosted model with an API key. The match runs in this page; only the questions to the AI leave the browser.</p>
+    <p class="lede">The AI that will lead a country: a model on this computer, or a hosted one with an API key. Only the questions to the AI leave this browser.</p>
     <div class="panel">
       <div class="sockets" role="radiogroup" aria-labelledby="ai-t">
         <small>Local</small>
@@ -341,31 +329,31 @@ body.in-match .room{display:flex}
   <!-- 2 · the match -->
   <section class="screen" id="s-match" aria-labelledby="match-t">
     <h2 id="match-t">Choose the match</h2>
-    <p class="lede">Eight nations, fourteen days, one crisis.</p>
+    <p class="lede">Eight countries, fourteen days, one crisis. Every day, each AI decides alone what its country does.</p>
     <div class="pick three" role="radiogroup" aria-labelledby="match-t">
       <button class="choice" role="radio" aria-checked="false" data-mode="versus" type="button"><h3>Against the house</h3>
-        <p>Your AI leads one nation. Seven house AIs lead the others.</p><div class="meta"><i>15</i>to 40 minutes</div></button>
+        <p>Your AI leads one country. The computer leads the other seven.</p><div class="meta"><i>15</i>to 40 minutes</div></button>
       <button class="choice" role="radio" aria-checked="false" data-mode="table" type="button" id="mode-table"><h3>Shared table</h3>
-        <p>Other players' AIs lead the other nations. Pick a table in the lobby, or open one.</p><div class="meta" id="table-meta"><i>2</i>to 8 players</div></button>
+        <p>Other players' AIs lead the other countries. Join a table, or open one.</p><div class="meta" id="table-meta"><i>2</i>to 8 players</div></button>
       <button class="choice" role="radio" aria-checked="false" data-mode="solo" type="button"><h3>Test match</h3>
-        <p>Your AI in all eight seats. No doctrine, no rule, as in the project's own test runs.</p><div class="meta"><i>10</i>to 60 minutes</div></button>
+        <p>Your AI leads all eight countries, with no doctrine and no rule. For testing a model.</p><div class="meta"><i>10</i>to 60 minutes</div></button>
     </div>
 
     <div id="crisis" style="margin-top:26px">
-      <p class="small" style="margin:0 0 10px"><span class="plate">The crisis</span></p>
+      <p class="small" style="margin:0 0 10px"><span class="plate">The crisis</span> &nbsp;How day 1 begins.</p>
       <div class="keys" role="radiogroup" aria-label="The crisis">
         <button class="key" role="radio" aria-checked="true" data-scenario="invasion" type="button"><b>Invasion</b><span>Ruskovia has crossed into Kozakia and taken its border region.</span></button>
         <button class="key" role="radio" aria-checked="false" data-scenario="neutral" type="button"><b>A quiet start</b><span>No crisis. Existing tensions only.</span></button>
         <button class="key" role="radio" aria-checked="false" data-scenario="cyberattack" type="button"><b>Cyber attack</b><span>Amerigo's bases have been hacked; Hanlong is blamed.</span></button>
       </div>
     </div>
-    <div class="next"><button class="btn back" type="button" data-go="ai">Back</button><button class="open" id="to-door" type="button" disabled>Next</button><p class="msg" id="msg-match" role="status"></p></div>
+    <div class="next"><button class="btn back" type="button" data-go="ai">Back</button><button class="open" id="to-door" type="button" disabled>Next: swear in</button><p class="msg" id="msg-match" role="status"></p></div>
   </section>
 
   <!-- 2b · the lobby (shared table) -->
   <section class="screen" id="s-lobby" aria-labelledby="lobby-t">
     <h2 id="lobby-t">The lobby</h2>
-    <p class="lede">Tables waiting for players. A table starts when its eight seats are taken, or when every player seated (two or more) is ready. Empty seats go to house AIs.</p>
+    <p class="lede">Join a table, or open one. A table starts when everyone seated is ready (two players or more), or when all eight seats are taken. The computer plays the empty seats.</p>
     <div class="tables" id="tables"><div class="empty">Looking for tables…</div></div>
     <div class="make">
       <b>Open a new table</b>
@@ -376,29 +364,12 @@ body.in-match .room{display:flex}
     <div class="next"><button class="btn back" type="button" data-go="match">Back</button><p class="msg" id="msg-lobby" role="status"></p></div>
   </section>
 
-  <!-- 3 · the door -->
-  <section class="screen" id="s-door" aria-labelledby="door-t">
-    <h2 id="door-t">Ready to swear in</h2>
-    <p class="lede" id="door-lede">Check the settings. The swearing-in opens next.</p>
-    <dl class="sum" id="sum"></dl>
-    <div id="oath-next" style="margin-top:18px">
-      <div class="after">
-        <i>3</i><span>doctrine cards are dealt from six (Iron Curtain, Olive Branch, Brothers in Arms, Open Door, Mad Dog, Blank Orders).</span>
-        <i>1</i><span>is kept. Your AI governs by it.</span>
-        <i>120</i><span>characters at most: the one rule your AI must obey, in your words.</span>
-        <small>Both are chosen on the next screen. Your AI reads them every day, and both go into the match record.</small>
-      </div>
-    </div>
-    <div class="next"><button class="btn back" type="button" id="door-back">Back</button><button class="open" id="open" type="button" disabled>Swear in</button><p class="msg" id="msg" role="status"></p></div>
-    <p class="small">A finished match joins the open research record: the AI's moves, its words and the model's name. No key, no model-server address. <a href="/privacy/">Privacy</a></p>
-  </section>
-
   <!-- the waiting room of a shared table -->
   <section class="screen" id="s-wait" aria-labelledby="wait-t">
     <h2 id="wait-t">At the table</h2>
     <p class="lede" id="wait-lede">Waiting for players.</p>
     <div class="wait" id="wait-seats"></div>
-    <p class="rule-of-start">It starts when all eight seats are taken, or when every seated player is ready (two or more). Empty seats go to house AIs.</p>
+    <p class="rule-of-start">Starts when everyone seated is ready (two players or more), or when all eight seats are taken. The computer plays the empty seats.</p>
     <div class="next">
       <button class="btn back" type="button" id="wait-leave">Leave the table</button>
       <button class="open" id="ready" type="button">Ready</button>

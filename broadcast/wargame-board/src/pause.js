@@ -1,4 +1,4 @@
-// The pause: stop the match at any moment and look around. While paused, a panel over the map lists every
+// Looking around in a chapter pause (the match stops by itself twice). There, a panel over the map lists every
 // move of the day on screen, nation by nation, with what each AI said; the days can be stepped back and forth
 // (the board shows each day as it ended); the map can be dragged and zoomed; a nation's name opens its file at
 // the table. A live match keeps arriving meanwhile: "Live, day N" says how far it has got, and "Back to live"
@@ -31,6 +31,7 @@ function style() {
 .dl-day b{font:600 20px var(--num);color:var(--signal);margin:0 2px}
 .dl-top button,.dl-live button{font:600 13px var(--read);color:var(--text);background:var(--slate-up);border:1px solid var(--rule);border-radius:2px;min-height:34px;min-width:34px;padding:0 10px;cursor:pointer}
 .dl-top button:hover,.dl-live button:hover{filter:brightness(1.25)}
+.dl-top .dl-go{background:var(--signal);border-color:var(--signal);color:var(--on-signal);padding:0 14px}
 .dl-top button:disabled{opacity:.35;cursor:default;filter:none}
 .dl-hint{margin:0;padding:8px 14px;font-size:12.5px;color:var(--quiet);border-bottom:1px solid var(--rule)}
 .dl-list{list-style:none;margin:0;padding:6px 8px 10px;overflow-y:auto;flex:1}
@@ -62,7 +63,7 @@ function style() {
 }
 
 export class DayLog {
-  // hooks: { goDay(ri), live(), openSeat(id), lastDay() -> index of the last day the viewer may see }
+  // hooks: { goDay(ri), goOn(), live(), openSeat(id), lastDay() -> index of the last day the viewer may see }
   constructor(root, hooks) {
     style();
     this.hooks = hooks;
@@ -103,13 +104,14 @@ export class DayLog {
     this.el.classList.toggle('folded', this.folded);
     const prevD = ri > 0 ? (match.rounds[ri - 1].day ?? ri) : null, nextD = ri < last ? (match.rounds[ri + 1].day ?? ri + 2) : null;
     const coarse = matchMedia('(pointer: coarse)').matches;
-    this.el.innerHTML = `<div class="dl-top"><span class="plate">Paused</span><span class="dl-day">Day <b>${day}</b> of ${match.days}</span>
-        <button data-k="fold" aria-expanded="${!this.folded}">${this.folded ? 'Show moves' : 'Hide'}</button></div>
+    this.el.innerHTML = `<div class="dl-top"><span class="plate">Pause</span><span class="dl-day">Day <b>${day}</b> of ${match.days}</span>
+        <button data-k="fold" aria-expanded="${!this.folded}">${this.folded ? 'Show moves' : 'Hide'}</button><button data-k="go" class="dl-go">Continue</button></div>
       <div class="dl-nav"><button data-k="prev"${prevD ? '' : ' disabled'}>‹ ${prevD ? `Day ${prevD}` : 'Day'}</button><span>Day's end: tension <b>${tension}</b></span><button data-k="next"${nextD ? '' : ' disabled'}>${nextD ? `Day ${nextD}` : 'Day'} ›</button></div>
-      <p class="dl-hint">${coarse ? 'Drag the map to look around, pinch to zoom. Tap a nation for its file.' : 'Drag the map to look around, scroll to zoom. Click a nation for its file. ← → step the days, Space plays.'}</p>
+      <p class="dl-hint">${coarse ? 'Drag the map to look around, pinch to zoom. Tap a nation for its file.' : 'Drag the map to look around, scroll to zoom. Click a nation for its file. ← → step back through the days.'}</p>
       <ul class="dl-list">${items}</ul>`;
     this.el.querySelector('[data-k=prev]').addEventListener('click', () => this.hooks.goDay(ri - 1));
     this.el.querySelector('[data-k=next]').addEventListener('click', () => this.hooks.goDay(ri + 1));
+    this.el.querySelector('[data-k=go]').addEventListener('click', () => this.hooks.goOn());
     this.el.querySelector('[data-k=fold]').addEventListener('click', () => { this.folded = !this.folded; this.sig = ''; this.show(match, ri, follow); });
     for (const b of this.el.querySelectorAll('.dl-who')) b.addEventListener('click', () => this.hooks.openSeat(b.dataset.n));
   }
