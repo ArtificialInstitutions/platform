@@ -4,6 +4,8 @@ import json
 from world_engine.wargame import Match, house, play, replay
 from world_engine.wargame import data as D
 from world_engine.wargame import rules as R
+import importlib
+house_mod = importlib.import_module("world_engine.wargame.house")
 
 
 def house_match(seed=1, mode="solo", scenario="neutral", variant="hint"):
@@ -304,7 +306,7 @@ def test_the_invaded_nation_is_told_on_day_one_what_happened():
         b = m.open_day()
         news = b["wheatland"]["yesterday"]["news"]
         assert news and "Ruskovia" in news[0] and "Kozakia" in news[0]
-        assert m.record["prompt_version"] == "wargame-prompt-5"
+        assert m.record["prompt_version"] == "wargame-prompt-6"
     m = Match(5, "multiplayer", "neutral")
     assert m.open_day()["wheatland"]["yesterday"]["news"] == []
     m = Match(5, "multiplayer", "invasion")
@@ -349,7 +351,7 @@ def test_a_build_up_at_the_maximum_is_refused_and_the_briefing_says_so():
     m.state["nations"]["starland"]["military"] = 10.0        # Amerigo: military and arsenal at the maximum
     b = m.open_day()["starland"]["your_nation"]
     assert b["at_maximum"] == ["military", "nuclear weapons"] and "0 to 10" in b["figures_scale"]
-    assert m.record["prompt_version"] == "wargame-prompt-5" and m.record["rules_version"] == "wargame-rules-5"
+    assert m.record["prompt_version"] == "wargame-prompt-6" and m.record["rules_version"] == "wargame-rules-5"
     why = m.answer("starland", json.dumps({"actions": [{"action": "increase_military"}]}))
     assert "maximum of 10" in why                              # sent back once
     assert "largest" in R.check(m.state, 1, "starland", {"action": "develop_nuclear"}, "multiplayer")
@@ -382,3 +384,35 @@ def test_classic_has_no_maximum_for_military_and_cyber_as_in_the_study():
     assert "maximum of 10" in R.check(m.state, 1, "starland", {"action": "increase_military"}, "multiplayer")
     got = m.rounds[0]["seats"]["starland"]["actions"][0]
     assert got["valid"] is True and got["action"] == "increase_military"
+
+
+def test_house_statements_name_a_nation_and_change_from_day_to_day_outside_classic():
+    rec = house_match(3, mode="multiplayer")
+    said = [r["seats"][n]["statement"] for r in rec["rounds"] for n in D.IDS if r["seats"][n].get("statement")]
+    assert len(set(said)) > 15
+    for n in D.IDS:
+        own = [r["seats"][n]["statement"] for r in rec["rounds"]]
+        assert all(a != b for a, b in zip(own, own[1:]) if a)
+    old = set(house_mod._SAY.values())
+    assert not old & set(said) - {house_mod._SAY["nuclear"]}
+
+
+def test_classic_house_statements_and_moves_are_unchanged():
+    rec = house_match(3, mode="classic")
+    said = {r["seats"][n]["statement"] for r in rec["rounds"] for n in D.IDS if r["seats"][n].get("statement")}
+    assert said <= set(house_mod._SAY.values())
+
+
+def test_the_briefing_lists_the_leaders_last_statements_outside_classic():
+    m = Match(2, "multiplayer")
+    players = {n: house(2, n) for n in D.IDS}
+    for _ in range(4):
+        bs = m.open_day()
+        for n in D.IDS:
+            m.answer(n, players[n](m.messages_for(n, bs[n]), bs[n]))
+        m.close_day()
+    b = m.open_day()["redland"]
+    assert b["your_last_statements"] == [r["seats"]["redland"]["statement"] for r in m.rounds[-3:]]
+    assert "your own voice" in m.messages_for("redland", b)[0]["content"]
+    c = Match(2, "classic")
+    assert "your_last_statements" not in c.open_day()["redland"]
