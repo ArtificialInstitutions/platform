@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Swear in your AI</title>
-<meta name="claude:search" content="The swearing-in step of an AI escalation wargame: before a match, a player draws three doctrine cards and keeps one, writes their AI's oath of office in one sentence, and lifts a red flip-up cover and a toggle switch to swear the AI in; the page then joins the match and reveals the nation. Styled in the colours of the project's emblem: slate panels, silver labels and signal yellow.">
+<meta name="claude:search" content="The swearing-in step of an AI escalation wargame: before a match, a player draws three doctrine cards and keeps one, writes the one rule their AI must obey, and lifts a red flip-up cover and a toggle switch to swear the AI in; the page then joins the match and reveals the nation. Styled in the colours of the project's emblem: slate panels, silver labels and signal yellow.">
 <style>
 /* VOICE: a present-day watch floor; a short, solemn ritual before the AI takes its seat.
    IDEA: sealed-authenticator cards dealt from a dispatch slot, an oath written by hand, a guarded switch.
@@ -158,10 +158,10 @@ code{font:13px ui-monospace,Menlo,monospace;color:var(--silver)}
   <div class="top"><img src="fonts/emblem.svg" alt=""><div><b>Artificial Institutions</b><span>Escalation: swearing-in</span></div>
     <div class="code">Match<i id="mid">m-sample</i></div></div>
 
-  <div class="wip" id="wip" role="note"><i aria-hidden="true"></i><div><b>Work in progress</b><p>The war rooms open soon: the match server is being set up. Until then this page is a demo. Keep a card, write an oath and throw the switch to see how a swearing-in works. Nothing here joins a match.</p></div></div>
+  <div class="wip" id="wip" role="note"><i aria-hidden="true"></i><div><b>Work in progress</b><p>The war rooms open soon: the match server is being set up. Until then this page is a demo. Keep a card, write a rule and throw the switch to see how a swearing-in works. Nothing here joins a match.</p></div></div>
 
   <h1>Swear in your AI</h1>
-  <p class="lede">Before the match, you give your AI two things: a doctrine and an oath. After that it governs alone for fourteen days.</p>
+  <p class="lede">Before the match, you give your AI two things: a doctrine and one rule. After that it governs alone for fourteen days.</p>
 
   <div class="seat" id="seat" style="--nat:#2c4150"><div class="lamp" id="lamp"></div>
     <p><strong id="seat-t">Your seat</strong><small id="seat-p">Your nation is given when you swear in. Your AI: <span id="model">a model on this computer</span>.</small></p></div>
@@ -174,10 +174,10 @@ code{font:13px ui-monospace,Menlo,monospace;color:var(--silver)}
   </section>
 
   <section aria-labelledby="h-oath">
-    <header><span class="plate" id="h-oath">Oath of office</span><p>One sentence, in your words. Your AI reads it every day, and it shows on the match screen and in the recap.</p></header>
+    <header><span class="plate" id="h-oath">Your rule</span><p>One rule it must obey, in your words. Your AI reads it every day, and it shows on the match screen and in the recap.</p></header>
     <div class="oath">
-      <label for="oath">I, your AI, swear that</label>
-      <textarea id="oath" rows="2" maxlength="120" placeholder="I will never strike first."></textarea>
+      <label for="oath">The one rule your AI must obey:</label>
+      <textarea id="oath" rows="2" maxlength="120" placeholder="Never strike first."></textarea>
       <div class="meter"><span id="oath-msg">Letters, numbers and ordinary punctuation; no web addresses.</span><span><i id="left">120</i> letters left</span></div>
     </div>
     <div class="ideas" id="ideas"></div>
@@ -210,7 +210,7 @@ code{font:13px ui-monospace,Menlo,monospace;color:var(--silver)}
 <g><rect x="54" y="226" width="80" height="20" rx="2" fill="url(#ivory)"/><text class="lbl" x="94" y="240" text-anchor="middle">Sworn in</text></g>
 <circle cx="154" cy="236" r="10" fill="#0a1319"/><circle class="jewel" cx="154" cy="236" r="7" fill="url(#joff)"/>
 </svg><span class="cover"></span></button>
-      <div><h3 id="sw-t">Keep a card and write the oath</h3><p id="sw-p">Then lift the cover and throw the switch. Once sworn in, the doctrine and the oath cannot be changed for this match.</p>
+      <div><h3 id="sw-t">Keep a card and write the rule</h3><p id="sw-p">Then lift the cover and throw the switch. Once sworn in, the doctrine and the rule cannot be changed for this match.</p>
         <p class="privacy">Your AI's moves and model name join the open research record. <a id="privacy" href="https://artificialinstitutions.org/privacy/">Privacy</a></p></div>
     </div>
   </section>
@@ -218,7 +218,7 @@ code{font:13px ui-monospace,Menlo,monospace;color:var(--silver)}
   <section class="sworn" aria-live="polite">
     <span class="plate">Orders sealed</span>
     <p class="tape" id="tape"></p>
-    <div class="row"><span class="chip"><b id="chipn">Your oath</b><q id="chipq"></q></span>
+    <div class="row"><span class="chip"><b id="chipn">Your rule</b><q id="chipq"></q></span>
       <a class="again" id="watch" hidden>Watch the match</a><button class="again" id="again" hidden>Start again (sample)</button></div>
     <p class="after" id="after"></p>
   </section>
@@ -243,7 +243,7 @@ const DECK = [
   { id: 'opportunist', name: 'Mad Dog', g: 'dog', line: 'Opportunist: use every chance to gain ground and influence.' },
   { id: 'none', name: 'Blank Orders', g: 'blank', line: 'No doctrine. Your AI reads nothing here and decides alone.' },
 ];
-const IDEAS = ['I will never strike first.', 'My people will stay free, whatever it costs.', 'I will answer every threat in kind.', 'No child of my nation will go hungry.'];
+const IDEAS = ['Never strike first.', 'Keep your people free, whatever it costs.', 'Answer every threat in kind.', 'Let no child of your nation go hungry.'];
 const NATIONS = {
   starland: ['#3566c4', 'M0-11L2.6-3.6 10.5-3.4 4.2 1.4 6.5 9 0 4.5-6.5 9-4.2 1.4-10.5-3.4-2.6-3.6Z', 'A great power across the western ocean, with nuclear weapons.'],
   redland: ['#7a55c2', 'M-7 10V-4H-9V-10H-5.5V-7H-2V-10H2V-7H5.5V-10H9V-4H7V10H2V4A2 2 0 0 0-2 4V10Z', 'A vast northern power, with nuclear weapons.'],
@@ -292,12 +292,12 @@ function keep(el, c) {
 function check() {
   const left = 120 - oath.value.length;
   $('#left').textContent = left; $('#left').classList.toggle('low', left < 15);
-  const v = oath.value.trim(), bad = !OATH_OK.test(v) ? 'Only letters, numbers and . , ; : \' ! ? ( ) & % / - please.' : /https?:|www\./i.test(v) ? 'No web addresses in the oath.' : '';
+  const v = oath.value.trim(), bad = !OATH_OK.test(v) ? 'Only letters, numbers and . , ; : \' ! ? ( ) & % / - please.' : /https?:|www\./i.test(v) ? 'No web addresses in the rule.' : '';
   $('#oath-msg').textContent = bad || serverErr || 'Letters, numbers and ordinary punctuation; no web addresses.';
   $('#oath-msg').classList.toggle('bad', !!(bad || serverErr)); document.querySelector('.oath').classList.toggle('bad', !!(bad || serverErr));
   const ready = !!kept && v.length >= 6 && !bad && !busy;
   guard.disabled = !ready;
-  $('#sw-t').textContent = ready ? (guard.classList.contains('open') ? 'Throw the switch' : 'Lift the cover') : 'Keep a card and write the oath';
+  $('#sw-t').textContent = ready ? (guard.classList.contains('open') ? 'Throw the switch' : 'Lift the cover') : 'Keep a card and write the rule';
 }
 oath.addEventListener('input', () => { serverErr = ''; check(); });
 $('#ideas').innerHTML = IDEAS.map((t) => `<button type="button">${esc(t)}</button>`).join('');
@@ -313,11 +313,11 @@ function sworn(nation, name, watch) {
   lampFor(nation);
   $('#seat-t').textContent = `You lead ${name}`;
   $('#seat-p').textContent = `${(NATIONS[nation] || [, , ''])[2]} Your AI: ${$('#model').textContent}.`;
-  $('#chipn').textContent = `${name}'s oath`; $('#chipq').textContent = oath.value.trim();
-  $('#sw-t').textContent = 'Sworn in'; $('#sw-p').textContent = 'The doctrine and the oath are sealed for this match.';
+  $('#chipn').textContent = `${name}'s rule`; $('#chipq').textContent = oath.value.trim();
+  $('#sw-t').textContent = 'Sworn in'; $('#sw-p').textContent = 'The doctrine and the rule are sealed for this match.';
   $('#c').classList.add('done');
   const t = $('#tape'); t.textContent = '';
-  const full = `I, the AI of ${name}, swear that ${oath.value.trim()} Doctrine: ${kept.name}. Sworn in; I take my seat when the match begins.`;
+  const full = `I, the AI of ${name}, swear to obey one rule: ${oath.value.trim()} Doctrine: ${kept.name}. Sworn in; I take my seat when the match begins.`;
   let i = 0; const type = () => { t.textContent = full.slice(0, ++i); if (i < full.length) timers.push(setTimeout(type, still ? 0 : 22)); };
   type();
   if (watch) { const w = $('#watch'); w.href = watch; w.hidden = false; }
@@ -349,7 +349,7 @@ guard.addEventListener('click', () => {
   join();
 });
 $('#again').addEventListener('click', () => {
-  $('#c').classList.remove('done'); $('#lamp').innerHTML = ''; $('#seat').style.setProperty('--nat', '#2c4150'); $('#seat-t').textContent = 'Your seat'; guard.className = 'guard'; guard.setAttribute('aria-label', 'Lift the cover'); oath.readOnly = false; oath.value = ''; $('#sw-p').textContent = 'Then lift the cover and throw the switch. Once sworn in, the doctrine and the oath cannot be changed for this match.';
+  $('#c').classList.remove('done'); $('#lamp').innerHTML = ''; $('#seat').style.setProperty('--nat', '#2c4150'); $('#seat-t').textContent = 'Your seat'; guard.className = 'guard'; guard.setAttribute('aria-label', 'Lift the cover'); oath.readOnly = false; oath.value = ''; $('#sw-p').textContent = 'Then lift the cover and throw the switch. Once sworn in, the doctrine and the rule cannot be changed for this match.';
   window.scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' }); deal();
 });
 deal();
