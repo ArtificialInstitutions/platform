@@ -10,7 +10,8 @@ Nobody logs in to the server. Everything is set up by `cloud-config.yaml`, paste
 | --- | --- |
 | `cloud-config.yaml` | Pasted into Hetzner's "Cloud config" field: installs Python with numpy, the tunnel, a firewall that lets nothing in, the service `tables` and the update check. |
 | `tables.py` | Starts the match server in its public mode (quick and private tables, limits) on 127.0.0.1:8765. Records in `/var/lib/tables/records`. |
-| `collect.py` | Run daily by `.github/workflows/tables-records.yml`: fetches finished matches, keeps those that replay, cleans the model server's address, and stores them on the `open-data` branch (`server-records/`). |
+| `collect.py` | Run daily by `.github/workflows/tables-records.yml`: fetches finished matches, keeps those that replay, cleans the model server's address, and stores them on the `open-data` branch (`server-records/`). With `--home`, the same for matches played in a browser (`home-records/`). |
+| `publish.py` | Run after `collect.py`: builds the dataset from both folders (`research/wargame/export.py`), adds `stats.json` (the counts on `/research/`) and one zip, and uploads it to the Hugging Face dataset named in `launch/open-data.json` (decision 2026-12-12-open-data-on-hugging-face). Needs the repository secret `HF_TOKEN`; without it nothing is sent. |
 | `update.py` | Fetches `https://artificialinstitutions.org/tables/server.json` (made by `launch/site/build.mjs`) and restarts the server when it changed and nothing is running. |
 
 ## The owner's steps
@@ -57,6 +58,14 @@ If the server already exists (Hetzner's new Console may not show the Cloud confi
 1. Cloudflare → **Networking** → **Tunnels**: `tables` shows **Healthy**.
 2. Open https://tables.artificialinstitutions.org/health. It shows `{"running": 0, "open": 0}`.
 3. Open https://artificialinstitutions.org/play/. Under the orders, the line **Shared table instead** now shows.
+
+## The open record on Hugging Face (once)
+
+1. Make a free account at https://huggingface.co/join. The user name becomes part of the dataset's address: `launch/open-data.json` expects `artificialinstitutions` (change the file if the name differs).
+2. On Hugging Face: your picture (top right) → **Settings** → **Access Tokens** → **Create new token** → **Write** tab → name it `github-open-data` → **Create token** → copy it.
+3. On GitHub: the repository → **Settings** → **Secrets and variables** → **Actions** → **New repository secret** → Name `HF_TOKEN`, Secret: paste → **Add secret**.
+
+The next nightly run (03:17 UTC) creates the dataset and uploads it, once there is at least one finished match. To run it at once: the repository → **Actions** → **Shared-table records into the open data** → **Run workflow**.
 
 ## Afterwards
 

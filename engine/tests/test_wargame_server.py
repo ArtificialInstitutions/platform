@@ -354,3 +354,43 @@ def test_public_server_answers_only_the_site_in_browsers(tmp_path):
                 assert json.loads(r.read()) == {"running": 0, "open": 0}
     finally:
         httpd.shutdown()
+
+
+def get(url):
+    with urllib.request.urlopen(url, timeout=10) as r:
+        return json.loads(r.read())
+
+
+def test_a_finished_browser_record_is_kept_apart_without_the_model_servers_address(tmp_path):
+    rec = json.loads((Path(__file__).resolve().parents[2] / "broadcast" / "wargame-board" / "dev"
+                      / "engine-sample-invasion-7.json").read_text())
+    rec["venue"] = "home"
+    seats = list(rec["seats"])
+    rec["seats"][seats[0]]["provider"] = "http://192.168.1.20:1234/v1"
+    rec["seats"][seats[1]]["provider"] = "https://api.example-models.com/v1"
+    rec["seats"][seats[2]]["provider"] = "openai"
+    httpd, url = public(tmp_path / "records")
+    try:
+        code, got = post(url + "/home-records", rec)
+        assert code == 200 and got["kept"] and got["match"].startswith("h-")
+        assert post(url + "/home-records", rec)[1]["kept"] is False            # the same match twice: kept once
+        assert not (tmp_path / "records").exists() or not list((tmp_path / "records").glob("*.json"))
+        listed = get(url + "/home-finished?since=0")["finished"]
+        assert [r["match"] for r in listed] == [got["match"]]
+        kept = get(url + f"/home-records/{got['match']}")
+        assert [kept["seats"][n]["provider"] for n in seats[:3]] == ["local", "api.example-models.com", "openai"]
+        assert "192.168" not in json.dumps(kept)
+        assert post(url + "/home-records", {**rec, "venue": "server"})[0] == 400  # not a browser match
+        assert post(url + "/home-records", {**rec, "end": {}})[0] == 400          # not finished
+        assert post(url + "/home-records", {"format": "x"})[0] == 400
+    finally:
+        httpd.shutdown()
+
+
+def test_browser_records_from_one_place_are_limited(tmp_path):
+    httpd, url = public(tmp_path / "records")
+    try:
+        codes = [post(url + "/home-records", {"format": "x"}, "198.51.100.9")[1].get("error", "") for _ in range(S.HOME_PER_HOUR + 1)]
+        assert "too many" in codes[-1] and "too many" not in codes[0]
+    finally:
+        httpd.shutdown()

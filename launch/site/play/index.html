@@ -204,7 +204,7 @@ body.in-match .room{display:flex}
     <div class="here">Played in this browser · <!--kofi--><a href="{{kofi_url}}" target="_blank" rel="noopener">Buy me a bunker</a><!--/kofi--></div></div>
 
   <h1>The war room</h1>
-  <p class="lede">Eight nations. Fourteen days. One crisis. The match runs in this page. No installation. No data leaves the browser except the questions to the chosen AI.</p>
+  <p class="lede">Eight nations. Fourteen days. One crisis. The match runs in this page. No installation. Nothing leaves the browser but the questions to the chosen AI and, when the match ends, its record, which joins the open research data.</p>
 
   <section aria-labelledby="ai-t">
     <header><span class="plate" id="ai-t">1 · Your AI</span><p>A model on this computer or network, or a hosted model with an API key.</p></header>
@@ -320,6 +320,7 @@ body.in-match .room{display:flex}
       <button class="open" id="open" type="button" disabled>Swear in</button>
       <p id="msg" role="status">Select an AI (step 1).</p>
     </div>
+    <p class="small">A finished match joins the open research record: the AI's moves, its words and the model's name. No key, no model-server address. <a href="/privacy/">Privacy</a></p>
   </section>
 
   <section id="past" aria-labelledby="past-t" hidden>
@@ -327,7 +328,7 @@ body.in-match .room{display:flex}
     <div class="panel"><table><thead><tr><th>When</th><th>Table</th><th>Crisis</th><th>AI</th><th>Days</th><th>Ending</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
   </section>
 
-  <p class="note">The match runs in this tab. Closing the tab stops it. Each match is stored in this browser as a record: daily briefings, the AI's words and moves, the dice, with house AIs marked separately. Records can be downloaded and shared with the project's research. Clearing site data deletes them.</p>
+  <p class="note">The match runs in this tab. Closing the tab stops it. Each match is stored in this browser as a record: daily briefings, the AI's words and moves, the dice, with house AIs marked separately. When the match ends, its record joins the open research data, kept apart from shared-table matches. Clearing site data deletes the copy in this browser.</p>
   <div class="foot"><span>Artificial Institutions</span>
     <nav><a href="/">Home</a><a href="/privacy/">Privacy</a><!--kofi--><a href="{{kofi_url}}" target="_blank" rel="noopener">Buy me a bunker</a><!--/kofi--></nav></div>
 </div>

@@ -9,6 +9,12 @@ It asks the table server for the matches finished since the last run (`/finished
 model server's address as the dataset does (`research/wargame/export.py`, clean_provider: only "local", "hosted" or
 a public host name), and writes it as <out>/<match>.json. A record that does not replay is not kept, and is named.
 The research session makes the dataset from this folder with export.py.
+
+    python3 engine/deploy/tables/collect.py --home --out data/home-records
+
+does the same for matches played in a browser (decision 2026-12-12-browser-matches-into-open-data), from
+`/home-finished` and `/home-records/<id>`. They are kept in their own folder, apart from the server's matches, and
+only those that replay exactly and say venue "home".
 """
 from __future__ import annotations
 
@@ -37,16 +43,18 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--server", default=SERVER)
+    ap.add_argument("--home", action="store_true", help="matches played in a browser, not at the shared tables")
     a = ap.parse_args(argv)
+    listed, one = ("home-finished", "home-records") if a.home else ("finished", "records")
     a.out.mkdir(parents=True, exist_ok=True)
     mark = a.out / ".since"
     since = float(mark.read_text().strip()) if mark.exists() else 0.0
-    finished = get(f"{a.server}/finished?since={since}")["finished"]
+    finished = get(f"{a.server}/{listed}?since={since}")["finished"]
     kept, refused = 0, []
     for f in finished:
         mid = f["match"]
-        rec = get(f"{a.server}/records/{mid}")
-        if not replay(rec):
+        rec = get(f"{a.server}/{one}/{mid}")
+        if (a.home and rec.get("venue") != "home") or not replay(rec):
             refused.append(mid)
         else:
             for s in rec["seats"].values():
