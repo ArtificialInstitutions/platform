@@ -52,6 +52,8 @@ Nothing on the site sets cookies or counts visitors. If analytics are ever turne
 
 `build.mjs` also writes `/play/engine.json`, the engine's Python files in one file, from the repository at build time: the page always plays the engine on `main`.
 
+**Shared table** (decision 2026-12-12-match-server-rented, `docs/specs/match-server.md`): when `https://tables.artificialinstitutions.org/health` answers, `/play/` also offers "Shared table": the project's server computes the match, the page asks the player's AI and posts only its raw answer, and the board follows the server's record. Quick tables (`/quick`), private tables with an invite link (`/play/?table=<match>`), and `?server=<url>` to point at another table server for tests. `build.mjs` writes `/tables/server.json` and `/tables/update.py`, from which the rented server updates itself (`engine/deploy/tables/`).
+
 What the player's browser needs: a service worker and storage (a private window may turn them off). To reach LM Studio or Ollama, the browser must let a website talk to the player's own computer: Chrome, Edge, Firefox and Brave do (Chrome and Edge ask once); Safari does not (WebKit bug 171934), so Safari players use a hosted model. LM Studio needs its "Enable CORS" setting; Ollama needs `OLLAMA_ORIGINS` set to the site's address. The page says both.
 
 The download version (`client/home.py`, `Play at home.command`, decision 2026-12-11-play-at-home) stays in the repository for the project's own test runs; the site no longer offers it.

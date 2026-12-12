@@ -1,0 +1,59 @@
+#cloud-config
+# The shared table's server (docs/specs/match-server.md). Paste all of this into "Cloud config" when creating the
+# Hetzner server, after replacing PASTE_YOUR_TUNNEL_TOKEN_HERE with the tunnel's token (engine/deploy/tables/README.md).
+# It installs Python with numpy, the Cloudflare Tunnel, a firewall that lets nothing in, the match server as a
+# service, and the update check every 10 minutes. Nobody needs to log in.
+package_update: true
+package_upgrade: true
+packages:
+  - python3-venv
+  - ufw
+  - curl
+write_files:
+  - path: /etc/systemd/system/tables.service
+    content: |
+      [Unit]
+      Description=Artificial Institutions shared tables (wargame match server)
+      After=network-online.target
+      [Service]
+      User=tables
+      Environment=TABLES_RECORDS=/var/lib/tables/records
+      ExecStart=/opt/tables/venv/bin/python /opt/tables/app/tables.py
+      Restart=always
+      RestartSec=5
+      [Install]
+      WantedBy=multi-user.target
+  - path: /etc/systemd/system/tables-update.service
+    content: |
+      [Unit]
+      Description=Take the shared tables' new files from the site
+      [Service]
+      Type=oneshot
+      ExecStart=/opt/tables/venv/bin/python /opt/tables/app/update.py
+  - path: /etc/systemd/system/tables-update.timer
+    content: |
+      [Unit]
+      Description=Check the site for new shared-table files every 10 minutes
+      [Timer]
+      OnBootSec=2min
+      OnUnitActiveSec=10min
+      [Install]
+      WantedBy=timers.target
+runcmd:
+  - ufw default deny incoming
+  - ufw default allow outgoing
+  - ufw --force enable
+  - useradd --system --home /var/lib/tables --shell /usr/sbin/nologin tables
+  - mkdir -p /var/lib/tables/records /opt/tables/app
+  - chown -R tables:tables /var/lib/tables
+  - python3 -m venv /opt/tables/venv
+  - /opt/tables/venv/bin/pip install --quiet "numpy>=2,<3"
+  - curl -fsSL https://artificialinstitutions.org/tables/update.py -o /opt/tables/app/update.py
+  - /opt/tables/venv/bin/python /opt/tables/app/update.py --first
+  - mkdir -p --mode=0755 /usr/share/keyrings
+  - curl -fsSL https://pkg.cloudflare.com/cloudflare-main.gpg -o /usr/share/keyrings/cloudflare-main.gpg
+  - echo 'deb [signed-by=/usr/share/keyrings/cloudflare-main.gpg] https://pkg.cloudflare.com/cloudflared any main' > /etc/apt/sources.list.d/cloudflared.list
+  - apt-get update && apt-get install -y cloudflared
+  - cloudflared service install PASTE_YOUR_TUNNEL_TOKEN_HERE
+  - systemctl daemon-reload
+  - systemctl enable --now tables tables-update.timer

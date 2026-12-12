@@ -72,6 +72,19 @@ const format = /^FORMAT = "([^"]+)"/m.exec(sources['world_engine/wargame/match.p
 writeFileSync(join(play, 'engine.json'), JSON.stringify({ engine: format, files: sources }));
 console.log(`dist/play/: the wargame in the browser (${format})`);
 
+// The shared table's server (docs/specs/match-server.md): the rented server takes its files from here every
+// 10 minutes (engine/deploy/tables/update.py), so a merge to main reaches it with no key and no login.
+const tables = join(dist, 'tables');
+const deploy = join(repo, 'engine', 'deploy', 'tables');
+mkdirSync(tables, { recursive: true });
+const serverFiles = { ...sources };
+delete serverFiles['wargame_browser.py'];
+serverFiles['world_engine/wargame/server.py'] = readFileSync(join(repo, 'engine', 'src', 'world_engine', 'wargame', 'server.py'), 'utf8');
+for (const f of ['tables.py', 'update.py']) serverFiles[f] = readFileSync(join(deploy, f), 'utf8');
+writeFileSync(join(tables, 'server.json'), JSON.stringify({ engine: format, files: serverFiles }));
+cpSync(join(deploy, 'update.py'), join(tables, 'update.py'));
+console.log(`dist/tables/: the shared table's server files (${format})`);
+
 // Cloudflare serves at most 25 MiB per file: stop the build rather than fail the deploy.
 const LIMIT = 25 * 1024 * 1024;
 let files = 0, bytes = 0;

@@ -57,6 +57,7 @@ Not built yet: public hosting; Classic's original nations and the study's exact 
 - **Empty seats** at the start go to house AIs.
 - **Spectators and the board** read `/matches/<id>/record?since=<day>`: the record grows a day at a time, so the board plays one day behind.
 - **Modes at the server** (decision 2026-12-11-play-at-home): `POST /matches` takes `mode`. A `versus` match takes one player's seat and refuses a second; a `solo` match starts only with all eight seats taken. So the mode in the record is always true of the table.
+- **The public shared table** (`serve(..., public=True)`, spec `docs/specs/match-server.md`): quick tables (`POST /quick`), private tables with an opener key, limits per address, `/finished` and `/records/<id>` for the open data, `/health`.
 - **Routes:** `GET/POST /matches`, `POST /matches/<id>/join`, `POST /matches/<id>/start`, `GET /matches/<id>/turn?token=&wait=`, `POST /matches/<id>/answer`, `GET /matches/<id>/record?since=`.
 
 ## The record, format `wargame-record/7`

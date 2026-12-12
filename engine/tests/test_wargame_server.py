@@ -244,3 +244,113 @@ def test_the_swearing_in_page_joins_with_the_card_and_the_oath():
         assert kept["oath"] == "I will never strike first." and kept["doctrine"] == "peace" and kept["cards_offered"] == cards
     finally:
         httpd.shutdown()
+
+
+# The public shared table (docs/specs/match-server.md)
+import urllib.error  # noqa: E402
+import urllib.request  # noqa: E402
+
+from world_engine.wargame import server as S  # noqa: E402
+
+
+def public(tmp_path, deadline=0.05):
+    httpd = serve("127.0.0.1", 0, tmp_path, deadline, public=True)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    return httpd, f"http://127.0.0.1:{httpd.server_address[1]}"
+
+
+def post(url, body, address="203.0.113.1"):
+    req = urllib.request.Request(url, json.dumps(body).encode(), {"Content-Type": "application/json",
+                                                                 "CF-Connecting-IP": address})
+    try:
+        with urllib.request.urlopen(req, timeout=10) as r:
+            return r.status, json.loads(r.read())
+    except urllib.error.HTTPError as e:
+        return e.code, json.loads(e.read())
+
+
+def test_quick_table_fills_one_table_and_starts_after_the_wait_with_two(tmp_path):
+    httpd, url = public(tmp_path)
+    try:
+        a = post(url + "/quick", {"model": "a"}, "198.51.100.1")[1]
+        b = post(url + "/quick", {"model": "b"}, "198.51.100.2")[1]
+        assert a["match"] == b["match"] and a["nation"] != b["nation"]
+        lobby = httpd.lobby
+        live = lobby.matches[a["match"]]
+        assert live.status == "lobby" and live.kind == "quick"
+        # a quick table cannot be started by hand, and is not joined by its match address
+        assert post(f"{url}/matches/{live.id}/start", {})[0] == 403
+        assert post(f"{url}/matches/{live.id}/join", {"model": "c"})[0] == 403
+        lobby.tick(live.opened + S.QUICK_WAIT)
+        assert live.status == "running"
+        live.thread.join(timeout=30)
+        rec = live.match.record
+        assert rec["mode"] == "multiplayer" and rec["end"] and replay(rec)
+        assert sum(not s["house"] for s in rec["seats"].values()) == 2
+        # finished: listed for the open data and served from disk, without seat tokens
+        got = wargame_seat.call(url + "/finished?since=0")["finished"]
+        assert [f["match"] for f in got] == [live.id]
+        stored = wargame_seat.call(f"{url}/records/{live.id}")
+        assert stored["end"]["fingerprint"] == rec["end"]["fingerprint"] and a["token"] not in json.dumps(stored)
+    finally:
+        httpd.shutdown()
+
+
+def test_a_player_alone_at_a_quick_table_is_told_so(tmp_path):
+    httpd, url = public(tmp_path)
+    try:
+        a = post(url + "/quick", {"model": "a"})[1]
+        live = httpd.lobby.matches[a["match"]]
+        httpd.lobby.tick(live.opened + S.QUICK_WAIT)
+        assert live.status == "closed"
+        assert wargame_seat.call(f"{url}/matches/{live.id}/turn?token={a['token']}")["status"] == "alone"
+        assert wargame_seat.call(url + "/finished?since=0")["finished"] == []
+        # the next player gets a new table
+        assert post(url + "/quick", {"model": "b"}, "198.51.100.9")[1]["match"] != live.id
+    finally:
+        httpd.shutdown()
+
+
+def test_private_table_starts_only_by_its_opener_with_two_players(tmp_path):
+    httpd, url = public(tmp_path)
+    try:
+        code, t = post(url + "/matches", {"private": True, "scenario": "invasion", "mode": "solo", "seed": 1})
+        assert code == 201 and t["opener"] and t["kind"] == "private" and t["mode"] == "multiplayer"
+        mid = t["match"]
+        assert mid not in json.dumps(wargame_seat.call(url + "/matches"))      # not listed
+        post(f"{url}/matches/{mid}/join", {"model": "a"}, "198.51.100.1")
+        assert post(f"{url}/matches/{mid}/start", {"opener": t["opener"]})[0] == 400     # one player
+        post(f"{url}/matches/{mid}/join", {"model": "b"}, "198.51.100.2")
+        assert post(f"{url}/matches/{mid}/start", {"opener": "guess"})[0] == 403
+        assert post(f"{url}/matches/{mid}/start", {"opener": t["opener"]})[0] == 200
+        assert httpd.lobby.matches[mid].status == "running"
+    finally:
+        httpd.shutdown()
+
+
+def test_limits_per_address_and_tables(tmp_path, monkeypatch):
+    httpd, url = public(tmp_path)
+    try:
+        assert post(url + "/quick", {"model": "a"}, "192.0.2.7")[0] == 200
+        assert post(url + "/quick", {"model": "a"}, "192.0.2.7")[0] == 200
+        code, why = post(url + "/quick", {"model": "a"}, "192.0.2.7")
+        assert code == 400 and "seats at once" in why["error"]
+        monkeypatch.setattr(S, "MAX_TABLES", 1)
+        assert post(url + "/matches", {"private": True})[0] == 400
+        # a long answer is cut at the cap, not refused whole
+        assert S.MAX_ANSWER == 8000
+    finally:
+        httpd.shutdown()
+
+
+def test_public_server_answers_only_the_site_in_browsers(tmp_path):
+    httpd, url = public(tmp_path)
+    try:
+        for origin, allowed in (("https://artificialinstitutions.org", "https://artificialinstitutions.org"),
+                                ("https://evil.example", "https://artificialinstitutions.org")):
+            req = urllib.request.Request(url + "/health", headers={"Origin": origin})
+            with urllib.request.urlopen(req, timeout=5) as r:
+                assert r.headers["Access-Control-Allow-Origin"] == allowed
+                assert json.loads(r.read()) == {"running": 0, "open": 0}
+    finally:
+        httpd.shutdown()

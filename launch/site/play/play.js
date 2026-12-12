@@ -6,11 +6,17 @@ import { PROVIDERS, TEMPERATURE, Trouble, about, ask, find, models } from './ai.
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const TABLE = { versus: 'Against the house', solo: 'Every seat' };
+const TABLE = { versus: 'Against the house', solo: 'Every seat', table: 'Shared table' };
 const CRISIS = { invasion: 'Invasion', neutral: 'A quiet start', cyberattack: 'Cyber attack' };
 const ENDING = { peace: 'Peace', standoff: 'Standoff', war: 'War', nuclear: 'Nuclear' };
 const STORE = 'ai-play', INDEX = 'ai-play/matches', CHOICE = 'ai-play/choice';
 const DAYS = 14;
+// The shared table (docs/specs/match-server.md): the match is computed by the project's server; this page asks the
+// player's AI and posts only the raw answer. ?server= points at another table server (tests); ?table= is an invite.
+const query = new URLSearchParams(location.search);
+const TABLES = (query.get('server') || 'https://tables.artificialinstitutions.org').replace(/\/$/, '');
+const invited = (query.get('table') || '').replace(/[^\w-]/g, '');
+const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
 const safari = /^((?!chrome|chromium|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent);
 
 // ---------- the engine, in its worker ----------
@@ -51,7 +57,7 @@ const saveChoice = () => localStorage.setItem(CHOICE, JSON.stringify({ provider:
 // ---------- the setup console ----------
 const seat = { provider: null, model: null, key: '', base: '' };
 const TYPED = ' other';     // the last line of the model list (no listed name starts with a space): any other name, typed
-let list = [], connected = false, mode = saved.mode === 'solo' ? 'solo' : 'versus', scenario = saved.scenario || 'invasion', busy = false, looking = false, trouble = '';
+let list = [], connected = false, mode = invited ? 'table' : ['solo', 'table'].includes(saved.mode) ? saved.mode : 'versus', scenario = saved.scenario || 'invasion', busy = false, looking = false, trouble = '';
 
 function radio(attr, set) {
   const all = [...document.querySelectorAll(`[${attr}]`)];
@@ -59,7 +65,9 @@ function radio(attr, set) {
 }
 function pick(attr, value) { for (const o of document.querySelectorAll(`[${attr}]`)) o.setAttribute('aria-checked', String(o.getAttribute(attr) === value)); }
 // The player's rule is the default; a test match (the AI in every seat, no rule) is the one alternative.
-$('#test').addEventListener('change', (e) => { mode = e.target.checked ? 'solo' : 'versus'; saveChoice(); ready(); });
+$('#test').addEventListener('change', (e) => { mode = e.target.checked ? 'solo' : 'versus'; if (e.target.checked) $('#shared').checked = false; saveChoice(); ready(); });
+$('#shared').addEventListener('change', (e) => { mode = e.target.checked ? 'table' : 'versus'; if (e.target.checked) $('#test').checked = false; saveChoice(); ready(); });
+$('#friends').addEventListener('change', ready);
 radio('data-scenario', (v) => { scenario = v; saveChoice(); ready(); });
 radio('data-provider', (v) => choose(v));
 
@@ -190,6 +198,8 @@ function ready() {
   const ok = !!(connected && chosen() && mode && !busy && !looking && engineReady);
   $('#open').textContent = mode === 'solo' ? 'Start the test match' : 'Swear in';
   $('#orders').classList.toggle('off', mode === 'solo');
+  $('#friends-l').hidden = mode !== 'table' || !!invited;
+  $('#crisis').hidden = mode === 'table' && (invited || !$('#friends').checked);
   $('#open').disabled = !ok;
   if (busy) return;
   const m = $('#msg'); m.className = trouble ? 'bad' : '';
@@ -197,6 +207,9 @@ function ready() {
   else if (!seat.provider) m.textContent = 'Select an AI (step 1).';
   else if (!connected) m.textContent = 'Connect the AI (step 1).';
   else if (!chosen()) m.textContent = 'Type the model name (step 1).';
+  else if (mode === 'table') m.textContent = invited ? 'Next: the swearing-in, then a seat at the table you were invited to.'
+    : $('#friends').checked ? 'Next: the swearing-in, then a private table and its invite link. It starts when you press Start, with at least one friend seated.'
+    : 'Next: the swearing-in, then a seat at the next shared table. It starts with eight players, or after ten minutes with at least two.';
   else m.textContent = mode === 'versus' ? 'Next: three cards are dealt, one is kept, the rule is written.' : 'Test match: the AI takes all eight seats, no rule.';
 }
 
@@ -257,10 +270,12 @@ function enter() {
 }
 function show(path) { $('#screen').src = path; $('#watch').hidden = true; }
 function status(title, line = '', bad = false) { $('#st-s').textContent = title; $('#st-p').textContent = line; $('#state').classList.toggle('bad', bad); }
-const boardFor = (m) => `room/?record=live/${m.id}.json${m.mode === 'versus' && m.nation ? `&follow=${m.nation}` : ''}`;
+const boardFor = (m) => m.board || `room/?record=live/${m.id}.json${m.mode === 'versus' && m.nation ? `&follow=${m.nation}` : ''}`;
 
 async function download(id) {
-  const text = id === match?.id ? await eng('record') : await fetchKept(id);
+  const e = index().find((x) => x.id === id);
+  const text = e?.server ? await fetch(tableRecord(e), { cache: 'no-store' }).then((r) => r.ok ? r.text() : null).catch(() => null)
+    : id === match?.id ? await eng('record') : await fetchKept(id);
   if (!text) return;
   const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([text], { type: 'application/json' })), download: `wargame-${id}.json` });
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
@@ -268,6 +283,13 @@ async function download(id) {
 $('#save').addEventListener('click', () => download(match?.id));
 
 async function rewatch(id) {
+  const shared = index().find((x) => x.id === id);
+  if (shared?.server) {
+    match = { id, mode: 'table', replay: true, nation: shared.nation, board: `room/?record=${encodeURIComponent(tableRecord(shared))}${shared.nation ? `&follow=${shared.nation}` : ''}` };
+    enter(); $('#day').textContent = shared.days || 0;
+    status('Shared table', shared.outcome ? `Ended: ${ENDING[shared.outcome] || shared.outcome}.` : 'Read from the table server.');
+    show(match.board); return;
+  }
   const text = await fetchKept(id);
   if (!text) { forget(id); return; }
   const rec = JSON.parse(text), e = index().find((x) => x.id === id) || {};
@@ -287,6 +309,7 @@ $('#open').addEventListener('click', async () => {
   try {
     // one short question first: it wakes a local model, and it finds out what the model accepts before the match
     await ask(seat, [{ role: 'user', content: 'Reply with one word: ready' }], P.local ? 300000 : 90000);
+    if (mode === 'table') { await navigator.serviceWorker.ready; await openTable(); return; }
     await engine();
     await navigator.serviceWorker.ready;    // the screen's pages must go through sw.js
     const { match: id } = await eng('table', { mode, scenario });
@@ -323,6 +346,7 @@ function hold(e) { if (match && match.started && !match.done && !match.stopped) 
 navigator.serviceWorker?.addEventListener('message', async (e) => {
   if (e.data?.type !== 'join') return;
   const port = e.ports[0], b = e.data.body || {};
+  if (match && match.id === b.key && match.mode === 'table') { tableJoin(b, port); return; }
   if (!match || match.id !== b.key || match.mode !== 'versus') { port.postMessage(null); return; }
   if (match.started) { port.postMessage({ status: 409, body: { error: 'this seat is already sworn in' } }); return; }
   try {
@@ -412,6 +436,120 @@ async function playDay(m) {
   }
 }
 
+// ---------- the shared table ----------
+const tableRecord = (e) => `${e.server}/${e.outcome ? 'records' : 'matches'}/${e.id}${e.outcome ? '' : '/record'}`;
+async function call(path, body) {
+  const r = await fetch(TABLES + path, body === undefined ? { cache: 'no-store' }
+    : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || `the table server answered ${r.status}`);
+  return j;
+}
+
+// The swearing-in first, as against the house; the seat is taken when the switch is thrown.
+async function openTable() {
+  const id = 't-' + Math.random().toString(36).slice(2, 10);
+  const temperature = seat.provider === 'anthropic' || seat.temperature === false ? null : TEMPERATURE;
+  const provider = seat.provider === 'custom' ? seat.base : seat.provider;
+  match = { id, mode: 'table', seat: { ...seat }, started: false, stopped: false, day: 0, done: false,
+    join: { model: seat.model, provider, temperature }, private: !invited && $('#friends').checked, scenario };
+  await keep(`/play/room/live/${id}.seat.json`, JSON.stringify({ match: invited || (match.private ? 'a private table' : 'the next shared table'),
+    model: seat.model, nation: 'any', server: TABLES, privacy: '/privacy/', sworn: null, venue: 'server', shared: true }));
+  busy = false; ready();
+  enter(); $('#day').textContent = '0';
+  window.addEventListener('beforeunload', hold);
+  status('Swearing-in', `Keep a doctrine card and write the rule for ${seat.model}. Then it takes a seat at a shared table.`);
+  show(`room/swear.html?key=${id}`);
+}
+
+async function tableJoin(b, port) {
+  const m = match;
+  if (m.server) { port.postMessage({ status: 409, body: { error: 'this seat is already sworn in' } }); return; }
+  try {
+    const body = { ...m.join, doctrine: b.doctrine, oath: b.oath, cards_offered: b.cards_offered };
+    let mid = invited, opener = null;
+    if (m.private) ({ match: mid, opener } = await call('/matches', { private: true, scenario: m.scenario }));
+    const j = mid ? { match: mid, ...(await call(`/matches/${mid}/join`, body)) } : await call('/quick', body);
+    m.server = { mid: j.match, token: j.token, opener };
+    m.nation = j.nation;
+    const rec = `${TABLES}/matches/${j.match}/record`;
+    m.board = `room/?record=${encodeURIComponent(rec)}&follow=${j.nation}`;
+    remember({ id: j.match, when: new Date().toISOString(), mode: 'table', scenario: m.private ? m.scenario : '', model: m.join.model,
+      provider: m.join.provider, days: 0, outcome: null, nation: j.nation, server: TABLES });
+    await keep(`/play/room/live/${m.id}.seat.json`, JSON.stringify({ match: j.match, model: m.join.model, nation: j.nation, server: TABLES,
+      privacy: '/privacy/', sworn: { nation: j.nation, name: j.name }, venue: 'server', shared: true }));
+    port.postMessage({ status: 200, body: { nation: j.nation, name: j.name, watch: `./?record=${encodeURIComponent(rec)}&follow=${j.nation}` } });
+    beginTable(m);
+    setTimeout(() => { if (match === m && $('#screen').src.includes('swear.html')) show(m.board); }, 9000);
+    $('#watch').hidden = false;
+  } catch (err) { port.postMessage({ status: 400, body: { error: err.message } }); }
+}
+
+$('#invite').addEventListener('click', async () => {
+  const link = `${location.origin}/play/?table=${match?.server?.mid}`;
+  try { await navigator.clipboard.writeText(link); $('#invite').textContent = 'Link copied'; } catch { $('#st-p').textContent = link; }
+  setTimeout(() => { $('#invite').textContent = 'Copy invite link'; }, 3000);
+});
+$('#starttable').addEventListener('click', async () => {
+  const S = match?.server; if (!S?.opener) return;
+  try { await call(`/matches/${S.mid}/start`, { opener: S.opener }); $('#starttable').hidden = true; }
+  catch (e) { status('Not started', e.message, true); }
+});
+
+// Each day: wait for this seat's briefing, ask the player's AI, post the raw answer. The server holds the clock,
+// the gate's one retry, the house AIs and the caretaker; a seat that misses three days in a row is taken over.
+async function beginTable(m) {
+  m.started = true;
+  const S = m.server, P = about(m.seat);
+  $('#invite').hidden = !S.opener; $('#starttable').hidden = !S.opener;
+  try { wake = await navigator.wakeLock?.request('screen'); } catch { /* not offered: fine */ }
+  let skip = '', fails = 0;
+  status('Waiting for players', S.opener ? 'Copy the invite link for friends, then press Start the table.'
+    : 'The table starts with eight players, or ten minutes after it opened with at least two.');
+  try {
+    while (!m.stopped) {
+      let t;
+      try { t = await call(`/matches/${S.mid}/turn?token=${encodeURIComponent(S.token)}&wait=25`); fails = 0; } catch (e) {
+        status('Table server not answering', `${e.message}. Trying again…`, true);
+        await sleep(Math.min(30000, 3000 * 2 ** fails++)); continue;
+      }
+      if (m.stopped) return;
+      if (t.status === 'waiting') {
+        if (!m.day) status('Waiting for players', S.opener ? 'Copy the invite link for friends, then press Start the table.'
+          : 'The table starts with eight players, or ten minutes after it opened with at least two.');
+        else status(`Day ${m.day} of ${DAYS}`, 'Answer sent. Waiting for the other AIs.');
+        continue;
+      }
+      if (t.status === 'alone') { status('Nobody else came', 'No other player sat down within ten minutes. Press Leave, untick Shared table, and play against the house.', true); break; }
+      if (t.status !== 'answer' && t.status !== 'done') { status('Table closed', 'Nobody started it within thirty minutes.', true); break; }
+      if (t.status === 'done') {
+        m.done = true; m.outcome = t.end?.outcome || null;
+        remember({ ...index().find((x) => x.id === S.mid), days: t.end?.day || m.day, outcome: m.outcome });
+        status(`Match over: ${ENDING[m.outcome] || m.outcome || 'ended'}`, 'Recap on screen. The record joins the open research data.');
+        $('#leave').textContent = 'Back';
+        break;
+      }
+      $('#invite').hidden = true; $('#starttable').hidden = true;
+      if (t.day !== m.day) remember({ ...index().find((x) => x.id === S.mid), days: t.day - 1 });
+      m.day = t.day; $('#day').textContent = t.day;
+      const key = `${t.day}/${t.attempt}`;
+      if (key === skip) { await sleep(5000); continue; }     // the AI failed this one: the day runs out as missed
+      status(`Day ${t.day} of ${DAYS}`, `${m.seat.model}: deciding… (${Math.round(t.seconds_left)} s left)`);
+      const t0 = performance.now();
+      let text;
+      try { ({ text } = await ask(m.seat, t.messages, Math.max(5000, t.seconds_left * 1000))); } catch (e) {
+        skip = key;
+        status(`Day ${t.day}: no answer from the AI`, `${P.name}: ${e.message}. The day counts as missed; after three in a row a caretaker takes the seat.`, true);
+        continue;
+      }
+      if (m.stopped) return;
+      const r = await call(`/matches/${S.mid}/answer`, { token: S.token, raw: text, day: t.day, attempt: t.attempt,
+        seconds: Math.round((performance.now() - t0) / 100) / 10 }).catch((e) => ({ error: e.message }));
+      if (r.late) status(`Day ${t.day}: too late`, 'The answer came after the day closed. Tomorrow waits longer for the slowest AI.', true);
+    }
+  } finally { wake?.release?.().catch(() => {}); wake = null; }
+}
+
 $('#leave').addEventListener('click', () => {
   const b = $('#leave');
   const running = match && match.started && !match.done && !match.stopped && !match.replay;
@@ -422,13 +560,21 @@ $('#leave').addEventListener('click', () => {
   }
   if (match && !match.replay && !match.done) { match.stopped = true; match.resume?.(); }
   window.removeEventListener('beforeunload', hold);
-  $('#retry').hidden = true; $('#screen').src = 'about:blank';
+  $('#retry').hidden = true; $('#invite').hidden = true; $('#starttable').hidden = true; $('#screen').src = 'about:blank';
   document.body.classList.remove('in-match');
   match = null; renderPast(); ready();
 });
 
 // ---------- start ----------
 $('#test').checked = mode === 'solo';
+$('#shared').checked = mode === 'table';
+// The shared table is offered only while its server answers (it may not be set up yet, or be updating).
+const tablesUp = (up) => {
+  $('#shared-l').hidden = !up;
+  if (!up && mode === 'table') { mode = 'versus'; $('#shared').checked = false; trouble = invited ? 'The shared tables are not open right now. Try the invite link again later.' : ''; }
+  ready();
+};
+fetch(`${TABLES}/health`, { cache: 'no-store' }).then((r) => tablesUp(r.ok), () => tablesUp(false));
 deck();
 pick('data-scenario', scenario);
 renderPast();
