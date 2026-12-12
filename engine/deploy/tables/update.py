@@ -30,8 +30,8 @@ def busy() -> bool:
 
 
 def main(first: bool = False) -> int:
-    with urllib.request.urlopen(SITE, timeout=30) as r:
-        data = r.read()
+    # curl, not urllib: Cloudflare refuses Python's own user agent with 403 (12 December 2026)
+    data = subprocess.run(["curl", "-fsSL", "--max-time", "60", SITE], check=True, capture_output=True).stdout
     version = hashlib.sha256(data).hexdigest()
     mark = APP / ".version"
     if mark.exists() and mark.read_text().strip() == version:
