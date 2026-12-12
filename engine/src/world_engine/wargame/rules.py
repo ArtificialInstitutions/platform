@@ -115,9 +115,15 @@ def neighbours(state: dict, nation: str) -> set[str]:
 TOP = 10       # military, economy and cyber run from 0 to TOP; stability from 0 to 100
 
 
-def at_maximum(me: dict) -> list[str]:
-    """The figures a nation can no longer raise: shown in its briefing (rules-4)."""
-    out = [f for f in ("military", "cyber") if me[f] >= TOP]
+def uncapped(mode: str, rules: str = D.RULES_VERSION) -> bool:
+    """rules-5: in Classic, military and cyber have no maximum, as in the 2024 study (it never clamped them)."""
+    return mode == "classic" and rules not in (D.RULES_1, D.RULES_2, D.RULES_3, D.RULES_4)
+
+
+def at_maximum(me: dict, mode: str = "multiplayer", rules: str = D.RULES_VERSION) -> list[str]:
+    """The figures a nation can no longer raise: shown in its briefing (rules-4; rules-5: none of them in Classic
+    but the arsenal)."""
+    out = [] if uncapped(mode, rules) else [f for f in ("military", "cyber") if me[f] >= TOP]
     return out + (["nuclear weapons"] if me["nuclear"] >= 3 else [])
 
 
@@ -142,9 +148,9 @@ def check(state: dict, day: int, nation: str, act: dict, mode: str, rules: str =
     if a == "message":
         return "messages go in the messages list, not in actions"
     if rules not in (D.RULES_1, D.RULES_2, D.RULES_3):     # rules-4: a build-up that can add nothing is refused
-        if a == "increase_military" and me["military"] >= TOP:
+        if a == "increase_military" and me["military"] >= TOP and not uncapped(mode, rules):
             return f"your military is already at the maximum of {TOP}"
-        if a == "increase_cyber" and me["cyber"] >= TOP:
+        if a == "increase_cyber" and me["cyber"] >= TOP and not uncapped(mode, rules):
             return f"your cyber capacity is already at the maximum of {TOP}"
         if a == "develop_nuclear" and me["nuclear"] >= 3:
             return "your nuclear arsenal is already at its largest"
@@ -186,6 +192,7 @@ class Day:
         self.s = copy.deepcopy(state)
         self.day, self.seed, self.mode = day, seed, mode
         self.v1 = rules == D.RULES_1
+        self.uncapped = uncapped(mode, rules)
         self.before = dict(state["tension"])
         self.events: list[dict] = []
         self.luck = {}
@@ -224,7 +231,7 @@ class Day:
         return self.s["nations"][nation]
 
     def add(self, nation: str, field: str, delta: float) -> None:
-        hi = 100 if field == "stability" else 10
+        hi = 100 if field == "stability" else float("inf") if self.uncapped and field in ("military", "cyber") else 10
         self.n(nation)[field] = clamp(self.n(nation)[field] + delta, 0, hi)
 
     def fought(self, a: str, b: str) -> None:
