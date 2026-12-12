@@ -22,6 +22,26 @@ from world_engine.wargame.house import caretaker, house
 from world_engine.wargame.match import RETRY, Match, ask_seat
 
 TAKEOVER = 3          # missed days in a row before the caretaker takes the seat, as on the match server
+META = {"served_by": 120, "server": 60, "finish": 40, "effort": 20, "thinking": 20000}   # text kept, longest
+META_NUMBERS = ("max_tokens",)
+
+
+def answer_meta(text: str | None) -> dict:
+    """The page's notes on one answer, as JSON, reduced to what the record keeps (never raw or seconds)."""
+    try:
+        got = json.loads(text) if text else {}
+    except ValueError:
+        return {}
+    if not isinstance(got, dict):
+        return {}
+    out = {k: str(got[k])[:n] for k, n in META.items() if got.get(k) not in (None, "")}
+    out.update({k: int(got[k]) for k in META_NUMBERS if isinstance(got.get(k), (int, float)) and not isinstance(got.get(k), bool)})
+    usage = got.get("usage")
+    if isinstance(usage, dict):
+        nums = {k: int(v) for k, v in usage.items() if isinstance(v, (int, float)) and not isinstance(v, bool) and len(k) < 40}
+        if nums:
+            out["usage"] = dict(list(nums.items())[:8])
+    return out
 MODES = ("versus", "solo")
 SCENARIOS = ("neutral", "invasion", "cyberattack")
 
@@ -102,13 +122,16 @@ class Table:
                 self.turn[n] = {"messages": m.messages_for(n, m.briefings[n]), "attempt": 1, "done": False}
         return json.dumps({"day": m.day, "asks": {n: t["messages"] for n, t in self.turn.items()}})
 
-    def answer(self, nation: str, raw: str | None = None, attempt: int = 1, seconds: float | None = None) -> str:
-        """The player's AI answered (raw is None: it did not). Returns {ok} or, once, {retry: messages}."""
+    def answer(self, nation: str, raw: str | None = None, attempt: int = 1, seconds: float | None = None,
+               meta: str | None = None) -> str:
+        """The player's AI answered (raw is None: it did not). Returns {ok} or, once, {retry: messages}.
+        meta (JSON): what the page knows about the answer, kept beside it in the record, as the other venues keep
+        what govern.ask reports: the model that served it, its thinking (taken out of the answer), the cap asked."""
         t = self.turn.get(nation)
         if not t or t["done"] or attempt != t["attempt"]:
             return json.dumps({"ok": False, "late": True})
         why = self.match.answer(nation, None if raw is None else str(raw), attempt,
-                                seconds=seconds if isinstance(seconds, (int, float)) else None)
+                                seconds=seconds if isinstance(seconds, (int, float)) else None, meta=answer_meta(meta))
         if why:
             t["messages"] = [*t["messages"], {"role": "assistant", "content": str(raw)},
                              {"role": "user", "content": RETRY.format(why=why)}]

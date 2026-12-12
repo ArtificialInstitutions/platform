@@ -39,13 +39,14 @@ Nothing on the site sets cookies or counts visitors. If analytics are ever turne
 
 ## Play in the browser (decision 2026-12-11-play-in-the-browser)
 
-`/play/` is the wargame, played alone in the player's own browser: no install, no server of ours. The player connects their AI (LM Studio or Ollama on their own computer, or a hosted model with their own key: OpenAI, Anthropic, Google Gemini, OpenRouter), picks the table (against the house, or their AI in every seat) and the crisis, and the match runs in the page.
+`/play/` is the wargame, played alone in the player's own browser: no install, no server of ours. The player connects their AI (LM Studio, Ollama, or any other server that speaks the OpenAI chat interface on their own computer or network, such as llama.cpp, Jan, KoboldCpp, vLLM, LocalAI, MLX or text-generation-webui; or a hosted model with their own key: OpenAI, Anthropic, Google Gemini, OpenRouter, or any OpenAI-compatible provider that accepts calls from web pages), picks the table (against the house, or their AI in every seat) and the crisis, and the match runs in the page.
 
 | File | What it does |
 | --- | --- |
 | `play/index.html`, `play/play.js` | The page: the console to set up a match, then a strip (day, status, Download record, Buy me a bunker, Leave) over the screen. It plays the days and keeps every record in the browser |
 | `play/engine.js` | A worker that runs our Python engine (`client/wargame_browser.py` on `engine/src/world_engine/wargame/`) in Pyodide |
-| `play/ai.js` | Asks the player's AI. A key goes only to its own provider |
+| `play/ai.js` | Asks the player's AI. A key goes only to its own provider. No model list is written in it: lists come from the server or provider, and any name can be typed. A model's thinking (`<think>` and the like) is taken out of its answer and kept beside it in the record; a model that thinks until it runs out of room is asked once more with room to think (8,000 tokens instead of 700), for the rest of the match |
+| `tests/ai.test.mjs` | Tests of `ai.js` against fake model servers: `node --test launch/site/tests/ai.test.mjs` |
 | `play/sw.js` | A service worker that hands the match to the swearing-in and the match screen, copied into `/play/room/`: they ask for `seat.json`, `join` and `live/<match>.json` as they would ask a match server |
 | `vendor/pyodide/` | Python and numpy for the browser (12 MB, see its README for sources and licences), served at `/play/pyodide/` |
 

@@ -31,7 +31,9 @@ const calls = {
   join: (body) => JSON.parse(table.join(JSON.stringify(body))),
   start: () => table.start(),            // text: the record at the start
   open_day: () => JSON.parse(table.open_day()),
-  answer: (nation, raw, attempt, seconds) => JSON.parse(table.answer(nation, raw ?? null, attempt, seconds ?? null)),
+  // meta: what the page knows about the answer (the model that served it, its thinking, the cap), kept beside it
+  answer: (nation, raw, attempt, seconds, meta) => JSON.parse(table.answer(nation, raw ?? null, attempt, seconds ?? null,
+    meta ? JSON.stringify(meta) : null)),
   close_day: () => JSON.parse(table.close_day()),
   record: () => table.record(),          // text: the page stores it as it is
 };
