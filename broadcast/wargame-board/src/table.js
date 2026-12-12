@@ -181,7 +181,7 @@ export class LeadersTable {
       const mood = st.mood[k] || 'calm';
       this.deep.innerHTML = `<div class="deep-top"><button class="back" data-l="0">Close</button><span>Day ${st.day}</span></div>
         <div class="deep-id"><img class="deep-flag" alt="" width="60" height="60" src="${flagUrl(k)}">
-          <div><h3>${esc(this.name(k))} <small>evokes ${esc((m.rec.nations[k] || {}).points_to || n.hint)}${n.nuclear ? ', nuclear' : ''}</small></h3><p class="mono">${esc(info.model || 'unknown model')}${info.house ? ', house AI' : ''}</p></div></div>
+          <div><h3>${esc(this.name(k))} ${n.nuclear ? '<small>nuclear</small>' : ''}</h3><p class="mono">${esc(info.model || 'unknown model')}${info.house ? ', house AI' : ''}</p></div></div>
         <p class="doctrine"><b>Doctrine card</b> ${esc(cardName(info.doctrine))}${info.doctrine && info.doctrine !== 'none' ? '' : ' (no doctrine)'}</p>
         ${info.oath ? `<p class="doctrine"><b>Oath of office</b></p><blockquote class="oath-q">${esc(info.oath)}</blockquote>` : ''}
         ${seat.status === 'missed' ? '<p class="small">This AI missed the deadline today and waited.</p>' : ''}
