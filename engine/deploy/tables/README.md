@@ -61,7 +61,7 @@ If the server already exists (Hetzner's new Console may not show the Cloud confi
 
 ## The open record on Hugging Face (once)
 
-1. Make a free account at https://huggingface.co/join. The user name becomes part of the dataset's address: `launch/open-data.json` expects `artificialinstitutions` (change the file if the name differs).
+1. Make a free account at https://huggingface.co/join and an organization for the project: https://huggingface.co/artificial-institutions (done 2026-12-12). The dataset is `artificial-institutions/escalation`, as in `launch/open-data.json`; the nightly run creates it.
 2. On Hugging Face: your picture (top right) → **Settings** → **Access Tokens** → **Create new token** → **Write** tab → name it `github-open-data` → **Create token** → copy it.
 3. On GitHub: the repository → **Settings** → **Secrets and variables** → **Actions** → **New repository secret** → Name `HF_TOKEN`, Secret: paste → **Add secret**.
 
