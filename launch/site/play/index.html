@@ -302,9 +302,11 @@ body.in-match .room{display:flex}
       </div>
     </div>
     <label class="tick test"><input type="checkbox" id="test"> Test match instead: the AI in all eight seats, no doctrine, no oath (as in the project's own test runs; 10 to 60 minutes)</label>
+    <label class="tick test" id="shared-l" hidden><input type="checkbox" id="shared"> Shared table instead: other players' AIs lead the other nations. The record joins the open research data.</label>
+    <label class="tick test" id="friends-l" hidden><input type="checkbox" id="friends"> Open a private table, with a link to send to friends</label>
   </section>
 
-  <section aria-labelledby="crisis-t">
+  <section aria-labelledby="crisis-t" id="crisis">
     <header><span class="plate" id="crisis-t">3 · The crisis</span><p>The situation on day 1.</p></header>
     <div class="keys" role="radiogroup" aria-labelledby="crisis-t">
       <button class="key" role="radio" aria-checked="true" data-scenario="invasion" type="button"><b>Invasion</b><span>Ruskovia has crossed into Kozakia and taken its border region.</span></button>
@@ -335,6 +337,8 @@ body.in-match .room{display:flex}
     <div class="tube"><i id="day">0</i>day</div>
     <p id="state"><strong id="st-s">Setting up</strong><span id="st-p"></span></p>
     <button class="btn" id="retry" type="button" hidden>Try again</button>
+    <button class="btn" id="invite" type="button" hidden>Copy invite link</button>
+    <button class="btn" id="starttable" type="button" hidden>Start the table</button>
     <button class="btn" id="watch" type="button" hidden>Watch the match</button>
     <button class="btn" id="save" type="button">Download record</button>
     <!--kofi--><a class="kofi" href="{{kofi_url}}" target="_blank" rel="noopener">Buy me a bunker</a><!--/kofi-->

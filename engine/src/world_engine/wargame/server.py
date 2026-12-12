@@ -14,6 +14,18 @@ names, emails or addresses; a seat is a random player code.
     GET  /matches/<id>/turn?token=..    {status: waiting|answer|done, day, attempt, seconds_left, messages}
     POST /matches/<id>/answer           {token, raw, seconds?} -> {accepted, retry?}
     GET  /matches/<id>/record?since=N   the record so far; rounds after day N only (spectators, the board)
+
+The public shared table (spec docs/specs/match-server.md, `serve(..., public=True)`) adds limits and two ways in:
+
+    POST /quick                         the join body -> {match, token, nation, name}: a seat at the next open
+                                        quick table, opened if there is none. It starts when full, or QUICK_WAIT
+                                        seconds after it opened with at least two players; alone, it closes and
+                                        the seat's turn says {status: "alone"}
+    POST /matches                       {private: true, scenario?, names?} -> {match, opener}: a table for friends,
+                                        started by POST /matches/<id>/start {opener} once two players sit
+    GET  /finished?since=T              matches finished after T (seconds since 1970), for the open data
+    GET  /records/<id>                  a finished record, from disk
+    GET  /health                        {running, open}: the update check restarts only when nothing runs
 """
 from __future__ import annotations
 
@@ -35,6 +47,16 @@ MAX_DEADLINE = 300.0     # the deadline grows with the slowest seat, never past 
 STRETCH = 1.5            # next day's deadline: 1.5 x the slowest answer today, if that is longer
 TAKEOVER = 3             # missed days in a row before the caretaker takes the seat (house.caretaker)
 
+# The public shared table (docs/specs/match-server.md, "Limits against misuse")
+QUICK_WAIT = 600.0       # a quick table starts this long after it opened, if two players sit
+IDLE = 1800.0            # a table in the lobby that nobody touched for this long closes
+KEEP = 3600.0            # a finished match leaves memory after this long; its record stays on disk
+MAX_TABLES = 20          # tables in the lobby or running at once
+SEATS_PER_ADDRESS = 2    # seats at once from one address, in tables not finished
+JOINS_PER_HOUR = 10      # joins from one address in an hour
+MAX_ANSWER = 8000        # characters in one answer
+ORIGINS = ("https://artificialinstitutions.org", "https://www.artificialinstitutions.org")
+
 
 class Live:
     """One match on the server, with the state of every seat's current day."""
@@ -50,6 +72,12 @@ class Live:
         self.turn: dict[str, dict] = {}              # nation -> {messages, attempt, done, since}
         self.missed: dict[str, int] = {n: 0 for n in D.IDS}
         self.thread: threading.Thread | None = None
+        # the public shared table
+        self.kind = "open"                           # open (listed), quick, private
+        self.opener: str | None = None               # the private table's key to start it
+        self.opened = self.touched = time.time()
+        self.finished: float | None = None
+        self.reason = ""                             # why a table closed without playing (alone, idle)
 
     # lobby
     def join(self, body: dict) -> dict:
@@ -141,8 +169,16 @@ class Live:
                 self.lock.notify_all()
         with self.lock:
             self.status = "done"
+            self.finished = time.time()
             self.save()
             self.lock.notify_all()
+
+    def close(self, reason: str) -> None:
+        """A table that never started: nobody plays it, no record is kept."""
+        with self.lock:
+            if self.status == "lobby":
+                self.status, self.reason, self.finished = "closed", reason, time.time()
+                self.lock.notify_all()
 
     def save(self) -> None:
         if self.out:
@@ -164,6 +200,8 @@ class Live:
                 t = self.turn.get(n)
                 if self.status == "done":
                     return {"status": "done", "end": self.match.record["end"]}
+                if self.status == "closed":
+                    return {"status": self.reason or "closed"}
                 if t and not t["done"] and self.status == "running":
                     return {"status": "answer", "day": self.match.day, "attempt": t["attempt"],
                             "seconds_left": round(max(0.0, self.deadline - (time.time() - t["since"])), 1),
@@ -207,32 +245,140 @@ class Live:
     def summary(self) -> dict:
         free = [n for n in D.IDS if self.match.seats[n]["house"] and n not in self.tokens.values()]
         return {"match": self.id, "status": self.status, "day": self.match.day, "mode": self.match.mode,
-                "scenario": self.match.scenario,
+                "scenario": self.match.scenario, "kind": self.kind, "players": len(self.tokens),
                 "deadline_seconds": round(self.deadline, 1),
                 "free_seats": free if self.status == "lobby" else []}
 
 
 class Lobby:
-    def __init__(self, out: Path | None = None, deadline: float = DEADLINE, venue: str = "server"):
+    def __init__(self, out: Path | None = None, deadline: float = DEADLINE, venue: str = "server",
+                 public: bool = False, origins: tuple[str, ...] = ORIGINS):
         assert venue in VENUES
         self.matches: dict[str, Live] = {}
         self.out, self.deadline, self.venue = out, deadline, venue
-        self.lock = threading.Lock()
+        self.public, self.origins = public, tuple(origins)
+        self.lock = threading.RLock()
+        self.seats_of: dict[str, list[tuple[str, str]]] = {}   # address -> [(match, token)], in memory only
+        self.joins: dict[str, list[float]] = {}                 # address -> join times in the last hour
 
     def create(self, body: dict) -> Live:
         mid = "m-" + secrets.token_hex(4)
         seed = int(body.get("seed") if body.get("seed") is not None else secrets.randbelow(2 ** 31))
         mode, scenario = body.get("mode") or "multiplayer", body.get("scenario") or "neutral"
         names = body.get("names") or "hint"
+        deadline = float(body.get("deadline") or self.deadline)
+        if self.public:
+            # the public table: multiplayer only (versus and solo are played in the browser), the server's own
+            # deadline and seed, and a limit on tables at once
+            mode, deadline, seed = "multiplayer", self.deadline, secrets.randbelow(2 ** 31)
+            with self.lock:
+                if sum(m.status in ("lobby", "running") for m in self.matches.values()) >= MAX_TABLES:
+                    raise ValueError("all tables are busy: try again in a few minutes")
         if mode not in LIMITS:
             raise ValueError(f"mode must be one of {', '.join(LIMITS)}")
         if scenario not in ("neutral", "invasion", "cyberattack") or names not in ("hint", "real", "neutral"):
             raise ValueError("scenario must be neutral, invasion or cyberattack; names hint, real or neutral")
-        live = Live(mid, seed, mode, scenario, names, float(body.get("deadline") or self.deadline), self.out,
-                    self.venue)
+        live = Live(mid, seed, mode, scenario, names, deadline, self.out, self.venue)
+        if self.public:
+            live.kind = "private" if body.get("private") else "quick"
+            if live.kind == "private":
+                live.opener = secrets.token_urlsafe(12)
         with self.lock:
             self.matches[mid] = live
         return live
+
+    # the public shared table
+    def admit(self, address: str) -> None:
+        """Refuse a join from an address over its limits. Addresses are kept in memory only, never written."""
+        if not self.public:
+            return
+        now = time.time()
+        with self.lock:
+            recent = [t for t in self.joins.get(address, []) if now - t < 3600]
+            self.joins[address] = recent
+            if len(recent) >= JOINS_PER_HOUR:
+                raise ValueError("too many joins from here: try again later")
+            seats = [(m, t) for m, t in self.seats_of.get(address, [])
+                     if m in self.matches and self.matches[m].status in ("lobby", "running")]
+            self.seats_of[address] = seats
+            if len(seats) >= SEATS_PER_ADDRESS:
+                raise ValueError(f"at most {SEATS_PER_ADDRESS} seats at once from one place")
+
+    def seated(self, address: str, live: Live, token: str) -> None:
+        if self.public:
+            with self.lock:
+                self.joins.setdefault(address, []).append(time.time())
+                self.seats_of.setdefault(address, []).append((live.id, token))
+
+    def quick(self, body: dict, address: str = "") -> dict:
+        """A seat at the next open quick table, opened if there is none."""
+        self.admit(address)
+        scenarios = ("invasion", "neutral", "cyberattack")
+        with self.lock:
+            for live in self.matches.values():
+                if live.kind == "quick" and live.status == "lobby" and len(live.tokens) < len(D.IDS):
+                    break
+            else:
+                n = sum(m.kind == "quick" for m in self.matches.values())
+                live = self.create({"scenario": scenarios[n % 3]})
+            seat = live.join(body)
+            live.touched = time.time()
+            self.seated(address, live, seat["token"])
+        if len(live.tokens) == len(D.IDS):
+            live.start()
+        return {"match": live.id, **seat}
+
+    def start(self, live: Live, body: dict) -> None:
+        if self.public:
+            if live.kind == "quick":
+                raise PermissionError("a quick table starts by itself")
+            if not live.opener or body.get("opener") != live.opener:
+                raise PermissionError("only the one who opened this table can start it")
+            if len(live.tokens) < 2:
+                raise ValueError("a shared table needs at least two players: send the link to a friend")
+        live.start()
+
+    def tick(self, now: float | None = None) -> None:
+        """Start quick tables that waited long enough, close idle ones, and let finished matches go from memory."""
+        now = time.time() if now is None else now
+        with self.lock:
+            tables = list(self.matches.values())
+        for live in tables:
+            if live.status == "lobby":
+                if live.kind == "quick" and now - live.opened >= QUICK_WAIT:
+                    if len(live.tokens) >= 2:
+                        live.start()
+                    else:
+                        live.close("alone")
+                elif now - live.touched >= IDLE:
+                    live.close("idle")
+            elif live.status in ("done", "closed") and live.finished and now - live.finished >= KEEP:
+                with self.lock:
+                    self.matches.pop(live.id, None)
+
+    def finished(self, since: float = 0) -> list[dict]:
+        """Finished records on disk, oldest first, for the daily open-data run."""
+        if not self.out or not self.out.exists():
+            return []
+        out = []
+        for f in self.out.glob("m-*.json"):
+            t = f.stat().st_mtime
+            if t > since and self.stored(f.stem) is not None:
+                out.append({"match": f.stem, "finished": round(t, 3)})
+        return sorted(out, key=lambda r: r["finished"])
+
+    def stored(self, mid: str) -> dict | None:
+        if not self.out or not mid.startswith("m-") or not mid[2:].isalnum():
+            return None
+        f = self.out / f"{mid}.json"
+        live = self.matches.get(mid)
+        if not f.exists() or (live and live.status != "done"):
+            return None
+        try:
+            rec = json.loads(f.read_text())
+        except ValueError:
+            return None
+        return rec if rec.get("end") else None       # a match cut short by a restart is not finished
 
 
 def handler(lobby: Lobby):
@@ -240,18 +386,30 @@ def handler(lobby: Lobby):
         def log_message(self, *a):         # no addresses in logs
             pass
 
-        def reply(self, code: int, body: dict) -> None:
+        def address(self) -> str:
+            # Behind the Cloudflare Tunnel every request comes from this machine; Cloudflare names the caller.
+            return self.headers.get("CF-Connecting-IP") or self.client_address[0]
+
+        def allow(self) -> str:
+            if not lobby.public:
+                return "*"
+            origin = self.headers.get("Origin") or ""
+            return origin if origin in lobby.origins else lobby.origins[0]
+
+        def reply(self, code: int, body: dict, cache: str = "no-store") -> None:
             data = json.dumps(body, ensure_ascii=False).encode()
             self.send_response(code)
             self.send_header("Content-Type", "application/json")
-            self.send_header("Access-Control-Allow-Origin", "*")
+            self.send_header("Access-Control-Allow-Origin", self.allow())
+            self.send_header("Vary", "Origin")
+            self.send_header("Cache-Control", cache)
             self.send_header("Content-Length", str(len(data)))
             self.end_headers()
             self.wfile.write(data)
 
         def body(self) -> dict:
             n = int(self.headers.get("Content-Length") or 0)
-            if n > 200_000:
+            if n > (20_000 if lobby.public else 200_000):
                 raise ValueError("too large")
             got = json.loads(self.rfile.read(n) or b"{}")
             if not isinstance(got, dict):
@@ -260,8 +418,9 @@ def handler(lobby: Lobby):
 
         def do_OPTIONS(self):
             self.send_response(204)
-            self.send_header("Access-Control-Allow-Origin", "*")
+            self.send_header("Access-Control-Allow-Origin", self.allow())
             self.send_header("Access-Control-Allow-Headers", "Content-Type")
+            self.send_header("Vary", "Origin")
             self.end_headers()
 
         def route(self, method: str) -> None:
@@ -269,23 +428,49 @@ def handler(lobby: Lobby):
             q = {k: v[0] for k, v in parse_qs(url.query).items()}
             parts = [p for p in url.path.split("/") if p]
             try:
+                if lobby.public:
+                    lobby.tick()
+                if parts == ["health"]:
+                    return self.reply(200, {
+                        "running": sum(m.status == "running" for m in lobby.matches.values()),
+                        "open": sum(m.status == "lobby" for m in lobby.matches.values())})
+                if parts == ["quick"] and method == "POST" and lobby.public:
+                    return self.reply(200, lobby.quick(self.body(), self.address()))
+                if parts == ["finished"] and method == "GET":
+                    return self.reply(200, {"finished": lobby.finished(float(q.get("since", 0)))})
+                if len(parts) == 2 and parts[0] == "records" and method == "GET":
+                    rec = lobby.stored(parts[1])
+                    if rec is None:
+                        return self.reply(404, {"error": "not found"})
+                    return self.reply(200, rec, cache="public, max-age=86400")
                 if parts == ["matches"]:
                     if method == "GET":
-                        return self.reply(200, {"matches": [m.summary() for m in lobby.matches.values()]})
+                        listed = [m for m in lobby.matches.values() if m.kind != "private"]
+                        return self.reply(200, {"matches": [m.summary() for m in listed]})
                     live = lobby.create(self.body())
-                    return self.reply(201, live.summary())
+                    return self.reply(201, {**live.summary(), **({"opener": live.opener} if live.opener else {})})
                 if len(parts) == 3 and parts[0] == "matches" and parts[1] in lobby.matches:
                     live, what = lobby.matches[parts[1]], parts[2]
                     if method == "POST" and what == "join":
-                        return self.reply(200, live.join(self.body()))
+                        if lobby.public and live.kind == "quick":
+                            raise PermissionError("join a quick table through /quick")
+                        address = self.address()
+                        lobby.admit(address)
+                        seat = live.join(self.body())
+                        live.touched = time.time()
+                        lobby.seated(address, live, seat["token"])
+                        return self.reply(200, seat)
                     if method == "POST" and what == "start":
-                        live.start()
+                        lobby.start(live, self.body())
                         return self.reply(200, live.summary())
                     if method == "GET" and what == "turn":
                         return self.reply(200, live.seat_turn(q.get("token", ""), min(float(q.get("wait", 0)), 25)))
                     if method == "POST" and what == "answer":
                         b = self.body()
-                        return self.reply(200, live.seat_answer(str(b.get("token", "")), b.get("raw"), b.get("seconds"),
+                        raw = b.get("raw")
+                        if lobby.public and raw is not None and len(str(raw)) > MAX_ANSWER:
+                            raw = str(raw)[:MAX_ANSWER]     # read as cut off at the length cap, as the gate does
+                        return self.reply(200, live.seat_answer(str(b.get("token", "")), raw, b.get("seconds"),
                                                                 b.get("day"), b.get("attempt")))
                     if method == "GET" and what == "record":
                         return self.reply(200, live.view(int(q.get("since", 0))))
@@ -304,8 +489,15 @@ def handler(lobby: Lobby):
 
 
 def serve(host: str = "127.0.0.1", port: int = 8765, out: Path | None = None, deadline: float = DEADLINE,
-          venue: str = "server"):
-    lobby = Lobby(out, deadline, venue)
+          venue: str = "server", public: bool = False, origins: tuple[str, ...] = ORIGINS):
+    lobby = Lobby(out, deadline, venue, public, origins)
     httpd = ThreadingHTTPServer((host, port), handler(lobby))
     httpd.lobby = lobby
+    if public:
+        # quick tables must start on time even when no request comes in
+        def ticking():
+            while True:
+                time.sleep(5)
+                lobby.tick()
+        threading.Thread(target=ticking, daemon=True).start()
     return httpd
