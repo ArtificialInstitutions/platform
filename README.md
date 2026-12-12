@@ -19,7 +19,7 @@ Artificial Institutions is the name of the project; the game's own name is still
 | [Backlog](docs/backlog.md) | What comes next, by phase and workstream |
 | [Specs](docs/specs/README.md) | One spec per module, written before its code |
 
-The first three are Claude Docs; collaborators need to be given access to them.
+The first three are private working documents for now; the decisions they led to are in `docs/decisions/` and `docs/decision-log.md`.
 
 ## Repository layout
 
@@ -43,3 +43,12 @@ Folders for the game and research arrive with the phases that build them.
 7. **One goal per phase.**
 
 Changes go through branches and pull requests; `main` only receives reviewed work.
+
+## Open source
+
+The code is under the MIT licence ([LICENSE](LICENSE)); the open data is under CC BY 4.0. Files from outside keep their own licences: see [NOTICE.md](NOTICE.md).
+
+- Play: https://artificialinstitutions.org
+- Contributing: [CONTRIBUTING.md](CONTRIBUTING.md)
+- Security problems: [SECURITY.md](SECURITY.md)
+- Contact: artificialInstitution@proton.me
