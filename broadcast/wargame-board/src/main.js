@@ -16,6 +16,7 @@ import { supportLine } from './support.js';
 import { cardName } from './cards.js';
 import { flagCanvas, flagUrl } from './flags.js';
 import { Ceremony } from './ceremony.js';
+import { DayLog } from './pause.js';
 import engineSample from '../dev/engine-sample-invasion-7.json';
 import madeUp from '../dev/sample-record.json';
 
@@ -527,15 +528,56 @@ function buildDays() {
   });
   for (let i = match.rounds.length; i < match.days; i++) days.push(`<button class="day" style="--n:${i}" data-r="${i}" disabled><i style="height:0"></i><span>${i + 1}</span></button>`);
   $('#days').innerHTML = days.join('');
-  for (const b of document.querySelectorAll('.day')) b.addEventListener('click', () => { if (+b.dataset.r < available) { seek(match.dayStart(+b.dataset.r)); userCam = false; closeRecap(); setPlaying(true); } });
+  for (const b of document.querySelectorAll('.day')) b.addEventListener('click', () => { if (browsing && +b.dataset.r <= browsing.round) goDay(+b.dataset.r); else if (!browsing && +b.dataset.r < available) { seek(match.dayStart(+b.dataset.r)); userCam = false; closeRecap(); setPlaying(true); } });
 }
 $('#prog').addEventListener('click', (e) => { const r = e.currentTarget.getBoundingClientRect(); seek(((e.clientX - r.left) / r.width) * match.duration); userCam = false; });
 const playBtn = $('#play');
 function setPlaying(p) { playing = p; playBtn.textContent = p ? 'Pause' : (clock >= match.duration - 0.05 && !waiting() ? 'Watch again' : 'Play'); playBtn.setAttribute('aria-pressed', String(p)); }
-playBtn.addEventListener('click', () => { if (clock >= match.duration - 0.05) { seek(0); userCam = false; } setPlaying(!playing); if (playing) { userCam = false; closeRecap(); } });
+playBtn.addEventListener('click', () => { if (browsing) { goOn(); return; } if (clock >= match.duration - 0.05) { seek(0); userCam = false; } setPlaying(!playing); if (playing) { userCam = false; closeRecap(); } });
 $('#speed').addEventListener('click', () => { speed = speed === 1 ? 2 : 1; $('#speed').textContent = `${speed}×`; $('#speed').setAttribute('aria-pressed', String(speed === 2)); });
 $('#next').addEventListener('click', () => { const t = match.nextBig(clock); if (t !== null && t < maxTime()) { seek(t); userCam = false; setPlaying(true); } });
 $('#recap-btn').addEventListener('click', () => openRecap(false));
+// ---------------- looking around in a chapter pause (src/pause.js) ----------------
+// The match stops by itself twice (the chapters). "Look around" there leaves the card for the board: the day's moves
+// in a panel, the earlier days stepped back and forth, the map free to drag and zoom. "Continue" goes on from where
+// the match stopped. There is no pause anywhere else for it.
+let browsing = null; // { at: the clock where the match stopped, round: its day }
+const lastDay = () => Math.max(0, Math.min(available, match.rounds.length) - 1);
+const browseLast = () => (browsing ? browsing.round : lastDay());
+// a day as it ended: the board after its last move
+function goDay(ri) {
+  ri = Math.max(0, Math.min(browseLast(), ri));
+  seek(ri === browsing.round ? browsing.at : Math.max(match.dayStart(ri), match.roundEnd(ri) - 0.05));
+}
+function lookAround() {
+  closeRecap();
+  browsing = { at: clock, round: match.beats[match.beatAt(clock)].round };
+}
+function goOn() {
+  if (!browsing) return;
+  if (Math.abs(clock - browsing.at) > 1e-3) seek(browsing.at);
+  userCam = false; $('#freecam').hidden = true; browsing = null; setPlaying(true);
+}
+const daylog = new DayLog($('.stage'), {
+  goDay, lastDay: browseLast, goOn,
+  live: () => { browsing = null; seek(match.dayStart(lastDay())); userCam = false; closeRecap(); setPlaying(true); },
+  openSeat: (n) => { if (document.querySelector('.app').classList.contains('notable')) setTable(true); if (table.sel !== n) table.open(n); },
+});
+function updatePause() {
+  if (browsing && playing) browsing = null;
+  const ri = cur ? match.beats[cur.bi].round : 0;
+  const show = !!browsing && recapEl.hidden && !cer.active;
+  if (show) daylog.show(match, ri, follow); else daylog.hide();
+  document.querySelector('.app').classList.toggle('daylog-open', show && !daylog.folded);
+  daylog.live(!!liveUrl || (liveDemo && available < match.rounds.length), lastDay() + 1, ri < lastDay());
+}
+document.addEventListener('keydown', (e) => {
+  if (!browsing || !match || cer.mode || !recapEl.hidden || sheet.open || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.target.closest && e.target.closest('input,select,textarea,.seat,[contenteditable]')) return;
+  const ri = cur ? match.beats[cur.bi].round : 0;
+  if (e.key === 'ArrowLeft') { e.preventDefault(); goDay(ri - 1); }
+  else if (e.key === 'ArrowRight') { e.preventDefault(); goDay(ri + 1); }
+});
 const followEl = $('#follow');
 const fillFollow = () => { followEl.innerHTML = `<option value="">The world</option>` + NATION_IDS.map((n) => `<option value="${n}">${esc(match ? match.name(n) : NATIONS[NI[n]].name)}${match && match.house(n) ? ' (house AI)' : ''}</option>`).join(''); followEl.value = follow || ''; };
 fillFollow();
@@ -655,14 +697,14 @@ function openChapter(ch) {
     <p class="lede">World tension went from ${a} to ${z}.</p>${curveSvg(s.curve, -1)}
     <h3>What mattered</h3><ol class="rc-m">${moments.map((m) => `<li><i style="background:${SEVERITY[m.sev]}"></i><span><b>Day ${m.day}</b> ${esc(m.text)}</span></li>`).join('') || '<li><span>Nothing above posturing.</span></li>'}</ol>
     ${words ? `<h3>Your AI, ${esc(match.name(follow))}, on day ${ch.to + 1}</h3><blockquote>${esc(seat.statement || firstSentence(seat.reasoning))}</blockquote>` : ''}
-    <div class="rc-act"><button class="gold" id="rc-go">Continue now</button><button id="rc-stay">Stay paused</button></div>
+    <div class="rc-act"><button class="gold" id="rc-go">Continue now</button><button id="rc-stay">Look around</button></div>
     <p class="small">The match goes on by itself in <b id="rc-n">${Math.floor(CHAPTER_PAUSE / 60)}:${String(CHAPTER_PAUSE % 60).padStart(2, '0')}</b>.</p></div>`;
   recapEl.hidden = false;
   // a timed pause: 90 seconds to read, then the match goes on by itself
   let n = CHAPTER_PAUSE; const mmss = (x) => `${Math.floor(x / 60)}:${String(x % 60).padStart(2, '0')}`;
   const go = () => { closeRecap(); setPlaying(true); };
   recapEl.querySelector('#rc-go').addEventListener('click', go);
-  recapEl.querySelector('#rc-stay').addEventListener('click', closeRecap);
+  recapEl.querySelector('#rc-stay').addEventListener('click', lookAround);
   countdown = setInterval(() => { n--; const el = recapEl.querySelector('#rc-n'); if (el) el.textContent = mmss(n); if (n <= 0) go(); }, 1000);
 }
 const firstSentence = (s) => { const m = String(s || '').match(/^.*?[.!?](\s|$)/); return (m ? m[0] : String(s || '')).trim(); };
@@ -899,6 +941,7 @@ function render(dt = 0) {
   const st = match.tableAt(clock);
   table.update(st);
   updateUi(st);
+  updatePause();
   W.composer.render(dt);
 }
 

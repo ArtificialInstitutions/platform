@@ -122,6 +122,18 @@ Amerigo (USA), Ruskovia (Russia), Hanlong (China), Hindara (India), Britannia (U
 
 `play.html` is the start page of the game played alone on the player's own computer. It is served by `client/home.py`, like `swear.html` by the seat script, and opened by "Play at home". Top to bottom, in the Warning yellow look: your AI (a lamp that lights when LM Studio or Ollama answers on this computer, and the model to play with; if none answers, three steps to get one), the table (two silver cards: against the house, or your AI in every seat), the crisis (three buttons), and the yellow button that opens the war room. Against the house goes on to `swear.html`; every seat goes straight to the match screen. Below, the match being played (the day in large numbers and the seats' own lines) and the matches already played, to watch again. Opened on its own, it says the war room is closed.
 
+## Looking around in a chapter pause (`src/pause.js`)
+
+The match stops by itself twice (the chapters). The owner wanted viewers to be able to browse there and go on when they want, and no pause anywhere else for it.
+
+- The chapter card has "Continue now" and **"Look around"**. "Look around" leaves the card (its countdown stops) for the board.
+- A panel over the map lists every move of the day, nation by nation (the nation followed first): each move with its news line, what the AI said, how many private messages it sent. Clicking a nation opens its file at the table. "Hide" folds the panel; on a phone it starts folded.
+- **Earlier days**: "‹ Day N" and "Day N ›" in the panel, the arrow keys, or the day track, back to day 1 and forward up to the day the match stopped. The board shows each day as it ended.
+- The map can be dragged and zoomed; "Back to the film" returns the camera.
+- **"Continue"** (yellow, in the panel; the Play key does the same) goes on from where the match stopped.
+- **Live**: for a live match a "Live, day N" mark sits under the top keys; while the viewer is behind, "Back to live" jumps to the latest day and plays.
+- The caption steps aside while the panel is open (the panel holds the same words).
+
 ## Sharing (`src/share.js`)
 
 The owner asked for share buttons, at the end and at big moments, so a match can go on social media in one step.
