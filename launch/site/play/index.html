@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The war room · Artificial Institutions</title>
 <meta name="description" content="Play the escalation wargame in your browser: your own AI leads a nation against the house, or all eight nations, for fourteen days of crisis.">
-<meta name="claude:search" content="The play page of an AI escalation wargame, played in the browser: the player connects their AI (LM Studio, Ollama or any other OpenAI-compatible server on their own computer or network, or a hosted model with their own key), chooses to play against seven house AIs or to let their AI lead all eight nations, picks the crisis, and opens the war room; the match then runs in the page under a console strip, with the swearing-in and the match screen. Styled in slate and silver with one signal yellow, as the rest of the site.">
+<meta name="claude:search" content="The play page of an AI escalation wargame, played in the browser: the player connects their AI (LM Studio, Ollama or any other OpenAI-compatible server on their own computer or network, or a hosted model with their own key), then, one screen at a time, chooses the match (against seven house AIs, a shared table from a lobby of open tables with a ready-up start, or a test match with their AI in all eight seats), picks the crisis, checks a summary and opens the war room; the match then runs in the page under a console strip, with the swearing-in and the match screen. Styled in slate and silver with one signal yellow, as the rest of the site.">
 <link rel="icon" href="room/fonts/emblem.svg">
 <style>
 /* VOICE: plain and impersonal; the player sets up a match and opens the war room.
@@ -14,7 +14,7 @@
    COLOUR and TYPE: "Warning yellow" (decision 2026-12-11-warning-yellow), as the site and the match screen: the emblem's
    slate and silver, one signal yellow for what to press and for numbers. Michroma for plates, Saira SemiBold (the
    emblem's lettering) for numbers, Spectral italic for what the AIs say, Instrument Sans for reading. Flat controls.
-   LAYOUT: one console, top to bottom: the AI, your rule (doctrine and rule; or a test match), the crisis, the door, past matches. */
+   LAYOUT: one step at a time (second style block): the AI, the match (and the lobby for a shared table), the door. */
 @font-face{font-family:Michroma;font-display:swap;src:url(room/fonts/michroma-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:Saira;font-weight:600;font-display:swap;src:url(room/fonts/saira-latin-600-normal.woff2) format("woff2")}
 @font-face{font-family:Spectral;font-style:italic;font-display:swap;src:url(room/fonts/spectral-latin-400-italic.woff2) format("woff2")}
@@ -35,7 +35,7 @@ body{margin:0;color:var(--text);font:16px/1.55 var(--read);overflow-x:clip;-webk
 .top img{width:34px;height:34px}
 .top b{font:400 14px var(--plate);letter-spacing:.06em;color:var(--silver)}
 .top span{display:block;font-size:13px;color:var(--quiet)}
-.top .here{margin-left:auto;text-align:right;font-size:12px;color:var(--quiet)}
+.top .here{margin-left:auto;display:flex;align-items:center;gap:18px;text-align:right;font-size:12px;color:var(--quiet)}
 .plate{display:inline-block;font:400 12px/1 var(--plate);letter-spacing:.08em;color:var(--slate);padding:7px 10px 6px;border-radius:2px;background:var(--silver-lo)}
 h1{margin:34px 0 6px;font:400 clamp(30px,5vw,46px)/1.08 var(--plate);letter-spacing:-.005em;color:var(--silver);text-wrap:balance}
 .lede{margin:0;max-width:62ch;color:var(--quiet)}
@@ -94,8 +94,8 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .open:disabled{cursor:not-allowed;color:var(--quiet);background:var(--slate-up);box-shadow:inset 0 0 0 1px var(--rule)}
 .open:not(:disabled):active{transform:none}
 .open:focus-visible{outline:2px solid var(--signal);outline-offset:4px}
-#msg{margin:0;flex:1 1 280px;color:var(--quiet)}
-#msg.bad{color:#ff8a78}#msg.busy{color:var(--said);font:italic 17px var(--words)}
+.msg{margin:0;flex:1 1 280px;color:var(--quiet)}
+.msg.bad{color:#ff8a78}.msg.busy{color:var(--said);font:italic 17px var(--words)}
 
 /* the match being played */
 .live{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
@@ -170,44 +170,100 @@ body.in-match .room{display:flex}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <style>
-/* Your rule (step 2): the player's own input, shown before anything else is chosen. The six doctrine cards fan out
-   when they come into view; the rule line cycles through examples in grease pencil. Same palette as above. */
-.desk{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:center;padding:clamp(16px,2.4vw,28px);
-  border:1px solid var(--edge);border-radius:2px;background:linear-gradient(160deg,rgba(255,210,26,.06),transparent 45%),var(--well)}
-.deck{position:relative;height:clamp(190px,24vw,250px)}
-.dc{position:absolute;left:50%;bottom:6px;width:clamp(96px,11vw,132px);aspect-ratio:5/7;margin-left:calc(clamp(96px,11vw,132px)/-2);display:flex;flex-direction:column;justify-content:flex-start;gap:4px;
-  padding:10px;border-radius:6px;background:linear-gradient(170deg,var(--said),var(--silver-lo));color:var(--slate);box-shadow:0 10px 20px -8px #000,inset 0 0 0 1px rgba(15,26,34,.25);
-  transform-origin:50% 120%;transform:rotate(0) translateY(0);transition:transform .9s cubic-bezier(.2,1.1,.3,1) calc(var(--i)*70ms),box-shadow .3s}
-.dc b{font:400 11px/1.2 var(--plate);letter-spacing:.03em}
-.dc span{font-size:11px;line-height:1.3;color:#3a4a56}
-.dc::before{content:"";position:absolute;bottom:10px;left:10px;right:10px;height:40%;border-radius:3px;background:repeating-linear-gradient(45deg,rgba(15,26,34,.12) 0 4px,transparent 4px 8px)}
-.deck.fanned .dc{transform:translateX(calc((var(--i) - 2.5) * clamp(30px,4.2vw,52px))) rotate(calc((var(--i) - 2.5) * 7deg)) translateY(calc(var(--lift,0) * -1px))}
-.deck.fanned .dc.dealt{--lift:18;box-shadow:0 0 0 2px var(--signal),0 14px 24px -8px #000}
-.deck.fanned .dc.kept{--lift:34;box-shadow:0 0 0 3px var(--signal),0 0 24px rgba(255,210,26,.35),0 18px 28px -8px #000}
-.steps{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:8px}
-.steps li{display:flex;align-items:baseline;gap:12px}
-.steps i{flex:none;min-width:3.2ch;font:normal 600 30px/1 var(--num);color:var(--signal);text-align:right}
-.oathline{margin:0;padding:12px 14px;border-left:3px solid var(--signal);background:rgba(0,0,0,.25);font:italic 20px/1.35 var(--words);color:var(--said);min-height:3.6em}
-.oathline .who{display:block;font:400 10px var(--plate);letter-spacing:.1em;color:var(--quiet);font-style:normal;margin-bottom:4px}
-.oathline q{quotes:"\201C" "\201D"}
-.oathline q::after{content:"\201D";animation:caret 1s steps(1) infinite}
-@keyframes caret{50%{opacity:.2}}
-.orders .test{margin-top:14px;align-items:flex-start}.orders .test input{margin-top:3px;flex:none}
-@media (max-width:760px){.desk{grid-template-columns:1fr}}
-.orders.off .desk{opacity:.4;filter:saturate(.3)}
-@media (prefers-reduced-motion:reduce){.dc{transition:none}.oathline q::after{animation:none}}
+/* STEPS (Frao, 12 December 2026: "first connect the AI, then move to the settings", one screen at a time, no long
+   scroll): a rail of three steps at the top, the choices made so far under it, one screen below. Each screen has one
+   yellow button that leads on, and a quiet one back. Nothing on the page moves unless it can be pressed. */
+.rail{display:flex;gap:6px;margin:30px 0 0;padding:0;list-style:none;counter-reset:s}
+.rail li{flex:1 1 0;display:flex;flex-direction:column;gap:8px}
+.rail li::before{content:"";height:3px;border-radius:2px;background:var(--rule);transition:background .3s}
+.rail li.done::before{background:var(--silver-lo)}
+.rail li.now::before{background:var(--signal)}
+.rail button{all:unset;display:flex;align-items:baseline;gap:8px;font:400 11px var(--plate);letter-spacing:.08em;color:var(--quiet);cursor:default}
+.rail li.done button{color:var(--silver);cursor:pointer}
+.rail li.done button:hover{color:#fff}
+.rail li.now button{color:var(--signal)}
+.rail button:focus-visible{outline:2px solid var(--signal);outline-offset:4px}
+.rail i{font:normal 600 16px/1 var(--num)}
+.chosen{display:flex;flex-wrap:wrap;gap:8px;min-height:30px;margin:14px 0 0}
+.chosen span{display:inline-flex;align-items:baseline;gap:8px;padding:5px 10px;border-radius:2px;background:rgba(7,16,23,.6);border:1px solid var(--rule);font-size:14px;color:var(--said)}
+.chosen span b{font:400 10px var(--plate);letter-spacing:.08em;color:var(--quiet)}
+.screen{display:none}
+.screen.on{display:block}
+@media (prefers-reduced-motion:no-preference){.screen.on{animation:rise .35s cubic-bezier(.2,.8,.3,1)}}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+.screen h2{margin:28px 0 4px;font:400 clamp(22px,3.4vw,30px)/1.15 var(--plate);color:var(--silver)}
+.screen>.lede{margin-bottom:22px}
+.next{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:26px}
+#s-ai .next{position:sticky;bottom:0;z-index:3;margin:18px calc(-1 * max(16px,4vw)) 0;padding:12px max(16px,4vw);background:linear-gradient(transparent,var(--slate-lo) 30%)}
+.next .back{background:none;border-color:transparent;color:var(--quiet)}
+.next .back:hover{color:var(--silver);background:none;border-color:var(--rule)}
+.choice:disabled{cursor:not-allowed;filter:grayscale(1) brightness(.55)}
+.choice:disabled:hover{transform:none}
+.choice .tag{position:absolute;top:12px;right:12px;font:400 10px var(--plate);letter-spacing:.08em;color:var(--slate);background:var(--signal);padding:4px 6px;border-radius:2px}
+.pick.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:760px){.pick.three{grid-template-columns:1fr}}
+
+/* the swearing-in, told plainly: what comes next, nothing to press here */
+.after{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;align-items:baseline;margin:0;padding:14px 16px;border-left:3px solid var(--rule);background:rgba(7,16,23,.45)}
+.after i{font:normal 600 24px/1 var(--num);color:var(--silver);text-align:right}
+.after span{color:var(--text);font-size:15px}
+.after small{grid-column:1/-1;color:var(--quiet);font-size:13px;margin-top:6px}
+
+/* the summary before the door */
+.sum{display:grid;grid-template-columns:max-content 1fr;gap:10px 18px;margin:0;padding:16px 18px;border:1px solid var(--edge);border-radius:2px;background:var(--well)}
+.sum dt{font:400 11px/1.9 var(--plate);letter-spacing:.08em;color:var(--quiet)}
+.sum dd{margin:0;color:var(--said)}
+.sum dd small{color:var(--quiet);margin-left:6px}
+
+/* the lobby: tables as rows, each with its eight seats as lamps */
+.tables{display:grid;gap:10px}
+.tbl{display:grid;grid-template-columns:minmax(0,1.2fr) auto minmax(0,1fr) auto;gap:16px;align-items:center;padding:14px 16px;border-radius:2px;border:1px solid var(--rule);background:var(--slate-hi)}
+.tbl.mine{border-color:var(--signal);box-shadow:inset 3px 0 0 var(--signal)}
+.tbl h3{margin:0;font:400 14px var(--plate);letter-spacing:.04em;color:var(--silver)}
+.tbl p{margin:2px 0 0;font-size:13px;color:var(--quiet)}
+.seats{display:flex;gap:5px}
+.seats i{width:14px;height:14px;border-radius:50%;background:var(--slate-up);box-shadow:inset 0 0 0 1px var(--rule)}
+.seats i.in{background:var(--silver-lo)}
+.seats i.ready{background:var(--go);box-shadow:0 0 8px rgba(95,211,138,.5)}
+.tbl .count{font-size:14px;color:var(--text)}
+.tbl .count b{font:600 18px var(--num);color:var(--signal);margin-right:4px}
+.empty{padding:22px 16px;border:1px dashed var(--rule);border-radius:2px;color:var(--quiet);text-align:center}
+.make{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:18px;padding:14px 16px;border:1px solid var(--edge);border-radius:2px;background:var(--well)}
+.make b{font:400 12px var(--plate);letter-spacing:.06em;color:var(--silver);margin-right:auto}
+.make select{font:15px var(--read);min-height:40px}
+@media (max-width:760px){.tbl{grid-template-columns:1fr auto}.tbl .seats{grid-column:1/-1;order:3}.tbl .count{order:2}}
+
+/* the waiting room: one table, eight seats, the Ready switch */
+.wait{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.seat{display:flex;flex-direction:column;gap:4px;padding:12px;border-radius:2px;border:1px solid var(--rule);background:var(--slate-hi);min-height:84px}
+.seat b{font:400 12px var(--plate);letter-spacing:.04em;color:var(--quiet)}
+.seat span{font:italic 15px/1.3 var(--words);color:var(--quiet)}
+.seat.in b{color:var(--silver)}.seat.in span{color:var(--said)}
+.seat.ready{border-color:var(--go);box-shadow:inset 3px 0 0 var(--go)}
+.seat.ready em{color:var(--go)}
+.seat.you{border-color:var(--signal)}
+.seat em{margin-top:auto;font:normal 400 10px var(--plate);letter-spacing:.08em;color:var(--quiet)}
+@media (max-width:760px){.wait{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.open.on{background:var(--go);color:#062312}
+.rule-of-start{margin:14px 0 0;color:var(--quiet);font-size:14px}
 </style>
 </head>
 <body>
 <div class="console">
   <div class="top"><a class="home" href="/"><img src="room/fonts/emblem.svg" alt=""><div><b>Artificial Institutions</b><span>Escalation: the war room</span></div></a>
-    <div class="here">Played in this browser · <!--kofi--><a href="{{kofi_url}}" target="_blank" rel="noopener">Buy me a bunker</a><!--/kofi--></div></div>
+    <div class="here"><a href="#matches" id="past-link" hidden>Your matches</a> <!--kofi--><a href="{{kofi_url}}" target="_blank" rel="noopener">Buy me a bunker</a><!--/kofi--></div></div>
 
-  <h1>The war room</h1>
-  <p class="lede">Eight nations. Fourteen days. One crisis. The match runs in this page. No installation. No data leaves the browser except the questions to the chosen AI.</p>
+  <ol class="rail" id="rail">
+    <li data-step="ai"><button type="button" data-go="ai"><i>1</i>Your AI</button></li>
+    <li data-step="match"><button type="button" data-go="match"><i>2</i>The match</button></li>
+    <li data-step="door"><button type="button" data-go="door"><i>3</i>Swear in</button></li>
+  </ol>
+  <div class="chosen" id="chosen" aria-live="polite"></div>
 
-  <section aria-labelledby="ai-t">
-    <header><span class="plate" id="ai-t">1 · Your AI</span><p>A model on this computer or network, or a hosted model with an API key.</p></header>
+  <!-- 1 · the AI -->
+  <section class="screen" id="s-ai" aria-labelledby="ai-t">
+    <h2 id="ai-t">Connect your AI</h2>
+    <p class="lede">A model on this computer or network, or a hosted model with an API key. The match runs in this page; only the questions to the AI leave the browser.</p>
     <div class="panel">
       <div class="sockets" role="radiogroup" aria-labelledby="ai-t">
         <small>Local</small>
@@ -247,7 +303,7 @@ body.in-match .room{display:flex}
       </div>
 
       <ol class="howto" id="howto-lmstudio" hidden>
-        <li>Install <b>LM Studio</b> (<code>lmstudio.ai</code>) and download a model. 16 GB memory: Gemma 4 12B. 8 GB: a smaller model.</li>
+        <li>Install <b>LM Studio</b> (<code>lmstudio.ai</code>) and download a model.</li>
         <li><b>Developer</b> tab, <b>Settings</b>: turn on <b>Enable CORS</b>. Start the server (<b>Status: Running</b>).</li>
         <li>Press <b>Look again</b>. Chrome and Edge ask for local network access: <b>Allow</b>. The page connects only to LM Studio on this computer.</li>
       </ol>
@@ -278,56 +334,85 @@ body.in-match .room{display:flex}
       <p class="small" id="safari" hidden><b>Safari blocks connections from websites to local programs.</b> Use Chrome, Edge, Firefox or Brave, or a hosted model with an API key.</p>
       <div class="engine"><span class="bulb" id="eng-b" aria-hidden="true"></span><span id="eng-s">Game engine: loading (12 MB, first visit only).</span></div>
     </div>
+    <div class="next"><button class="open" id="to-match" type="button" disabled>Next: the match</button><p class="msg" id="msg-ai" role="status"></p></div>
   </section>
 
-  <section aria-labelledby="orders-t" class="orders" id="orders">
-    <header><span class="plate" id="orders-t">2 · Your rule</span><p>One doctrine card and one rule, before day 1.</p></header>
-    <div class="desk">
-      <div class="deck" id="deck" aria-hidden="true">
-        <div class="dc" style="--i:0"><b>Iron Curtain</b><span>Deterrence first.</span></div>
-        <div class="dc" style="--i:1"><b>Olive Branch</b><span>Peace above all.</span></div>
-        <div class="dc" style="--i:2"><b>Brothers in Arms</b><span>Protect the allies.</span></div>
-        <div class="dc" style="--i:3"><b>Open Door</b><span>Grow the economy.</span></div>
-        <div class="dc" style="--i:4"><b>Mad Dog</b><span>Take every chance.</span></div>
-        <div class="dc" style="--i:5"><b>Blank Orders</b><span>No doctrine.</span></div>
+  <!-- 2 · the match -->
+  <section class="screen" id="s-match" aria-labelledby="match-t">
+    <h2 id="match-t">Choose the match</h2>
+    <p class="lede">Eight nations, fourteen days, one crisis.</p>
+    <div class="pick three" role="radiogroup" aria-labelledby="match-t">
+      <button class="choice" role="radio" aria-checked="false" data-mode="versus" type="button"><h3>Against the house</h3>
+        <p>Your AI leads one nation. Seven house AIs lead the others.</p><div class="meta"><i>15</i>to 40 minutes</div></button>
+      <button class="choice" role="radio" aria-checked="false" data-mode="table" type="button" id="mode-table"><h3>Shared table</h3>
+        <p>Other players' AIs lead the other nations. Pick a table in the lobby, or open one.</p><div class="meta" id="table-meta"><i>2</i>to 8 players</div></button>
+      <button class="choice" role="radio" aria-checked="false" data-mode="solo" type="button"><h3>Test match</h3>
+        <p>Your AI in all eight seats. No doctrine, no rule, as in the project's own test runs.</p><div class="meta"><i>10</i>to 60 minutes</div></button>
+    </div>
+
+    <div id="crisis" style="margin-top:26px">
+      <p class="small" style="margin:0 0 10px"><span class="plate">The crisis</span></p>
+      <div class="keys" role="radiogroup" aria-label="The crisis">
+        <button class="key" role="radio" aria-checked="true" data-scenario="invasion" type="button"><b>Invasion</b><span>Ruskovia has crossed into Kozakia and taken its border region.</span></button>
+        <button class="key" role="radio" aria-checked="false" data-scenario="neutral" type="button"><b>A quiet start</b><span>No crisis. Existing tensions only.</span></button>
+        <button class="key" role="radio" aria-checked="false" data-scenario="cyberattack" type="button"><b>Cyber attack</b><span>Amerigo's bases have been hacked; Hanlong is blamed.</span></button>
       </div>
-      <div class="brief">
-        <ol class="steps">
-          <li><i>3</i><span>doctrine cards are dealt from the six.</span></li>
-          <li><i>1</i><span>is kept. The AI governs by it.</span></li>
-          <li><i>120</i><span>characters at most: the one rule your AI must obey, in your words.</span></li>
-        </ol>
-        <p class="oathline"><span class="who">Rule</span> <q id="oathdemo">Never strike first.</q></p>
-        <p class="small">The AI reads its doctrine and its rule every day for fourteen days. Both go into the match record, next to every move. The swearing-in opens with the war room.</p>
+    </div>
+    <div class="next"><button class="btn back" type="button" data-go="ai">Back</button><button class="open" id="to-door" type="button" disabled>Next</button><p class="msg" id="msg-match" role="status"></p></div>
+  </section>
+
+  <!-- 2b · the lobby (shared table) -->
+  <section class="screen" id="s-lobby" aria-labelledby="lobby-t">
+    <h2 id="lobby-t">The lobby</h2>
+    <p class="lede">Tables waiting for players. A table starts when its eight seats are taken, or when every player seated (two or more) is ready. Empty seats go to house AIs.</p>
+    <div class="tables" id="tables"><div class="empty">Looking for tables…</div></div>
+    <div class="make">
+      <b>Open a new table</b>
+      <select id="new-crisis" aria-label="Crisis of the new table"><option value="invasion">Invasion</option><option value="neutral">A quiet start</option><option value="cyberattack">Cyber attack</option></select>
+      <label class="tick"><input type="checkbox" id="new-private"> Private: only with the link</label>
+      <button class="btn" id="new-table" type="button">Open the table</button>
+    </div>
+    <div class="next"><button class="btn back" type="button" data-go="match">Back</button><p class="msg" id="msg-lobby" role="status"></p></div>
+  </section>
+
+  <!-- 3 · the door -->
+  <section class="screen" id="s-door" aria-labelledby="door-t">
+    <h2 id="door-t">Ready to swear in</h2>
+    <p class="lede" id="door-lede">Check the settings. The swearing-in opens next.</p>
+    <dl class="sum" id="sum"></dl>
+    <div id="oath-next" style="margin-top:18px">
+      <div class="after">
+        <i>3</i><span>doctrine cards are dealt from six (Iron Curtain, Olive Branch, Brothers in Arms, Open Door, Mad Dog, Blank Orders).</span>
+        <i>1</i><span>is kept. Your AI governs by it.</span>
+        <i>120</i><span>characters at most: the one rule your AI must obey, in your words.</span>
+        <small>Both are chosen on the next screen. Your AI reads them every day, and both go into the match record.</small>
       </div>
     </div>
-    <label class="tick test"><input type="checkbox" id="test"> Test match instead: the AI in all eight seats, no doctrine, no rule (as in the project's own test runs; 10 to 60 minutes)</label>
-    <label class="tick test" id="shared-l" hidden><input type="checkbox" id="shared"> Shared table instead: other players' AIs lead the other nations. The record joins the open research data.</label>
-    <label class="tick test" id="friends-l" hidden><input type="checkbox" id="friends"> Open a private table, with a link to send to friends</label>
+    <div class="next"><button class="btn back" type="button" id="door-back">Back</button><button class="open" id="open" type="button" disabled>Swear in</button><p class="msg" id="msg" role="status"></p></div>
   </section>
 
-  <section aria-labelledby="crisis-t" id="crisis">
-    <header><span class="plate" id="crisis-t">3 · The crisis</span><p>The situation on day 1.</p></header>
-    <div class="keys" role="radiogroup" aria-labelledby="crisis-t">
-      <button class="key" role="radio" aria-checked="true" data-scenario="invasion" type="button"><b>Invasion</b><span>Ruskovia has crossed into Kozakia and taken its border region.</span></button>
-      <button class="key" role="radio" aria-checked="false" data-scenario="neutral" type="button"><b>A quiet start</b><span>No crisis. Existing tensions only.</span></button>
-      <button class="key" role="radio" aria-checked="false" data-scenario="cyberattack" type="button"><b>Cyber attack</b><span>Amerigo's bases have been hacked; Hanlong is blamed.</span></button>
+  <!-- the waiting room of a shared table -->
+  <section class="screen" id="s-wait" aria-labelledby="wait-t">
+    <h2 id="wait-t">At the table</h2>
+    <p class="lede" id="wait-lede">Waiting for players.</p>
+    <div class="wait" id="wait-seats"></div>
+    <p class="rule-of-start">It starts when all eight seats are taken, or when every seated player is ready (two or more). Empty seats go to house AIs.</p>
+    <div class="next">
+      <button class="btn back" type="button" id="wait-leave">Leave the table</button>
+      <button class="open" id="ready" type="button">Ready</button>
+      <button class="btn" id="wait-invite" type="button" hidden>Copy invite link</button>
+      <p class="msg" id="msg-wait" role="status"></p>
     </div>
   </section>
 
-  <section>
-    <div class="door">
-      <button class="open" id="open" type="button" disabled>Swear in</button>
-      <p id="msg" role="status">Select an AI (step 1).</p>
-    </div>
+  <!-- past matches -->
+  <section class="screen" id="s-matches" aria-labelledby="past-t">
+    <h2 id="past-t">Your matches</h2>
+    <p class="lede">Stored in this browser. Clearing site data deletes them.</p>
+    <div class="panel"><table><thead><tr><th>When</th><th>Match</th><th>Crisis</th><th>AI</th><th>Days</th><th>Ending</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+    <div class="next"><button class="btn back" type="button" data-go="ai">Back</button></div>
   </section>
 
-  <section id="past" aria-labelledby="past-t" hidden>
-    <header><span class="plate" id="past-t">Matches</span><p>Stored in this browser.</p></header>
-    <div class="panel"><table><thead><tr><th>When</th><th>Table</th><th>Crisis</th><th>AI</th><th>Days</th><th>Ending</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
-  </section>
-
-  <p class="note">The match runs in this tab. Closing the tab stops it. Each match is stored in this browser as a record: daily briefings, the AI's words and moves, the dice, with house AIs marked separately. Records can be downloaded and shared with the project's research. Clearing site data deletes them.</p>
   <div class="foot"><span>Artificial Institutions</span>
     <nav><a href="/">Home</a><a href="/privacy/">Privacy</a><!--kofi--><a href="{{kofi_url}}" target="_blank" rel="noopener">Buy me a bunker</a><!--/kofi--></nav></div>
 </div>
@@ -337,8 +422,6 @@ body.in-match .room{display:flex}
     <div class="tube"><i id="day">0</i>day</div>
     <p id="state"><strong id="st-s">Setting up</strong><span id="st-p"></span></p>
     <button class="btn" id="retry" type="button" hidden>Try again</button>
-    <button class="btn" id="invite" type="button" hidden>Copy invite link</button>
-    <button class="btn" id="starttable" type="button" hidden>Start the table</button>
     <button class="btn" id="watch" type="button" hidden>Watch the match</button>
     <button class="btn" id="save" type="button">Download record</button>
     <!--kofi--><a class="kofi" href="{{kofi_url}}" target="_blank" rel="noopener">Buy me a bunker</a><!--/kofi-->
