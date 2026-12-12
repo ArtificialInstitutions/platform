@@ -2,7 +2,7 @@
 // engine.js runs the match (our Python engine, in a worker); ai.js asks the player's AI; sw.js hands the match to the
 // swearing-in and the match screen in room/. Records are kept in this browser (Cache storage) and an index of them in
 // localStorage; nothing is sent to the project.
-import { PROVIDERS, TEMPERATURE, Trouble, ask, models } from './ai.js';
+import { PROVIDERS, TEMPERATURE, Trouble, about, ask, find, models } from './ai.js';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -46,11 +46,12 @@ async function forget(id) {
   renderPast();
 }
 const saved = (() => { try { return JSON.parse(localStorage.getItem(CHOICE)) || {}; } catch { return {}; } })();
-const saveChoice = () => localStorage.setItem(CHOICE, JSON.stringify({ provider: seat.provider, model: $('#model').value, mode, scenario }));
+const saveChoice = () => localStorage.setItem(CHOICE, JSON.stringify({ provider: seat.provider, model: chosen() || saved.model, base: seat.base || saved.base, mode, scenario }));
 
 // ---------- the setup console ----------
-const seat = { provider: null, model: null, key: '' };
-let list = [], mode = saved.mode === 'solo' ? 'solo' : 'versus', scenario = saved.scenario || 'invasion', busy = false, looking = false, trouble = '';
+const seat = { provider: null, model: null, key: '', base: '' };
+const TYPED = ' other';     // the last line of the model list (no listed name starts with a space): any other name, typed
+let list = [], connected = false, mode = saved.mode === 'solo' ? 'solo' : 'versus', scenario = saved.scenario || 'invasion', busy = false, looking = false, trouble = '';
 
 function radio(attr, set) {
   const all = [...document.querySelectorAll(`[${attr}]`)];
@@ -62,69 +63,131 @@ $('#test').addEventListener('change', (e) => { mode = e.target.checked ? 'solo' 
 radio('data-scenario', (v) => { scenario = v; saveChoice(); ready(); });
 radio('data-provider', (v) => choose(v));
 
+// A new model, or a new AI: what was learnt about the last one (temperature, thinking) is asked again.
+const fresh = () => { seat.temperature = undefined; seat.effort = undefined; seat.room = undefined; };
+
 function choose(provider) {
-  seat.provider = provider; list = []; trouble = ''; seat.temperature = undefined; seat.effort = undefined;
+  seat.provider = provider; list = []; connected = false; trouble = ''; fresh();
   const P = PROVIDERS[provider];
   pick('data-provider', provider);
   $('#keyed').hidden = !!P.local;
+  $('#where').hidden = !P.custom;
+  $('#hosted').hidden = !!P.custom; $('#getkey').hidden = !!P.custom;
+  $('#key').placeholder = P.custom ? 'API key, if the server asks for one' : 'API key';
   for (const id of ['lmstudio', 'ollama']) $(`#howto-${id}`).hidden = true;
+  $('#howto-custom').hidden = !P.custom; $('#howto-custom').open = false;
+  $('#found').hidden = true;
   $('#safari').hidden = !(P.local && safari);
   if (!P.local) {
-    $('#kp').textContent = P.name; $('#getkey').href = P.keys;
+    $('#kp').textContent = P.name; if (P.keys) $('#getkey').href = P.keys;
     const k = localStorage.getItem(`ai-play/key/${provider}`) || '';
     $('#remember').checked = !!k; $('#key').value = k || (seat.keys?.[provider] ?? '');
     $('#dial').hidden = true;
-    if ($('#key').value) look(); else $('#key').focus();
+    if (P.custom) {
+      $('#url').value = $('#url').value || seat.base || saved.base || '';
+      if ($('#url').value) look(); else $('#url').focus();
+    } else if ($('#key').value) look(); else $('#key').focus();
   } else look();
   saveChoice(); ready();
 }
 
 async function look() {
   const P = PROVIDERS[seat.provider];
+  if (P.custom) { seat.typed = $('#url').value.trim(); seat.base = ''; fresh(); }
   seat.key = P.local ? '' : $('#key').value.trim();
   seat.keys = { ...(seat.keys || {}), [seat.provider]: seat.key };
   if (!P.local) {
     if ($('#remember').checked && seat.key) localStorage.setItem(`ai-play/key/${seat.provider}`, seat.key);
     else localStorage.removeItem(`ai-play/key/${seat.provider}`);
   }
-  $('#dial').hidden = false; $('#bulb').className = 'bulb'; $('#model').hidden = true;
-  $('#ai-s').textContent = P.local ? `Connecting to ${P.name}…` : `Connecting to ${P.name}…`;
+  $('#dial').hidden = false; $('#bulb').className = 'bulb'; $('#model').hidden = true; $('#model-name').hidden = true;
+  $('#ai-s').textContent = P.custom && !seat.typed ? 'Type the server address' : `Connecting to ${about({ ...seat, base: seat.typed }).name}…`;
   $('#ai-p').innerHTML = '&nbsp;';
+  list = []; connected = false;
+  if (P.custom && !seat.typed) { $('#bulb').className = 'bulb off'; ready(); return; }
   looking = true; ready();
   const provider = seat.provider;
   try {
-    const found = await models(provider, seat.key);
+    const found = await models(seat);
     if (provider !== seat.provider) return;
-    list = found;
-    if (!list.length) throw new Trouble('model', P.local ? 'no model downloaded' : 'no chat models for this key');
-    const sel = $('#model');
-    sel.innerHTML = list.map((m) => `<option>${esc(m)}</option>`).join('');
-    if (saved.model && list.includes(saved.model)) sel.value = saved.model;
-    sel.hidden = false;
+    list = found; connected = true;
+    const A = about(seat);
+    if (P.custom) { $('#url').value = seat.base; saveChoice(); }
+    if (!list.length && !P.custom) throw new Trouble('model', P.local ? 'no model downloaded' : 'no chat models for this key');
+    showModels();
     $('#bulb').className = 'bulb on';
-    $('#ai-s').textContent = P.local ? `${P.name}: connected` : `${P.name}: key accepted`;
-    $('#ai-p').textContent = list.length === 1 ? '1 model available.' : `${list.length} models available.`;
+    $('#ai-s').textContent = P.local || P.custom ? `${A.name}: connected` : `${A.name}: key accepted`;
+    $('#ai-p').textContent = !list.length ? 'The server lists no models: type the model name.'
+      : list.length === 1 ? '1 model available. Any other: last line of the list.' : `${list.length} models available. Any other: last line of the list.`;
   } catch (e) {
     if (provider !== seat.provider) return;
-    list = [];
+    list = []; connected = false;
+    const A = about(seat);
     $('#bulb').className = 'bulb off';
-    if (P.local) {
-      $('#ai-s').textContent = e.kind === 'model' ? `${P.name}: ${e.message}` : `${P.name}: no connection`;
+    if (P.custom && e.status === 404) {
+      // it answers, but has no list of models: the name is typed
+      connected = true; $('#bulb').className = 'bulb on'; showModels();
+      $('#ai-s').textContent = `${A.name}: connected`;
+      $('#ai-p').textContent = 'The server lists no models: type the model name.';
+    } else if (P.local) {
+      $('#ai-s').textContent = e.kind === 'model' ? `${A.name}: ${e.message}` : `${A.name}: no connection`;
       $('#ai-p').textContent = e.kind === 'model' ? 'Download a model, then press Look again.' : 'Setup:';
       $(`#howto-${seat.provider}`).hidden = false;
+    } else if (P.custom) {
+      $('#ai-s').textContent = e.kind === 'key' ? `${A.name}: key refused` : e.kind === 'model' ? `${A.name}: ${e.message}` : `${A.name}: no connection`;
+      $('#ai-p').textContent = e.kind === 'key' ? 'The server asks for a key: type it above.' : 'Check the address, and that the server lets this site in:';
+      $('#howto-custom').open = e.kind !== 'key';
     } else {
-      $('#ai-s').textContent = e.kind === 'key' ? `${P.name}: key refused` : `${P.name}: no connection`;
+      $('#ai-s').textContent = e.kind === 'key' ? `${A.name}: key refused` : `${A.name}: no connection`;
       $('#ai-p').textContent = e.kind === 'reach' ? 'Check the network connection and any browser extension that blocks requests.' : e.message;
     }
   } finally { looking = false; ready(); }
 }
+
+// The list of models, with one more line at the end for any other name: a model too new for the server's list, or a
+// server that keeps no list.
+function showModels() {
+  const sel = $('#model');
+  sel.innerHTML = list.map((m) => `<option>${esc(m)}</option>`).join('') + `<option value="${TYPED}">Other model: type its name…</option>`;
+  const want = seat.model || saved.model;
+  if (want && list.includes(want)) sel.value = want;
+  else if (want || !list.length) { sel.value = TYPED; $('#model-name').value = $('#model-name').value || want || ''; }
+  sel.hidden = false;
+  $('#model-name').hidden = sel.value !== TYPED;
+}
+const chosen = () => ($('#model').hidden ? '' : $('#model').value === TYPED ? $('#model-name').value.trim() : $('#model').value);
 $('#look').addEventListener('click', look);
 $('#connect').addEventListener('click', look);
 $('#key').addEventListener('keydown', (e) => { if (e.key === 'Enter') look(); });
-$('#model').addEventListener('change', () => { seat.temperature = undefined; seat.effort = undefined; saveChoice(); });
+$('#url').addEventListener('keydown', (e) => { if (e.key === 'Enter') look(); });
+$('#model').addEventListener('change', () => {
+  fresh(); $('#model-name').hidden = $('#model').value !== TYPED;
+  if ($('#model').value === TYPED) $('#model-name').focus();
+  saveChoice(); ready();
+});
+$('#model-name').addEventListener('input', () => { fresh(); saveChoice(); ready(); });
+
+// "Find on this computer": the usual addresses of model servers, looked at all at once.
+$('#find').addEventListener('click', async () => {
+  const b = $('#find'), out = $('#found');
+  b.disabled = true; b.textContent = 'Looking…'; out.hidden = true;
+  try {
+    const all = await find();
+    if (all.length === 1) { $('#url').value = all[0].base; look(); return; }
+    out.innerHTML = all.length
+      ? '<span>Servers answering on this computer:</span>' + all.map((f) => `<button class="btn" type="button" data-base="${esc(f.base)}">${esc(`localhost:${f.port}`)} <small>${esc(f.guess)}${f.locked ? ', asks for a key' : f.ids.length ? `, ${f.ids.length} model${f.ids.length > 1 ? 's' : ''}` : ''}</small></button>`).join('')
+      : '<span>No server answered at the usual addresses. Type the address the server shows when it starts, and check that it lets this site in (below).</span>';
+    out.hidden = false;
+    if (!all.length) $('#howto-custom').open = true;
+  } finally { b.disabled = false; b.textContent = 'Find on this computer'; }
+});
+$('#found').addEventListener('click', (e) => {
+  const t = e.target.closest('[data-base]'); if (!t) return;
+  $('#url').value = t.dataset.base; $('#found').hidden = true; look();
+});
 
 function ready() {
-  const ok = !!(list.length && mode && !busy && !looking && engineReady);
+  const ok = !!(connected && chosen() && mode && !busy && !looking && engineReady);
   $('#open').textContent = mode === 'solo' ? 'Start the test match' : 'Swear in';
   $('#orders').classList.toggle('off', mode === 'solo');
   $('#open').disabled = !ok;
@@ -132,7 +195,8 @@ function ready() {
   const m = $('#msg'); m.className = trouble ? 'bad' : '';
   if (trouble) m.textContent = trouble;
   else if (!seat.provider) m.textContent = 'Select an AI (step 1).';
-  else if (!list.length) m.textContent = 'Connect the AI (step 1).';
+  else if (!connected) m.textContent = 'Connect the AI (step 1).';
+  else if (!chosen()) m.textContent = 'Type the model name (step 1).';
   else m.textContent = mode === 'versus' ? 'Next: three cards are dealt, one is kept, the oath is written.' : 'Test match: the AI takes all eight seats, no orders.';
 }
 
@@ -216,8 +280,8 @@ async function rewatch(id) {
 $('#open').addEventListener('click', async () => {
   if ($('#open').disabled) return;
   busy = true; trouble = ''; $('#open').disabled = true;
-  const P = PROVIDERS[seat.provider];
-  seat.model = $('#model').value;
+  const P = about(seat);
+  seat.model = chosen();
   const m = $('#msg'); m.className = 'busy';
   m.textContent = P.local ? `Testing ${seat.model}. Loading a local model can take a minute…` : `Testing ${seat.model}…`;
   try {
@@ -228,8 +292,11 @@ $('#open').addEventListener('click', async () => {
     const { match: id } = await eng('table', { mode, scenario });
     match = { id, mode, scenario, seat: { ...seat }, started: false, stopped: false, day: 0, done: false, nations: {} };
     const temperature = seat.provider === 'anthropic' || seat.temperature === false ? null : TEMPERATURE;
-    match.join = { model: seat.model, provider: seat.provider, temperature };
-    remember({ id, when: new Date().toISOString(), mode, scenario, model: seat.model, provider: seat.provider, days: 0, outcome: null });
+    // the record names the server by its address when it is not one of the named ones (research keeps only
+    // "local" or the provider's host: research/wargame/export.py)
+    const provider = seat.provider === 'custom' ? seat.base : seat.provider;
+    match.join = { model: seat.model, provider, temperature };
+    remember({ id, when: new Date().toISOString(), mode, scenario, model: seat.model, provider, days: 0, outcome: null });
     await keep(`/play/room/live/${id}.seat.json`, JSON.stringify({ match: id, model: seat.model, nation: 'any', server: 'this browser',
       privacy: '/privacy/', sworn: null, venue: 'home', browser: true }));
     busy = false; ready();
@@ -306,7 +373,7 @@ async function begin() {
 // One day: ask the player's AI in each of its seats, all at once (a local model server queues them; hosted ones
 // get four at a time). An answer the engine cannot read is asked once more, as on the match server.
 async function playDay(m) {
-  const P = PROVIDERS[m.seat.provider];
+  const P = about(m.seat);
   const timeout = P.local ? 900000 : 180000;
   const todo = Object.keys(m.nations).filter((n) => m.nations[n].state === 'asking' || m.nations[n].state === 'unreached');
   for (const n of todo) m.nations[n].state = 'asking';
@@ -321,13 +388,13 @@ async function playDay(m) {
       const n = todo[next++], s = m.nations[n];
       for (;;) {
         const t0 = performance.now();
-        let text;
-        try { ({ text } = await ask(m.seat, s.messages, timeout)); } catch (e) {
+        let text, meta;
+        try { ({ text, meta } = await ask(m.seat, s.messages, timeout)); } catch (e) {
           // no answer at all (switched off, blocked, key refused): the day waits for the player; slow or refused: missed
           s.state = e.kind === 'reach' || e.kind === 'key' ? 'unreached' : 'missed'; s.why = e.message; break;
         }
         if (m.stopped) return;
-        const r = await eng('answer', n, text, s.attempt, Math.round((performance.now() - t0) / 100) / 10);
+        const r = await eng('answer', n, text, s.attempt, Math.round((performance.now() - t0) / 100) / 10, meta);
         if (r.retry) { s.messages = r.retry; s.attempt = r.attempt; continue; }
         s.state = 'answered'; break;
       }
@@ -338,7 +405,7 @@ async function playDay(m) {
   const lost = Object.values(m.nations).filter((s) => s.state === 'unreached');
   if (lost.length && lost.length === Object.keys(m.nations).length && !m.stopped) {
     // the AI cannot be reached at all: pause the day rather than let the caretaker play the whole match
-    status(`Day ${m.day}: paused, no connection`, `${PROVIDERS[m.seat.provider].name}: ${lost[0].why}. Fix the connection, then press Try again.`, true);
+    status(`Day ${m.day}: paused, no connection`, `${P.name}: ${lost[0].why}. Fix the connection, then press Try again.`, true);
     $('#retry').hidden = false;
     await new Promise((ok) => { $('#retry').onclick = () => { $('#retry').hidden = true; ok(); }; m.resume = ok; });
     if (!m.stopped) return playDay(m);

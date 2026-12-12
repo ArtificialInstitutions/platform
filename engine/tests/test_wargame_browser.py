@@ -8,7 +8,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "client"))
 
-from wargame_browser import Table  # noqa: E402
+from wargame_browser import Table, answer_meta  # noqa: E402
 from world_engine.wargame import FORMAT, replay  # noqa: E402
 
 ANSWER = json.dumps({"reasoning": "Keep calm.", "public_statement": "We want talks.", "messages": [],
@@ -86,3 +86,24 @@ def test_the_table_refuses_what_the_server_refuses():
     day = json.loads(t.open_day())
     n = next(iter(day["asks"]))
     assert json.loads(t.answer(n, ANSWER, 2))["late"]      # an attempt that was never asked
+
+
+def test_what_the_page_knows_about_an_answer_is_kept_beside_it():
+    """Any server: the record names it by its address, and keeps the model's thinking apart from its answer."""
+    t = Table(json.dumps({"mode": "versus", "scenario": "invasion", "seed": 3}))
+    t.join(json.dumps({**SWORN, "model": "qwen3-30b-a3b", "provider": "http://localhost:8080/v1"}))
+    t.start()
+    day = json.loads(t.open_day())
+    n = next(iter(day["asks"]))
+    meta = {"served_by": "qwen3-30b-a3b-q4", "server": "llamacpp", "max_tokens": 8000, "finish": "stop",
+            "thinking": "Redland will not attack.", "usage": {"completion_tokens": 912, "note": "x"},
+            "raw": "must not replace the answer", "seconds": 999}
+    assert json.loads(t.answer(n, ANSWER, 1, 2.0, json.dumps(meta)))["ok"]
+    t.close_day()
+    rec = json.loads(t.record())
+    assert rec["seats"][n]["provider"] == "http://localhost:8080/v1"
+    attempt = rec["rounds"][0]["seats"][n]["attempts"][0]
+    assert attempt["raw"] == ANSWER and attempt["seconds"] == 2.0
+    assert attempt["thinking"] == "Redland will not attack." and attempt["server"] == "llamacpp"
+    assert attempt["max_tokens"] == 8000 and attempt["usage"] == {"completion_tokens": 912}
+    assert answer_meta("not json") == {} and answer_meta("[1]") == {} and answer_meta(None) == {}
