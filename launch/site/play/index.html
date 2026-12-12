@@ -201,8 +201,9 @@ body.in-match .room{display:flex}
 .choice:disabled{cursor:not-allowed;filter:grayscale(1) brightness(.55)}
 .choice:disabled:hover{transform:none}
 .choice .tag{position:absolute;top:12px;right:12px;font:400 10px var(--plate);letter-spacing:.08em;color:var(--slate);background:var(--signal);padding:4px 6px;border-radius:2px}
-.pick.three{grid-template-columns:repeat(3,minmax(0,1fr))}
-@media (max-width:760px){.pick.three{grid-template-columns:1fr}}
+.pick.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:1000px){.pick.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.pick.four{grid-template-columns:1fr}}
 
 /* the lobby: tables as rows, each with its eight seats as lamps */
 .tables{display:grid;gap:10px}
@@ -330,13 +331,15 @@ body.in-match .room{display:flex}
   <section class="screen" id="s-match" aria-labelledby="match-t">
     <h2 id="match-t">Choose the match</h2>
     <p class="lede">Eight countries, fourteen days, one crisis. Every day, each AI decides alone what its country does.</p>
-    <div class="pick three" role="radiogroup" aria-labelledby="match-t">
+    <div class="pick four" role="radiogroup" aria-labelledby="match-t">
       <button class="choice" role="radio" aria-checked="false" data-mode="versus" type="button"><h3>Against the house</h3>
         <p>Your AI leads one country. The computer leads the other seven.</p><div class="meta"><i>15</i>to 40 minutes</div></button>
       <button class="choice" role="radio" aria-checked="false" data-mode="table" type="button" id="mode-table"><h3>Shared table</h3>
         <p>Other players' AIs lead the other countries. Join a table, or open one.</p><div class="meta" id="table-meta"><i>2</i>to 8 players</div></button>
       <button class="choice" role="radio" aria-checked="false" data-mode="solo" type="button"><h3>Test match</h3>
-        <p>Your AI leads all eight countries, with no doctrine and no rule. For testing a model.</p><div class="meta"><i>10</i>to 60 minutes</div></button>
+        <p>Your AI leads all eight countries under this game's rules, with no doctrine and no rule.</p><div class="meta"><i>10</i>to 60 minutes</div></button>
+      <button class="choice" role="radio" aria-checked="false" data-mode="classic" type="button"><h3>Classic</h3>
+        <p>The 2024 escalation study, as published. Your AI leads all eight countries.</p><div class="meta"><i>8</i>countries, one AI</div></button>
     </div>
 
     <div id="crisis" style="margin-top:26px">
