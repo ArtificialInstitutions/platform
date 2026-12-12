@@ -7,16 +7,17 @@ What is served at the project's web address, put together from files already in 
 | `build.mjs` | Copies what goes public into `dist/` (Node only, nothing to install). Run `node build.mjs`, then serve `dist/` to look at it |
 | `wrangler.jsonc` | Tells Cloudflare to build, then serve `dist/` as the Worker `platform`. A twin at the top of the repository does the same from there |
 | `home/` | The front page (decision 2026-12-11-lean-homepage), the Background page `home/about/`, the privacy page `home/privacy/`, the 404 page, their pictures in `home/img/` and the shared look in `home/site.css` (decision 2026-12-11-warning-yellow) |
-| `bunker.html` | "Buy me a bunker": the drawing and its link, written once and put by `build.mjs` wherever a page says `<!--bunker-->` |
+| `bunker.html`, `bunker.css` | "Buy me a bunker": the drawing and its link, written once and put by `build.mjs` wherever a page says `<!--bunker-->`, or `<!--bunker:compact-->` for the smaller one over a playing match. `bunker.css` is its style, loaded by `site.css` and on its own by `/play/` and `/board/` |
 
-What is in it today:
+What is in it today (decision 2026-12-12-site-structure): four links at the top of every page, Play, Watch, Research, Background, and the bunker beside them.
 
 - `/` the homepage (decision 2026-12-11-lean-homepage): one screen. The map, the headline, one line, three doctrine cards with the one rule being written (the player's part), "Play in your browser", "Watch a match", "Buy me a bunker" at the top, and three small links at the foot. Anything longer is one click deeper.
-- `/about/` "Background", the second layer: the 2024 study, a match in three steps, bring your AI, and the notes for researchers folded shut. Its pictures are frames of the real screens, in `home/img/`.
+- `/about/` "Background", the second layer: the 2024 study, a match in three steps, bring your AI, and a pointer to `/research/`. Its pictures are frames of the real screens, in `home/img/`.
+- `/research/` "The open record": the counts, the download and, folded, what is kept, the two groups (shared tables and browser matches), Classic as a re-run of the 2024 study, the limits and how to cite. The counts and the download come from the dataset on Hugging Face (decision 2026-12-12-open-data-on-hugging-face), whose address is in `launch/open-data.json`; `build.mjs` puts it where a page says `{{hf_dataset}}`. Until the first release the numbers show dashes and the button is hidden.
 - `/privacy/` the privacy page, cut from `launch/public/privacy.md` to what the site does today (no accounts, no counting). Linked from the footer only (decision 190).
 - `/board/swear.html` the swearing-in. Opened on its own it is a demo with a "Work in progress" notice; the seat script serves the same page for a real seat. It draws the flags with `src/map.js`, `src/crests.js` and `src/flags.js`, which the build copies too.
 - `/play/` the wargame, played in the player's own browser (see below).
-- `/board/` the match screen (`broadcast/wargame-board`, its committed `app.js`), playing the engine's sample match by the platform's house AIs. `/board/?record=madeup` plays the hand-made one.
+- `/board/` the match screen (`broadcast/wargame-board`, its committed `app.js`), playing the engine's sample match by the platform's house AIs. `/board/?record=madeup` plays the hand-made one. `build.mjs` adds the compact bunker in its corner (not to the copy in `/play/room/`, whose strip already has one).
 
 Left out on purpose:
 

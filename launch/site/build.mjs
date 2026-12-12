@@ -31,18 +31,31 @@ for (const [from, to] of pages) {
 // The Ko-fi link (decision 193) comes from launch/support.json, the one place its address is kept:
 // filled in where a page marks it, and left out when the address is empty.
 // "Buy me a bunker" is drawn once, in bunker.html, and put where a page marks it with <!--bunker-->.
+// The open record's address on Hugging Face (launch/open-data.json), for the counts and the download on /research/.
+const hfDataset = JSON.parse(readFileSync(join(repo, 'launch', 'open-data.json'), 'utf8')).huggingface || '';
 const kofi = JSON.parse(readFileSync(join(repo, 'launch', 'support.json'), 'utf8')).kofi_url || '';
+// <!--bunker:compact--> is the smaller one, for a screen where a match is playing. Its style is bunker.css.
 const bunker = readFileSync(join(here, 'bunker.html'), 'utf8').trim();
+const compact = (extra = '') => bunker.replace('class="bunker"', `class="bunker compact${extra}"`);
+cpSync(join(here, 'bunker.css'), join(dist, 'bunker.css'));
 function fill(dir) {
   for (const name of readdirSync(dir)) {
     const p = join(dir, name);
     if (statSync(p).isDirectory()) { fill(p); continue; }
     if (!name.endsWith('.html')) continue;
-    let html = readFileSync(p, 'utf8');
-    if (!html.includes('<!--kofi-->')) continue;
-    html = html.replaceAll('<!--bunker-->', bunker);
+    let html = readFileSync(p, 'utf8').replaceAll('{{hf_dataset}}', hfDataset);
+    if (!html.includes('<!--kofi-->')) { writeFileSync(p, html); continue; }
+    html = html.replaceAll('<!--bunker:compact-->', compact()).replaceAll('<!--bunker-->', bunker);
     writeFileSync(p, kofi ? html.replaceAll('{{kofi_url}}', kofi) : html.replace(/<!--kofi-->[\s\S]*?<!--\/kofi-->/g, ''));
   }
+}
+// The stand-alone match screen, /board/, keeps the bunker in a corner while a match plays. It is added here, so the
+// match screen's own files (broadcast/wargame-board) stay as the design side wrote them. The copy in /play/room/
+// gets none: /play/ has the bunker in its strip.
+{
+  const p = join(dist, 'board', 'index.html');
+  const html = readFileSync(p, 'utf8');
+  writeFileSync(p, html.replace('</body>', `<!--kofi--><link rel="stylesheet" href="/bunker.css">\n${compact(' corner').replace('class="bunker', 'style="--bunker-at:4s" class="bunker')}\n<!--/kofi-->\n</body>`));
 }
 fill(dist);
 
