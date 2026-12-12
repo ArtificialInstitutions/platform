@@ -362,9 +362,9 @@ class Lobby:
             return []
         out = []
         for f in self.out.glob("m-*.json"):
-            t = f.stat().st_mtime
+            t = round(f.stat().st_mtime, 3)          # as listed, so "since" the last one listed leaves it out
             if t > since and self.stored(f.stem) is not None:
-                out.append({"match": f.stem, "finished": round(t, 3)})
+                out.append({"match": f.stem, "finished": t})
         return sorted(out, key=lambda r: r["finished"])
 
     def stored(self, mid: str) -> dict | None:

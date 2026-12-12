@@ -4,7 +4,7 @@ Status: approved · Date: 2026-12-12 · Workstreams: 4, 5, 8
 
 The live-server spec of the backlog (#63) for the escalation wargame: eight players, each with their own AI, at one table on the site. The 48-year game's world server stays in `docs/specs/website.md`. Where it runs was decided on 12 December: a small rented server (decision 2026-12-12-match-server-rented). The owner approved the spec by merging it (PR 145).
 
-Built (step 1): the public mode of `world_engine/wargame/server.py` (`serve(..., public=True)`), `engine/deploy/tables/` (the runner, the update check, the cloud-config and the owner's steps), `/tables/server.json` in the site's build, and "Shared table" in `/play/` (shown only while the server answers).
+Built (step 1): the public mode of `world_engine/wargame/server.py` (`serve(..., public=True)`), `engine/deploy/tables/` (the runner, the update check, the cloud-config and the owner's steps), `/tables/server.json` in the site's build, and "Shared table" in `/play/` (shown only while the server answers). Step 2: `engine/deploy/tables/collect.py` and `.github/workflows/tables-records.yml` keep every finished match that replays on the `open-data` branch (`server-records/`), every day at 03:17 UTC. The server went live on 12 December 2026 (a Hetzner CPX02, 1 GB, Nuremberg).
 
 ## Purpose
 
