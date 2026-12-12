@@ -41,6 +41,16 @@ Do them in this order. The tunnel's token is a secret: keep it in a password man
 11. **CREATE & BUY NOW**.
 12. Once: open https://accounts.hetzner.com/account/dpa, tick the kinds of data (online identifiers; users of the website) and **I agree to the agreement** (the data processing agreement, needed for the privacy rules).
 
+**B, the other way: a server made without the cloud config**
+
+If the server already exists (Hetzner's new Console may not show the Cloud config box), set it up from a Mac's Terminal:
+
+1. Hetzner Console → the server's page: copy its IPv4 address. The root password is in Hetzner's e-mail about the new server (or **Actions** → **Reset root password**).
+2. On the Mac: open **Terminal** and type `ssh root@<the address>`, Enter. Answer `yes`, then type the password (nothing shows while typing), Enter.
+3. Paste this, with the token from A4 in place of `TOKEN`, then Enter:
+   `curl -fsSL https://artificialinstitutions.org/tables/setup.sh | bash -s -- TOKEN`
+4. It ends with `Done.` Type `exit`.
+
 **C. Check (5 minutes later)**
 
 1. Cloudflare → **Networking** → **Tunnels**: `tables` shows **Healthy**.

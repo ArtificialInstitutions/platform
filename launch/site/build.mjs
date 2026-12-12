@@ -83,6 +83,7 @@ serverFiles['world_engine/wargame/server.py'] = readFileSync(join(repo, 'engine'
 for (const f of ['tables.py', 'update.py']) serverFiles[f] = readFileSync(join(deploy, f), 'utf8');
 writeFileSync(join(tables, 'server.json'), JSON.stringify({ engine: format, files: serverFiles }));
 cpSync(join(deploy, 'update.py'), join(tables, 'update.py'));
+cpSync(join(deploy, 'setup.sh'), join(tables, 'setup.sh'));
 console.log(`dist/tables/: the shared table's server files (${format})`);
 
 // Cloudflare serves at most 25 MiB per file: stop the build rather than fail the deploy.
