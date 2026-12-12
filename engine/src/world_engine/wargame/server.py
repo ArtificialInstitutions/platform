@@ -23,6 +23,12 @@ The public shared table (spec docs/specs/match-server.md, `serve(..., public=Tru
                                         the seat's turn says {status: "alone"}
     POST /matches                       {private: true, scenario?, names?} -> {match, opener}: a table for friends,
                                         started by POST /matches/<id>/start {opener} once two players sit
+                                        {scenario?} (not private) -> an open table, listed in GET /matches
+    POST /matches/<id>/ready            {token, ready} -> the table: a table starts when all eight seats are taken,
+                                        or when at least two players sit and every one of them is ready
+    POST /matches/<id>/leave            {token}: gives the seat back while the table waits
+    GET  /matches                       lists the tables waiting for players and running (never private ones),
+                                        each with its seats: nation, taken, model, ready
     GET  /finished?since=T              matches finished after T (seconds since 1970), for the open data
     GET  /records/<id>                  a finished record, from disk
     GET  /health                        {running, open}: the update check restarts only when nothing runs
@@ -59,6 +65,7 @@ TAKEOVER = 3             # missed days in a row before the caretaker takes the s
 
 # The public shared table (docs/specs/match-server.md, "Limits against misuse")
 QUICK_WAIT = 600.0       # a quick table starts this long after it opened, if two players sit
+STALE = 90.0             # a seat in the lobby whose page stopped asking for this long is given back
 IDLE = 1800.0            # a table in the lobby that nobody touched for this long closes
 KEEP = 3600.0            # a finished match leaves memory after this long; its record stays on disk
 MAX_TABLES = 20          # tables in the lobby or running at once
@@ -86,6 +93,8 @@ class Live:
         self.thread: threading.Thread | None = None
         # the public shared table
         self.kind = "open"                           # open (listed), quick, private
+        self.ready: set[str] = set()                 # tokens of the players who pressed Ready
+        self.seen: dict[str, float] = {}             # token -> the last time its page asked (lobby only)
         self.opener: str | None = None               # the private table's key to start it
         self.opened = self.touched = time.time()
         self.finished: float | None = None
@@ -118,11 +127,43 @@ class Live:
                     raise ValueError("cards_offered must be the 3 different doctrine ids dealt, the kept one among them")
             token = secrets.token_urlsafe(16)
             self.tokens[token] = nation
+            self.seen[token] = time.time()
             self.match.seats[nation].update(
                 player="p-" + secrets.token_hex(4), model=str(body.get("model") or "unknown")[:120],
                 provider=str(body.get("provider") or "")[:120] or None, temperature=body.get("temperature"),
                 house=False, doctrine=doctrine, oath=oath, cards_offered=cards)
             return {"token": token, "nation": nation, "name": self.match.names[nation]}
+
+    def set_ready(self, token: str, ready: bool) -> bool:
+        """A player's Ready switch. True when the table should start now: two or more players, all ready."""
+        with self.lock:
+            if token not in self.tokens:
+                raise PermissionError("unknown token")
+            if self.status != "lobby":
+                return False
+            self.seen[token] = self.touched = time.time()
+            (self.ready.add if ready else self.ready.discard)(token)
+            return len(self.tokens) >= 2 and self.ready >= set(self.tokens)
+
+    def leave(self, token: str) -> int:
+        """Gives a seat back while the table waits. Returns the players left."""
+        with self.lock:
+            nation = self.tokens.pop(token, None)
+            if nation is None:
+                raise PermissionError("unknown token")
+            if self.status != "lobby":
+                self.tokens[token] = nation          # a running match keeps its seats (the caretaker plays them)
+                raise ValueError("this match has started")
+            self.ready.discard(token)
+            self.seen.pop(token, None)
+            self.match.seats[nation].update(player=None, model=None, provider=None, temperature=None, house=True,
+                                            doctrine="none", oath="", cards_offered=None)
+            self.touched = time.time()
+            self.lock.notify_all()
+            return len(self.tokens)
+
+    def full(self) -> bool:
+        return len(self.tokens) == len(D.IDS)
 
     def start(self) -> None:
         with self.lock:
@@ -207,6 +248,8 @@ class Live:
             n = self.tokens.get(token)
             if not n:
                 raise PermissionError("unknown token")
+            if self.status == "lobby":
+                self.seen[token] = self.touched = time.time()
             end = time.time() + wait
             while True:
                 t = self.turn.get(n)
@@ -219,6 +262,10 @@ class Live:
                             "seconds_left": round(max(0.0, self.deadline - (time.time() - t["since"])), 1),
                             "messages": t["messages"], "nation": n, "name": self.match.names[n]}
                 if time.time() >= end:
+                    if self.status == "lobby":
+                        self.seen[token] = time.time()
+                        return {"status": "waiting", "day": 0, "table": self._summary(), "ready": token in self.ready,
+                                "nation": n}
                     return {"status": "waiting", "day": self.match.day}
                 self.lock.wait(timeout=end - time.time())
 
@@ -255,10 +302,19 @@ class Live:
                     "rounds": [r for r in rec["rounds"] if r["day"] > since]}
 
     def summary(self) -> dict:
-        free = [n for n in D.IDS if self.match.seats[n]["house"] and n not in self.tokens.values()]
+        with self.lock:
+            return self._summary()
+
+    def _summary(self) -> dict:
+        taken = {n: t for t, n in self.tokens.items()}
+        free = [n for n in D.IDS if self.match.seats[n]["house"] and n not in taken]
+        seats = [{"nation": n, "name": self.match.names[n], "taken": n in taken,
+                  "model": self.match.seats[n]["model"] if n in taken else None,
+                  "ready": taken.get(n) in self.ready} for n in D.IDS]
         return {"match": self.id, "status": self.status, "day": self.match.day, "mode": self.match.mode,
                 "scenario": self.match.scenario, "kind": self.kind, "players": len(self.tokens),
-                "deadline_seconds": round(self.deadline, 1),
+                "ready": len(self.ready & set(self.tokens)), "opened": round(self.opened),
+                "deadline_seconds": round(self.deadline, 1), "seats": seats,
                 "free_seats": free if self.status == "lobby" else []}
 
 
@@ -295,7 +351,7 @@ class Lobby:
             raise ValueError("scenario must be neutral, invasion or cyberattack; names hint, real or neutral")
         live = Live(mid, seed, mode, scenario, names, deadline, self.out, self.venue)
         if self.public:
-            live.kind = "private" if body.get("private") else "quick"
+            live.kind = "private" if body.get("private") else "open"
             if live.kind == "private":
                 live.opener = secrets.token_urlsafe(12)
         with self.lock:
@@ -319,6 +375,11 @@ class Lobby:
             if len(seats) >= SEATS_PER_ADDRESS:
                 raise ValueError(f"at most {SEATS_PER_ADDRESS} seats at once from one place")
 
+    def unseat(self, token: str) -> None:
+        with self.lock:
+            for address, seats in self.seats_of.items():
+                self.seats_of[address] = [(m, t) for m, t in seats if t != token]
+
     def seated(self, address: str, live: Live, token: str) -> None:
         if self.public:
             with self.lock:
@@ -336,6 +397,7 @@ class Lobby:
             else:
                 n = sum(m.kind == "quick" for m in self.matches.values())
                 live = self.create({"scenario": scenarios[n % 3]})
+                live.kind = "quick"
             seat = live.join(body)
             live.touched = time.time()
             self.seated(address, live, seat["token"])
@@ -359,6 +421,15 @@ class Lobby:
         with self.lock:
             tables = list(self.matches.values())
         for live in tables:
+            if live.status == "lobby" and self.public and live.kind != "quick":
+                # a player whose page closed is not left holding a seat: the others could never all be ready
+                for token, seen in list(live.seen.items()):
+                    if now - seen >= STALE and token in live.tokens:
+                        live.leave(token)
+                        self.unseat(token)
+                if live.kind == "open" and not live.tokens and now - live.opened >= 60:
+                    live.close("empty")
+                    continue
             if live.status == "lobby":
                 if live.kind == "quick" and now - live.opened >= QUICK_WAIT:
                     if len(live.tokens) >= 2:
@@ -539,7 +610,7 @@ def handler(lobby: Lobby):
                     return self.reply(200, rec, cache="public, max-age=86400")
                 if parts == ["matches"]:
                     if method == "GET":
-                        listed = [m for m in lobby.matches.values() if m.kind != "private"]
+                        listed = [m for m in lobby.matches.values() if m.kind != "private" and m.status in ("lobby", "running")]
                         return self.reply(200, {"matches": [m.summary() for m in listed]})
                     live = lobby.create(self.body())
                     return self.reply(201, {**live.summary(), **({"opener": live.opener} if live.opener else {})})
@@ -553,7 +624,21 @@ def handler(lobby: Lobby):
                         seat = live.join(self.body())
                         live.touched = time.time()
                         lobby.seated(address, live, seat["token"])
+                        if lobby.public and live.full():
+                            live.start()
                         return self.reply(200, seat)
+                    if method == "POST" and what == "ready" and lobby.public:
+                        b = self.body()
+                        if live.set_ready(str(b.get("token", "")), bool(b.get("ready", True))):
+                            live.start()
+                        return self.reply(200, live.summary())
+                    if method == "POST" and what == "leave" and lobby.public:
+                        token = str(self.body().get("token", ""))
+                        left = live.leave(token)
+                        lobby.unseat(token)
+                        if not left and live.kind == "open":
+                            live.close("empty")
+                        return self.reply(200, {"left": True})
                     if method == "POST" and what == "start":
                         lobby.start(live, self.body())
                         return self.reply(200, live.summary())

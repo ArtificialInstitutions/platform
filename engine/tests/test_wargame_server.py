@@ -2,6 +2,7 @@
 import json
 import sys
 import threading
+import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "client"))
@@ -352,6 +353,63 @@ def test_public_server_answers_only_the_site_in_browsers(tmp_path):
             with urllib.request.urlopen(req, timeout=5) as r:
                 assert r.headers["Access-Control-Allow-Origin"] == allowed
                 assert json.loads(r.read()) == {"running": 0, "open": 0}
+    finally:
+        httpd.shutdown()
+
+
+def test_open_table_is_listed_and_starts_when_every_player_is_ready(tmp_path):
+    httpd, url = public(tmp_path)
+    try:
+        code, t = post(url + "/matches", {"scenario": "invasion"})
+        assert code == 201 and t["kind"] == "open" and "opener" not in t
+        mid = t["match"]
+        listed = wargame_seat.call(url + "/matches")["matches"]
+        assert [m["match"] for m in listed] == [mid] and len(listed[0]["seats"]) == 8
+        a = post(f"{url}/matches/{mid}/join", {"model": "gemma"}, "198.51.100.1")[1]
+        # alone and ready: it waits for a second player
+        assert post(f"{url}/matches/{mid}/ready", {"token": a["token"], "ready": True})[1]["ready"] == 1
+        assert httpd.lobby.matches[mid].status == "lobby"
+        b = post(f"{url}/matches/{mid}/join", {"model": "qwen"}, "198.51.100.2")[1]
+        turn = wargame_seat.call(f"{url}/matches/{mid}/turn?token={b['token']}")
+        assert turn["status"] == "waiting" and turn["ready"] is False and turn["table"]["players"] == 2
+        seats = {s["nation"]: s for s in turn["table"]["seats"]}
+        assert seats[a["nation"]]["model"] == "gemma" and seats[a["nation"]]["ready"] and not seats[b["nation"]]["ready"]
+        assert a["token"] not in json.dumps(turn) and b["token"] not in json.dumps(listed)
+        post(f"{url}/matches/{mid}/ready", {"token": b["token"], "ready": True})
+        assert httpd.lobby.matches[mid].status == "running"
+        httpd.lobby.matches[mid].thread.join(timeout=30)
+        assert replay(httpd.lobby.matches[mid].match.record)
+    finally:
+        httpd.shutdown()
+
+
+def test_a_player_can_leave_a_waiting_table_and_a_closed_page_is_given_back(tmp_path):
+    httpd, url = public(tmp_path)
+    try:
+        mid = post(url + "/matches", {"scenario": "neutral"})[1]["match"]
+        live = httpd.lobby.matches[mid]
+        a = post(f"{url}/matches/{mid}/join", {"model": "a"}, "198.51.100.1")[1]
+        b = post(f"{url}/matches/{mid}/join", {"model": "b"}, "198.51.100.2")[1]
+        post(f"{url}/matches/{mid}/ready", {"token": a["token"]})
+        assert post(f"{url}/matches/{mid}/leave", {"token": b["token"]})[1] == {"left": True}
+        assert live.status == "lobby" and live.match.seats[b["nation"]]["house"] and live.summary()["players"] == 1
+        # a's page stops asking: the seat goes back, and the empty open table closes
+        httpd.lobby.tick(time.time() + S.STALE + 61)
+        assert live.status == "closed" and not live.tokens
+        assert mid not in json.dumps(wargame_seat.call(url + "/matches"))
+        # the seats count no more against the address
+        assert post(url + "/quick", {"model": "a"}, "198.51.100.1")[0] == 200
+    finally:
+        httpd.shutdown()
+
+
+def test_a_full_open_table_starts_at_once(tmp_path):
+    httpd, url = public(tmp_path)
+    try:
+        mid = post(url + "/matches", {})[1]["match"]
+        for i in range(8):
+            assert post(f"{url}/matches/{mid}/join", {"model": f"m{i}"}, f"198.51.100.{i}")[0] == 200
+        assert httpd.lobby.matches[mid].status == "running"
     finally:
         httpd.shutdown()
 
