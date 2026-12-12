@@ -359,7 +359,7 @@ if (key) fetch(`seat.json?key=${encodeURIComponent(key)}`).then((r) => r.ok ? r.
   if (j.privacy) $('#privacy').href = j.privacy;
   // played in the player's own browser (the site's /play/ page): the record stays there unless they share it
   // a shared table (docs/specs/match-server.md): the record joins the open data, played from this browser
-  if (j.shared) $('#privacy').parentElement.innerHTML = 'Your AI\'s moves, its doctrine, its oath and its model name join the open research record. <a id="privacy" href="' + esc(j.privacy || '/privacy/') + '">Privacy</a>';
+  if (j.shared) $('#privacy').parentElement.innerHTML = 'Your AI\'s moves, its doctrine, its rule and its model name join the open research record. <a id="privacy" href="' + esc(j.privacy || '/privacy/') + '">Privacy</a>';
   else if (j.browser) $('#privacy').parentElement.innerHTML = 'The record stays in this browser unless downloaded and shared. <a id="privacy" href="' + esc(j.privacy || '/privacy/') + '">Privacy</a>';
   if (j.sworn) { $('#c').classList.add('done'); lampFor(j.sworn.nation); $('#seat-t').textContent = `You lead ${j.sworn.name}`; $('#sw-t').textContent = 'Already sworn in'; guard.disabled = true; }
 }).catch(() => {});
