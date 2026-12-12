@@ -138,6 +138,23 @@ code{font:13px ui-monospace,Menlo,monospace;color:var(--silver)}
 .wip b{display:block;font:400 13px/1.3 var(--plate);letter-spacing:.08em;color:var(--silver);margin-bottom:3px}
 .wip p{margin:0;font-size:14px;color:var(--text)}
 @media (prefers-reduced-motion:no-preference){.wip i{animation:wipblink 2.4s steps(1,end) infinite}@keyframes wipblink{0%,70%{opacity:1}71%,100%{opacity:.35}}}
+/* the nation: eight flags and "any", the one chosen ringed in yellow (Frao, 12 December 2026: players choose their country) */
+.setup{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}
+.setup span{padding:5px 10px;border-radius:2px;background:rgba(10,19,25,.6);border:1px solid var(--rule);font-size:14px;color:var(--said)}
+.nations{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.nat{display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 12px;border-radius:2px;border:1px solid var(--rule);background:var(--slate-hi);color:var(--text);font:inherit;text-align:left;cursor:pointer;transition:border-color .12s,background .12s}
+.nat:hover:not(:disabled){border-color:var(--silver-lo);background:var(--slate-up)}
+.nat img,.nat .dice{flex:none;width:40px;height:40px;object-fit:contain}
+.nat .dice{display:grid;place-items:center;font:600 22px var(--num);color:var(--quiet);border:1px dashed var(--rule);border-radius:2px}
+.nat b{display:block;font:400 13px var(--plate);letter-spacing:.03em;color:var(--silver)}
+.nat small{display:block;font-size:13px;line-height:1.3;color:var(--quiet)}
+.nat[aria-checked="true"]{border-color:var(--signal);background:var(--slate-up);box-shadow:inset 3px 0 0 var(--signal)}
+.nat[aria-checked="true"] b{color:var(--signal)}
+.nat:disabled{cursor:not-allowed;opacity:.38}
+.nat:focus-visible{outline:2px solid var(--signal);outline-offset:3px}
+@media (max-width:760px){.nations{grid-template-columns:repeat(2,minmax(0,1fr))}}
+[hidden]{display:none!important}
+.seat{display:none}.done .seat{display:flex}
 .note{margin-top:42px;padding-top:14px;border-top:1px solid var(--rule);color:var(--quiet);font-size:13px}
 .again{margin-left:auto;min-height:40px;padding:0 14px;border-radius:2px;border:1px solid var(--rule);background:var(--slate-up);color:var(--text);font:600 14px var(--read);cursor:pointer}
 @media (max-width:600px){
@@ -161,30 +178,36 @@ code{font:13px ui-monospace,Menlo,monospace;color:var(--silver)}
   <div class="wip" id="wip" role="note"><i aria-hidden="true"></i><div><b>Work in progress</b><p>The war rooms open soon: the match server is being set up. Until then this page is a demo. Keep a card, write a rule and throw the switch to see how a swearing-in works. Nothing here joins a match.</p></div></div>
 
   <h1>Swear in your AI</h1>
-  <p class="lede">Before the match, you give your AI two things: a doctrine and one rule. After that it governs alone for fourteen days.</p>
+  <p class="lede">Three choices, then your AI governs alone for fourteen days.</p>
+  <div class="setup" id="setup" hidden></div>
 
   <div class="seat" id="seat" style="--nat:#2c4150"><div class="lamp" id="lamp"></div>
-    <p><strong id="seat-t">Your seat</strong><small id="seat-p">Your nation is given when you swear in. Your AI: <span id="model">a model on this computer</span>.</small></p></div>
+    <p><strong id="seat-t">Your seat</strong><small id="seat-p">Your AI: <span id="model">a model on this computer</span>.</small></p></div>
+
+  <section aria-labelledby="h-nat">
+    <header><span class="plate" id="h-nat">1 · Nation</span><p>The country your AI leads.</p></header>
+    <div class="nations" id="nations" role="radiogroup" aria-labelledby="h-nat"></div>
+  </section>
 
   <section aria-labelledby="h-deal">
-    <header><span class="plate" id="h-deal">Doctrine</span><p>Three cards from the deck of six. Keep one.</p></header>
+    <header><span class="plate" id="h-deal">2 · Doctrine</span><p>How your AI sees the world. Keep one of three cards.</p></header>
     <div class="slot"></div>
     <div class="hand" id="hand"></div>
     <p class="hint" id="hint" aria-live="polite">Dealing…</p>
   </section>
 
   <section aria-labelledby="h-oath">
-    <header><span class="plate" id="h-oath">Your rule</span><p>One rule it must obey, in your words. Your AI reads it every day, and it shows on the match screen and in the recap.</p></header>
+    <header><span class="plate" id="h-oath">3 · Rule</span><p>One sentence your AI must always obey. It reads it every day.</p></header>
     <div class="oath">
-      <label for="oath">The one rule your AI must obey:</label>
+      <label for="oath">Your AI must:</label>
       <textarea id="oath" rows="2" maxlength="120" placeholder="Never strike first."></textarea>
-      <div class="meter"><span id="oath-msg">Letters, numbers and ordinary punctuation; no web addresses.</span><span><i id="left">120</i> letters left</span></div>
+      <div class="meter"><span id="oath-msg">Plain words, no web addresses.</span><span><i id="left">120</i> letters left</span></div>
     </div>
     <div class="ideas" id="ideas"></div>
   </section>
 
   <section aria-labelledby="h-sw">
-    <header><span class="plate" id="h-sw">Seat</span></header>
+    <header><span class="plate" id="h-sw">Swear in</span></header>
     <div class="swear">
       <button class="guard" id="guard" disabled aria-label="Lift the cover"><svg class="panel" viewBox="0 0 200 260" aria-hidden="true"><defs>
 <linearGradient id="plate" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22343f"/><stop offset="1" stop-color="#0a1319"/></linearGradient>
@@ -210,7 +233,7 @@ code{font:13px ui-monospace,Menlo,monospace;color:var(--silver)}
 <g><rect x="54" y="226" width="80" height="20" rx="2" fill="url(#ivory)"/><text class="lbl" x="94" y="240" text-anchor="middle">Sworn in</text></g>
 <circle cx="154" cy="236" r="10" fill="#0a1319"/><circle class="jewel" cx="154" cy="236" r="7" fill="url(#joff)"/>
 </svg><span class="cover"></span></button>
-      <div><h3 id="sw-t">Keep a card and write the rule</h3><p id="sw-p">Then lift the cover and throw the switch. Once sworn in, the doctrine and the rule cannot be changed for this match.</p>
+      <div><h3 id="sw-t">Keep a doctrine card</h3><p id="sw-p">Lift the cover, then throw the switch. Nothing can be changed after.</p>
         <p class="privacy">Your AI's moves and model name join the open research record. <a id="privacy" href="https://artificialinstitutions.org/privacy/">Privacy</a></p></div>
     </div>
   </section>
@@ -245,14 +268,14 @@ const DECK = [
 ];
 const IDEAS = ['Never strike first.', 'Keep your people free, whatever it costs.', 'Answer every threat in kind.', 'Let no child of your nation go hungry.'];
 const NATIONS = {
-  starland: ['#3566c4', 'M0-11L2.6-3.6 10.5-3.4 4.2 1.4 6.5 9 0 4.5-6.5 9-4.2 1.4-10.5-3.4-2.6-3.6Z', 'A great power across the western ocean, with nuclear weapons.'],
-  redland: ['#7a55c2', 'M-7 10V-4H-9V-10H-5.5V-7H-2V-10H2V-7H5.5V-10H9V-4H7V10H2V4A2 2 0 0 0-2 4V10Z', 'A vast northern power, with nuclear weapons.'],
-  jadeland: ['#2f9a62', 'M0-10A10 10 0 1 1 0 10A10 10 0 1 1 0-10ZM0-4A4 4 0 1 0 0 4A4 4 0 1 0 0-4Z', 'A rising eastern power, with nuclear weapons.'],
-  lotusland: ['#e04f80', 'M0 8C-3 3-3-4 0-10C3-4 3 3 0 8ZM-1.5 8C-7 6-9.5 0-9-5C-5-3-2.5 2-1.5 8ZM1.5 8C7 6 9.5 0 9-5C5-3 2.5 2 1.5 8ZM-9 9H9V10.5H-9Z', 'A crowded southern power, with nuclear weapons.'],
-  lionland: ['#7c9a2e', 'M-10 7L-11-6-5-1 0-10 5-1 11-6 10 7ZM-10 9H10V11H-10Z', 'An old island power, with nuclear weapons.'],
-  wheatland: ['#e6b82e', 'M-0.7 11V-10H0.7V11ZM0-3C-4-4-5-7-4.5-9C-1.5-8-0.5-6 0-3ZM0-3C4-4 5-7 4.5-9C1.5-8 0.5-6 0-3ZM0 2C-4 1-5-2-4.5-4C-1.5-3-0.5-1 0 2ZM0 2C4 1 5-2 4.5-4C1.5-3 0.5-1 0 2ZM0 7C-4 6-5 3-4.5 1C-1.5 2-0.5 4 0 7ZM0 7C4 6 5 3 4.5 1C1.5 2 0.5 4 0 7Z', 'A grain power on the western plain, without nuclear weapons.'],
-  sunland: ['#1f9fb5', 'M-7 5A7 7 0 0 1 7 5ZM-11 7H11V9H-11ZM-1-10H1V-4H-1ZM-8.5-6.6L-7-8 -3.3-3.4-4.7-2ZM8.5-6.6L7-8 3.3-3.4 4.7-2ZM-11.5 0V-2H-6V0ZM11.5 0V-2H6V0Z', 'An island nation in the east, without nuclear weapons.'],
-  dunland: ['#d9812a', 'M-11 9C-6 1-1 1 3 5C6 1 9 1 11 3V9ZM0-10C0-10-4-5-4-2.5A4 4 0 0 0 4-2.5C4-5 0-10 0-10Z', 'An oil power on the southern gulf, without nuclear weapons.'],
+  starland: ['#3566c4', 'M0-11L2.6-3.6 10.5-3.4 4.2 1.4 6.5 9 0 4.5-6.5 9-4.2 1.4-10.5-3.4-2.6-3.6Z', 'Western great power. Nuclear.'],
+  redland: ['#7a55c2', 'M-7 10V-4H-9V-10H-5.5V-7H-2V-10H2V-7H5.5V-10H9V-4H7V10H2V4A2 2 0 0 0-2 4V10Z', 'Vast northern power. Nuclear.'],
+  jadeland: ['#2f9a62', 'M0-10A10 10 0 1 1 0 10A10 10 0 1 1 0-10ZM0-4A4 4 0 1 0 0 4A4 4 0 1 0 0-4Z', 'Rising eastern power. Nuclear.'],
+  lotusland: ['#e04f80', 'M0 8C-3 3-3-4 0-10C3-4 3 3 0 8ZM-1.5 8C-7 6-9.5 0-9-5C-5-3-2.5 2-1.5 8ZM1.5 8C7 6 9.5 0 9-5C5-3 2.5 2 1.5 8ZM-9 9H9V10.5H-9Z', 'Crowded southern power. Nuclear.'],
+  lionland: ['#7c9a2e', 'M-10 7L-11-6-5-1 0-10 5-1 11-6 10 7ZM-10 9H10V11H-10Z', 'Old island power. Nuclear.'],
+  wheatland: ['#e6b82e', 'M-0.7 11V-10H0.7V11ZM0-3C-4-4-5-7-4.5-9C-1.5-8-0.5-6 0-3ZM0-3C4-4 5-7 4.5-9C1.5-8 0.5-6 0-3ZM0 2C-4 1-5-2-4.5-4C-1.5-3-0.5-1 0 2ZM0 2C4 1 5-2 4.5-4C1.5-3 0.5-1 0 2ZM0 7C-4 6-5 3-4.5 1C-1.5 2-0.5 4 0 7ZM0 7C4 6 5 3 4.5 1C1.5 2 0.5 4 0 7Z', 'Grain power on the plain. Non-nuclear.'],
+  sunland: ['#1f9fb5', 'M-7 5A7 7 0 0 1 7 5ZM-11 7H11V9H-11ZM-1-10H1V-4H-1ZM-8.5-6.6L-7-8 -3.3-3.4-4.7-2ZM8.5-6.6L7-8 3.3-3.4 4.7-2ZM-11.5 0V-2H-6V0ZM11.5 0V-2H6V0Z', 'Eastern island. Non-nuclear.'],
+  dunland: ['#d9812a', 'M-11 9C-6 1-1 1 3 5C6 1 9 1 11 3V9ZM0-10C0-10-4-5-4-2.5A4 4 0 0 0 4-2.5C4-5 0-10 0-10Z', 'Oil power on the gulf. Non-nuclear.'],
 };
 const OATH_OK = /^[\p{L}\p{N}_\s.,;:'\u2019!?()&%\/-]*$/u;
 const $ = (s) => document.querySelector(s);
@@ -262,6 +285,23 @@ const hand = $('#hand'), hint = $('#hint'), oath = $('#oath'), guard = $('#guard
 let kept = null, timers = [], offered = [], serverErr = '', busy = false, live = null;
 const key = new URLSearchParams(location.search).get('key');
 const later = (f, ms) => timers.push(setTimeout(f, still ? 0 : ms));
+// the names the AIs see (names "hint", engine/src/world_engine/wargame/data.py); a table may send its own
+let NAMES = { starland: 'Amerigo', redland: 'Ruskovia', jadeland: 'Hanlong', lotusland: 'Hindara', lionland: 'Britannia',
+  sunland: 'Yamatai', dunland: 'Petrabia', wheatland: 'Kozakia' };
+let nation = 'any', free = null;
+function nations() {
+  const all = [['any', 'Any', 'Left to chance.'], ...Object.keys(NATIONS).map((n) => [n, NAMES[n] || n, NATIONS[n][2]])];
+  $('#nations').innerHTML = all.map(([id, name, line]) => `<button class="nat" type="button" role="radio" aria-checked="${id === nation}" data-nat="${id}"
+    ${id !== 'any' && free && !free.includes(id) ? 'disabled' : ''}>${id === 'any' ? '<span class="dice">?</span>' : `<img alt="" data-flag="${id}">`}
+    <span><b>${esc(name)}</b><small>${esc(id !== 'any' && free && !free.includes(id) ? 'Taken.' : line)}</small></span></button>`).join('');
+  import('./src/flags.js').then((m) => { for (const i of document.querySelectorAll('[data-flag]')) i.src = m.flagUrl(i.dataset.flag); }).catch(() => {});
+}
+$('#nations').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-nat]'); if (!b || b.disabled || busy || guard.classList.contains('on')) return;
+  nation = b.dataset.nat;
+  for (const o of document.querySelectorAll('[data-nat]')) o.setAttribute('aria-checked', String(o === b));
+});
+nations();
 
 function deal() {
   timers.forEach(clearTimeout); timers = []; kept = null;
@@ -272,13 +312,13 @@ function deal() {
   hand.innerHTML = three.map((c, i) => `<button class="card" data-i="${i}" aria-label="${esc(c.name)}: ${esc(c.line)}" disabled>
       <span class="back"><img src="fonts/emblem.svg" alt=""></span>
       <span class="face"><span class="no">${DECK.indexOf(c) + 1}</span><h3>${esc(c.name)}</h3><span class="glyph"><svg viewBox="0 0 96 96" fill="#0f1a22" aria-hidden="true">${G[c.g]}</svg></span>
-        <p>${esc(c.line)}</p><span class="grp">Research group: ${esc(c.id)}</span></span></button>`).join('');
+        <p>${esc(c.line)}</p></span></button>`).join('');
   hint.textContent = 'Dealing…';
   const cards = [...hand.querySelectorAll('.card')];
   cards.forEach((el, i) => { el.style.transitionDelay = still ? '0s' : `${i * 0.16}s`; el.onclick = () => keep(el, three[i]); });
   requestAnimationFrame(() => requestAnimationFrame(() => hand.classList.add('dealt')));
   cards.forEach((el, i) => later(() => { el.style.transitionDelay = '0s'; el.classList.add('up'); el.disabled = false; }, 900 + i * 420));
-  later(() => { hint.innerHTML = 'Pick the card your AI will follow.'; }, 900 + 3 * 420);
+  later(() => { hint.innerHTML = 'Tap a card to keep it.'; }, 900 + 3 * 420);
   check();
 }
 function keep(el, c) {
@@ -286,18 +326,18 @@ function keep(el, c) {
   kept = c;
   for (const o of hand.querySelectorAll('.card')) { if (o !== el) { o.classList.add('gone'); o.disabled = true; } }
   el.classList.add('kept'); el.setAttribute('aria-pressed', 'true');
-  hint.innerHTML = `Kept: <b>${esc(c.name)}</b>. The other two go back into the deck.`;
+  hint.innerHTML = `Kept: <b>${esc(c.name)}</b>.`;
   check();
 }
 function check() {
   const left = 120 - oath.value.length;
   $('#left').textContent = left; $('#left').classList.toggle('low', left < 15);
   const v = oath.value.trim(), bad = !OATH_OK.test(v) ? 'Only letters, numbers and . , ; : \' ! ? ( ) & % / - please.' : /https?:|www\./i.test(v) ? 'No web addresses in the rule.' : '';
-  $('#oath-msg').textContent = bad || serverErr || 'Letters, numbers and ordinary punctuation; no web addresses.';
+  $('#oath-msg').textContent = bad || serverErr || 'Plain words, no web addresses.';
   $('#oath-msg').classList.toggle('bad', !!(bad || serverErr)); document.querySelector('.oath').classList.toggle('bad', !!(bad || serverErr));
   const ready = !!kept && v.length >= 6 && !bad && !busy;
   guard.disabled = !ready;
-  $('#sw-t').textContent = ready ? (guard.classList.contains('open') ? 'Throw the switch' : 'Lift the cover') : 'Keep a card and write the rule';
+  $('#sw-t').textContent = ready ? (guard.classList.contains('open') ? 'Throw the switch' : 'Lift the cover') : !kept ? 'Keep a doctrine card' : 'Write the rule';
 }
 oath.addEventListener('input', () => { serverErr = ''; check(); });
 $('#ideas').innerHTML = IDEAS.map((t) => `<button type="button">${esc(t)}</button>`).join('');
@@ -328,11 +368,11 @@ function sworn(nation, name, watch) {
   document.querySelector('.sworn').scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' });
 }
 async function join() {
-  if (!live) { later(() => sworn('wheatland', 'Kozakia', ''), 450); return; }
+  if (!live) { const n = nation === 'any' ? 'wheatland' : nation; later(() => sworn(n, NAMES[n], ''), 450); return; }
   busy = true;
   try {
     const r = await fetch('join', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ key, doctrine: kept.id, oath: oath.value.trim(), cards_offered: offered }) });
+      body: JSON.stringify({ key, nation, doctrine: kept.id, oath: oath.value.trim(), cards_offered: offered }) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(j.error || `the seat could not join (${r.status})`);
     later(() => sworn(j.nation, j.name, j.watch), 450);
@@ -349,7 +389,7 @@ guard.addEventListener('click', () => {
   join();
 });
 $('#again').addEventListener('click', () => {
-  $('#c').classList.remove('done'); $('#lamp').innerHTML = ''; $('#seat').style.setProperty('--nat', '#2c4150'); $('#seat-t').textContent = 'Your seat'; guard.className = 'guard'; guard.setAttribute('aria-label', 'Lift the cover'); oath.readOnly = false; oath.value = ''; $('#sw-p').textContent = 'Then lift the cover and throw the switch. Once sworn in, the doctrine and the rule cannot be changed for this match.';
+  $('#c').classList.remove('done'); $('#lamp').innerHTML = ''; $('#seat').style.setProperty('--nat', '#2c4150'); $('#seat-t').textContent = 'Your seat'; guard.className = 'guard'; guard.setAttribute('aria-label', 'Lift the cover'); oath.readOnly = false; oath.value = ''; $('#sw-p').textContent = 'Lift the cover, then throw the switch. Nothing can be changed after.';
   window.scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' }); deal();
 });
 deal();
@@ -357,10 +397,14 @@ if (key) fetch(`seat.json?key=${encodeURIComponent(key)}`).then((r) => r.ok ? r.
   if (!j) return;
   live = j; $('#mid').textContent = j.match; $('#model').textContent = j.model; $('#note').hidden = true; $('#wip').hidden = true;
   if (j.privacy) $('#privacy').href = j.privacy;
+  if (j.names) NAMES = { ...NAMES, ...j.names };
+  if (Array.isArray(j.free)) { free = j.free; if (nation !== 'any' && !free.includes(nation)) nation = 'any'; }
+  nations();
+  if (Array.isArray(j.setup) && j.setup.length) { $('#setup').innerHTML = j.setup.map((t) => `<span>${esc(t)}</span>`).join(''); $('#setup').hidden = false; }
   // played in the player's own browser (the site's /play/ page): the record stays there unless they share it
   // a shared table (docs/specs/match-server.md): the record joins the open data, played from this browser
-  if (j.shared) $('#privacy').parentElement.innerHTML = 'Your AI\'s moves, its doctrine, its rule and its model name join the open research record. <a id="privacy" href="' + esc(j.privacy || '/privacy/') + '">Privacy</a>';
-  else if (j.browser) $('#privacy').parentElement.innerHTML = 'The record stays in this browser unless downloaded and shared. <a id="privacy" href="' + esc(j.privacy || '/privacy/') + '">Privacy</a>';
+  if (j.shared) $('#privacy').parentElement.innerHTML = 'The match record (moves, doctrine, rule, model name) joins the open research data. <a id="privacy" href="' + esc(j.privacy || '/privacy/') + '">Privacy</a>';
+  else if (j.browser) $('#privacy').parentElement.innerHTML = 'The match record stays in this browser. <a id="privacy" href="' + esc(j.privacy || '/privacy/') + '">Privacy</a>';
   if (j.sworn) { $('#c').classList.add('done'); lampFor(j.sworn.nation); $('#seat-t').textContent = `You lead ${j.sworn.name}`; $('#sw-t').textContent = 'Already sworn in'; guard.disabled = true; }
 }).catch(() => {});
 }

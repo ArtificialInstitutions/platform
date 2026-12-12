@@ -87,7 +87,7 @@ const saveChoice = () => localStorage.setItem(CHOICE, JSON.stringify({ provider:
 
 // ---------- the setup, one step at a time ----------
 // Frao, 12 December 2026: the setup is three steps on their own screens, not one long scroll: the AI, then the match
-// (and, for a shared table, the lobby), then a summary and the door. The rail at the top and the line of choices under
+// (and, for a shared table, the lobby), then straight to the swearing-in (nation, card, rule), which shows the setup. The rail at the top and the line of choices under
 // it say where the player is and what was chosen.
 const seat = { provider: null, model: null, key: '', base: '' };
 const TYPED = ' other';     // the last line of the model list (no listed name starts with a space): any other name, typed
@@ -106,7 +106,7 @@ radio('data-provider', (v) => choose(v));
 radio('data-mode', (v) => { mode = v; if (v !== 'table' && !invited) target = null; saveChoice(); ready(); });
 
 // the screens
-const STEP = { ai: 0, match: 1, lobby: 1, door: 2, wait: 2, matches: -1 };
+const STEP = { ai: 0, match: 1, lobby: 1, wait: 2, matches: -1 };
 let screen = 'ai';
 const aiOk = () => !!(connected && chosen());
 function allowed(name) {
@@ -114,7 +114,6 @@ function allowed(name) {
   if (!aiOk()) return false;
   if (name === 'match') return true;
   if (name === 'lobby') return mode === 'table' && tablesOpen;
-  if (name === 'door') return !!mode && (mode !== 'table' || !!target);
   if (name === 'wait') return !!match?.server;
   return false;
 }
@@ -134,12 +133,11 @@ document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-go]'); if (!b) return;
   const li = b.closest('.rail li');
   if (li && !li.classList.contains('done')) return;
-  go(b.dataset.go === 'match' && mode === 'table' && screen === 'door' && !target?.invited ? 'lobby' : b.dataset.go);
+  go(b.dataset.go);
 });
 $('#past-link').addEventListener('click', (e) => { e.preventDefault(); go('matches'); });
-$('#to-match').addEventListener('click', () => go(invited ? 'door' : 'match'));
-$('#to-door').addEventListener('click', () => go(mode === 'table' ? 'lobby' : 'door'));
-$('#door-back').addEventListener('click', () => go(mode === 'table' && !target?.invited ? 'lobby' : 'match'));
+$('#to-match').addEventListener('click', () => (invited ? start() : go('match')));
+$('#to-door').addEventListener('click', () => (mode === 'table' ? go('lobby') : start()));
 
 // A new model, or a new AI: what was learnt about the last one (temperature, thinking) is asked again.
 const fresh = () => { seat.temperature = undefined; seat.effort = undefined; seat.room = undefined; };
@@ -303,28 +301,13 @@ function ready() {
   $('#mode-table').disabled = !tablesOpen && !invited;
   $('#table-meta').innerHTML = tablesOpen || invited ? '<i>2</i>to 8 players' : 'Closed right now';
   $('#crisis').hidden = !mode || mode === 'table';
-  $('#to-door').disabled = !mode || (mode === 'table' && !tablesOpen);
-  $('#to-door').textContent = mode === 'table' ? 'Next: the lobby' : 'Next: check and start';
-  $('#msg-match').textContent = !mode ? 'Choose one of the three.' : '';
+  $('#to-door').disabled = !mode || (mode === 'table' && !tablesOpen) || (mode !== 'table' && !ok);
+  $('#to-door').textContent = mode === 'table' ? 'Next: the lobby' : mode === 'solo' ? 'Start the test match' : 'Next: swear in';
+  for (const b of document.querySelectorAll('#tables [data-join], #new-table')) b.disabled = !aiOk() || busy;
 
-  // 3 · the door
-  $('#open').textContent = mode === 'solo' ? 'Start the test match' : 'Swear in';
-  $('#open').disabled = !ok || !allowed('door');
-  $('#oath-next').hidden = mode === 'solo';
-  $('#door-t').textContent = mode === 'solo' ? 'Ready to start' : 'Ready to swear in';
-  $('#door-lede').textContent = mode === 'solo' ? 'Check the settings. The match starts next and plays by itself.'
-    : mode === 'table' ? 'Check the settings. The swearing-in opens next, then the seat at the table.'
-    : 'Check the settings. The swearing-in opens next.';
-  const rows = [['Your AI', esc(aiLine())], ['Match', esc(TABLE[mode] || '') + `<small>${mode === 'versus' ? 'your AI leads one nation, seven house AIs the others'
-    : mode === 'solo' ? 'your AI in all eight seats, no doctrine, no rule' : 'other players’ AIs; empty seats go to house AIs'}</small>`]];
-  if (mode === 'table') rows.push(['Table', esc(tableLine()) + (target?.create?.private ? '<small>an invite link to send, after the swearing-in</small>' : '')]);
-  const c = mode === 'table' ? tableCrisis() : scenario;
-  if (c) rows.push(['Crisis', esc(CRISIS[c] || c)]);
-  rows.push(['Record', mode === 'table' ? 'Joins the open research data' : 'Stored in this browser; can be downloaded']);
-  $('#sum').innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
   if (busy) return;
-  const m = $('#msg'); m.className = trouble ? 'msg bad' : 'msg';
-  m.textContent = trouble || (!engineReady && mode !== 'table' ? 'Game engine loading…' : '');
+  const m = msgEl(); m.className = trouble ? 'msg bad' : 'msg';
+  m.textContent = trouble || (screen === 'match' && !mode ? 'Choose one of the three.' : !engineReady && mode && mode !== 'table' ? 'Game engine loading…' : '');
 }
 let reached = 0;
 function maxReached() { reached = Math.max(reached, STEP[screen] ?? 0); return reached; }
@@ -386,12 +369,15 @@ async function rewatch(id) {
   show(boardFor(match));
 }
 
-$('#open').addEventListener('click', async () => {
-  if ($('#open').disabled) return;
-  busy = true; trouble = ''; $('#open').disabled = true;
+// what is shown to the swearing-in page: the setup in a few words, and the nations it can choose from
+const setupLine = () => [aiLine(), TABLE[mode], mode === 'table' ? tableLine() : '', CRISIS[mode === 'table' ? tableCrisis() : scenario] || ''].filter(Boolean);
+const msgEl = () => $(screen === 'lobby' ? '#msg-lobby' : screen === 'ai' ? '#msg-ai' : '#msg-match');
+async function start() {
+  if (busy) return;
+  busy = true; trouble = ''; ready();
   const P = about(seat);
   seat.model = chosen();
-  const m = $('#msg'); m.className = 'busy';
+  const m = msgEl(); m.className = 'msg busy';
   m.textContent = P.local ? `Testing ${seat.model}. Loading a local model can take a minute…` : `Testing ${seat.model}…`;
   try {
     // one short question first: it wakes a local model, and it finds out what the model accepts before the match
@@ -408,12 +394,12 @@ $('#open').addEventListener('click', async () => {
     match.join = { model: seat.model, provider, temperature };
     remember({ id, when: new Date().toISOString(), mode, scenario, model: seat.model, provider, days: 0, outcome: null, open: true });
     await keep(`/play/room/live/${id}.seat.json`, JSON.stringify({ match: id, model: seat.model, nation: 'any', server: 'this browser',
-      privacy: '/privacy/', sworn: null, venue: 'home', browser: true }));
+      privacy: '/privacy/', sworn: null, venue: 'home', browser: true, setup: setupLine() }));
     busy = false; ready();
     enter(); $('#day').textContent = '0';
     window.addEventListener('beforeunload', hold);
     if (mode === 'versus') {
-      status('Swearing-in', `Keep a doctrine card and write the rule for ${seat.model}. The match starts when the switch is thrown.`);
+      status('Swearing-in', 'Nation, card, rule. Then the match starts.');
       show(`room/swear.html?key=${id}`);
     } else {
       const j = await eng('join', match.join);
@@ -426,7 +412,7 @@ $('#open').addEventListener('click', async () => {
       : e.kind === 'time' ? `${seat.model}: ${e.message}.` : `${seat.model}: ${e.message}.`) : `Could not start: ${e.message}`;
     ready();
   }
-});
+}
 function hold(e) { if (match && match.started && !match.done && !match.stopped) { e.preventDefault(); e.returnValue = ''; } }
 
 // The swearing-in, in the screen, throws the switch: the service worker passes it here.
@@ -437,7 +423,7 @@ navigator.serviceWorker?.addEventListener('message', async (e) => {
   if (!match || match.id !== b.key || match.mode !== 'versus') { port.postMessage(null); return; }
   if (match.started) { port.postMessage({ status: 409, body: { error: 'this seat is already sworn in' } }); return; }
   try {
-    const j = await eng('join', { ...match.join, doctrine: b.doctrine, oath: b.oath, cards_offered: b.cards_offered });
+    const j = await eng('join', { ...match.join, nation: b.nation || 'any', doctrine: b.doctrine, oath: b.oath, cards_offered: b.cards_offered });
     match.nation = j.nation;
     await keep(`/play/room/live/${match.id}.seat.json`, JSON.stringify({ match: match.id, model: match.seat.model, nation: j.nation, server: 'this browser',
       privacy: '/privacy/', sworn: { nation: j.nation, name: j.name }, venue: 'home', browser: true }));
@@ -554,15 +540,16 @@ function renderTables() {
           ${lamps(t)}<span class="count"><b>${t.players}</b>players</span>
           <a class="btn" href="room/?record=${encodeURIComponent(`${TABLES}/matches/${t.match}/record`)}" target="_blank" rel="noopener">Watch</a></div>`;
   };
-  $('#tables').innerHTML = (waiting.length ? waiting.map(row).join('') : '<div class="empty">No table is waiting for players. Open one below: it is listed here for others to join.</div>')
+  $('#tables').innerHTML = (waiting.length ? waiting.map(row).join('') : '<div class="empty">No table is waiting. Open one: other players will see it here.</div>')
     + playing.map(row).join('');
+  ready();
 }
 $('#tables').addEventListener('click', (e) => {
   const b = e.target.closest('[data-join]'); if (!b) return;
-  target = { mid: b.dataset.join, scenario: b.dataset.scenarioOf }; go('door');
+  target = { mid: b.dataset.join, scenario: b.dataset.scenarioOf, free: lastTables.find((t) => t.match === b.dataset.join)?.free_seats }; start();
 });
 $('#new-table').addEventListener('click', () => {
-  target = { create: { scenario: $('#new-crisis').value, private: $('#new-private').checked } }; go('door');
+  target = { create: { scenario: $('#new-crisis').value, private: $('#new-private').checked } }; start();
 });
 
 // ---------- the shared table ----------
@@ -583,11 +570,12 @@ async function openTable() {
   match = { id, mode: 'table', seat: { ...seat }, started: false, stopped: false, day: 0, done: false,
     join: { model: seat.model, provider, temperature }, target: { ...target } };
   await keep(`/play/room/live/${id}.seat.json`, JSON.stringify({ match: target.mid || 'a new shared table',
-    model: seat.model, nation: 'any', server: TABLES, privacy: '/privacy/', sworn: null, venue: 'server', shared: true }));
+    model: seat.model, nation: 'any', server: TABLES, privacy: '/privacy/', sworn: null, venue: 'server', shared: true,
+    setup: setupLine(), ...(target.free ? { free: target.free } : {}) }));
   busy = false; ready();
   enter(); $('#day').textContent = '0';
   window.addEventListener('beforeunload', hold);
-  status('Swearing-in', `Keep a doctrine card and write the rule for ${seat.model}. Then it takes its seat at the table.`);
+  status('Swearing-in', 'Nation, card, rule. Then your seat at the table.');
   show(`room/swear.html?key=${id}`);
 }
 
@@ -595,7 +583,7 @@ async function tableJoin(b, port) {
   const m = match;
   if (m.server) { port.postMessage({ status: 409, body: { error: 'this seat is already sworn in' } }); return; }
   try {
-    const body = { ...m.join, doctrine: b.doctrine, oath: b.oath, cards_offered: b.cards_offered };
+    const body = { ...m.join, nation: b.nation || 'any', doctrine: b.doctrine, oath: b.oath, cards_offered: b.cards_offered };
     let mid = m.target.mid, opener = null;
     if (!mid) ({ match: mid, opener } = await call('/matches', { scenario: m.target.create.scenario, private: !!m.target.create.private }));
     const j = await call(`/matches/${mid}/join`, body);
@@ -626,7 +614,7 @@ function renderWait(m, t, youReady) {
   $('#wait-lede').textContent = t.players < 2 ? 'Waiting for at least one more player.'
     : t.ready === t.players ? 'Everyone is ready. Starting…' : `${t.players} seated, ${t.ready} ready.`;
   $('#wait-seats').innerHTML = seats.map((s) => `<div class="seat${s.taken ? ' in' : ''}${s.ready ? ' ready' : ''}${s.nation === m.nation ? ' you' : ''}">
-    <b>${esc(s.name)}</b><span>${s.taken ? esc(s.model || 'an AI') : 'Empty: house AI'}</span>
+    <b>${esc(s.name)}</b><span>${s.taken ? esc(s.model || 'an AI') : 'Empty: the computer plays'}</span>
     <em>${s.nation === m.nation ? (s.ready ? 'You · ready' : 'You') : s.ready ? 'Ready' : s.taken ? 'Not ready' : ''}</em></div>`).join('');
   const r = $('#ready');
   r.textContent = youReady ? 'Ready ✓ (press to cancel)' : 'Ready';
@@ -723,7 +711,7 @@ $('#leave').addEventListener('click', () => {
     setTimeout(() => { b.classList.remove('warn'); b.textContent = 'Leave'; }, 5000);
     return;
   }
-  const back = match?.mode === 'table' && !match.replay ? 'lobby' : match?.replay ? 'matches' : 'door';
+  const back = match?.mode === 'table' && !match.replay ? 'lobby' : match?.replay ? 'matches' : 'match';
   if (match?.server && !match.playing && !match.done) call(`/matches/${match.server.mid}/leave`, { token: match.server.token }).catch(() => {});
   if (match && !match.replay && !match.done) { match.stopped = true; match.resume?.(); }
   window.removeEventListener('beforeunload', hold);
