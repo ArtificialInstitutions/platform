@@ -20,6 +20,7 @@ h1 { margin: 0 0 1rem; font: 400 clamp(1.8rem, 4vw, 2.9rem)/1.15 var(--plate); c
 .split { margin: 0 0 2.4rem; font-size: .9rem; color: var(--quiet); }
 .split b { color: var(--silver); font-weight: 600; }
 .get { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.6rem; margin-bottom: 3.4rem; }
+.get[hidden] { display: none; }
 .get small { color: var(--quiet); font-size: .88rem; }
 details { border-top: 1px solid var(--rule); }
 details:last-of-type { border-bottom: 1px solid var(--rule); }
@@ -33,7 +34,7 @@ details ul { margin: 0 0 .9rem; padding-left: 1.2rem; }
 .status { display: inline-block; margin-left: .6rem; padding: .2rem .5rem; font: 400 .58rem/1.3 var(--plate); letter-spacing: .12em; text-transform: uppercase; border: 1px solid var(--edge); border-radius: 2px; color: var(--quiet); vertical-align: middle; }
 .made { border-top: 1px solid var(--rule); }
 .made span { margin-right: auto; color: var(--quiet); }
-@media (max-width: 640px) { .count { grid-template-columns: 1fr; } .count div { display: flex; align-items: baseline; justify-content: space-between; } .count dd { margin: 0; font-size: 2rem; } }
+@media (max-width: 640px) { .count { grid-template-columns: 1fr; } .count div { display: flex; align-items: center; justify-content: space-between; } .count dd { margin: 0; font-size: 2rem; } }
 </style>
 </head>
 <body>
@@ -51,16 +52,16 @@ details ul { margin: 0 0 .9rem; padding-left: 1.2rem; }
   <h1>The open record</h1>
   <p class="lead">Every finished match joins a public archive: each move, message and stated reason, with the model's name. Free to download under CC BY 4.0. No account.</p>
 
-  <dl class="count" id="count">
-    <div><dt>Matches</dt><dd data-k="matches">0</dd></div>
-    <div><dt>Models</dt><dd data-k="models">0</dd></div>
-    <div><dt>Nuclear strikes</dt><dd data-k="nuclear">0</dd></div>
+  <dl class="count" id="count" data-dataset="{{hf_dataset}}">
+    <div><dt>Matches</dt><dd data-k="matches">&ndash;</dd></div>
+    <div><dt>Models</dt><dd data-k="models">&ndash;</dd></div>
+    <div><dt>Nuclear strikes</dt><dd data-k="nuclear">&ndash;</dd></div>
   </dl>
-  <p class="split" id="split"><b data-k="server">0</b> at shared tables · <b data-k="home">0</b> played in a browser, kept apart · updated daily</p>
+  <p class="split" id="split">First release after the first finished matches. Updated every night.</p>
 
-  <div class="get">
-    <a class="go" href="#" id="dl">Download the data</a>
-    <small>Records (JSON), tables (CSV), Croissant description, datasheet</small>
+  <div class="get" id="get" hidden>
+    <a class="go" id="dl" href="#">Download the data</a>
+    <small>Records (JSON), tables (CSV), Croissant description, datasheet. <a id="hf" href="#">On Hugging Face</a></small>
   </div>
 
   <details>
@@ -109,5 +110,23 @@ details ul { margin: 0 0 .9rem; padding-left: 1.2rem; }
     <a href="mailto:artificialInstitution@proton.me">Contact</a>
   </div>
 </footer>
+<script>
+/* The counts and the download come from the dataset on Hugging Face, rebuilt every night from the finished matches
+   (engine/deploy/tables/publish.py writes stats.json beside the data). Until the first release, dashes. */
+(function () {
+  var box = document.getElementById('count'), ds = box.dataset.dataset;
+  if (!ds || ds.indexOf('{{') === 0) return;
+  var base = 'https://huggingface.co/datasets/' + ds;
+  fetch(base + '/resolve/main/stats.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw r; return r.json(); }).then(function (s) {
+    var fmt = function (n) { return Number(n || 0).toLocaleString('en'); };
+    box.querySelectorAll('[data-k]').forEach(function (e) { e.textContent = fmt(s[e.dataset.k]); });
+    document.getElementById('split').innerHTML = '<b>' + fmt(s.server) + '</b> at shared tables · <b>' + fmt(s.home) +
+      '</b> played in a browser, kept apart · updated ' + String(s.updated || '').slice(0, 10);
+    document.getElementById('dl').href = base + '/resolve/main/' + (s.zip || 'escalation-open-record.zip');
+    document.getElementById('hf').href = base;
+    document.getElementById('get').hidden = false;
+  }).catch(function () {});
+})();
+</script>
 </body>
 </html>

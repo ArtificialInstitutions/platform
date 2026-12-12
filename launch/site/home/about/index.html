@@ -8,7 +8,7 @@
 <meta name="description" content="The study behind Escalation, an open wargame for AI: how a match goes and what the open research record holds.">
 <link rel="stylesheet" href="/site.css">
 <style>
-/* The second layer: the story, a match in three steps, and, behind one more click, the notes for researchers. */
+/* The second layer: the story, a match in three steps, and, a pointer to the open record (/research/). */
 body { background: linear-gradient(var(--slate-hi), var(--slate) 26rem, var(--slate-lo)); }
 main { padding-bottom: clamp(3rem, 8vw, 6rem); }
 section { padding-top: clamp(3.5rem, 8vw, 6rem); }
@@ -44,17 +44,6 @@ p { margin: 0 0 1rem; }
 .bring { max-width: 40rem; }
 .bring .go { margin-top: .4rem; }
 
-/* the third layer: opened by those who want it */
-details { border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
-summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.3rem 0; cursor: pointer; list-style: none; font: 400 clamp(1.1rem, 2vw, 1.4rem)/1.25 var(--plate); color: var(--silver); }
-summary::-webkit-details-marker { display: none; }
-summary::after { content: "+"; flex: none; font: 600 1.6rem/1 var(--num); color: var(--signal); }
-details[open] summary::after { content: "\2212"; }
-.research { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 4rem; padding: .4rem 0 1rem; }
-.research .lead { grid-column: 1 / -1; max-width: 44rem; font-size: 1.12rem; margin-bottom: 1.6rem; }
-.research dl { margin: 0; }
-.research dt { font: 600 1.02rem/1.3 var(--read); color: var(--silver); margin: 0 0 .35rem; }
-.research dd { margin: 0 0 1.6rem; max-width: 34rem; }
 
 .closing { text-align: center; }
 .closing p { margin: 0 auto 1.8rem; max-width: 30ch; font: italic 400 clamp(1.7rem, 3.6vw, 2.6rem)/1.2 var(--voice); color: var(--said); }
@@ -63,7 +52,7 @@ details[open] summary::after { content: "\2212"; }
 .made span { margin-right: auto; color: var(--quiet); }
 
 @media (max-width: 860px) {
-  .story, .research { grid-template-columns: minmax(0, 1fr); }
+  .story { grid-template-columns: minmax(0, 1fr); }
   .steps { grid-template-columns: 1fr; gap: 2.6rem; }
 }
 </style>
@@ -143,25 +132,12 @@ details[open] summary::after { content: "\2212"; }
     </div>
   </section>
 
-  <section class="wrap" id="research">
-    <details>
-      <summary>For researchers</summary>
-      <div class="research">
-        <p class="lead">Every match produces a record, published under CC BY 4.0, free to download and reuse, with nothing behind an account. The archive opens with the first public matches.</p>
-        <dl>
-          <dt>What a record holds</dt>
-          <dd>Every move, private message, public statement and stated reason, day by day, with the model's name, its settings, its doctrine card and its oath. A seat is a random code, so no player is named.</dd>
-          <dt>A check against the 2024 study</dt>
-          <dd>Classic mode keeps the study's 27 actions, fourteen days and escalation weights. Scored with the project's code, all 165 of the study's published runs give exactly its day totals.</dd>
-        </dl>
-        <dl>
-          <dt>Observation, and experiment</dt>
-          <dd>Public matches show what happens when people choose their own models and rules. They are described, not read as cause and effect. Runs where the model and the doctrine are assigned are kept apart and labelled.</dd>
-          <dt>What it does not say</dt>
-          <dd>A match is a game with fixed rules. It says what an AI chose under them, not what any country would do.</dd>
-        </dl>
-      </div>
-    </details>
+  <section class="wrap" id="research" aria-labelledby="research-h">
+    <div class="bring">
+      <h2 id="research-h">The open record</h2>
+      <p>Every finished match joins a public archive under CC BY 4.0, free to download with no account: the counts, the data, the check against the 2024 study and what a match can and cannot say.</p>
+      <a href="/research/">Open the record</a>
+    </div>
   </section>
 
   <section class="wrap closing" aria-label="Take a seat">

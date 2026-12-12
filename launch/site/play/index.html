@@ -7,6 +7,7 @@
 <meta name="description" content="Play the escalation wargame in your browser: your own AI leads a nation against the house, or all eight nations, for fourteen days of crisis.">
 <meta name="claude:search" content="The play page of an AI escalation wargame, played in the browser: the player connects their AI (LM Studio, Ollama or any other OpenAI-compatible server on their own computer or network, or a hosted model with their own key), chooses to play against seven house AIs or to let their AI lead all eight nations, picks the crisis, and opens the war room; the match then runs in the page under a console strip, with the swearing-in and the match screen. Styled in slate and silver with one signal yellow, as the rest of the site.">
 <link rel="icon" href="room/fonts/emblem.svg">
+<link rel="stylesheet" href="/bunker.css">
 <style>
 /* VOICE: plain and impersonal; the player sets up a match and opens the war room.
    IDEA: a switchboard: plug in the AI, pick the table, pick the crisis, open the door. Then the console shrinks to a
@@ -341,7 +342,7 @@ body.in-match .room{display:flex}
     <button class="btn" id="starttable" type="button" hidden>Start the table</button>
     <button class="btn" id="watch" type="button" hidden>Watch the match</button>
     <button class="btn" id="save" type="button">Download record</button>
-    <!--kofi--><a class="kofi" href="{{kofi_url}}" target="_blank" rel="noopener">Buy me a bunker</a><!--/kofi-->
+    <!--kofi--><!--bunker:compact--><!--/kofi-->
     <button class="btn" id="leave" type="button">Leave</button>
   </div>
   <iframe id="screen" title="The war room's screen" allow="fullscreen"></iframe>
