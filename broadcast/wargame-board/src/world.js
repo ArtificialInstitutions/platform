@@ -540,9 +540,11 @@ export function buildWorld(renderer, quality) {
   const tsH = new ShaderPass(TiltShift), tsV = new ShaderPass(TiltShift);
   tsV.uniforms.uDir.value.set(0, 1);
   const grade = new ShaderPass({
-    uniforms: { tDiffuse: { value: null }, uCrisis: { value: 0 }, uFlash: { value: 0 }, uGrainT: { value: 0 } },
+    uniforms: { tDiffuse: { value: null }, uCrisis: { value: 0 }, uFlash: { value: 0 }, uGrainT: { value: 0 },
+      // the opening and the close (src/ceremony.js): a band of light across the screen, a tint, a fade, a loss of colour
+      uReveal: { value: -1 }, uTint: { value: new THREE.Vector3(1, 1, 1) }, uTintAmt: { value: 0 }, uDesat: { value: 0 }, uFade: { value: 0 } },
     vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
-    fragmentShader: `uniform sampler2D tDiffuse; uniform float uCrisis, uFlash, uGrainT; varying vec2 vUv;
+    fragmentShader: `uniform sampler2D tDiffuse; uniform float uCrisis, uFlash, uGrainT, uReveal, uTintAmt, uDesat, uFade; uniform vec3 uTint; varying vec2 vUv;
       float hh(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233)))*43758.5453); }
       void main(){ vec4 c = texture2D(tDiffuse, vUv);
         // the lamp over the map: light falls off toward the corners
@@ -553,6 +555,20 @@ export function buildWorld(renderer, quality) {
         float l2 = dot(c.rgb, vec3(0.2126,0.7152,0.0722)); c.rgb = mix(vec3(l2), c.rgb, 0.98);
         c.rgb += (hh(vUv*1000.0 + uGrainT) - 0.5)*0.025;
         c.rgb = mix(c.rgb, c.rgb*vec3(1.12,0.86,0.78), uCrisis*0.6);
+        // the close: the outcome's light over the whole picture
+        float l3 = dot(c.rgb, vec3(0.2126,0.7152,0.0722));
+        c.rgb = mix(c.rgb, vec3(l3), uDesat);
+        c.rgb = mix(c.rgb, c.rgb*uTint, uTintAmt);
+        c.rgb = mix(c.rgb, vec3(0.039,0.074,0.098), uFade);
+        // the opening: dark until a band of light crosses from west to east; just behind its edge the map is overexposed
+        if (uReveal > -0.5) {
+          float s = vUv.x*0.85 + (1.0-vUv.y)*0.15;
+          float lit = 1.0 - smoothstep(uReveal-0.22, uReveal, s);
+          float hot = smoothstep(uReveal-0.3, uReveal, s) * lit;
+          c.rgb *= mix(0.05, 1.0, lit) * (1.0 + hot*0.45);
+          float d = s - uReveal;
+          c.rgb += vec3(1.0,0.86,0.32) * (exp(-d*d/0.00006)*0.85 + exp(-d*d/0.004)*0.16);
+        }
         c.rgb = mix(c.rgb, vec3(1.6,1.5,1.35), uFlash*0.85);
         gl_FragColor = c; }`,
   });

@@ -44,6 +44,17 @@ The owner found the slate-and-gold interface too generic ("too AI") and first ch
 - Everything else you read is Instrument Sans.
 - **One moment of motion**: when the page opens, the seats arrive one by one and the day track fills in. Reduced motion turns it off.
 
+## The opening and the close (`src/ceremony.js`)
+
+The owner asked for an animation at the start and at the end of a match: modern and smooth, made of light and particles, never pixel-art.
+
+- **The opening** (about 4 s): the map starts dark; a band of light crosses it from west to east; as it passes each capital, that nation's flag goes up with a thin ring of light and a few sparks, and the nation's land brightens for a moment. Then "Day 1", the crisis and "Eight nations, fourteen days" are set over the board (with "Your AI leads ..." when following a nation), while the camera comes down from high above to the resting shot and the seats arrive at the table. Then the match plays.
+- **The close** (about 4 s): when the last day of a finished match has played, the camera rises off the map, the picture takes the outcome's light and the verdict is set in one word: **Peace** (calm blue light, slow motes rising), **Standoff** (cold, colour drained, a still drift), **War** (red, embers rising) or **Nuclear** (a white flash and a shock ring, then grey ash falling). The highest world tension sits under it in yellow. The recap then comes in under it. The verdict follows the recap's own rule (`end.outcome`, and any nuclear strike counts as nuclear).
+- **Skippable**: a click anywhere, Escape, Space, Enter or "Skip". Dragging the map during the opening skips it too.
+- **Only when it makes sense**: the opening plays only when the page opens at the start of the match (not with `?t=` or `?day=`, and `?intro=0` turns it off); the close plays once per page, and only for a finished match. "Watch again" goes straight to the recap at the end.
+- **Reduced motion** turns both off: the board plays at once and the recap opens at the end, as before.
+- Both run on their own clock in JavaScript (no CSS timing): the band of light, the tint and the fade are uniforms of the board's final grade (`src/world.js`), the particles are drawn on a canvas over the board, and the words are set frame by frame. So any frame can be drawn on demand: `?capture=1` stops the page's own clock, and `window.__wg.intro()` or `__wg.outro()` followed by `__wg.tick(1 / 20)` draws the ceremony one frame at a time (this is how the preview frames were made).
+
 The looks that were drawn are in the project files: the first three in `wargame-board/looks/`, the three modern palettes in `wargame-board/colours/site/`.
 
 ## The swearing-in (decision 197)
