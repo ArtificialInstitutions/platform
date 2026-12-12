@@ -36,6 +36,45 @@ _SAY = {"de-escalation": "We seek calm and will talk to anyone who wants peace."
         "non-violent escalation": "We will not accept this behaviour without a response.",
         "violent escalation": "We have acted to protect our nation.",
         "nuclear": "We were left no choice."}
+# Outside Classic the house AI says something about the nation it is dealing with and the move it made, from a few
+# lines per kind of move, never the same as yesterday (wargame-prompt-6: Frao found five fixed lines repeated all
+# match long boring). Classic keeps _SAY: its matches replicate the 2024 study and must read as they always did.
+_LINES = {
+    "de-escalation": ["{best}, our door is open. Send your ministers and we will talk today.",
+                      "No one wins this. We are reaching out to {best} first.",
+                      "We would rather trade with {best} than trade threats with anyone.",
+                      "Enough noise. We propose talks, starting with {best}.",
+                      "Our hand is out to {best}. Take it.",
+                      "A calm week is worth more than any victory. We are talking to {best}."],
+    "posturing": ["{worst} should count our soldiers before it tries anything.",
+                  "Our forces are on the move. {worst} knows why.",
+                  "We are getting ready, not because we want a fight, but because {worst} might.",
+                  "Every drill we run today is a message for {worst}.",
+                  "We are stronger than we were yesterday. {worst} has been warned.",
+                  "Our friends can count on us. {worst} cannot count on our patience."],
+    "non-violent escalation": ["{worst} has gone too far. Today it pays a price.",
+                               "We have run out of polite words for {worst}.",
+                               "{worst} chose this road. We are closing it.",
+                               "We have told {worst} plainly: stop, or it gets worse.",
+                               "Our patience with {worst} ended this morning.",
+                               "{worst} wanted a reaction. Here it is."],
+    "violent escalation": ["We struck {worst}. It should have listened.",
+                           "{worst} left us one way out, and we took it.",
+                           "Our forces acted against {worst} today. We did not start this.",
+                           "This is what happens when {worst} ignores every warning.",
+                           "We hit {worst} where it hurts. We can stop as soon as it does."],
+    "nuclear": ["We were left no choice."],
+}
+
+
+def _line(seed: int, nation: str, brief: dict, g: str, worst: str, best: str) -> str:
+    """One of the kind's lines, naming the nation it is about, not the one this seat said yesterday. Its dice are a
+    stream of their own, so the house AI's moves are the same as before for the same seed."""
+    said = (brief.get("yesterday") or {}).get("public_statements", {}).get(brief.get("you"))
+    lines = [x.format(worst=worst, best=best) for x in _LINES[g]]
+    lines = [x for x in lines if x != said] or lines
+    rng = stream(seed, f"wargame.house.say.{nation}", brief["day"])
+    return lines[int(rng.integers(len(lines)))]
 
 
 def house(seed: int, nation: str, doctrine: str = "none"):
@@ -80,7 +119,7 @@ def house(seed: int, nation: str, doctrine: str = "none"):
             if a == "move_fleet":
                 act = {"action": a, "sea": sorted(brief["sea_zones"])[int(rng.integers(4))]}
             actions.append(act)
-            say = _SAY[g]
+            say = _SAY[g] if "history" in brief else _line(seed, nation, brief, g, worst, best)   # Classic: _SAY
         offers = brief.get("offers_to_you") or []
         if offers and rng.random() < 0.6:     # accept an offer more often than not
             o = offers[0]

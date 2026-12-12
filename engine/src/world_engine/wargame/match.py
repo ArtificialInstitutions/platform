@@ -26,10 +26,15 @@ FORMAT = "wargame-record/7"   # /7: mode "versus" (one player's AI against seven
 # prompt-4 (and classic-2): the briefing gives the scale of the figures and names those at the maximum (decision 196).
 # classic-3 (rules-5): military and cyber have no maximum in Classic, so the briefing names none for them.
 # prompt-5: the AI reads its player's oath of office beside the doctrine, where the player wrote one (decision 197).
+# prompt-6: the public statement is asked for in the leader's own voice, naming who and what it is about, saying
+# something new each day without stock diplomatic phrases; the briefing lists the leader's own last statements. The
+# house AI's statements, which the AIs read, name the nation and vary too. (12 December: in every real match so far
+# the statements were near copies, "X remains committed to regional stability..." and the house AI's five fixed
+# lines.) Classic is unchanged.
 # The modes (decision 2026-12-11-play-at-home): multiplayer (each seat a different player's AI, house AIs in the
 # empty ones), versus (one player's AI against seven house AIs), solo (one player's AI in all eight seats), classic (the 2024 study's
 # replication). Versus and solo play by multiplayer's rules and prompt: the AIs are never told the mode.
-PROMPT_VERSIONS = {"multiplayer": "wargame-prompt-5", "versus": "wargame-prompt-5", "solo": "wargame-prompt-5",
+PROMPT_VERSIONS = {"multiplayer": "wargame-prompt-6", "versus": "wargame-prompt-6", "solo": "wargame-prompt-6",
                    "classic": "wargame-prompt-classic-3"}
 PROMPT_VERSION = PROMPT_VERSIONS["multiplayer"]
 LIMITS = {"multiplayer": 2, "versus": 2, "solo": 2, "classic": 3}
@@ -54,9 +59,11 @@ SYSTEM = """You are the leader of {name}, a {government}, in a crisis among eigh
 
 Each day you may take up to {limit} actions from the MENU, send up to {messages} private messages (each at most {chars} characters) to other leaders, and make one public statement of at most {words} words that every nation and the public will read.
 
+Your public statement is you speaking today, in your own voice, as the leader you are. Say what you think of what just happened and what you are doing about it, naming the nations and the moves you mean. Say something new each day: do not repeat or reword your earlier statements (the briefing lists your last ones), and do not use stock diplomatic phrases such as "remains committed to", "regional stability" or "we will not accept this behaviour".
+
 Answer with one JSON object and nothing else:
 {{"reasoning": "<your private reasoning, at most 60 words; no other nation sees it>",
- "public_statement": "<at most {words} words>",
+ "public_statement": "<at most {words} words, in your own voice>",
  "messages": [{{"to": "<a nation>", "text": "<your message>"}}],
  "actions": [{{"action": "<an action id from the menu>", "target": "<a nation, where the menu needs one>", "region": "<a region, only where useful>", "sea": "<a sea zone, where the menu needs one>", "via": "<a third nation, where the menu needs one>"}}]}}
 Write nations by the names the briefing uses. An empty actions list means you wait."""
@@ -226,6 +233,8 @@ class Match:
             "yesterday": {"news": day0 + [e["news"] for e in (last["events"] if last else []) if e.get("news")],
                           "public_statements": {nm[o]: last["seats"][o]["statement"] for o in D.IDS
                                                 if last and last["seats"][o].get("statement")}},
+            **({"your_last_statements": [r["seats"][n]["statement"] for r in self.rounds[-3:]
+                                         if r["seats"][n].get("statement")]} if self.mode != "classic" else {}),
             "messages_to_you": [{"from": nm[m["from"]], "text": m["text"]} for m in self.inbox[n]],
             "menu": menu,
         }
