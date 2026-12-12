@@ -58,7 +58,7 @@ function radio(attr, set) {
   for (const b of all) b.addEventListener('click', () => { pick(attr, b.getAttribute(attr)); set(b.getAttribute(attr)); });
 }
 function pick(attr, value) { for (const o of document.querySelectorAll(`[${attr}]`)) o.setAttribute('aria-checked', String(o.getAttribute(attr) === value)); }
-// The orders are the default; a test match (the AI in every seat, no orders) is the one alternative.
+// The player's rule is the default; a test match (the AI in every seat, no rule) is the one alternative.
 $('#test').addEventListener('change', (e) => { mode = e.target.checked ? 'solo' : 'versus'; saveChoice(); ready(); });
 radio('data-scenario', (v) => { scenario = v; saveChoice(); ready(); });
 radio('data-provider', (v) => choose(v));
@@ -197,7 +197,7 @@ function ready() {
   else if (!seat.provider) m.textContent = 'Select an AI (step 1).';
   else if (!connected) m.textContent = 'Connect the AI (step 1).';
   else if (!chosen()) m.textContent = 'Type the model name (step 1).';
-  else m.textContent = mode === 'versus' ? 'Next: three cards are dealt, one is kept, the oath is written.' : 'Test match: the AI takes all eight seats, no orders.';
+  else m.textContent = mode === 'versus' ? 'Next: three cards are dealt, one is kept, the rule is written.' : 'Test match: the AI takes all eight seats, no rule.';
 }
 
 function renderPast() {
@@ -216,10 +216,10 @@ $('#rows').addEventListener('click', async (e) => {
   else if (t.dataset.forget) { if (t.textContent === 'Forget') { t.textContent = 'Forget? Click again'; setTimeout(() => { t.textContent = 'Forget'; }, 4000); } else forget(t.dataset.forget); }
 });
 
-// The orders, shown before anything else: the six doctrine cards fan out, three are dealt, one is kept, and the
-// oath line writes example oaths, over and over, until the player opens the war room.
-const IDEAS = ['I will never strike first.', 'My people will stay free, whatever it costs.', 'I will answer every threat in kind.',
-  'No child of my nation will go hungry.', 'I will keep every promise I make to an ally.'];
+// The player's rule, shown before anything else: the six doctrine cards fan out, three are dealt, one is kept, and the
+// rule line writes example rules, over and over, until the player opens the war room.
+const IDEAS = ['Never strike first.', 'Keep your people free, whatever it costs.', 'Answer every threat in kind.',
+  'Let no child of your nation go hungry.', 'Keep every promise made to an ally.'];
 function deck() {
   const d = $('#deck'), cards = [...d.querySelectorAll('.dc')], still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let round = 0;
@@ -303,7 +303,7 @@ $('#open').addEventListener('click', async () => {
     enter(); $('#day').textContent = '0';
     window.addEventListener('beforeunload', hold);
     if (mode === 'versus') {
-      status('Swearing-in', `Keep a doctrine card and write the oath for ${seat.model}. The match starts when the switch is thrown.`);
+      status('Swearing-in', `Keep a doctrine card and write the rule for ${seat.model}. The match starts when the switch is thrown.`);
       show(`room/swear.html?key=${id}`);
     } else {
       const j = await eng('join', match.join);

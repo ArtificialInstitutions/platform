@@ -14,7 +14,7 @@
    COLOUR and TYPE: "Warning yellow" (decision 2026-12-11-warning-yellow), as the site and the match screen: the emblem's
    slate and silver, one signal yellow for what to press and for numbers. Michroma for plates, Saira SemiBold (the
    emblem's lettering) for numbers, Spectral italic for what the AIs say, Instrument Sans for reading. Flat controls.
-   LAYOUT: one console, top to bottom: the AI, the orders (doctrine and oath; or a test match), the crisis, the door, past matches. */
+   LAYOUT: one console, top to bottom: the AI, your rule (doctrine and rule; or a test match), the crisis, the door, past matches. */
 @font-face{font-family:Michroma;font-display:swap;src:url(room/fonts/michroma-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:Saira;font-weight:600;font-display:swap;src:url(room/fonts/saira-latin-600-normal.woff2) format("woff2")}
 @font-face{font-family:Spectral;font-style:italic;font-display:swap;src:url(room/fonts/spectral-latin-400-italic.woff2) format("woff2")}
@@ -170,8 +170,8 @@ body.in-match .room{display:flex}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <style>
-/* The orders (step 2): the player's own input, shown before anything else is chosen. The six doctrine cards fan out
-   when they come into view; the oath line cycles through examples in grease pencil. Same palette as above. */
+/* Your rule (step 2): the player's own input, shown before anything else is chosen. The six doctrine cards fan out
+   when they come into view; the rule line cycles through examples in grease pencil. Same palette as above. */
 .desk{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:center;padding:clamp(16px,2.4vw,28px);
   border:1px solid var(--edge);border-radius:2px;background:linear-gradient(160deg,rgba(255,210,26,.06),transparent 45%),var(--well)}
 .deck{position:relative;height:clamp(190px,24vw,250px)}
@@ -281,7 +281,7 @@ body.in-match .room{display:flex}
   </section>
 
   <section aria-labelledby="orders-t" class="orders" id="orders">
-    <header><span class="plate" id="orders-t">2 · The orders</span><p>One doctrine and one oath, before day 1.</p></header>
+    <header><span class="plate" id="orders-t">2 · Your rule</span><p>One doctrine card and one rule, before day 1.</p></header>
     <div class="desk">
       <div class="deck" id="deck" aria-hidden="true">
         <div class="dc" style="--i:0"><b>Iron Curtain</b><span>Deterrence first.</span></div>
@@ -295,13 +295,13 @@ body.in-match .room{display:flex}
         <ol class="steps">
           <li><i>3</i><span>doctrine cards are dealt from the six.</span></li>
           <li><i>1</i><span>is kept. The AI governs by it.</span></li>
-          <li><i>120</i><span>characters at most: the oath of office, in the player's words.</span></li>
+          <li><i>120</i><span>characters at most: the one rule your AI must obey, in your words.</span></li>
         </ol>
-        <p class="oathline"><span class="who">Oath</span> <q id="oathdemo">I will never strike first.</q></p>
-        <p class="small">The AI reads its doctrine and its oath every day for fourteen days. Both go into the match record, next to every move. The swearing-in opens with the war room.</p>
+        <p class="oathline"><span class="who">Rule</span> <q id="oathdemo">Never strike first.</q></p>
+        <p class="small">The AI reads its doctrine and its rule every day for fourteen days. Both go into the match record, next to every move. The swearing-in opens with the war room.</p>
       </div>
     </div>
-    <label class="tick test"><input type="checkbox" id="test"> Test match instead: the AI in all eight seats, no doctrine, no oath (as in the project's own test runs; 10 to 60 minutes)</label>
+    <label class="tick test"><input type="checkbox" id="test"> Test match instead: the AI in all eight seats, no doctrine, no rule (as in the project's own test runs; 10 to 60 minutes)</label>
   </section>
 
   <section aria-labelledby="crisis-t">
