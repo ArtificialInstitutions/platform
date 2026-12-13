@@ -1,8 +1,11 @@
 // The player's AI, asked from their own browser (decision 2026-12-11-play-in-the-browser).
 // A model server on their own computer or network (LM Studio, Ollama, or any server that speaks the OpenAI chat
-// interface: llama.cpp, Jan, KoboldCpp, vLLM, LocalAI, MLX, text-generation-webui, GPT4All, ...), or a hosted model with
-// their own key. A key is sent only to its own provider, straight from this page; it never reaches the project. It is
-// kept in this tab's memory, or in this browser's storage only when the player ticks "Store the key in this browser".
+// interface: llama.cpp, Jan, KoboldCpp, vLLM, LocalAI, MLX, text-generation-webui, GPT4All, ...), or a hosted model
+// through OpenRouter's sign-in (decision 2026-12-13-no-pasted-keys): the player approves on openrouter.ai, OpenRouter
+// gives this page a key made for it, with the spending limit and expiry the player set there. No field on this site
+// takes a key for a paid service. The OpenRouter key lives in this tab's memory only, never in storage, and goes only
+// to OpenRouter. A server on the player's own computer or network may ask for its own password-like key: that one is
+// typed, kept in memory only, and sent only to that address.
 // No model list is written here: every list is asked from the server or provider, and any name can be typed, so a
 // model released today can play today.
 
@@ -15,11 +18,44 @@ export const PROVIDERS = {
   lmstudio: { name: 'LM Studio', local: true, base: 'http://localhost:1234/v1' },
   ollama: { name: 'Ollama', local: true, base: 'http://localhost:11434' },
   custom: { name: 'Other server', custom: true },
-  openai: { name: 'OpenAI', base: 'https://api.openai.com/v1', keys: 'https://platform.openai.com/api-keys' },
-  anthropic: { name: 'Anthropic', base: 'https://api.anthropic.com/v1', keys: 'https://console.anthropic.com/settings/keys' },
-  google: { name: 'Google Gemini', base: 'https://generativelanguage.googleapis.com/v1beta/openai', keys: 'https://aistudio.google.com/apikey' },
-  openrouter: { name: 'OpenRouter', base: 'https://openrouter.ai/api/v1', keys: 'https://openrouter.ai/keys' },
+  openrouter: { name: 'OpenRouter', base: 'https://openrouter.ai/api/v1', signin: true, keys: 'https://openrouter.ai/settings/keys' },
 };
+
+// ---------- OpenRouter sign-in (OAuth with PKCE: https://openrouter.ai/docs/guides/overview/auth/oauth) ----------
+// The page sends the player to openrouter.ai with a one-time challenge; OpenRouter sends them back with a code; the
+// page trades the code (with the secret it kept for the challenge) for a key made for this game. The key never passes
+// through the project. The spending limit and expiry are only suggested: the player sets them on OpenRouter's page.
+export const OPENROUTER = {
+  auth: 'https://openrouter.ai/auth',
+  exchange: 'https://openrouter.ai/api/v1/auth/keys',
+  limit: '2',              // US dollars, suggested: a match with a small model costs cents
+  expiration: '1-day',     // suggested: a key that leaks tomorrow is already dead
+  label: 'Artificial Institutions wargame',
+};
+const b64url = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+export function randomSecret(n = 32) { return b64url(crypto.getRandomValues(new Uint8Array(n))); }
+export async function challengeOf(verifier) { return b64url(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))); }
+
+// The address of OpenRouter's sign-in page for this page. `back` is where OpenRouter returns (this page).
+export async function signInUrl(back, verifier, state) {
+  const u = new URL(OPENROUTER.auth);
+  u.searchParams.set('callback_url', back);
+  u.searchParams.set('code_challenge', await challengeOf(verifier));
+  u.searchParams.set('code_challenge_method', 'S256');
+  u.searchParams.set('state', state);
+  u.searchParams.set('limit', OPENROUTER.limit);
+  u.searchParams.set('expiration', OPENROUTER.expiration);
+  u.searchParams.set('key_label', OPENROUTER.label);
+  return u.href;
+}
+
+// Trade the code OpenRouter sent back for the key. Returns the key; it is kept in memory by the caller, never stored.
+export async function exchange(code, verifier) {
+  const j = await send(OPENROUTER.exchange, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ code, code_verifier: verifier, code_challenge_method: 'S256' }) }, 20000);
+  if (!j.key || typeof j.key !== 'string') throw new Trouble('key', 'OpenRouter sent no key');
+  return j.key;
+}
 
 // The usual addresses of model servers on the player's own computer, looked at by "Find on this computer".
 export const USUAL = [
@@ -103,11 +139,9 @@ async function sendOnce(url, init, timeout, space) {
 }
 
 const bearer = (key) => (key ? { Authorization: `Bearer ${key}` } : {});
-const anthropicHeaders = (key) => ({
-  'x-api-key': key, 'anthropic-version': '2023-06-01',
-  // Anthropic asks a page that calls it straight from the browser to say so; the key is the player's own
-  'anthropic-dangerous-direct-browser-access': 'true',
-});
+// A typed key goes only to a server on the player's own computer or network. A hosted service is reached through the
+// OpenRouter sign-in, never with a key typed on this site (decision 2026-12-13-no-pasted-keys).
+export const keyFor = (seat, base) => (seat.provider === 'openrouter' ? seat.key || '' : addressSpace(base) ? seat.key || '' : '');
 
 // Models that cannot hold a conversation (pictures, sound, search indexes): left out of the lists. Everything else
 // stays, whatever its name, so a new family shows up the day it is released.
@@ -139,7 +173,7 @@ export async function models(seat) {
     let first = null;
     for (const b of tries) {
       try {
-        const got = readList(await send(`${b}/models`, { headers: bearer(key) }, addressSpace(b) ? 8000 : 20000, addressSpace(b)));
+        const got = readList(await send(`${b}/models`, { headers: bearer(keyFor(seat, b)) }, addressSpace(b) ? 8000 : 20000, addressSpace(b)));
         seat.base = b; seat.owners = got.owners;
         return got.ids;
       } catch (e) {
@@ -150,9 +184,9 @@ export async function models(seat) {
     seat.base = tries[0];
     throw first;
   }
-  if (!key) throw new Trouble('key', 'no key');
-  const headers = provider === 'anthropic' ? anthropicHeaders(key) : bearer(key);
-  return readList(await send(`${P.base}/models${provider === 'anthropic' ? '?limit=1000' : ''}`, { headers }, 20000)).ids;
+  if (!P) throw new Trouble('reach', 'no such AI');
+  if (!key) throw new Trouble('key', 'not signed in');
+  return readList(await send(`${P.base}/models`, { headers: bearer(key) }, 20000)).ids;
 }
 
 // Look for model servers at the usual addresses on this computer, all at once. Returns those that answered.
@@ -216,7 +250,7 @@ const plain = (content) => (Array.isArray(content) ? content.map((p) => (typeof 
 // Returns { text, temperature, meta }: text is what the AI said (its thinking taken out), temperature the one
 // actually sent (null when the model takes none), meta what the record keeps beside the answer.
 export async function ask(seat, messages, timeout) {
-  const { provider, model, key = '' } = seat;
+  const { provider, model } = seat;
   const A = about(seat);
   const room = seat.room || MAX_TOKENS;
   let got;        // { content, reasoning, finish, served_by, usage, temperature, effort }
@@ -225,46 +259,26 @@ export async function ask(seat, messages, timeout) {
       body: JSON.stringify({ model, messages, stream: false, options: { temperature: TEMPERATURE, num_predict: room, num_ctx: 16384 } }) }, timeout, A.space);
     got = { content: j.message?.content, reasoning: j.message?.thinking, finish: j.done_reason, served_by: j.model,
       usage: { prompt_tokens: j.prompt_eval_count, completion_tokens: j.eval_count }, temperature: TEMPERATURE, effort: null };
-  } else if (provider === 'anthropic') {
-    const system = messages.filter((m) => m.role === 'system').map((m) => m.content).join('\n\n');
-    const body = { model, max_tokens: room, ...(system ? { system } : {}), messages: messages.filter((m) => m.role !== 'system') };
-    // Newer Claude models think before they answer and take no temperature: ask for little thinking, so the
-    // answer fits in the same cap as every other AI's. Older models refuse the setting: then leave it out.
-    if (seat.effort !== false) body.output_config = { effort: 'low' };
-    let j;
-    try {
-      j = await send(`${A.base}/messages`, { method: 'POST', headers: { ...anthropicHeaders(key), 'Content-Type': 'application/json' }, body: JSON.stringify(body) }, timeout);
-    } catch (e) {
-      if (e.kind === 'model' && body.output_config && /effort|output_config/i.test(e.message)) { seat.effort = false; return ask(seat, messages, timeout); }
-      throw e;
-    }
-    const blocks = j.content || [];
-    if (!blocks.some((b) => b.type === 'text') && j.stop_reason === 'refusal') throw new Trouble('model', 'the model refused the question');
-    got = { content: blocks.filter((b) => b.type === 'text').map((b) => b.text).join(''),
-      reasoning: blocks.filter((b) => b.type === 'thinking').map((b) => b.thinking || '').join('\n'),
-      finish: j.stop_reason === 'max_tokens' ? 'length' : j.stop_reason, served_by: j.model, usage: j.usage,
-      temperature: null, effort: body.output_config ? 'low' : null };
   } else {
-    // LM Studio, every other server, OpenAI, Gemini and OpenRouter speak the same chat language
+    // LM Studio, every other server and OpenRouter speak the same chat language
     const body = { model, messages };
     if (seat.temperature !== false) body.temperature = TEMPERATURE;
-    body[provider === 'openai' ? 'max_completion_tokens' : 'max_tokens'] = room;
-    // Hosted thinking models are asked to think little, as Claude is, so the answer fits the same cap.
+    body.max_tokens = room;
+    // Hosted thinking models are asked to think little, so the answer fits the same cap as every other AI's.
     // A model that does not think refuses the setting: then it is left out, and remembered.
-    if (seat.effort !== false && (provider === 'openai' || provider === 'google')) body.reasoning_effort = 'low';
     if (seat.effort !== false && provider === 'openrouter') body.reasoning = { effort: 'low' };
     let j;
     try {
-      j = await send(`${A.base}/chat/completions`, { method: 'POST', headers: { 'Content-Type': 'application/json', ...bearer(key) }, body: JSON.stringify(body) }, timeout, A.space);
+      j = await send(`${A.base}/chat/completions`, { method: 'POST', headers: { 'Content-Type': 'application/json', ...bearer(keyFor(seat, A.base)) }, body: JSON.stringify(body) }, timeout, A.space);
     } catch (e) {
       if (e.kind === 'model' && 'temperature' in body && /temperature/i.test(e.message)) { seat.temperature = false; return ask(seat, messages, timeout); }
-      if (e.kind === 'model' && (body.reasoning_effort || body.reasoning) && /reason|effort|thinking/i.test(e.message)) { seat.effort = false; return ask(seat, messages, timeout); }
+      if (e.kind === 'model' && body.reasoning && /reason|effort|thinking/i.test(e.message)) { seat.effort = false; return ask(seat, messages, timeout); }
       throw e;
     }
     const c = j.choices?.[0] || {}, m = c.message || {};
     got = { content: plain(m.content ?? c.text), reasoning: m.reasoning_content || m.reasoning || '',
       finish: c.finish_reason, served_by: j.model, usage: j.usage,
-      temperature: body.temperature ?? null, effort: body.reasoning_effort || body.reasoning?.effort || null };
+      temperature: body.temperature ?? null, effort: body.reasoning?.effort || null };
   }
   const { said, thought } = split(got.content);
   const thinking = [plain(got.reasoning), thought].filter((t) => t && t.trim()).join('\n\n');
