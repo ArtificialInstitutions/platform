@@ -29,6 +29,10 @@ sys.path.insert(0, str(ROOT / "engine" / "src"))
 sys.path.insert(0, str(ROOT / "research" / "wargame"))
 from export import clean_provider  # noqa: E402
 from world_engine.wargame import replay  # noqa: E402
+from world_engine.wargame import data as D  # noqa: E402
+from world_engine.wargame.match import Match, fingerprint  # noqa: E402
+sys.path.insert(0, str(ROOT / "client"))
+from wargame_browser import answer_meta  # noqa: E402
 
 SERVER = "https://tables.artificialinstitutions.org"
 
@@ -37,6 +41,49 @@ def get(url: str) -> dict:
     # curl, not urllib: Cloudflare refuses Python's own user agent with 403
     out = subprocess.run(["curl", "-fsSL", "--max-time", "60", url], check=True, capture_output=True).stdout
     return json.loads(out)
+
+
+# What a seat may say about itself in a browser record (client/wargame_browser.py writes these), and how long.
+SEAT_TEXT = {"player": 20, "model": 120, "provider": 120, "doctrine": 40}
+
+
+def rebuilt(rec: dict) -> dict | None:
+    """A browser record, played again by the engine from its seed and its answers, and written out by the engine.
+
+    A browser record is sent by anyone's browser: only its answers and the seat's few fields are taken from it, cut to
+    the lengths the page itself keeps; everything else (the map, the days, the events, the end) is the engine's own.
+    So nothing a sender adds, and no text where a number belongs, reaches the open data. None if it does not replay.
+    (Security pass, decision 2026-12-13-no-pasted-keys.)"""
+    try:
+        seats = {}
+        for n in D.IDS:
+            got = rec["seats"].get(n) or {}
+            seat = {k: str(got[k])[:cap] for k, cap in SEAT_TEXT.items() if isinstance(got.get(k), str)}
+            seat["house"] = got.get("house") is not False
+            t = got.get("temperature")
+            seat["temperature"] = float(t) if isinstance(t, (int, float)) and not isinstance(t, bool) else None
+            seat["oath"] = D.clean_oath(got.get("oath"))[0] if got.get("oath") else ""
+            cards = got.get("cards_offered")
+            seat["cards_offered"] = [str(c)[:40] for c in cards[:3]] if isinstance(cards, list) else None
+            seats[n] = seat
+        m = Match(rec["seed"], rec["mode"], rec["scenario"], rec["names"], seats, rec.get("track", "public"),
+                  rec.get("rules_version", D.RULES_1), "home")
+        for rnd in rec["rounds"]:
+            m.open_day()
+            for n in D.IDS:
+                for i, at in enumerate(rnd["seats"][n]["attempts"], 1):
+                    raw = at.get("raw")
+                    sec = at.get("seconds")
+                    meta = {k: v for k, v in at.items() if k not in ("raw", "seconds")}
+                    m.answer(n, raw if isinstance(raw, str) or raw is None else str(raw), i,
+                             float(sec) if isinstance(sec, (int, float)) and not isinstance(sec, bool) else None,
+                             answer_meta(json.dumps(meta)))
+            m.close_day()
+        if fingerprint(m.rounds) != rec["end"]["fingerprint"]:
+            return None
+        return json.loads(json.dumps(m.record))
+    except Exception:          # anything malformed: not kept
+        return None
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -54,7 +101,9 @@ def main(argv: list[str] | None = None) -> int:
     for f in finished:
         mid = f["match"]
         rec = get(f"{a.server}/{one}/{mid}")
-        if (a.home and rec.get("venue") != "home") or not replay(rec):
+        if a.home:
+            rec = rebuilt(rec) if rec.get("venue") == "home" else None
+        if rec is None or (not a.home and not replay(rec)):
             refused.append(mid)
         else:
             for s in rec["seats"].values():

@@ -10,6 +10,10 @@ on:
       - "launch/**"
       - ".github/workflows/launch-words.yml"
 
+# Read only: a pull request's checks never need to change the repository.
+permissions:
+  contents: read
+
 jobs:
   words:
     runs-on: ubuntu-latest

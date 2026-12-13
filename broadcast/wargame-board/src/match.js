@@ -32,8 +32,17 @@ export class Match {
     if (!rec || !String(rec.format || '').startsWith('wargame-record/')) throw new Error('Not a wargame record');
     this.rec = rec;
     registerActions(rec.actions);
-    this.rounds = rec.rounds || [];
-    this.days = rec.days || rec.max_days || 14;
+    // Numbers in a record are read as numbers: a record is data from outside, and its days and tensions are written
+    // into the page, so text where a number belongs is dropped (security pass, decision 2026-12-13-no-pasted-keys).
+    const num = (v) => (v == null || v === '' || !Number.isFinite(+v) ? undefined : +v);
+    this.rounds = Array.isArray(rec.rounds) ? rec.rounds : [];
+    for (const rd of this.rounds) {
+      if (rd && typeof rd === 'object') {
+        rd.day = num(rd.day);
+        if (rd.state && typeof rd.state === 'object') rd.state.world_tension = num(rd.state.world_tension);
+      }
+    }
+    this.days = num(rec.days) || num(rec.max_days) || 14;
     this.name = (id) => (rec.nations && rec.nations[id] && rec.nations[id].name) || id;
     // the state before day 1: the map's owners, the start's fleets and alerts
     const owners = {};
