@@ -146,3 +146,32 @@ test('message content sent as parts is read as one text', async () => {
     assert.equal(got.text, '{"actions": []}');
   } finally { await s.close(); }
 });
+
+// ---------- no pasted keys (decision 2026-12-13-no-pasted-keys) ----------
+test('the OpenRouter sign-in uses PKCE S256 (RFC 7636 example) and suggests a limit and an expiry', async () => {
+  const { challengeOf, signInUrl } = await import('../play/ai.js');
+  assert.equal(await challengeOf('dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk'), 'E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM');
+  const u = new URL(await signInUrl('https://artificialinstitutions.org/play/', 'dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk', 'st'));
+  assert.equal(u.origin + u.pathname, 'https://openrouter.ai/auth');
+  assert.equal(u.searchParams.get('code_challenge_method'), 'S256');
+  assert.equal(u.searchParams.get('callback_url'), 'https://artificialinstitutions.org/play/');
+  assert.equal(u.searchParams.get('state'), 'st');
+  assert.ok(Number(u.searchParams.get('limit')) > 0);
+  assert.equal(u.searchParams.get('expiration'), '1-day');
+});
+
+test('no hosted provider takes a typed key: only OpenRouter, by sign-in', async () => {
+  const { PROVIDERS } = await import('../play/ai.js');
+  const hosted = Object.entries(PROVIDERS).filter(([, p]) => !p.local && !p.custom).map(([k]) => k);
+  assert.deepEqual(hosted, ['openrouter']);
+  assert.ok(PROVIDERS.openrouter.signin);
+});
+
+test('a typed key goes only to a server on this computer or network', async () => {
+  const { keyFor } = await import('../play/ai.js');
+  const seat = { provider: 'custom', key: 'k' };
+  assert.equal(keyFor(seat, 'http://localhost:8080/v1'), 'k');
+  assert.equal(keyFor(seat, 'http://192.168.1.20:8080/v1'), 'k');
+  assert.equal(keyFor(seat, 'https://api.example.com/v1'), '');
+  assert.equal(keyFor({ provider: 'openrouter', key: 'or' }, 'https://openrouter.ai/api/v1'), 'or');
+});

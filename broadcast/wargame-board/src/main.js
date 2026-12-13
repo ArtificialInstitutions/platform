@@ -65,9 +65,18 @@ let liveDemo = false, liveUrl = null;
 // "My country": follow one nation's AI (also ?follow=<id>); null is the world view.
 let follow = NATION_IDS.includes(params.get('follow')) ? params.get('follow') : null;
 const mopts = () => ({ follow });
+// A record is read only from this site, or from the project's match server (and, for tests, a server on this
+// computer). A link to /board/?record=<somewhere else> could otherwise show any made-up match under this site's name.
+function recordAllowed(src) {
+  let u; try { u = new URL(src, location.href); } catch { return false; }
+  if (u.origin === location.origin) return true;
+  if (u.protocol === 'https:' && u.hostname === 'tables.artificialinstitutions.org') return true;
+  return /^(localhost|127\.0\.0\.1|\[::1\])$/.test(u.hostname) && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+}
 async function loadRecord() {
   const src = params.get('record');
   if (src === 'madeup') rec = madeUp;
+  else if (src && !recordAllowed(src)) throw new Error('it is not on this site or its match server, so it is not opened here');
   else if (src) {
     const get = async () => (await fetch(src, { cache: 'no-store' })).json();
     rec = await get();

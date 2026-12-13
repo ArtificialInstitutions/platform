@@ -3,6 +3,7 @@
 // the design side (broadcast/wargame-board, `npm run build`). Run: node build.mjs
 import { cpSync, mkdirSync, rmSync, readdirSync, statSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -98,6 +99,35 @@ writeFileSync(join(tables, 'server.json'), JSON.stringify({ engine: format, file
 cpSync(join(deploy, 'update.py'), join(tables, 'update.py'));
 cpSync(join(deploy, 'setup.sh'), join(tables, 'setup.sh'));
 console.log(`dist/tables/: the shared table's server files (${format})`);
+
+// Security headers for every page (decision 2026-12-13-no-pasted-keys), written to dist/_headers, which Cloudflare
+// reads and does not serve. The content security policy lets a page run only this site's own scripts (and the few
+// inline ones, by their exact hash), so text from a match record or an AI can never run as code here. Pages may
+// connect anywhere (connect-src): /play/ must reach the player's own model server at any address on their computer or
+// network, and OpenRouter. Nothing here may be framed by another site.
+{
+  const hashes = new Set();
+  (function walk(dir) {
+    for (const name of readdirSync(dir)) {
+      const p = join(dir, name);
+      if (statSync(p).isDirectory()) { walk(p); continue; }
+      if (!name.endsWith('.html')) continue;
+      for (const m of readFileSync(p, 'utf8').matchAll(/<script(?![^>]*\bsrc=)([^>]*)>([\s\S]*?)<\/script>/g)) {
+        if (/type="(application\/(ld\+)?json)"/.test(m[1])) continue;
+        hashes.add(`'sha256-${createHash('sha256').update(m[2]).digest('base64')}'`);
+      }
+    }
+  })(dist);
+  const csp = ["default-src 'self'", `script-src 'self' 'wasm-unsafe-eval' ${[...hashes].sort().join(' ')}`,
+    "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob:", "font-src 'self'", "connect-src 'self' https: http:",
+    "frame-src 'self'", "worker-src 'self'", "object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'self'"].join('; ');
+  const headers = ['/*', `  Content-Security-Policy: ${csp}`, '  X-Content-Type-Options: nosniff',
+    '  Referrer-Policy: strict-origin-when-cross-origin', '  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()',
+    '  Strict-Transport-Security: max-age=31536000', '  Cross-Origin-Opener-Policy: same-origin', ''];
+  if (headers.some((l) => l.length > 2000)) throw new Error('a line of _headers is over 2,000 characters');
+  writeFileSync(join(dist, '_headers'), headers.join('\n'));
+  console.log(`dist/_headers: security headers, ${hashes.size} inline scripts allowed by hash`);
+}
 
 // Cloudflare serves at most 25 MiB per file: stop the build rather than fail the deploy.
 const LIMIT = 25 * 1024 * 1024;

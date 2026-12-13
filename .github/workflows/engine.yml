@@ -5,6 +5,10 @@ on:
   push:
     branches: [main]
 
+# Read only: a pull request's checks never need to change the repository.
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest

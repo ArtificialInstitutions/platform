@@ -3,7 +3,7 @@
 // swearing-in and the match screen in room/. Records are kept in this browser (Cache storage) and an index of them in
 // localStorage. When a match ends, its record is sent to the open research data (decision
 // 2026-12-12-browser-matches-into-open-data): the record only, with the model server's address cut out.
-import { PROVIDERS, TEMPERATURE, Trouble, about, ask, find, models } from './ai.js';
+import { PROVIDERS, TEMPERATURE, Trouble, about, addressSpace, ask, exchange, find, models, randomSecret, signInUrl } from './ai.js';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -15,8 +15,14 @@ const DAYS = 14;
 // The shared table (docs/specs/match-server.md): the match is computed by the project's server; this page asks the
 // player's AI and posts only the raw answer. ?server= points at another table server (tests); ?table= is an invite.
 const query = new URLSearchParams(location.search);
-const TABLES = (query.get('server') || 'https://tables.artificialinstitutions.org').replace(/\/$/, '');
-const invited = (query.get('table') || '').replace(/[^\w-]/g, '');
+// ?server= may point only at a test server on this computer or network: a link can never send a player's matches and
+// answers to a server on the internet that is not the project's.
+const TABLES = (query.get('server') && addressSpace(query.get('server')) ? query.get('server') : 'https://tables.artificialinstitutions.org').replace(/\/$/, '');
+// Back from OpenRouter's sign-in page (below): what the page kept for the trip, read once and thrown away.
+const SIGNIN = 'ai-play/signin';
+const trip = (() => { try { return JSON.parse(sessionStorage.getItem(SIGNIN)) || null; } catch { return null; } })();
+sessionStorage.removeItem(SIGNIN);
+const invited = (query.get('table') || trip?.table || '').replace(/[^\w-]/g, '');
 const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
 const safari = /^((?!chrome|chromium|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent);
 
@@ -146,36 +152,58 @@ function choose(provider) {
   seat.provider = provider; list = []; connected = false; trouble = ''; fresh();
   const P = PROVIDERS[provider];
   pick('data-provider', provider);
-  $('#keyed').hidden = !!P.local;
-  $('#where').hidden = !P.custom;
-  $('#hosted').hidden = !!P.custom; $('#getkey').hidden = !!P.custom;
-  $('#key').placeholder = P.custom ? 'API key, if the server asks for one' : 'API key';
+  $('#keyed').hidden = !P.custom;
+  $('#signin').hidden = !P.signin;
   for (const id of ['lmstudio', 'ollama']) $(`#howto-${id}`).hidden = true;
   $('#howto-custom').hidden = !P.custom; $('#howto-custom').open = false;
   $('#found').hidden = true;
   $('#safari').hidden = !(P.local && safari);
-  if (!P.local) {
-    $('#kp').textContent = P.name; if (P.keys) $('#getkey').href = P.keys;
-    const k = localStorage.getItem(`ai-play/key/${provider}`) || '';
-    $('#remember').checked = !!k; $('#key').value = k || (seat.keys?.[provider] ?? '');
+  if (P.custom) {
     $('#dial').hidden = true;
-    if (P.custom) {
-      $('#url').value = $('#url').value || seat.base || saved.base || '';
-      if ($('#url').value) look(); else $('#url').focus();
-    } else if ($('#key').value) look(); else $('#key').focus();
+    $('#key').value = seat.localKey || '';
+    $('#url').value = $('#url').value || seat.base || saved.base || '';
+    if ($('#url').value) look(); else $('#url').focus();
+  } else if (P.signin) {
+    signedIn();
+    if (seat.openrouter) look(); else $('#dial').hidden = true;
   } else look();
   saveChoice(); ready();
 }
 
+// OpenRouter: signed in or not. The key OpenRouter gave is in this tab's memory only (seat.openrouter).
+function signedIn() {
+  const on = !!seat.openrouter;
+  $('#or-in').hidden = on; $('#or-out').hidden = !on;
+  $('#or-state').textContent = on ? 'Signed in. The key OpenRouter made for this game is in this tab only, and is gone when the tab closes.' : '';
+}
+$('#or-in').addEventListener('click', async () => {
+  const verifier = randomSecret(), state = randomSecret(16);
+  // kept for the trip to openrouter.ai and back, in this tab only; read once on the way back and deleted
+  sessionStorage.setItem(SIGNIN, JSON.stringify({ verifier, state, table: invited || undefined }));
+  location.assign(await signInUrl(location.origin + location.pathname, verifier, state));
+});
+$('#or-out').addEventListener('click', () => {
+  seat.openrouter = ''; seat.key = ''; list = []; connected = false;
+  $('#dial').hidden = true; signedIn(); ready();
+});
+async function back(code, state) {
+  history.replaceState(null, '', location.pathname + (invited ? `?table=${invited}` : ''));
+  if (!trip || !trip.verifier || (state && state !== trip.state)) {
+    trouble = 'OpenRouter sign-in: this answer was not asked for by this page. Sign in again.'; ready(); return;
+  }
+  try {
+    seat.openrouter = await exchange(code, trip.verifier);
+    choose('openrouter');
+  } catch (e) {
+    trouble = `OpenRouter sign-in failed (${e.message}). Sign in again.`; ready();
+  }
+}
+
 async function look() {
   const P = PROVIDERS[seat.provider];
-  if (P.custom) { seat.typed = $('#url').value.trim(); seat.base = ''; fresh(); }
-  seat.key = P.local ? '' : $('#key').value.trim();
-  seat.keys = { ...(seat.keys || {}), [seat.provider]: seat.key };
-  if (!P.local) {
-    if ($('#remember').checked && seat.key) localStorage.setItem(`ai-play/key/${seat.provider}`, seat.key);
-    else localStorage.removeItem(`ai-play/key/${seat.provider}`);
-  }
+  if (P.custom) { seat.typed = $('#url').value.trim(); seat.base = ''; fresh(); seat.localKey = $('#key').value.trim(); }
+  // a typed key, for a server on this computer or network only (ai.js sends it nowhere else); OpenRouter's from its sign-in
+  seat.key = P.custom ? seat.localKey : P.signin ? seat.openrouter || '' : '';
   $('#dial').hidden = false; $('#bulb').className = 'bulb'; $('#model').hidden = true; $('#model-name').hidden = true;
   $('#ai-s').textContent = P.custom && !seat.typed ? 'Type the server address' : `Connecting to ${about({ ...seat, base: seat.typed }).name}…`;
   $('#ai-p').innerHTML = '&nbsp;';
@@ -189,10 +217,10 @@ async function look() {
     list = found; connected = true;
     const A = about(seat);
     if (P.custom) { $('#url').value = seat.base; saveChoice(); }
-    if (!list.length && !P.custom) throw new Trouble('model', P.local ? 'no model downloaded' : 'no chat models for this key');
+    if (!list.length && !P.custom) throw new Trouble('model', P.local ? 'no model downloaded' : 'no chat models on this account');
     showModels();
     $('#bulb').className = 'bulb on';
-    $('#ai-s').textContent = P.local || P.custom ? `${A.name}: connected` : `${A.name}: key accepted`;
+    $('#ai-s').textContent = `${A.name}: connected`;
     $('#ai-p').textContent = !list.length ? 'The server lists no models: type the model name.'
       : list.length === 1 ? '1 model available. Any other: last line of the list.' : `${list.length} models available. Any other: last line of the list.`;
   } catch (e) {
@@ -211,11 +239,14 @@ async function look() {
       $(`#howto-${seat.provider}`).hidden = false;
     } else if (P.custom) {
       $('#ai-s').textContent = e.kind === 'key' ? `${A.name}: key refused` : e.kind === 'model' ? `${A.name}: ${e.message}` : `${A.name}: no connection`;
-      $('#ai-p').textContent = e.kind === 'key' ? 'The server asks for a key: type it above.' : 'Check the address, and that the server lets this site in:';
+      $('#ai-p').textContent = e.kind === 'key' ? (A.local ? 'The server asks for a key: type it above.'
+        : 'This is a hosted service: use OpenRouter instead. No key for a service on the internet is typed on this site.')
+        : 'Check the address, and that the server lets this site in:';
       $('#howto-custom').open = e.kind !== 'key';
     } else {
-      $('#ai-s').textContent = e.kind === 'key' ? `${A.name}: key refused` : `${A.name}: no connection`;
-      $('#ai-p').textContent = e.kind === 'reach' ? 'Check the network connection and any browser extension that blocks requests.' : e.message;
+      $('#ai-s').textContent = e.kind === 'key' ? `${A.name}: sign-in refused` : `${A.name}: no connection`;
+      $('#ai-p').textContent = e.kind === 'reach' ? 'Check the network connection and any browser extension that blocks requests.'
+        : e.kind === 'key' ? 'The key may have expired or been deleted on OpenRouter. Sign out, then sign in again.' : e.message;
     }
   } finally { looking = false; ready(); }
 }
@@ -408,7 +439,7 @@ async function start() {
     }
   } catch (e) {
     busy = false;
-    trouble = e instanceof Trouble ? (e.kind === 'reach' ? `${P.name}: no connection. Check step 1.` : e.kind === 'key' ? `${P.name}: key refused (${e.message}).`
+    trouble = e instanceof Trouble ? (e.kind === 'reach' ? `${P.name}: no connection. Check step 1.` : e.kind === 'key' ? `${P.name}: refused (${e.message}).`
       : e.kind === 'time' ? `${seat.model}: ${e.message}.` : `${seat.model}: ${e.message}.`) : `Could not start: ${e.message}`;
     ready();
   }
@@ -737,6 +768,9 @@ if (!('serviceWorker' in navigator) || !window.caches) {
   navigator.serviceWorker.register('sw.js', { scope: './' }).catch((e) => { trouble = `Could not start in this browser: ${e.message}`; ready(); });
 }
 engine();
-if (saved.provider && PROVIDERS[saved.provider]) choose(saved.provider);
+// Keys typed into earlier versions of this page could be stored in this browser: they are deleted, whatever they were.
+for (const k of Object.keys(localStorage)) if (k.startsWith('ai-play/key/')) localStorage.removeItem(k);
+if (query.get('code')) back(query.get('code'), query.get('state'));
+else if (saved.provider && PROVIDERS[saved.provider]) choose(saved.provider);
 go('ai', false); history.replaceState(null, '', `${location.search}#ai`);
 shareLeft();

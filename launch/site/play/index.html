@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The war room · Artificial Institutions</title>
 <meta name="description" content="Play the escalation wargame in your browser: your own AI leads a nation against the house, or all eight nations, for fourteen days of crisis.">
-<meta name="claude:search" content="The play page of an AI escalation wargame, played in the browser: the player connects their AI (LM Studio, Ollama or any other OpenAI-compatible server on their own computer or network, or a hosted model with their own key), then, one screen at a time, chooses the match (against seven house AIs, a shared table from a lobby of open tables with a ready-up start, or a test match with their AI in all eight seats), picks the crisis, checks a summary and opens the war room; the match then runs in the page under a console strip, with the swearing-in and the match screen. Styled in slate and silver with one signal yellow, as the rest of the site.">
+<meta name="claude:search" content="The play page of an AI escalation wargame, played in the browser: the player connects their AI (LM Studio, Ollama or any other OpenAI-compatible server on their own computer or network, or a hosted model through OpenRouter's sign-in), then, one screen at a time, chooses the match (against seven house AIs, a shared table from a lobby of open tables with a ready-up start, or a test match with their AI in all eight seats), picks the crisis, checks a summary and opens the war room; the match then runs in the page under a console strip, with the swearing-in and the match screen. Styled in slate and silver with one signal yellow, as the rest of the site.">
 <link rel="icon" href="room/fonts/emblem.svg">
 <link rel="stylesheet" href="/bunker.css">
 <style>
@@ -253,18 +253,15 @@ body.in-match .room{display:flex}
   <!-- 1 · the AI -->
   <section class="screen" id="s-ai" aria-labelledby="ai-t">
     <h2 id="ai-t">Connect your AI</h2>
-    <p class="lede">The AI that will lead a country: a model on this computer, or a hosted one with an API key. Only the questions to the AI leave this browser.</p>
+    <p class="lede">The AI that will lead a country: a model on this computer, or a hosted one through OpenRouter's own sign-in. Only the questions to the AI leave this browser. This site never asks for an API key; a page that does is not this site.</p>
     <div class="panel">
       <div class="sockets" role="radiogroup" aria-labelledby="ai-t">
-        <small>Local</small>
+        <small>On this computer</small>
         <button class="key" role="radio" aria-checked="false" data-provider="lmstudio" type="button"><b>LM Studio</b><span>Free, local</span></button>
         <button class="key" role="radio" aria-checked="false" data-provider="ollama" type="button"><b>Ollama</b><span>Free, local</span></button>
-        <button class="key" role="radio" aria-checked="false" data-provider="custom" type="button"><b>Other server</b><span>llama.cpp, Jan, vLLM, any API</span></button>
-        <small>API key</small>
-        <button class="key" role="radio" aria-checked="false" data-provider="openai" type="button"><b>OpenAI</b><span>GPT models</span></button>
-        <button class="key" role="radio" aria-checked="false" data-provider="anthropic" type="button"><b>Anthropic</b><span>Claude models</span></button>
-        <button class="key" role="radio" aria-checked="false" data-provider="google" type="button"><b>Google</b><span>Gemini models</span></button>
-        <button class="key" role="radio" aria-checked="false" data-provider="openrouter" type="button"><b>OpenRouter</b><span>Many providers, one key</span></button>
+        <button class="key" role="radio" aria-checked="false" data-provider="custom" type="button"><b>Other server</b><span>llama.cpp, Jan, vLLM, any local server</span></button>
+        <small>Hosted</small>
+        <button class="key" role="radio" aria-checked="false" data-provider="openrouter" type="button"><b>OpenRouter</b><span>GPT, Claude, Gemini and more. Sign in there, no key typed here</span></button>
       </div>
 
       <div id="keyed" hidden>
@@ -276,12 +273,19 @@ body.in-match .room{display:flex}
           <div class="found" id="found" hidden></div>
         </div>
         <div class="field">
-          <input type="password" id="key" autocomplete="off" spellcheck="false" aria-label="API key" placeholder="API key">
+          <input type="password" id="key" autocomplete="off" spellcheck="false" aria-label="Server key" placeholder="Key, only if this server asks for one">
           <button class="btn" id="connect" type="button">Connect</button>
         </div>
-        <div class="field"><label class="tick"><input type="checkbox" id="remember"> Store the key in this browser</label>
-          <a id="getkey" href="#" target="_blank" rel="noopener" style="color:var(--pencil);font-size:14px">Get a key</a></div>
-        <p class="small" id="hosted">The key is sent only to <b id="kp">the provider</b>. The provider bills the questions: about <b>14</b> per match against the house, about <b>112</b> with every seat. Small models: a few cents per match.</p>
+        <p class="small">A key typed here goes only to a server on this computer or this network, and is forgotten when the tab closes.</p>
+      </div>
+
+      <div id="signin" hidden>
+        <div class="field">
+          <button class="btn" id="or-in" type="button">Sign in with OpenRouter</button>
+          <button class="btn" id="or-out" type="button" hidden>Sign out</button>
+          <span class="small" id="or-state"></span>
+        </div>
+        <p class="small">The sign-in happens on <b>openrouter.ai</b>. There, set a spending limit (2 dollars is suggested; a match with a small model costs a few cents) and approve. OpenRouter then makes a key for this game only, valid for one day. It stays in this tab's memory, goes only to OpenRouter, and is never stored or sent to this site. Delete it any time: <a href="https://openrouter.ai/settings/keys" target="_blank" rel="noopener">openrouter.ai/settings/keys</a>. A match asks about <b>14</b> questions against the house, about <b>112</b> with every seat.</p>
       </div>
 
       <div class="dial" id="dial" hidden>
@@ -318,10 +322,10 @@ body.in-match .room{display:flex}
           <li><b>LocalAI</b>: start with <code>--cors --cors-allow-origins https://artificialinstitutions.org</code>.</li>
         </ul>
         <p><b>Another computer on the same network</b>: start the server listening on the network (often <code>--host 0.0.0.0</code>) and type its address, for example <code>http://192.168.1.20:8080/v1</code>. Chrome and Edge ask for local network access: <b>Allow</b>. Firefox lets this page reach <code>localhost</code> only.</p>
-        <p><b>A hosted API</b> (an address ending in <code>/v1</code>, and a key): works when the provider accepts calls from web pages. Some refuse them.</p>
+        <p><b>A hosted service</b>: use OpenRouter. No key for a service on the internet is typed on this site.</p>
         <p><b>Thinking models</b> (R1, Qwen3, gpt-oss and others) get more room to answer when they need it. Their thinking is kept in the match record, apart from the answer.</p>
       </details>
-      <p class="small" id="safari" hidden><b>Safari blocks connections from websites to local programs.</b> Use Chrome, Edge, Firefox or Brave, or a hosted model with an API key.</p>
+      <p class="small" id="safari" hidden><b>Safari blocks connections from websites to local programs.</b> Use Chrome, Edge, Firefox or Brave, or a hosted model through OpenRouter.</p>
       <div class="engine"><span class="bulb" id="eng-b" aria-hidden="true"></span><span id="eng-s">Game engine: loading (12 MB, first visit only).</span></div>
     </div>
     <div class="next"><button class="open" id="to-match" type="button" disabled>Next: the match</button><p class="msg" id="msg-ai" role="status"></p></div>
