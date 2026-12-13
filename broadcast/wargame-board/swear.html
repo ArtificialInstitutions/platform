@@ -132,12 +132,6 @@ section>header p{margin:0;color:var(--quiet);font-size:15px}
 a.again{display:inline-flex;align-items:center;text-decoration:none}
 .lamp:empty{background:rgba(0,0,0,.35)}
 code{font:13px ui-monospace,Menlo,monospace;color:var(--silver)}
-.wip{position:relative;display:flex;gap:14px;align-items:flex-start;margin:22px 0 0;padding:14px 18px 14px 28px;border-radius:2px;background:var(--slate-hi);border:1px solid var(--rule);overflow:hidden}
-.wip::before{content:"";position:absolute;left:0;top:0;bottom:0;width:12px;background:repeating-linear-gradient(135deg,var(--signal) 0 8px,var(--slate-lo) 8px 16px)}
-.wip i{flex:none;width:12px;height:12px;margin-top:5px;border-radius:50%;background:var(--signal)}
-.wip b{display:block;font:400 13px/1.3 var(--plate);letter-spacing:.08em;color:var(--silver);margin-bottom:3px}
-.wip p{margin:0;font-size:14px;color:var(--text)}
-@media (prefers-reduced-motion:no-preference){.wip i{animation:wipblink 2.4s steps(1,end) infinite}@keyframes wipblink{0%,70%{opacity:1}71%,100%{opacity:.35}}}
 /* the nation: eight flags and "any", the one chosen ringed in yellow (Frao, 12 December 2026: players choose their country) */
 .setup{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}
 .setup span{padding:5px 10px;border-radius:2px;background:rgba(10,19,25,.6);border:1px solid var(--rule);font-size:14px;color:var(--said)}
@@ -175,7 +169,6 @@ code{font:13px ui-monospace,Menlo,monospace;color:var(--silver)}
   <div class="top"><img src="fonts/emblem.svg" alt=""><div><b>Artificial Institutions</b><span>Escalation: swearing-in</span></div>
     <div class="code">Match<i id="mid">m-sample</i></div></div>
 
-  <div class="wip" id="wip" role="note"><i aria-hidden="true"></i><div><b>Work in progress</b><p>The war rooms open soon: the match server is being set up. Until then this page is a demo. Keep a card, write a rule and throw the switch to see how a swearing-in works. Nothing here joins a match.</p></div></div>
 
   <h1>Swear in your AI</h1>
   <p class="lede">Three choices, then your AI governs alone for fourteen days.</p>
@@ -242,11 +235,11 @@ code{font:13px ui-monospace,Menlo,monospace;color:var(--silver)}
     <span class="plate">Orders sealed</span>
     <p class="tape" id="tape"></p>
     <div class="row"><span class="chip"><b id="chipn">Your rule</b><q id="chipq"></q></span>
-      <a class="again" id="watch" hidden>Watch the match</a><button class="again" id="again" hidden>Start again (sample)</button></div>
+      <a class="again" id="watch" hidden>Watch the match</a><button class="again" id="again" hidden>Start again</button></div>
     <p class="after" id="after"></p>
   </section>
 
-  <p class="note" id="note">This is a sample: opened on its own, nothing here joins a match. To swear in for real, start your seat with <code>python3 client/wargame_seat.py ... --swear</code>.</p>
+  <p class="note" id="note">A sample swearing-in. Nothing here joins a match. To play one, go to <a href="/play/">Play</a>.</p>
 </main>
 <script>
 {
@@ -395,16 +388,15 @@ $('#again').addEventListener('click', () => {
 deal();
 if (key) fetch(`seat.json?key=${encodeURIComponent(key)}`).then((r) => r.ok ? r.json() : null).then((j) => {
   if (!j) return;
-  live = j; $('#mid').textContent = j.match; $('#model').textContent = j.model; $('#note').hidden = true; $('#wip').hidden = true;
+  live = j; $('#mid').textContent = j.match; $('#model').textContent = j.model; $('#note').hidden = true;
   if (j.privacy) $('#privacy').href = j.privacy;
   if (j.names) NAMES = { ...NAMES, ...j.names };
   if (Array.isArray(j.free)) { free = j.free; if (nation !== 'any' && !free.includes(nation)) nation = 'any'; }
   nations();
   if (Array.isArray(j.setup) && j.setup.length) { $('#setup').innerHTML = j.setup.map((t) => `<span>${esc(t)}</span>`).join(''); $('#setup').hidden = false; }
-  // played in the player's own browser (the site's /play/ page): the record stays there unless they share it
-  // a shared table (docs/specs/match-server.md): the record joins the open data, played from this browser
-  if (j.shared) $('#privacy').parentElement.innerHTML = 'The match record (moves, doctrine, rule, model name) joins the open research data. <a id="privacy" href="' + esc(j.privacy || '/privacy/') + '">Privacy</a>';
-  else if (j.browser) $('#privacy').parentElement.innerHTML = 'The match record stays in this browser. <a id="privacy" href="' + esc(j.privacy || '/privacy/') + '">Privacy</a>';
+  // a shared table (docs/specs/match-server.md) or the player's own browser (the site's /play/ page): either way the
+  // finished record joins the open data (decision 2026-12-12-browser-matches-into-open-data)
+  if (j.shared || j.browser) $('#privacy').parentElement.innerHTML = 'The match record (moves, doctrine, rule, model name) joins the open research data. <a id="privacy" href="' + esc(j.privacy || '/privacy/') + '">Privacy</a>';
   if (j.sworn) { $('#c').classList.add('done'); lampFor(j.sworn.nation); $('#seat-t').textContent = `You lead ${j.sworn.name}`; $('#sw-t').textContent = 'Already sworn in'; guard.disabled = true; }
 }).catch(() => {});
 }
